@@ -63,7 +63,7 @@ REGISTRY: dict[str, dict] = {
         "license": "mit (dataset card); underlying face images may carry their own licences",
         "terms_note": "Used for local evaluation of face-manipulation detection only; images are never redistributed.",
         "requires_acceptance": False,
-        "files": "sample:fake/fake_{i:05d}.jpg,real/real_{i:05d}.jpg:0:60",
+        "files": "sample|fake/fake_{i:05d}.jpg,real/real_{i:05d}.jpg|0|60",
     },
 }
 
@@ -86,8 +86,8 @@ def _get(url: str, dest: Path) -> None:
 def _expand(files: list[str] | str) -> list[str]:
     if isinstance(files, list):
         return files
-    # "sample:<pattern1>,<pattern2>:<start>:<stop>"
-    _, pats, start, stop = files.split(":")
+    # "sample|<pattern1>,<pattern2>|<start>|<stop>"  ('|' because patterns contain ':' format specs)
+    _, pats, start, stop = files.split("|")
     out = []
     for i in range(int(start), int(stop)):
         for p in pats.split(","):
