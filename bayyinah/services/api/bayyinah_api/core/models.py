@@ -70,6 +70,8 @@ class User(TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
     mfa_secret_enc: Mapped[str | None] = mapped_column(Text)
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Last accepted TOTP time-step: a code is never accepted twice (RFC 6238 §5.2).
+    mfa_last_step: Mapped[int | None] = mapped_column(Integer)
     failed_login_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

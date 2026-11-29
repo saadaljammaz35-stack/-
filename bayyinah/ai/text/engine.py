@@ -122,7 +122,7 @@ def analyze_text(
         )
     ]
     evidence = rule_evidence(rr, time_map=time_map)
-    models = [{"id": RULES_ID, "version": LEXICON_VERSION, "calibrated": r_cal}]
+    models = [{"id": RULES_ID, "version": LEXICON_VERSION, "calibrated": r_cal, "latency_ms": round(timings["rules_ms"], 2)}]
 
     summary: dict[str, object] = {
         "language": lang,
@@ -174,7 +174,7 @@ def analyze_text(
                     )
                 )
             models.append({"id": nli.MODEL_ID, "version": runtime.spec(nli.MODEL_ID).version, "calibrated": n_cal,
-                           "device": res.device})  # fmt: skip
+                           "device": res.device, "latency_ms": round(res.latency_ms, 1)})  # fmt: skip
         except runtime.ModelUnavailable as exc:
             signals.append(_unavail(group, exc.reason))
         except Exception as exc:  # model failure must not be mistaken for "no fraud"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import wave
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pyotp
@@ -55,7 +56,13 @@ def test_register_login_me_logout(make_user) -> None:  # type: ignore[no-untyped
 
 def test_duplicate_email_and_weak_password(make_user, app_client) -> None:  # type: ignore[no-untyped-def]
     u = make_user("dup")
-    body = {"email": u.email, "password": "Another-Strong-1", "display_name": "x", "accept_terms": True, "accept_privacy_notice": True}
+    body = {
+        "email": u.email,
+        "password": "Another-Strong-1",
+        "display_name": "x",
+        "accept_terms": True,
+        "accept_privacy_notice": True,
+    }
     assert app_client.post("/api/v1/auth/register", json=body).status_code == 409
     weak = {**body, "email": "weak@example.com", "password": "short"}
     r = app_client.post("/api/v1/auth/register", json=weak)
@@ -99,8 +106,13 @@ def test_mobile_bearer_login(make_user, app_client) -> None:  # type: ignore[no-
 
 def test_password_change_revokes_other_sessions(make_user, app_client) -> None:  # type: ignore[no-untyped-def]
     u = make_user("pw")
-    other = app_client.post("/api/v1/auth/login", json={"email": u.email, "password": u.password, "client": "mobile"}).json()["token"]
-    assert u.post("/auth/password", json={"current_password": u.password, "new_password": "Brand-New-Passphrase-77"}).status_code == 204
+    other = app_client.post("/api/v1/auth/login", json={"email": u.email, "password": u.password, "client": "mobile"}).json()[
+        "token"
+    ]
+    assert (
+        u.post("/auth/password", json={"current_password": u.password, "new_password": "Brand-New-Passphrase-77"}).status_code
+        == 204
+    )
     assert app_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {other}"}).status_code == 401
     assert u.get("/auth/me").status_code == 200
 
@@ -112,6 +124,26 @@ def test_mfa_enrolment_and_verification(make_user) -> None:  # type: ignore[no-u
     assert u.post("/auth/mfa/enable", json={"code": "000000"}).status_code == 401
     code = pyotp.TOTP(setup["secret"]).now()
     assert u.post("/auth/mfa/enable", json={"code": code}).json()["mfa_enabled"] is True
+
+
+def test_totp_codes_cannot_be_replayed(make_user, app_client) -> None:  # type: ignore[no-untyped-def]
+    """RFC 6238 §5.2: a verifier must not accept the same one-time code twice."""
+    u = make_user("mfa-replay")
+    secret = u.post("/auth/mfa/setup").json()["secret"]
+    code = pyotp.TOTP(secret).now()
+    assert u.post("/auth/mfa/enable", json={"code": code}).status_code == 200
+
+    def fresh_session() -> dict[str, str]:
+        r = app_client.post("/api/v1/auth/login", json={"email": u.email, "password": u.password, "client": "mobile"}).json()
+        assert r["mfa_required"] is True
+        return {"Authorization": f"Bearer {r['token']}"}
+
+    h = fresh_session()
+    assert app_client.post("/api/v1/auth/mfa/verify", json={"code": code}, headers=h).status_code == 401
+    nxt = pyotp.TOTP(secret).at(datetime.now(UTC) + timedelta(seconds=30))
+    assert app_client.post("/api/v1/auth/mfa/verify", json={"code": nxt}, headers=h).status_code == 200
+    # …and the newer code is consumed as well.
+    assert app_client.post("/api/v1/auth/mfa/verify", json={"code": nxt}, headers=fresh_session()).status_code == 401
 
 
 def test_minor_needs_guardian_consent(make_user) -> None:  # type: ignore[no-untyped-def]
@@ -146,8 +178,14 @@ def test_text_analysis_end_to_end(make_user) -> None:  # type: ignore[no-untyped
     ev = u.get(f"/analyses/{case['id']}/evidence").json()
     engines = {r["engine"] for r in ev["results"]}
     assert {"language", "link", "fusion"} <= engines
-    otp = [e for r in ev["results"] if r["engine"] == "language" for e in r["result"]["evidence"] if e["code"] == "language.otp_request"]
-    assert otp and msg[otp[0]["span_start"]:otp[0]["span_end"]] == otp[0]["detail"]["matched"]
+    otp = [
+        e
+        for r in ev["results"]
+        if r["engine"] == "language"
+        for e in r["result"]["evidence"]
+        if e["code"] == "language.otp_request"
+    ]
+    assert otp and msg[otp[0]["span_start"] : otp[0]["span_end"]] == otp[0]["detail"]["matched"]
 
 
 def test_link_analysis(make_user) -> None:  # type: ignore[no-untyped-def]
@@ -194,7 +232,9 @@ def test_image_analysis_runs_real_model(make_user) -> None:  # type: ignore[no-u
 def test_report_export_json_and_html(make_user) -> None:  # type: ignore[no-untyped-def]
     u = make_user("report")
     case = u.post("/analyses", json={"kind": "text", "consent_processing": True}).json()
-    u.post(f"/analyses/{case['id']}/content", json={"kind": "text", "value": "<script>alert('x')</script> أرسل لي رمز التحقق فورًا"})
+    u.post(
+        f"/analyses/{case['id']}/content", json={"kind": "text", "value": "<script>alert('x')</script> أرسل لي رمز التحقق فورًا"}
+    )
     u.post(f"/analyses/{case['id']}/start")
     drain_queue()
     rj = u.get(f"/analyses/{case['id']}/report").json()
@@ -243,7 +283,6 @@ def test_delete_media_original_keeps_results(make_user) -> None:  # type: ignore
 
 
 def test_retention_sweep_deletes_originals(make_user) -> None:  # type: ignore[no-untyped-def]
-    from datetime import UTC, datetime, timedelta
 
     from bayyinah_api.core.db import session_scope
     from bayyinah_api.core.models import MediaFile

@@ -222,6 +222,11 @@ def validate_streams(summary: ProbeSummary, kind: str, max_seconds: float) -> No
             if (v.get("width") or 0) * (v.get("height") or 0) > 3840 * 2160:
                 raise MediaError("resolution_too_high", "video resolution exceeds 4K")
     if summary.duration is None or summary.duration <= 0:
+        # Streamed containers (e.g. browser MediaRecorder WebM) often omit the
+        # duration. Audio is then measured by decoding (see the upload check);
+        # video without a duration is refused.
+        if kind == "audio":
+            return
         raise MediaError("no_duration", "media duration could not be determined")
     if summary.duration > max_seconds:
         raise MediaError("duration_exceeded", f"media is longer than the {int(max_seconds)}s limit")

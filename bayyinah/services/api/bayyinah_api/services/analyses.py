@@ -75,21 +75,34 @@ def _media_count(db: Session, case: AnalysisCase) -> int:
     return len(db.execute(select(MediaFile.id).where(MediaFile.case_id == case.id)).all())
 
 
-def _check_not_truncated(path: Path, kind: str, probe: ProbeSummary) -> None:
-    """Headers can claim any duration. Compare the claim with what can actually be read."""
+def _check_not_truncated(path: Path, kind: str, probe: ProbeSummary) -> float | None:
+    """Headers can claim any duration. Compare the claim with what can actually be read.
+
+    Returns the measured duration for audio whose container carries none."""
     claimed = probe.duration or 0.0
     if kind == "audio":
+        s = get_settings()
+        if claimed <= 0:  # no duration in the header: measure the whole file, enforcing the limit
+            audio = decode_audio(path, max_seconds=s.max_audio_seconds + 1, limits=Limits(memory_mb=1536, cpu_seconds=60, timeout_seconds=60))
+            readable = len(audio) / 16000
+            if readable < 0.25:
+                raise MediaError("media_truncated", "the file is truncated or contains too little audio")
+            if readable > s.max_audio_seconds:
+                raise MediaError("duration_exceeded", f"media is longer than the {int(s.max_audio_seconds)}s limit")
+            return readable
         window = min(claimed, 30.0)
         audio = decode_audio(path, max_seconds=30.0, limits=Limits(memory_mb=1024, cpu_seconds=30, timeout_seconds=30))
         readable = len(audio) / 16000
         if readable < 0.25 or readable < 0.9 * window:
             raise MediaError("media_truncated", "the file is truncated or contains too little audio")
+        return None
     else:
         fps = (probe.video_streams[0].get("fps") or 0) if probe.video_streams else 0
         packets = count_packets(path, "v:0", seconds=5.0)
         expected = fps * min(claimed, 5.0)
         if packets < 2 or (expected >= 4 and packets < 0.5 * expected):
             raise MediaError("media_truncated", "the video is truncated or contains too few frames")
+    return None
 
 
 def ingest_upload(db: Session, principal: Principal, case: AnalysisCase, stream: BinaryIO, filename: str | None) -> MediaFile:
@@ -153,12 +166,12 @@ def ingest_upload(db: Session, principal: Principal, case: AnalysisCase, stream:
                     kind = "video" if probe.has_video else "audio"
                 max_s = s.max_audio_seconds if kind == "audio" else s.max_video_seconds
                 validate_streams(probe, kind, max_s)
-                _check_not_truncated(tmp, kind, probe)
+                measured = _check_not_truncated(tmp, kind, probe)
             except MediaError as exc:
                 security_event(db, "upload_rejected", user_id=principal.id, detail={"reason": exc.code})
                 db.commit()
                 raise UnsupportedMedia(str(exc), code=exc.code) from exc
-            duration = probe.duration
+            duration = probe.duration or measured
             meta = {"format": probe.format_name, "bit_rate": probe.bit_rate, "audio": probe.audio_streams,
                     "video": probe.video_streams, "tags": probe.tags}  # fmt: skip
             if probe.video_streams:

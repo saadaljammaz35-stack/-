@@ -31,3 +31,10 @@ apps/mobile/android/local.properties
 *.key
 *.keystore
 *.jks
+
+# Generated / test artefacts
+next-env.d.ts
+test-results/
+playwright-report/
+# In-progress (resumable) evaluation checkpoints; finished predictions are committed
+*.partial.jsonl

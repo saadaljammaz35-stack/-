@@ -198,7 +198,8 @@ def analyze_image_file(path: Path, *, sha256: str, mime: str, max_pixels: int, p
                 if b["score"] >= 0.5:
                     evidence.append(Evidence(code="image.face_manipulation", kind="region", severity="medium", score=b["score"],
                                              detail={"box": [b["x"], b["y"], b["w"], b["h"]]}))  # fmt: skip
-            models.append({"id": detectors.FACE_ID, "version": runtime.spec(detectors.FACE_ID).version, "calibrated": cal})
+            models.append({"id": detectors.FACE_ID, "version": runtime.spec(detectors.FACE_ID).version, "calibrated": cal,
+                           "latency_ms": round(timings["face_ms"], 1)})  # fmt: skip
         else:
             signals.append(Signal(detectors.FACE_ID, ENGINE, Dimension.MEDIA_AUTHENTICITY, Status.NOT_APPLICABLE,
                                   correlation_group=group, reason="no faces detected"))  # fmt: skip

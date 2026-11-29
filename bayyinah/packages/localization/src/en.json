@@ -206,13 +206,34 @@
   "faq": {
     "title": "Frequently asked questions",
     "items": [
-      {"q": "Does BAYYINAH say content is 100% real?", "a": "No. No system can. BAYYINAH shows indicators, evidence and uncertainty, and abstains when the evidence is not enough."},
-      {"q": "Can BAYYINAH prove who a caller is?", "a": "Identity cannot be proven from content alone. That is why we built Trust Circle: independent verification over a pre-registered channel and a code that only the real person's device shows."},
-      {"q": "Does BAYYINAH listen to my calls?", "a": "No. The app cannot and does not try to access cellular or WhatsApp calls. It analyses only recordings you choose to upload or record with consent."},
-      {"q": "If the risk is low, am I safe?", "a": "Low risk is not a guarantee. Do not transfer money or share codes before independent verification, especially for urgent requests."},
-      {"q": "What happens to my files?", "a": "They are encrypted at rest, originals are deleted automatically after analysis, they are never used for training, and you can delete them immediately."},
-      {"q": "Why did I get “insufficient evidence”?", "a": "The recording was short or low quality, or some engines were unavailable. We prefer to abstain rather than give you false reassurance."},
-      {"q": "Does BAYYINAH handle Saudi dialects?", "a": "Yes. The Language Shield covers Najdi, Hijazi, Gulf Arabic and MSA, but speech transcription in dialects still has limited accuracy, and we say so."}
+      {
+        "q": "Does BAYYINAH say content is 100% real?",
+        "a": "No. No system can. BAYYINAH shows indicators, evidence and uncertainty, and abstains when the evidence is not enough."
+      },
+      {
+        "q": "Can BAYYINAH prove who a caller is?",
+        "a": "Identity cannot be proven from content alone. That is why we built Trust Circle: independent verification over a pre-registered channel and a code that only the real person's device shows."
+      },
+      {
+        "q": "Does BAYYINAH listen to my calls?",
+        "a": "No. The app cannot and does not try to access cellular or WhatsApp calls. It analyses only recordings you choose to upload or record with consent."
+      },
+      {
+        "q": "If the risk is low, am I safe?",
+        "a": "Low risk is not a guarantee. Do not transfer money or share codes before independent verification, especially for urgent requests."
+      },
+      {
+        "q": "What happens to my files?",
+        "a": "They are encrypted at rest, originals are deleted automatically after analysis, they are never used for training, and you can delete them immediately."
+      },
+      {
+        "q": "Why did I get “insufficient evidence”?",
+        "a": "The recording was short or low quality, or some engines were unavailable. We prefer to abstain rather than give you false reassurance."
+      },
+      {
+        "q": "Does BAYYINAH handle Saudi dialects?",
+        "a": "Yes. The Language Shield covers Najdi, Hijazi, Gulf Arabic and MSA, but speech transcription in dialects still has limited accuracy, and we say so."
+      }
     ]
   },
   "contact": {
@@ -221,7 +242,14 @@
     "name": "Name",
     "email": "Email",
     "topic": "Topic",
-    "topics": {"general": "General enquiry", "research": "Research collaboration", "partnership": "Partnership", "privacy": "Privacy", "security": "Report a security issue", "media": "Media"},
+    "topics": {
+      "general": "General enquiry",
+      "research": "Research collaboration",
+      "partnership": "Partnership",
+      "privacy": "Privacy",
+      "security": "Report a security issue",
+      "media": "Media"
+    },
     "message": "Message",
     "send": "Send",
     "sent": "Your message arrived. Thank you.",
@@ -260,7 +288,15 @@
     "engineStatus": "Engine status",
     "pendingRequests": "Verification requests waiting for you",
     "awareness": "Awareness centre",
-    "nav": {"home": "Home", "scan": "New check", "history": "History", "engines": "Engines", "trust": "Trust Circle", "awareness": "Awareness", "settings": "Settings"}
+    "nav": {
+      "home": "Home",
+      "scan": "New check",
+      "history": "History",
+      "engines": "Engines",
+      "trust": "Trust Circle",
+      "awareness": "Awareness",
+      "settings": "Settings"
+    }
   },
   "scan": {
     "title": "New check",
@@ -364,8 +400,14 @@
     "sha": "The SHA-256 fingerprint proves the file was not changed during processing; it does not prove the content is genuine.",
     "feedback": "Was this result useful?",
     "feedbackThanks": "Thank you, your feedback helps us improve.",
-    "fb": {"helpful": "Useful", "false_positive": "False alarm", "false_negative": "Missed a scam", "report_scam": "Report a scam"},
-    "notProbability": "The indicator is a decision aid, not a calibrated probability."
+    "fb": {
+      "helpful": "Useful",
+      "false_positive": "False alarm",
+      "false_negative": "Missed a scam",
+      "report_scam": "Report a scam"
+    },
+    "notProbability": "The indicator is a decision aid, not a calibrated probability.",
+    "regions": "Score per image region (the same detector on parts of the image)"
   },
   "history": {
     "title": "Analysis history",
@@ -419,19 +461,45 @@
     "noMatch": "Wrong code. Attempts left: {n}",
     "requestFrom": "From: {name}",
     "noteSafe": "A confirmation is identity evidence only; it does not guarantee a transaction is safe.",
-    "states": {"invited": "Waiting for acceptance", "active": "Active", "revoked": "Removed", "expired": "Invite expired"}
+    "states": {
+      "invited": "Waiting for acceptance",
+      "active": "Active",
+      "revoked": "Removed",
+      "expired": "Invite expired"
+    }
   },
   "awareness": {
     "title": "Awareness centre",
     "lead": "Common fraud patterns and how to respond.",
     "items": [
-      {"t": "A relative with a “new number”", "d": "“This is my new number, my phone broke, I need money urgently.” Call your relative on the old number or use Trust Circle before any transfer."},
-      {"t": "Requests for a verification code", "d": "Banks and government bodies never ask for your verification code. Whoever asks is trying to get into your account."},
-      {"t": "Cloned voices", "d": "A voice can be imitated from a short clip. Do not rely on the voice alone; ask something only the two of you know, or use a Trust Circle code."},
-      {"t": "Fake fines and fees", "d": "Messages about a fine or a held parcel with a payment link. Always go through the official app, never the link."},
-      {"t": "Guaranteed investments", "d": "There is no guaranteed profit. Promises of fixed daily returns or doubling your money are a fraud signal, especially with fake videos of famous people."},
-      {"t": "Remote-control apps", "d": "Never install AnyDesk or TeamViewer because a caller claiming to be your bank or support asked you to."},
-      {"t": "Secrecy and urgency", "d": "“Don’t tell anyone” and “within the hour” are pressure tools. Honest organisations never stop you from verifying."}
+      {
+        "t": "A relative with a “new number”",
+        "d": "“This is my new number, my phone broke, I need money urgently.” Call your relative on the old number or use Trust Circle before any transfer."
+      },
+      {
+        "t": "Requests for a verification code",
+        "d": "Banks and government bodies never ask for your verification code. Whoever asks is trying to get into your account."
+      },
+      {
+        "t": "Cloned voices",
+        "d": "A voice can be imitated from a short clip. Do not rely on the voice alone; ask something only the two of you know, or use a Trust Circle code."
+      },
+      {
+        "t": "Fake fines and fees",
+        "d": "Messages about a fine or a held parcel with a payment link. Always go through the official app, never the link."
+      },
+      {
+        "t": "Guaranteed investments",
+        "d": "There is no guaranteed profit. Promises of fixed daily returns or doubling your money are a fraud signal, especially with fake videos of famous people."
+      },
+      {
+        "t": "Remote-control apps",
+        "d": "Never install AnyDesk or TeamViewer because a caller claiming to be your bank or support asked you to."
+      },
+      {
+        "t": "Secrecy and urgency",
+        "d": "“Don’t tell anyone” and “within the hour” are pressure tools. Honest organisations never stop you from verifying."
+      }
     ],
     "ifVictim": "If you shared your details: call your bank immediately to block the card and account, change your passwords, and report through official channels such as the Kollona Amn app."
   },
@@ -488,5 +556,97 @@
     "rights": "BAYYINAH — a Saudi innovation project.",
     "disclaimer": "A decision-support tool. It does not prove identity or guarantee the safety of any transaction.",
     "notGov": "BAYYINAH is not a government or financial entity."
+  },
+  "errors": {
+    "blocked_file_type": "File type not allowed (executables, archives or documents).",
+    "unsupported_format": "Unsupported or unrecognised file format.",
+    "kind_mismatch": "This file does not match the selected analysis type.",
+    "payload_too_large": "The file is larger than the allowed limit.",
+    "duration_exceeded": "The media is longer than the allowed limit.",
+    "media_truncated": "The file is truncated or contains too little data.",
+    "codec_not_allowed": "The audio or video codec is not supported.",
+    "no_audio_stream": "The file contains no audio.",
+    "no_video_stream": "The file contains no video.",
+    "unexpected_video": "The file contains video; use video analysis.",
+    "image_too_large": "The image dimensions exceed the limit.",
+    "image_unreadable": "The image could not be read.",
+    "media_unreadable": "The file could not be read as media.",
+    "empty_upload": "The file is empty.",
+    "too_many_inputs": "This case already has the maximum number of inputs.",
+    "invalid_link": "Invalid link. Enter a single link without spaces.",
+    "guardian_consent_required": "A guardian's consent must be recorded first, in Settings.",
+    "rate_limited": "Too many requests in a short time. Please wait.",
+    "analysis_not_draft": "The analysis cannot be changed after it started.",
+    "no_inputs": "Add at least one input.",
+    "contact_not_active": "This person has not accepted the invitation yet.",
+    "invalid_invite": "The invite code is invalid or expired.",
+    "self_invite": "You cannot add yourself.",
+    "request_closed": "This request is closed.",
+    "challenge_used": "The code was already used.",
+    "reauth_required": "The password is incorrect.",
+    "invalid_mfa_code": "Invalid code.",
+    "network_error": "Could not reach the server."
+  },
+  "admin": {
+    "title": "BAYYINAH Admin",
+    "loginTitle": "Administrator sign-in",
+    "mfaRequired": "The admin console requires two-step verification.",
+    "mfaSetupLead": "Enable two-step verification on your account to continue:",
+    "noAccess": "This account has no admin access.",
+    "noContent": "This console never shows content users submitted: counts, states and records only.",
+    "nav_overview": "Overview",
+    "nav_users": "Users & roles",
+    "nav_models": "Models",
+    "nav_privacy": "Privacy requests",
+    "nav_reports": "Reports & messages",
+    "nav_audit": "Audit log",
+    "nav_security": "Security events",
+    "nav_research": "Research results",
+    "users": "Users",
+    "active": "Active",
+    "new7d": "New in 7 days",
+    "analyses": "Analyses",
+    "last24h": "Last 24 hours",
+    "demo": "Demo analyses",
+    "byKind": "By type",
+    "byLevel": "By risk level",
+    "byStatus": "By status",
+    "jobs": "Processing jobs",
+    "errorRate": "Error rate",
+    "p50": "Median (s)",
+    "p95": "95th percentile (s)",
+    "queue": "Queued / running",
+    "heartbeat": "Last worker heartbeat",
+    "resources": "Resources",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Free disk",
+    "services": "Services",
+    "noData": "No data yet.",
+    "email": "Email",
+    "roles": "Roles",
+    "status": "Status",
+    "grant": "Grant",
+    "revoke": "Revoke",
+    "disable": "Disable",
+    "enable": "Enable",
+    "sync": "Re-verify models and file integrity",
+    "latency": "Inference latency (7 days)",
+    "checksum": "Checksum",
+    "type": "Type",
+    "created": "Date",
+    "action": "Action",
+    "target": "Target",
+    "actor": "Actor",
+    "severity": "Severity",
+    "feedback": "User feedback",
+    "messages": "Contact messages",
+    "markTriaged": "Triaged",
+    "markClosed": "Close",
+    "runs": "Evaluation runs",
+    "metric": "Metric",
+    "value": "Value",
+    "system": "System",
+    "count": "Count"
   }
 }

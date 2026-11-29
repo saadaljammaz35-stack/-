@@ -118,7 +118,8 @@ def analyze_video_file(
                                   input_quality=q, reliability=rel, calibrated=cal, correlation_group=group,
                                   detail={"raw_mean": round(raw, 4), "max": round(max(synth), 4),
                                           "std": round(float(np.std(synth)), 4), "frames": len(synth), "reliability_source": src}))  # fmt: skip
-            models.append({"id": detectors.SYNTH_ID, "version": runtime.spec(detectors.SYNTH_ID).version, "calibrated": cal})
+            models.append({"id": detectors.SYNTH_ID, "version": runtime.spec(detectors.SYNTH_ID).version, "calibrated": cal,
+                           "latency_ms": round(timings["synthetic_ms"], 1), "windows": len(synth)})  # fmt: skip
         except runtime.ModelUnavailable as exc:
             signals.append(Signal(detectors.SYNTH_ID, ENGINE, Dimension.MEDIA_AUTHENTICITY, Status.UNAVAILABLE,
                                   correlation_group=group, reason=exc.reason))  # fmt: skip
@@ -152,7 +153,8 @@ def analyze_video_file(
                                       detail={"raw_mean": round(raw, 4), "max": round(max(fs), 4), "std": round(float(np.std(fs)), 4),
                                               "frames_with_faces": timeline_faces, "median_face_px": face_px,
                                               "reliability_source": src}))  # fmt: skip
-                models.append({"id": detectors.FACE_ID, "version": runtime.spec(detectors.FACE_ID).version, "calibrated": cal})
+                models.append({"id": detectors.FACE_ID, "version": runtime.spec(detectors.FACE_ID).version, "calibrated": cal,
+                               "latency_ms": round(timings["face_ms"], 1), "windows": len(fs)})  # fmt: skip
                 jumps = sum(1 for a, b in itertools.pairwise(fs) if abs(a - b) > 0.5)
                 if len(fs) >= 4 and jumps >= max(2, len(fs) // 4):
                     evidence.append(Evidence(code="vision.temporal_instability", kind="indicator", severity="low",

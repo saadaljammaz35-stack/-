@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hmac
 from datetime import UTC, datetime, timedelta
 
 import pyotp
@@ -26,7 +27,7 @@ from ...core.security import (
     truncate_ip,
     verify_password,
 )
-from ..deps import CSRF_COOKIE, SESSION_COOKIE, Principal, client_ip, current_principal, rate_limit, roles_of
+from ..deps import CSRF_COOKIE, SESSION_COOKIE, Principal, client_ip, current_principal, optional_principal, rate_limit, roles_of
 from ..schemas import (
     GuardianConsentIn,
     LoginIn,
@@ -197,6 +198,12 @@ def logout_all(response: Response, p: Principal = Depends(current_principal), db
     return response
 
 
+@router.get("/session")
+def session_info(p: Principal | None = Depends(optional_principal), db: Session = Depends(get_db)) -> dict[str, object]:
+    """Anonymous-friendly probe: 200 with user=null when signed out (no console 401 noise)."""
+    return {"user": user_out(db, p.user).model_dump(mode="json") if p else None}
+
+
 @router.get("/me", response_model=UserOut)
 def me(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> UserOut:
     return user_out(db, p.user)
@@ -249,12 +256,32 @@ def guardian_consent(body: GuardianConsentIn, p: Principal = Depends(current_pri
 # ── MFA (TOTP, RFC 6238) ─────────────────────────────────────────────────────
 
 
+def _accept_totp(user: User, code: str) -> bool:
+    """Verify a TOTP code with ±1 step tolerance and reject replays.
+
+    The matched time-step must be strictly newer than the last accepted one, so
+    an observed code cannot be reused inside its validity window.
+    """
+    if not user.mfa_secret_enc or not (len(code) == 6 and code.isdigit()):
+        return False
+    totp = pyotp.TOTP(_decrypt_secret(user.mfa_secret_enc))
+    base = totp.timecode(datetime.now(UTC))
+    for step in (base - 1, base, base + 1):
+        if user.mfa_last_step is not None and step <= user.mfa_last_step:
+            continue
+        if hmac.compare_digest(totp.generate_otp(step), code):
+            user.mfa_last_step = step
+            return True
+    return False
+
+
 @router.post("/mfa/setup")
 def mfa_setup(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> dict[str, str]:
     if p.user.mfa_enabled:
         raise Conflict("MFA is already enabled")
     secret = pyotp.random_base32()
     p.user.mfa_secret_enc = _encrypt_secret(secret)
+    p.user.mfa_last_step = None
     uri = pyotp.TOTP(secret).provisioning_uri(name=p.user.email, issuer_name="BAYYINAH")
     audit(db, "user.mfa_setup_started", actor_id=p.id)
     return {"secret": secret, "otpauth_uri": uri}
@@ -264,7 +291,7 @@ def mfa_setup(p: Principal = Depends(current_principal), db: Session = Depends(g
 def mfa_enable(body: MfaVerifyIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> UserOut:
     if not p.user.mfa_secret_enc:
         raise Unprocessable("start MFA setup first")
-    if not pyotp.TOTP(_decrypt_secret(p.user.mfa_secret_enc)).verify(body.code, valid_window=1):
+    if not _accept_totp(p.user, body.code):
         security_event(db, "mfa_enable_failed", user_id=p.id)
         db.commit()
         raise Unauthorized("invalid code", code="invalid_mfa_code")
@@ -279,7 +306,7 @@ def mfa_verify(body: MfaVerifyIn, p: Principal = Depends(current_principal), db:
     rate_limit("challenge", f"mfa:{p.id}")
     if not p.user.mfa_enabled or not p.user.mfa_secret_enc:
         raise Unprocessable("MFA is not enabled for this account")
-    if not pyotp.TOTP(_decrypt_secret(p.user.mfa_secret_enc)).verify(body.code, valid_window=1):
+    if not _accept_totp(p.user, body.code):
         security_event(db, "mfa_failed", severity="warning", user_id=p.id)
         db.commit()
         raise Unauthorized("invalid code", code="invalid_mfa_code")

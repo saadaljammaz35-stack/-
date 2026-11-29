@@ -361,19 +361,15 @@ export function ConfirmDialog({
 
 // ── Brand ────────────────────────────────────────────────────────────────────
 
-/** The original logo artwork, never recoloured; it sits on a light plate in dark mode. */
+/** The original logo artwork, never recoloured, on one light plate (identical in both themes). */
 export function Logo({ size = 40, withWordmark = true, label }: { size?: number; withWordmark?: boolean; label: string }) {
   return (
-    <span className="inline-flex items-center gap-2.5" aria-label={label} role="img">
-      <span className="logo-plate inline-flex overflow-hidden" style={{ width: size * 0.89, height: size }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/bayyinah-mark.png" alt="" width={Math.round(size * 0.89)} height={size} className="h-full w-full object-contain" />
-      </span>
+    <span className="logo-plate inline-flex items-center gap-1 overflow-hidden px-1" style={{ height: size }} aria-label={label} role="img">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/bayyinah-mark.png" alt="" height={size} className="h-full w-auto object-contain" />
       {withWordmark && (
-        <span className="logo-plate inline-flex overflow-hidden px-1" style={{ height: size }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/bayyinah-wordmark.png" alt="" height={size} className="h-full w-auto object-contain" />
-        </span>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/brand/bayyinah-wordmark.png" alt="" height={size} className="h-full w-auto object-contain" />
       )}
     </span>
   );

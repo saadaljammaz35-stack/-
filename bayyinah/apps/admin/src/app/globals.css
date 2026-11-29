@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@bayyinah/ui/tokens.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+
+@source "../../../../packages/ui/src";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 0.75rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.prose-byn p { margin-block: 0.75rem; color: var(--text-2); }
+.prose-byn h2 { margin-block: 2rem 0.75rem; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.prose-byn ul { margin-block: 0.75rem; padding-inline-start: 1.25rem; list-style: disc; color: var(--text-2); }
+.prose-byn li { margin-block: 0.35rem; }
+
+mark.evidence {
+  background: color-mix(in srgb, var(--warn) 28%, transparent);
+  color: inherit;
+  border-radius: 0.25rem;
+  padding-inline: 0.1rem;
+  box-shadow: inset 0 -2px 0 var(--warn-ink);
+}
+mark.evidence[data-severity="high"] {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  box-shadow: inset 0 -2px 0 var(--danger-ink);
+}
+mark.evidence[data-severity="info"] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 -2px 0 var(--accent-ink);
+}

@@ -276,3 +276,21 @@ def test_no_secrets_committed() -> None:
                 found.append((f, name))
     assert not found, found
     assert not any(Path(f).name == ".env" for f in files)
+
+
+def test_streamed_webm_without_duration_is_accepted_and_measured(make_user, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """Browser MediaRecorder WebM has no duration header; it must still upload (duration measured)."""
+    import subprocess
+
+    src = tmp_path / "tone.wav"
+    src.write_bytes(wav_bytes(3))
+    out = tmp_path / "rec.webm"
+    # pipe output = non-seekable: the muxer cannot write a duration, exactly like MediaRecorder
+    data = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(src), "-c:a", "libopus", "-f", "webm", "pipe:1"],
+                          capture_output=True, check=True).stdout  # fmt: skip
+    out.write_bytes(data)
+    u = make_user("webm")
+    case = u.post("/analyses", json={"kind": "audio", "consent_processing": True}).json()
+    r = upload(u, case["id"], data, "rec.webm")
+    assert r.status_code == 201, r.text
+    assert r.json()["duration_seconds"] is not None and 2.5 < r.json()["duration_seconds"] < 3.5

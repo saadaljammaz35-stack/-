@@ -127,6 +127,6 @@ def analyze_links(urls: list[str], *, correlation_key: str) -> EngineOutput:
         quality=Quality(score=q, factors={"urls": len(per_url), "fetch_enabled": fetch_on}),
         summary={"urls": per_url, "providers": provider_status, "fetch_enabled": fetch_on},
         limitations=["limit.static_link_only"] if not fetch_on else [],
-        timings_ms={"total_ms": round((time.perf_counter() - t0) * 1000, 2)},
-        models=[{"id": MODEL_ID, "version": ENGINE_VERSION, "calibrated": cal}],
+        timings_ms={"total_ms": (total_ms := round((time.perf_counter() - t0) * 1000, 2))},
+        models=[{"id": MODEL_ID, "version": ENGINE_VERSION, "calibrated": cal, "latency_ms": total_ms}],
     )
