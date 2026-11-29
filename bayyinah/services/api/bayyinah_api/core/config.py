@@ -35,7 +35,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://bayyinah:bayyinah-dev-only@localhost:5432/bayyinah"
     database_pool_size: int = 10
     database_statement_timeout_ms: int = 15000
+    # Serverless hosts (e.g. Vercel functions): no connection pool kept between invocations.
+    database_serverless: bool = False
     redis_url: str | None = "redis://localhost:6379/0"
+    # "db" keeps fixed-window counters in PostgreSQL (for hosts without Redis).
+    rate_limit_backend: Literal["redis", "db"] = "redis"
 
     # ── secrets ─────────────────────────────────────────────────────────
     # HMAC key for CSRF tokens, verification codes and session-token hashing.
@@ -59,7 +63,8 @@ class Settings(BaseSettings):
     admin_require_mfa: bool = True
 
     # ── storage ─────────────────────────────────────────────────────────
-    storage_backend: Literal["local", "s3"] = "local"
+    # "db": AES-256-GCM encrypted objects inside PostgreSQL (small text/link content on serverless hosts).
+    storage_backend: Literal["local", "s3", "db"] = "local"
     storage_local_root: Path = REPO_ROOT / "var" / "storage"
     s3_endpoint_url: str | None = None
     s3_bucket: str = "bayyinah-media"
@@ -98,6 +103,12 @@ class Settings(BaseSettings):
 
     # ── inference ───────────────────────────────────────────────────────
     inference_mode: Literal["cpu", "gpu", "remote"] = "cpu"
+    # Serverless: run queued analysis jobs inside the API request instead of a separate worker.
+    inline_jobs: bool = False
+    # False on hosts without ffmpeg/ML models: audio/image/video analyses are refused with a clear error.
+    media_analysis_enabled: bool = True
+    # Shared secret for scheduled maintenance calls (Vercel Cron sends "Authorization: Bearer <CRON_SECRET>").
+    cron_secret: str | None = None
     inference_threads: int = 4
     asr_model_id: str = "asr.whisper-small"
     remote_inference_url: str | None = None
@@ -149,12 +160,12 @@ class Settings(BaseSettings):
         problems: list[str] = []
         if DEV_MARKER in self.secret_key or len(self.secret_key) < 48:
             problems.append("BAYYINAH_SECRET_KEY must be a strong, non-development secret (>=48 chars)")
-        if self.storage_backend == "local" and "ZGV2LW9ubHkt" in self.storage_encryption_key:
+        if self.storage_backend in ("local", "db") and "ZGV2LW9ubHkt" in self.storage_encryption_key:
             problems.append("BAYYINAH_STORAGE_ENCRYPTION_KEY is the development key")
         if DEV_MARKER in self.database_url:
             problems.append("BAYYINAH_DATABASE_URL uses the development password")
-        if not self.redis_url:
-            problems.append("BAYYINAH_REDIS_URL is required in production (rate limiting)")
+        if not self.redis_url and self.rate_limit_backend == "redis":
+            problems.append("BAYYINAH_REDIS_URL is required in production (or BAYYINAH_RATE_LIMIT_BACKEND=db)")
         if any(o == "*" for o in self.cors_origins):
             problems.append("wildcard CORS origin is not allowed in production")
         if not self.cookie_secure:

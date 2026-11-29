@@ -37,7 +37,9 @@ def contacts(p: Principal = Depends(current_principal), db: Session = Depends(ge
 
 
 @router.post("/contacts", status_code=201)
-def create_contact(body: ContactCreateIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> dict[str, Any]:
+def create_contact(
+    body: ContactCreateIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
+) -> dict[str, Any]:
     c, code = svc.create_invite(db, p, body.label)
     db.commit()
     return {**svc.contact_view(db, c, p.id), "invite_code": code,

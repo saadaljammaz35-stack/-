@@ -1,7 +1,7 @@
 """BAYYINAH worker: claims jobs from PostgreSQL and runs the analysis pipeline.
 
-    python -m bayyinah_worker.main          # run forever
-    python -m bayyinah_worker.main --once   # drain the queue once (tests, CI)
+python -m bayyinah_worker.main          # run forever
+python -m bayyinah_worker.main --once   # drain the queue once (tests, CI)
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ from bayyinah_api.services.analyses import delete_case_data
 from bayyinah_api.services.results import persist_dict
 from bayyinah_api.services.trust import identity_status_for_case
 
-from .executor import Executor
+from .executor import Executor, InlineExecutor
 
 log = get_logger("bayyinah.worker")
 _stop = False
@@ -59,7 +59,9 @@ class Worker:
     def __init__(self) -> None:
         self.settings = get_settings()
         self.id = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:6]}"
-        self.executor = Executor(self.settings.worker_memory_limit_mb)
+        self.executor: Executor | InlineExecutor = (
+            InlineExecutor() if self.settings.inline_jobs else Executor(self.settings.worker_memory_limit_mb)
+        )
         self.last_sweep = 0.0
 
     # ── media analysis ──────────────────────────────────────────────────
@@ -243,6 +245,20 @@ class Worker:
                     queue.finish(db, job, "failed", code="internal_error", message=type(exc).__name__)
                     self._maybe_fuse(db, db.get(AnalysisCase, job.case_id))
         return True
+
+
+def process_inline(max_seconds: float = 25.0) -> int:
+    """Serverless mode: drain queued jobs inside the current request, bounded in time.
+
+    Maintenance (retention sweep) runs from the scheduled /internal/sweep call, not per request.
+    """
+    w = Worker()
+    w.last_sweep = time.monotonic()
+    deadline = time.monotonic() + max_seconds
+    done = 0
+    while time.monotonic() < deadline and w.tick():
+        done += 1
+    return done
 
 
 def main() -> None:

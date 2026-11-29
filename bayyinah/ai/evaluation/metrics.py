@@ -6,6 +6,7 @@ scores are risk scores (higher = more likely positive).
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 from typing import Any
 
@@ -95,14 +96,16 @@ def brier(y: np.ndarray, p: np.ndarray) -> float:
 def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
     edges = np.linspace(0, 1, bins + 1)
     total = 0.0
-    for lo, hi in zip(edges[:-1], edges[1:], strict=True):
+    for lo, hi in itertools.pairwise(edges):
         m = (p >= lo) & ((p < hi) if hi < 1 else (p <= hi))
         if m.any():
             total += m.mean() * abs(p[m].mean() - y[m].mean())
     return float(total)
 
 
-def bootstrap_ci(fn: Any, y: np.ndarray, s: np.ndarray, n: int = 1000, seed: int = 20261129, alpha: float = 0.05) -> tuple[float | None, float | None]:
+def bootstrap_ci(
+    fn: Any, y: np.ndarray, s: np.ndarray, n: int = 1000, seed: int = 20261129, alpha: float = 0.05
+) -> tuple[float | None, float | None]:
     rng = np.random.default_rng(seed)
     vals = []
     idx = np.arange(len(y))
@@ -136,7 +139,7 @@ class Summary:
     abstained: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        return {k: v for k, v in self.__dict__.items()}
+        return dict(self.__dict__)
 
 
 def summarize(y: list[int] | np.ndarray, s: list[float] | np.ndarray, threshold: float = 0.5, ci: bool = True) -> Summary:

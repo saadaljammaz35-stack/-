@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
 from .core.config import get_settings
@@ -61,6 +62,20 @@ def create_app() -> FastAPI:
         max_body_bytes=max(settings.max_video_bytes, settings.max_audio_bytes, settings.max_image_bytes) + 1024 * 1024,
         trusted_proxy_hops=settings.trusted_proxy_hops,
     )
+    if settings.inline_jobs:
+        # Serverless hosts have no long-running worker: run queued jobs before answering.
+        @app.middleware("http")
+        async def _run_queued_jobs(request: Request, call_next):  # type: ignore[no-untyped-def]
+            response = await call_next(request)
+            if request.method in ("POST", "PATCH", "DELETE") and response.status_code < 400:
+                from bayyinah_worker.main import process_inline
+
+                try:
+                    await run_in_threadpool(process_inline)
+                except Exception as exc:  # the request itself already succeeded
+                    log.warning("inline_jobs_failed", extra={"error_type": type(exc).__name__})
+            return response
+
     api = APIRouter(prefix=settings.api_prefix)
     for r in (system.router, auth.router, analyses.router, analyses.jobs_router, trust.router, admin.router, demo.router):
         api.include_router(r)

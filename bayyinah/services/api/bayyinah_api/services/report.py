@@ -72,7 +72,7 @@ def _e(v: Any) -> str:
 def render_html(report: dict[str, Any], lang: str = "ar") -> str:
     lang = "ar" if lang == "ar" else "en"
     rtl = lang == "ar"
-    t = (lambda ar, en: ar if rtl else en)  # noqa: E731
+    t = lambda ar, en: ar if rtl else en  # noqa: E731
     fusion = report.get("fusion") or {}
     decision = fusion.get("decision") or {}
     level = decision.get("level") or report["analysis"].get("risk_level") or "analysis_unavailable"
@@ -129,7 +129,7 @@ def render_html(report: dict[str, Any], lang: str = "ar") -> str:
         )  # fmt: skip
     title = t("تقرير تحليل بَيِّنة", "BAYYINAH Analysis Report")
     return f"""<!doctype html>
-<html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8">
+<html lang="{lang}" dir="{"rtl" if rtl else "ltr"}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(title)}</title>
 <style>
 :root{{--navy:#073344;--deep:#041C28;--mint:#12DCB2;--bg:#F6F8FA}}
@@ -142,21 +142,44 @@ table{{width:100%;border-collapse:collapse;font-size:13px}} th,td{{text-align:st
 .quote{{background:var(--bg);padding:10px;border-radius:8px;white-space:pre-wrap}}
 @media print{{body{{background:#fff}} .card{{break-inside:avoid}}}}
 </style></head><body>
-<header><h1>{_e(title)}</h1><div class="muted">{_e(t('الحقيقة قبل الثقة', 'Truth Before Trust'))} · {_e(report['generated_at'])}</div></header>
+<header><h1>{_e(title)}</h1><div class="muted">{_e(t("الحقيقة قبل الثقة", "Truth Before Trust"))} · {
+        _e(report["generated_at"])
+    }</div></header>
 <section class="card"><span class="level">{_e(LEVEL_TEXT.get(level, {}).get(lang, level))}</span>
-<p>{_e(t('المؤشر الإجمالي المساعد', 'Aggregate decision indicator'))}: <b>{_e('—' if ind is None else round(ind * 100))}</b>/100
-({_e(t('ليس احتمالًا معايرًا' if not decision.get('indicator_is_probability') else 'احتمال معاير',
-       'not a calibrated probability' if not decision.get('indicator_is_probability') else 'calibrated probability'))})
-· {_e(t('تغطية الأدلة', 'Evidence coverage'))}: {_e('—' if cov is None else round(cov * 100))}%
-· {_e(t('حالة التحقق المستقل', 'Independent verification'))}: {_e((fusion.get('identity_verification') or {}).get('status', 'not_requested'))}</p>
-<table><tr><th>{_e(t('المقياس', 'Measure'))}</th><th>{_e(t('القيمة', 'Value'))}</th><th>{_e(t('الحالة', 'Status'))}</th><th>{_e(t('عدم اليقين', 'Uncertainty'))}</th></tr>{''.join(rows)}</table></section>
-<section class="card"><h3>{_e(t('أسباب النتيجة', 'Reasons'))}</h3><ul>{reasons or '<li>—</li>'}</ul>
-<h3>{_e(t('الإجراءات المقترحة', 'Recommended actions'))}</h3><ul>{actions}</ul>
-<h3>{_e(t('أدلة غير متوفرة', 'Missing evidence'))}</h3><ul>{missing or '<li>—</li>'}</ul></section>
-<section class="card"><h3>{_e(t('المدخلات (بصمة SHA-256 لسلامة الملف أثناء المعالجة)', 'Inputs (SHA-256 proves integrity during processing, not authenticity)'))}</h3>
-<table><tr><th>{_e(t('النوع', 'Kind'))}</th><th>{_e(t('الصيغة', 'Format'))}</th><th>{_e(t('الحجم', 'Bytes'))}</th><th>SHA-256</th></tr>{inputs}</table></section>
-{''.join(engine_blocks)}
-<section class="card"><h3>{_e(t('حدود التحليل', 'Limitations'))}</h3><ul>{limits}</ul>
-<p class="muted">{_e(report['disclaimer'][lang])}</p>
-<p class="muted">{_e(t('إصدار محرك الدمج', 'Fusion engine'))}: {_e(fusion.get('engine_version'))} · {_e(t('وقت التحليل', 'Analysed at'))}: {_e(fusion.get('analyzed_at'))}</p></section>
+<p>{_e(t("المؤشر الإجمالي المساعد", "Aggregate decision indicator"))}: <b>{_e("—" if ind is None else round(ind * 100))}</b>/100
+({
+        _e(
+            t(
+                "ليس احتمالًا معايرًا" if not decision.get("indicator_is_probability") else "احتمال معاير",
+                "not a calibrated probability" if not decision.get("indicator_is_probability") else "calibrated probability",
+            )
+        )
+    })
+· {_e(t("تغطية الأدلة", "Evidence coverage"))}: {_e("—" if cov is None else round(cov * 100))}%
+· {_e(t("حالة التحقق المستقل", "Independent verification"))}: {
+        _e((fusion.get("identity_verification") or {}).get("status", "not_requested"))
+    }</p>
+<table><tr><th>{_e(t("المقياس", "Measure"))}</th><th>{_e(t("القيمة", "Value"))}</th><th>{_e(t("الحالة", "Status"))}</th><th>{
+        _e(t("عدم اليقين", "Uncertainty"))
+    }</th></tr>{"".join(rows)}</table></section>
+<section class="card"><h3>{_e(t("أسباب النتيجة", "Reasons"))}</h3><ul>{reasons or "<li>—</li>"}</ul>
+<h3>{_e(t("الإجراءات المقترحة", "Recommended actions"))}</h3><ul>{actions}</ul>
+<h3>{_e(t("أدلة غير متوفرة", "Missing evidence"))}</h3><ul>{missing or "<li>—</li>"}</ul></section>
+<section class="card"><h3>{
+        _e(
+            t(
+                "المدخلات (بصمة SHA-256 لسلامة الملف أثناء المعالجة)",
+                "Inputs (SHA-256 proves integrity during processing, not authenticity)",
+            )
+        )
+    }</h3>
+<table><tr><th>{_e(t("النوع", "Kind"))}</th><th>{_e(t("الصيغة", "Format"))}</th><th>{
+        _e(t("الحجم", "Bytes"))
+    }</th><th>SHA-256</th></tr>{inputs}</table></section>
+{"".join(engine_blocks)}
+<section class="card"><h3>{_e(t("حدود التحليل", "Limitations"))}</h3><ul>{limits}</ul>
+<p class="muted">{_e(report["disclaimer"][lang])}</p>
+<p class="muted">{_e(t("إصدار محرك الدمج", "Fusion engine"))}: {_e(fusion.get("engine_version"))} · {
+        _e(t("وقت التحليل", "Analysed at"))
+    }: {_e(fusion.get("analyzed_at"))}</p></section>
 </body></html>"""

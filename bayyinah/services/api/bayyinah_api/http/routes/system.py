@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -73,8 +74,10 @@ def readiness(db: Session = Depends(get_db)) -> JSONResponse:
         checks["queue"] = "ok"
     except Exception:
         checks["queue"] = "error"
-    ready = checks["database"] == "ok" and checks["storage"] == "ok" and (
-        checks["redis"] in ("ok", "not_configured") or s.env != "production"
+    ready = (
+        checks["database"] == "ok"
+        and checks["storage"] == "ok"
+        and (checks["redis"] in ("ok", "not_configured") or s.env != "production")
     )
     return JSONResponse({"ready": ready, "checks": checks}, status_code=200 if ready else 503)
 
@@ -85,7 +88,7 @@ def models_status() -> dict[str, Any]:
     engines: dict[str, Any] = {}
     for spec in load_catalog().values():
         rep = check_availability(spec)
-        rel, rel_src = (runtime.reliability(spec.id) if spec.kind != "optional" else (0.0, "n/a"))
+        rel, rel_src = runtime.reliability(spec.id) if spec.kind != "optional" else (0.0, "n/a")
         e = engines.setdefault(spec.engine, {"engine": spec.engine, "name": ENGINE_NAMES.get(spec.engine, {}), "models": []})
         e["models"].append({
             "id": spec.id, "name": spec.name, "task": spec.task, "kind": spec.kind, "version": spec.version,
@@ -95,8 +98,10 @@ def models_status() -> dict[str, Any]:
         })  # fmt: skip
     for e in engines.values():
         av = [m["availability"] for m in e["models"] if m["kind"] != "optional"]
-        e["status"] = "available" if av and all(a == "available" for a in av) else (
-            "degraded" if any(a == "available" for a in av) else "unavailable"
+        e["status"] = (
+            "available"
+            if av and all(a == "available" for a in av)
+            else ("degraded" if any(a == "available" for a in av) else "unavailable")
         )
     return {"inference_mode": runtime.inference_mode(), "device": runtime.device(), "engines": list(engines.values()),
             "checked_at": datetime.now(UTC).isoformat()}  # fmt: skip
@@ -128,7 +133,9 @@ def privacy_export(p: Principal = Depends(current_principal), db: Session = Depe
 
 
 @router.get("/privacy/export/{req_id}/download")
-def privacy_export_download(req_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> Response:
+def privacy_export_download(
+    req_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
+) -> Response:
     req = db.execute(select(PrivacyRequest).where(PrivacyRequest.id == req_id, PrivacyRequest.user_id == p.id,
                                                   PrivacyRequest.request_type == "export")).scalar_one_or_none()  # fmt: skip
     if req is None or not req.export_storage_key or (req.export_expires_at and req.export_expires_at < datetime.now(UTC)):
@@ -140,7 +147,9 @@ def privacy_export_download(req_id: uuid.UUID, p: Principal = Depends(current_pr
 
 @router.get("/privacy/requests")
 def privacy_requests(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> dict[str, Any]:
-    rows = db.execute(select(PrivacyRequest).where(PrivacyRequest.user_id == p.id).order_by(PrivacyRequest.created_at.desc())).scalars()
+    rows = db.execute(
+        select(PrivacyRequest).where(PrivacyRequest.user_id == p.id).order_by(PrivacyRequest.created_at.desc())
+    ).scalars()
     return {"items": [{"id": str(r.id), "type": r.request_type, "status": r.status, "created_at": r.created_at.isoformat(),
                        "completed_at": r.completed_at.isoformat() if r.completed_at else None} for r in rows]}  # fmt: skip
 
@@ -190,3 +199,21 @@ def contact(body: ContactMessageIn, request: Request, db: Session = Depends(get_
     db.add(ContactMessage(name=body.name, email=body.email, topic=body.topic, message=body.message))
     db.commit()
     return {"status": "received"}
+
+
+@router.get("/internal/sweep", include_in_schema=False)
+def internal_sweep(request: Request) -> dict[str, Any]:
+    """Scheduled maintenance for serverless hosts (Vercel Cron): retention deletion + counter cleanup.
+
+    Answers 404 unless the caller presents the configured cron secret.
+    """
+    s = get_settings()
+    presented = request.headers.get("authorization", "").encode()
+    if not s.cron_secret or not hmac.compare_digest(presented, f"Bearer {s.cron_secret}".encode()):
+        raise NotFound("not found")
+    from bayyinah_worker.main import Worker
+
+    from ...core.ratelimit import purge_expired_counters
+
+    counts = Worker().sweep()
+    return {"status": "ok", **counts, "rate_counters_purged": purge_expired_counters()}

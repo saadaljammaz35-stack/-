@@ -67,10 +67,15 @@ def overview(_: Principal = Depends(RESEARCH), db: Session = Depends(get_db)) ->
     day, week = now - timedelta(days=1), now - timedelta(days=7)
     jobs_done = db.execute(select(func.count()).select_from(AnalysisJob).where(AnalysisJob.status == "succeeded")).scalar_one()
     jobs_failed = db.execute(select(func.count()).select_from(AnalysisJob).where(AnalysisJob.status == "failed")).scalar_one()
-    durations = db.execute(
-        select(func.extract("epoch", AnalysisJob.finished_at - AnalysisJob.started_at))
-        .where(AnalysisJob.status == "succeeded", AnalysisJob.job_type == "analyze_media", AnalysisJob.finished_at >= week)
-    ).scalars().all()
+    durations = (
+        db.execute(
+            select(func.extract("epoch", AnalysisJob.finished_at - AnalysisJob.started_at)).where(
+                AnalysisJob.status == "succeeded", AnalysisJob.job_type == "analyze_media", AnalysisJob.finished_at >= week
+            )
+        )
+        .scalars()
+        .all()
+    )
     durations = sorted(float(d) for d in durations if d is not None)
 
     def pct(p: float) -> float | None:
@@ -92,7 +97,11 @@ def overview(_: Principal = Depends(RESEARCH), db: Session = Depends(get_db)) ->
     except Exception:
         res = {}
     res["disk_free_gb"] = round(disk.free / 1e9, 2)
-    models = [{"id": s.id, "availability": check_availability(s).availability.value} for s in load_catalog().values() if s.kind != "optional"]
+    models = [
+        {"id": s.id, "availability": check_availability(s).availability.value}
+        for s in load_catalog().values()
+        if s.kind != "optional"
+    ]
     return {
         "generated_at": now.isoformat(),
         "users": {
@@ -135,7 +144,9 @@ def users(_: Principal = Depends(ADMIN), db: Session = Depends(get_db), limit: i
 
 
 @router.post("/users/{user_id}/roles")
-def change_role(user_id: uuid.UUID, body: RoleChangeIn, p: Principal = Depends(ADMIN), db: Session = Depends(get_db)) -> dict[str, Any]:
+def change_role(
+    user_id: uuid.UUID, body: RoleChangeIn, p: Principal = Depends(ADMIN), db: Session = Depends(get_db)
+) -> dict[str, Any]:
     u = db.get(User, user_id)
     if u is None:
         raise NotFound("user not found")
@@ -154,7 +165,9 @@ def change_role(user_id: uuid.UUID, body: RoleChangeIn, p: Principal = Depends(A
 
 
 @router.post("/users/{user_id}/status")
-def change_status(user_id: uuid.UUID, body: dict[str, str], p: Principal = Depends(ADMIN), db: Session = Depends(get_db)) -> dict[str, str]:
+def change_status(
+    user_id: uuid.UUID, body: dict[str, str], p: Principal = Depends(ADMIN), db: Session = Depends(get_db)
+) -> dict[str, str]:
     status = body.get("status")
     if status not in ("active", "disabled"):
         raise Conflict("status must be active or disabled")
@@ -184,7 +197,9 @@ def sync_registry(db: Session, deep: bool = False) -> None:
         else:
             entry.spec = spec.public_dict()
         db.flush()
-        mv = db.execute(select(ModelVersion).where(ModelVersion.model_id == spec.id, ModelVersion.version == spec.version)).scalar_one_or_none()
+        mv = db.execute(
+            select(ModelVersion).where(ModelVersion.model_id == spec.id, ModelVersion.version == spec.version)
+        ).scalar_one_or_none()
         rel = runtime.reliability(spec.id)[0] if spec.kind != "optional" else 0.0
         if mv is None:
             mv = ModelVersion(model_id=spec.id, version=spec.version, revision=spec.revision)
@@ -203,9 +218,17 @@ def models(_: Principal = Depends(RESEARCH), db: Session = Depends(get_db)) -> d
     week = datetime.now(UTC) - timedelta(days=7)
     for spec in load_catalog().values():
         rep = check_availability(spec)
-        lat = db.execute(select(InferenceRun.latency_ms).where(InferenceRun.model_id == spec.id, InferenceRun.created_at >= week)).scalars().all()
+        lat = (
+            db.execute(select(InferenceRun.latency_ms).where(InferenceRun.model_id == spec.id, InferenceRun.created_at >= week))
+            .scalars()
+            .all()
+        )
         lat = sorted(lat)
-        mv = db.execute(select(ModelVersion).where(ModelVersion.model_id == spec.id).order_by(ModelVersion.created_at.desc())).scalars().first()
+        mv = (
+            db.execute(select(ModelVersion).where(ModelVersion.model_id == spec.id).order_by(ModelVersion.created_at.desc()))
+            .scalars()
+            .first()
+        )
         out.append({**spec.public_dict(), "availability": rep.availability.value, "reason": rep.reason,
                     "checksum": mv.checksum_sha256 if mv else None, "last_checked": mv.checked_at.isoformat() if mv and mv.checked_at else None,
                     "is_active": mv.is_active if mv else True,
@@ -240,7 +263,9 @@ def list_feedback(_: Principal = Depends(ADMIN), db: Session = Depends(get_db)) 
 
 
 @router.patch("/feedback/{fb_id}")
-def update_feedback(fb_id: uuid.UUID, body: StatusChangeIn, p: Principal = Depends(ADMIN), db: Session = Depends(get_db)) -> dict[str, str]:
+def update_feedback(
+    fb_id: uuid.UUID, body: StatusChangeIn, p: Principal = Depends(ADMIN), db: Session = Depends(get_db)
+) -> dict[str, str]:
     fb = db.get(UserFeedback, fb_id)
     if fb is None:
         raise NotFound("feedback not found")
@@ -258,7 +283,9 @@ def contact_messages(_: Principal = Depends(ADMIN), db: Session = Depends(get_db
 
 
 @router.patch("/contact-messages/{msg_id}")
-def update_contact(msg_id: uuid.UUID, body: StatusChangeIn, p: Principal = Depends(ADMIN), db: Session = Depends(get_db)) -> dict[str, str]:
+def update_contact(
+    msg_id: uuid.UUID, body: StatusChangeIn, p: Principal = Depends(ADMIN), db: Session = Depends(get_db)
+) -> dict[str, str]:
     m = db.get(ContactMessage, msg_id)
     if m is None:
         raise NotFound("message not found")
@@ -278,7 +305,9 @@ def audit_logs(_: Principal = Depends(ADMIN), db: Session = Depends(get_db), lim
 
 
 @router.get("/security-events")
-def security_events(_: Principal = Depends(ADMIN), db: Session = Depends(get_db), limit: int = Query(100, ge=1, le=500)) -> dict[str, Any]:
+def security_events(
+    _: Principal = Depends(ADMIN), db: Session = Depends(get_db), limit: int = Query(100, ge=1, le=500)
+) -> dict[str, Any]:
     rows = db.execute(select(SecurityEvent).order_by(SecurityEvent.created_at.desc()).limit(limit)).scalars()
     day = datetime.now(UTC) - timedelta(days=1)
     return {"by_type_24h": _counts(db, SecurityEvent.event_type, SecurityEvent.created_at >= day),

@@ -585,7 +585,8 @@
     "challenge_used": "The code was already used.",
     "reauth_required": "The password is incorrect.",
     "invalid_mfa_code": "Invalid code.",
-    "network_error": "Could not reach the server."
+    "network_error": "Could not reach the server.",
+    "media_unavailable": "Audio, image and video analysis is not available on this cloud deployment. Message and link checks are available."
   },
   "admin": {
     "title": "BAYYINAH Admin",

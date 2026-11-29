@@ -127,3 +127,39 @@ class Executor:
                 if on_progress(*last_progress):
                     self.kill()
                     return ExecResult("cancelled")
+
+
+class _Cancelled(Exception):
+    pass
+
+
+class InlineExecutor:
+    """Runs the pipeline in the calling process (serverless hosts: no child processes).
+
+    Only suitable for short text/link analyses; media analyses keep the isolated Executor.
+    """
+
+    def run(
+        self,
+        payload: dict[str, Any],
+        *,
+        timeout_s: float,
+        on_progress: Callable[[int, str], bool],
+        heartbeat_s: float = 10.0,
+    ) -> ExecResult:
+        from .pipeline import run_payload
+
+        def progress(pct: int, stage: str) -> None:
+            if on_progress(pct, stage):
+                raise _Cancelled
+
+        try:
+            return ExecResult("ok", outputs=run_payload(payload, progress))
+        except _Cancelled:
+            return ExecResult("cancelled")
+        except Exception as exc:  # report the class only: messages may contain data
+            code = getattr(exc, "code", None) or type(exc).__name__
+            return ExecResult("error", error_code=str(code)[:60], error_message=type(exc).__name__)
+
+    def kill(self) -> None:
+        return None

@@ -161,8 +161,10 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
         security_event(db, "login_failed", user_id=user.id, detail={"reason": "bad_password"})
         db.commit()
         raise generic
-    if body.client == "admin" and "admin" not in roles_of(db, user.id) and not (
-        roles_of(db, user.id) & {"researcher", "privacy_officer"}
+    if (
+        body.client == "admin"
+        and "admin" not in roles_of(db, user.id)
+        and not (roles_of(db, user.id) & {"researcher", "privacy_officer"})
     ):
         security_event(db, "admin_login_denied", severity="warning", user_id=user.id)
         db.commit()
@@ -242,7 +244,9 @@ def change_password(body: PasswordChangeIn, response: Response, p: Principal = D
 
 
 @router.post("/guardian-consent", response_model=UserOut)
-def guardian_consent(body: GuardianConsentIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> UserOut:
+def guardian_consent(
+    body: GuardianConsentIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
+) -> UserOut:
     if not body.confirm:
         raise Unprocessable("guardian confirmation required")
     prof = p.user.profile

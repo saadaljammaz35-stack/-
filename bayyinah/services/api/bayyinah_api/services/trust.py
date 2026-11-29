@@ -142,7 +142,9 @@ def _expire(req: VerificationRequest) -> None:
         req.resolved_at = now()
 
 
-def create_request(db: Session, p: Principal, contact_id: uuid.UUID, summary: str, case_id: uuid.UUID | None) -> VerificationRequest:
+def create_request(
+    db: Session, p: Principal, contact_id: uuid.UUID, summary: str, case_id: uuid.UUID | None
+) -> VerificationRequest:
     rate_limit("verification", f"user:{p.id}")
     c = db.execute(select(TrustContact).where(TrustContact.id == contact_id, TrustContact.owner_id == p.id)).scalar_one_or_none()
     if c is None:

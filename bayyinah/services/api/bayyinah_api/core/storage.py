@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import io
 import os
 import re
 import shutil
@@ -177,15 +178,96 @@ class S3Storage:
             return False
 
 
-_storage: LocalEncryptedStorage | S3Storage | None = None
+_storage: LocalEncryptedStorage | S3Storage | DbEncryptedStorage | None = None
 
 
-def get_storage() -> LocalEncryptedStorage | S3Storage:
+class DbEncryptedStorage:
+    """Encrypted objects inside PostgreSQL, for serverless hosts without a persistent disk.
+
+    Same AES-256-GCM "BYN1" format and per-object data key as file storage; the database only
+    ever sees ciphertext. Intended for small objects (text/link content, result sidecars).
+    """
+
+    def __init__(self, master_key: bytes, temp_dir: Path) -> None:
+        self.key = master_key
+        self.temp_dir = temp_dir
+        temp_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+
+    @staticmethod
+    def _session():  # type: ignore[no-untyped-def]
+        from .db import get_sessionmaker
+
+        return get_sessionmaker()()
+
+    def put_bytes(self, key: str, data: bytes) -> None:
+        from sqlalchemy.dialects.postgresql import insert
+
+        from .models import StorageObject
+
+        out = io.BytesIO()
+        encrypt_stream(io.BytesIO(data), out, self.key)
+        blob = out.getvalue()
+        with self._session() as db, db.begin():
+            db.execute(insert(StorageObject).values(key=_check_key(key), data=blob)
+                       .on_conflict_do_update(index_elements=["key"], set_={"data": blob}))  # fmt: skip
+
+    def put_file(self, key: str, path: Path) -> None:
+        self.put_bytes(key, path.read_bytes())
+
+    def read_bytes(self, key: str) -> bytes:
+        from .models import StorageObject
+
+        with self._session() as db:
+            row = db.get(StorageObject, _check_key(key))
+            data = row.data if row is not None else None
+        if data is None:
+            raise FileNotFoundError(key)
+        return b"".join(decrypt_stream(io.BytesIO(data), self.key))
+
+    @contextmanager
+    def open_local(self, key: str) -> Iterator[Path]:
+        fd, name = tempfile.mkstemp(dir=self.temp_dir, prefix="dec-")
+        out = Path(name)
+        try:
+            with os.fdopen(fd, "wb") as dst:
+                dst.write(self.read_bytes(key))
+            yield out
+        finally:
+            out.unlink(missing_ok=True)
+
+    def delete(self, key: str) -> None:
+        from sqlalchemy import delete
+
+        from .models import StorageObject
+
+        with self._session() as db, db.begin():
+            db.execute(delete(StorageObject).where(StorageObject.key == _check_key(key)))
+
+    def delete_prefix(self, prefix: str) -> None:
+        from sqlalchemy import delete, or_
+
+        from .models import StorageObject
+
+        p = _check_key(prefix.rstrip("/"))
+        like = p.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "/%"
+        with self._session() as db, db.begin():
+            db.execute(delete(StorageObject).where(or_(StorageObject.key == p, StorageObject.key.like(like, escape="\\"))))
+
+    def exists(self, key: str) -> bool:
+        from .models import StorageObject
+
+        with self._session() as db:
+            return db.get(StorageObject, _check_key(key)) is not None
+
+
+def get_storage() -> LocalEncryptedStorage | S3Storage | DbEncryptedStorage:
     global _storage
     if _storage is None:
         s = get_settings()
         if s.storage_backend == "s3":
             _storage = S3Storage()
+        elif s.storage_backend == "db":
+            _storage = DbEncryptedStorage(b64key(s.storage_encryption_key), s.temp_dir)
         else:
             _storage = LocalEncryptedStorage(s.storage_local_root, b64key(s.storage_encryption_key), s.temp_dir)
     return _storage

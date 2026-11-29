@@ -24,7 +24,7 @@ def train_and_save(X: np.ndarray, y: np.ndarray, seed: int = 20261129) -> dict[s
     ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "model": "lfcc_lr_v1", "features": "LFCC(20) mean/std + delta mean/std (80 dims)",
-        "train_set": "datasets/manifests/aradf_train_lfcc.json", "n_train": int(len(y)), "seed": seed,
+        "train_set": "datasets/manifests/aradf_train_lfcc.json", "n_train": len(y), "seed": seed,
         "mean": scaler.mean_.tolist(), "scale": scaler.scale_.tolist(),
         "coef": clf.coef_[0].tolist(), "intercept": float(clf.intercept_[0]), "C": float(clf.C_[0]),
         "cv_auc": float(np.max(np.mean(clf.scores_[1], axis=0))),

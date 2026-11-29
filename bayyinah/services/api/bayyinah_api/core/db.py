@@ -9,6 +9,7 @@ from functools import lru_cache
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from .config import get_settings
 
@@ -16,13 +17,17 @@ from .config import get_settings
 @lru_cache(maxsize=4)
 def get_engine(url: str | None = None) -> Engine:
     settings = get_settings()
-    engine = create_engine(
-        url or settings.database_url,
-        pool_size=settings.database_pool_size,
-        max_overflow=settings.database_pool_size,
-        pool_pre_ping=True,
-        future=True,
-    )
+    if settings.database_serverless:
+        # Each function instance may be frozen between invocations: never keep idle connections.
+        engine = create_engine(url or settings.database_url, poolclass=NullPool, future=True)
+    else:
+        engine = create_engine(
+            url or settings.database_url,
+            pool_size=settings.database_pool_size,
+            max_overflow=settings.database_pool_size,
+            pool_pre_ping=True,
+            future=True,
+        )
     timeout = int(settings.database_statement_timeout_ms)
 
     @event.listens_for(engine, "connect")

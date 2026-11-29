@@ -55,7 +55,7 @@ def _aradf(split_meta: str, tar_rel: str, name: str, n_per_class: int, exclude: 
 
     base = DS / "ara-df-2026"
     meta = {r["id"]: r for r in pq.read_table(base / split_meta).to_pylist()}
-    tf = tarfile.open(base / tar_rel)
+    tf = tarfile.open(base / tar_rel)  # noqa: SIM115 - members are streamed from it below
     members = [m for m in tf.getmembers() if m.name.endswith(".flac") and m.name[:-5] in meta]
     rng = random.Random(SEED + offset)
     rng.shuffle(members)
@@ -88,12 +88,22 @@ def build_audio() -> None:
     dev = _aradf("metadata/dev.parquet", "data/dev/dev-000000.tar", "aradf_dev_calib", 60)
     _write("aradf_dev_calib", {"purpose": "calibration and reliability estimation for audio detectors",
                                "license": LICENSES["ara-df-2026"], "positive_class": "spoof"}, dev)  # fmt: skip
-    t1 = _aradf("metadata_labeled/track-1_development_test.parquet",
-                "data/track-1_development_test/track-1_development_test-000000.tar", "aradf_t1_test", 60, offset=1)
+    t1 = _aradf(
+        "metadata_labeled/track-1_development_test.parquet",
+        "data/track-1_development_test/track-1_development_test-000000.tar",
+        "aradf_t1_test",
+        60,
+        offset=1,
+    )
     _write("aradf_t1_test", {"purpose": "held-out test: dialect generalisation (ArA-DF track 1 dev-test)",
                              "license": LICENSES["ara-df-2026"], "positive_class": "spoof"}, t1)  # fmt: skip
-    t2 = _aradf("metadata_labeled/track-2_development_test.parquet",
-                "data/track-2_development_test/track-2_development_test-000000.tar", "aradf_t2_test", 50, offset=2)
+    t2 = _aradf(
+        "metadata_labeled/track-2_development_test.parquet",
+        "data/track-2_development_test/track-2_development_test-000000.tar",
+        "aradf_t2_test",
+        50,
+        offset=2,
+    )
     _write("aradf_t2_test", {"purpose": "held-out test: acoustic/channel robustness (ArA-DF track 2 dev-test)",
                              "license": LICENSES["ara-df-2026"], "positive_class": "spoof"}, t2)  # fmt: skip
     tr = _aradf("metadata/train.parquet", "data/train/train-000000.tar", "aradf_train_lfcc", 300, offset=3)
@@ -123,7 +133,7 @@ def build_brspeech(n_per_class: int = 40) -> None:
         try:
             info = sf.info(io.BytesIO(data))
             duration = info.frames / info.samplerate
-        except Exception:
+        except Exception:  # noqa: S112 - unreadable clips are skipped by design (counted below)
             continue
         if not (1.0 <= duration <= 20.0):
             continue
@@ -142,7 +152,11 @@ def build_brspeech(n_per_class: int = 40) -> None:
 
 
 def build_text() -> None:
-    rows = [json.loads(line) for line in (ROOT / "datasets" / "text" / "bayyinah_arfraud_v1.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [
+        json.loads(line)
+        for line in (ROOT / "datasets" / "text" / "bayyinah_arfraud_v1.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     for split in ("dev", "test"):
         items = [{**r, "sha256": _sha(r["text"].encode())} for r in rows if r["split"] == split]
         _write(f"arfraud_v1_{split}", {"purpose": f"Arabic/English fraud-message benchmark ({split})",
@@ -217,7 +231,11 @@ def build_multimodal(seed: int = SEED) -> None:
     from bayyinah_ai.training.synth import synthesize, write_audio
 
     rng = random.Random(seed + 5)
-    texts = [json.loads(line) for line in (ROOT / "datasets" / "text" / "bayyinah_arfraud_v1.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    texts = [
+        json.loads(line)
+        for line in (ROOT / "datasets" / "text" / "bayyinah_arfraud_v1.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     # multimodal cases draw texts from the DEV split only, so the text test set stays untouched
     scam_t = [t for t in texts if t["split"] == "dev" and t["label"] == 1 and t["variety"] != "en"]
     benign_t = [t for t in texts if t["split"] == "dev" and t["label"] == 0 and t["variety"] != "en"]

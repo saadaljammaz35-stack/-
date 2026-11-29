@@ -49,12 +49,25 @@ def job_out(j: AnalysisJob) -> JobOut:
 
 
 def case_out(db: Session, c: AnalysisCase, *, detail: bool = True) -> AnalysisOut:
-    media = db.execute(select(MediaFile).where(MediaFile.case_id == c.id).order_by(MediaFile.created_at)).scalars().all() if detail else []
-    jobs = db.execute(select(AnalysisJob).where(AnalysisJob.case_id == c.id).order_by(AnalysisJob.created_at)).scalars().all() if detail else []
+    media = (
+        db.execute(select(MediaFile).where(MediaFile.case_id == c.id).order_by(MediaFile.created_at)).scalars().all()
+        if detail
+        else []
+    )
+    jobs = (
+        db.execute(select(AnalysisJob).where(AnalysisJob.case_id == c.id).order_by(AnalysisJob.created_at)).scalars().all()
+        if detail
+        else []
+    )
     return AnalysisOut(id=c.id, kind=c.kind, title=c.title, status=c.status, risk_level=c.risk_level,
                        created_at=c.created_at, started_at=c.started_at, completed_at=c.completed_at,
                        retention_until=c.retention_until, is_demo=c.is_demo, media=[media_out(m) for m in media],
                        jobs=[job_out(j) for j in jobs], summary=c.summary if detail else None)  # fmt: skip
+
+
+def _require_media_enabled(kind: str) -> None:
+    if kind in ("audio", "video", "image", "case") and not get_settings().media_analysis_enabled:
+        raise Unprocessable("audio, image and video analysis is not available on this deployment", code="media_unavailable")
 
 
 @router.post("", status_code=201)
@@ -65,6 +78,7 @@ def create_analysis(
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ) -> JSONResponse:
     rate_limit("analyses", f"user:{p.id}")
+    _require_media_enabled(body.kind)
     data, code = run_idempotent(
         db, p, idempotency_key, "POST /analyses", body.model_dump(),
         lambda: case_out(db, svc.create_case(db, p, body.kind, body.title, body.allow_remote_inference)), 201,
@@ -136,6 +150,8 @@ async def upload(
     The body is streamed to a private temp file with a hard byte limit, so a
     missing or false Content-Length cannot exhaust memory or disk.
     """
+    if not get_settings().media_analysis_enabled:
+        _require_media_enabled("audio")
     await run_in_threadpool(rate_limit, "uploads", f"user:{p.id}")
     s = get_settings()
     hard_limit = max(s.max_audio_bytes, s.max_video_bytes, s.max_image_bytes)
@@ -166,7 +182,9 @@ async def upload(
 
 
 @router.post("/{case_id}/content", status_code=201, response_model=MediaOut)
-def add_content(case_id: uuid.UUID, body: ContentIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> MediaOut:
+def add_content(
+    case_id: uuid.UUID, body: ContentIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
+) -> MediaOut:
     rate_limit("uploads", f"user:{p.id}")
     case = svc.get_owned_case(db, p, case_id, lock=True)
     m = svc.add_content(db, p, case, body.kind, body.value)
@@ -258,7 +276,9 @@ def report(
 def artifact(case_id: uuid.UUID, result_id: uuid.UUID, name: str, p: Principal = Depends(current_principal),
              db: Session = Depends(get_db)) -> Response:  # fmt: skip
     case = svc.get_owned_case(db, p, case_id)
-    res = db.execute(select(AnalysisResult).where(AnalysisResult.id == result_id, AnalysisResult.case_id == case.id)).scalar_one_or_none()
+    res = db.execute(
+        select(AnalysisResult).where(AnalysisResult.id == result_id, AnalysisResult.case_id == case.id)
+    ).scalar_one_or_none()
     if res is None or not name.replace("_", "").replace(".", "").isalnum() or not name.endswith(".jpg"):
         raise NotFound("artifact not found")
     try:

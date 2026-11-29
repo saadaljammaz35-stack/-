@@ -1,4 +1,4 @@
-"""Fixed-window rate limiting backed by Redis (in-memory fallback outside production)."""
+"""Fixed-window rate limiting backed by Redis or PostgreSQL (in-memory fallback outside production)."""
 
 from __future__ import annotations
 
@@ -60,12 +60,53 @@ class _RedisBackend:
             self._r.delete(k)
 
 
+class _DbBackend:
+    """Counters in PostgreSQL for hosts without Redis (serverless). One row per key and window."""
+
+    def hit(self, key: str, window: int) -> int:
+        from datetime import UTC, datetime
+
+        from sqlalchemy import text
+
+        from .db import get_sessionmaker
+
+        start = datetime.fromtimestamp(int(time.time()) // window * window, UTC)
+        with get_sessionmaker()() as db, db.begin():
+            return int(db.execute(text(
+                "INSERT INTO rate_limit_counters (key, window_start, count) VALUES (:k, :ws, 1) "
+                "ON CONFLICT (key) DO UPDATE SET count = rate_limit_counters.count + 1 RETURNING count"
+            ), {"k": key[:255], "ws": start}).scalar_one())  # fmt: skip
+
+    def reset(self) -> None:  # used by tests only
+        from sqlalchemy import text
+
+        from .db import get_sessionmaker
+
+        with get_sessionmaker()() as db, db.begin():
+            db.execute(text("DELETE FROM rate_limit_counters"))
+
+
+def purge_expired_counters(max_age_seconds: int = 86_400) -> int:
+    """Delete finished windows (called by the maintenance sweep)."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import text
+
+    from .db import get_sessionmaker
+
+    cutoff = datetime.now(UTC) - timedelta(seconds=max_age_seconds)
+    with get_sessionmaker()() as db, db.begin():
+        return db.execute(text("DELETE FROM rate_limit_counters WHERE window_start < :c"), {"c": cutoff}).rowcount or 0
+
+
 class RateLimiter:
     def __init__(self) -> None:
         settings = get_settings()
         self._memory = _MemoryBackend()
-        self._backend: _MemoryBackend | _RedisBackend = self._memory
-        if settings.redis_url and not settings.is_test:
+        self._backend: _MemoryBackend | _RedisBackend | _DbBackend = self._memory
+        if settings.rate_limit_backend == "db" and not settings.is_test:
+            self._backend = _DbBackend()
+        elif settings.redis_url and not settings.is_test:
             try:
                 backend = _RedisBackend(settings.redis_url)
                 backend.hit("rl:probe", 1)

@@ -83,7 +83,9 @@ def _check_not_truncated(path: Path, kind: str, probe: ProbeSummary) -> float | 
     if kind == "audio":
         s = get_settings()
         if claimed <= 0:  # no duration in the header: measure the whole file, enforcing the limit
-            audio = decode_audio(path, max_seconds=s.max_audio_seconds + 1, limits=Limits(memory_mb=1536, cpu_seconds=60, timeout_seconds=60))
+            audio = decode_audio(
+                path, max_seconds=s.max_audio_seconds + 1, limits=Limits(memory_mb=1536, cpu_seconds=60, timeout_seconds=60)
+            )
             readable = len(audio) / 16000
             if readable < 0.25:
                 raise MediaError("media_truncated", "the file is truncated or contains too little audio")
@@ -292,9 +294,11 @@ def delete_case_data(db: Session, case: AnalysisCase) -> None:
 
 
 def delete_case(db: Session, principal: Principal, case: AnalysisCase) -> None:
-    running = db.execute(
-        select(AnalysisJob).where(AnalysisJob.case_id == case.id, AnalysisJob.status == "running").with_for_update()
-    ).scalars().all()
+    running = (
+        db.execute(select(AnalysisJob).where(AnalysisJob.case_id == case.id, AnalysisJob.status == "running").with_for_update())
+        .scalars()
+        .all()
+    )
     for j in running:  # worker sees the flag and stops; its writes then target a deleted case and are discarded
         j.cancel_requested = True
     audit(db, "analysis.delete", actor_id=principal.id, target_type="analysis", target_id=case.id)

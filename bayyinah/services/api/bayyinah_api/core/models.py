@@ -25,6 +25,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     SmallInteger,
     String,
     Text,
@@ -49,9 +50,7 @@ class Base(DeclarativeBase):
 
 
 class TimestampMixin:
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 # ── identity ─────────────────────────────────────────────────────────────────
@@ -93,9 +92,7 @@ class Profile(Base):
         CheckConstraint("text_scale BETWEEN 0.8 AND 2.0", name="ck_profiles_text_scale"),
     )
 
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     display_name: Mapped[str] = mapped_column(String(80), nullable=False)
     locale: Mapped[str] = mapped_column(String(5), nullable=False, default="ar")
     theme: Mapped[str] = mapped_column(String(8), nullable=False, default="system")
@@ -123,15 +120,9 @@ class Role(TimestampMixin, Base):
 class UserRole(Base):
     __tablename__ = "user_roles"
 
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
-    )
-    role_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True
-    )
-    granted_by: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    role_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True)
+    granted_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     user: Mapped[User] = relationship(back_populates="roles", foreign_keys=[user_id])
@@ -146,9 +137,7 @@ class Session(TimestampMixin, Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
     csrf_hash: Mapped[str | None] = mapped_column(String(64))
     client_type: Mapped[str] = mapped_column(String(10), nullable=False, default="web")
@@ -165,9 +154,7 @@ class ConsentRecord(TimestampMixin, Base):
     __table_args__ = (Index("ix_consent_user_type", "user_id", "consent_type"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     # terms | privacy_notice | media_processing | research_use | guardian | remote_inference | call_analysis
     consent_type: Mapped[str] = mapped_column(String(40), nullable=False)
     version: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -193,9 +180,7 @@ class AnalysisCase(TimestampMixin, Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    owner_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     kind: Mapped[str] = mapped_column(String(10), nullable=False)
     title: Mapped[str | None] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(12), nullable=False, default="draft")
@@ -235,9 +220,7 @@ class MediaFile(TimestampMixin, Base):
     case_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="CASCADE"), nullable=False
     )
-    owner_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     kind: Mapped[str] = mapped_column(String(8), nullable=False)
     mime_type: Mapped[str] = mapped_column(String(80), nullable=False)
     detected_format: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -275,12 +258,8 @@ class AnalysisJob(TimestampMixin, Base):
     case_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="CASCADE"), nullable=False
     )
-    owner_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
-    media_file_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("media_files.id", ondelete="CASCADE")
-    )
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    media_file_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("media_files.id", ondelete="CASCADE"))
     job_type: Mapped[str] = mapped_column(String(16), nullable=False)
     status: Mapped[str] = mapped_column(String(10), nullable=False, default="queued")
     priority: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=5)
@@ -315,15 +294,9 @@ class AnalysisResult(TimestampMixin, Base):
     case_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="CASCADE"), nullable=False
     )
-    owner_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
-    media_file_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("media_files.id", ondelete="CASCADE")
-    )
-    job_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("analysis_jobs.id", ondelete="SET NULL")
-    )
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    media_file_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("media_files.id", ondelete="CASCADE"))
+    job_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("analysis_jobs.id", ondelete="SET NULL"))
     engine: Mapped[str] = mapped_column(String(12), nullable=False)
     engine_version: Mapped[str] = mapped_column(String(40), nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False)
@@ -349,9 +322,7 @@ class EvidenceItem(TimestampMixin, Base):
     case_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="CASCADE"), nullable=False
     )
-    owner_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     engine: Mapped[str] = mapped_column(String(12), nullable=False)
     code: Mapped[str] = mapped_column(String(80), nullable=False)  # e.g. language.otp_request
     kind: Mapped[str] = mapped_column(String(20), nullable=False)  # span|segment|frame|metadata|indicator|region
@@ -392,9 +363,7 @@ class ModelVersion(TimestampMixin, Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    model_id: Mapped[str] = mapped_column(
-        String(64), ForeignKey("model_registry.id", ondelete="CASCADE"), nullable=False
-    )
+    model_id: Mapped[str] = mapped_column(String(64), ForeignKey("model_registry.id", ondelete="CASCADE"), nullable=False)
     version: Mapped[str] = mapped_column(String(64), nullable=False)
     revision: Mapped[str | None] = mapped_column(String(64))
     checksum_sha256: Mapped[str | None] = mapped_column(String(64))
@@ -417,12 +386,8 @@ class InferenceRun(TimestampMixin, Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
     model_id: Mapped[str] = mapped_column(String(64), nullable=False)
     model_version: Mapped[str] = mapped_column(String(64), nullable=False)
-    job_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("analysis_jobs.id", ondelete="SET NULL")
-    )
-    case_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="SET NULL")
-    )
+    job_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("analysis_jobs.id", ondelete="SET NULL"))
+    case_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="SET NULL"))
     device: Mapped[str] = mapped_column(String(16), nullable=False, default="cpu")
     status: Mapped[str] = mapped_column(String(8), nullable=False)
     latency_ms: Mapped[float] = mapped_column(Float, nullable=False)
@@ -453,12 +418,8 @@ class TrustContact(TimestampMixin, Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    owner_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
-    contact_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
-    )
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    contact_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     label: Mapped[str] = mapped_column(String(60), nullable=False)  # owner's nickname, e.g. "Brother"
     status: Mapped[str] = mapped_column(String(10), nullable=False, default="invited")
     invite_code_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
@@ -494,9 +455,7 @@ class VerificationRequest(TimestampMixin, Base):
     contact_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("trust_contacts.id", ondelete="CASCADE"), nullable=False
     )
-    case_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="SET NULL")
-    )
+    case_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="SET NULL"))
     channel: Mapped[str] = mapped_column(String(12), nullable=False, default="in_app")
     summary: Mapped[str] = mapped_column(String(280), nullable=False)
     status: Mapped[str] = mapped_column(String(18), nullable=False, default="pending")
@@ -560,12 +519,8 @@ class UserFeedback(TimestampMixin, Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
-    case_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="SET NULL")
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    case_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("analysis_cases.id", ondelete="SET NULL"))
     feedback_type: Mapped[str] = mapped_column(String(20), nullable=False)
     comment: Mapped[str | None] = mapped_column(String(1000))
     status: Mapped[str] = mapped_column(String(8), nullable=False, default="open")
@@ -627,9 +582,7 @@ class IdempotencyRecord(TimestampMixin, Base):
     __table_args__ = (UniqueConstraint("user_id", "key", "scope", name="uq_idem"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     key: Mapped[str] = mapped_column(String(80), nullable=False)
     scope: Mapped[str] = mapped_column(String(80), nullable=False)  # method + route template
     request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -688,3 +641,24 @@ class EvaluationMetric(TimestampMixin, Base):
     ci_low: Mapped[float | None] = mapped_column(Float)
     ci_high: Mapped[float | None] = mapped_column(Float)
     n: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+# ── serverless support (storage_backend="db", rate_limit_backend="db") ─────────
+
+
+class StorageObject(Base):
+    """AES-256-GCM encrypted object (same "BYN1" format as file storage); never plaintext."""
+
+    __tablename__ = "storage_objects"
+
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class RateLimitCounter(Base):
+    __tablename__ = "rate_limit_counters"
+
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
