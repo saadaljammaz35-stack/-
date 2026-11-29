@@ -80,7 +80,7 @@ filterwarnings = ["ignore::DeprecationWarning:pyannote.*"]
 [tool.ruff]
 line-length = 130
 target-version = "py312"
-extend-exclude = ["apps", "node_modules", ".venv", "var"]
+extend-exclude = ["apps", "node_modules", ".venv", "var", "deploy/vercel-api"]  # generated copy of linted sources
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "A", "C4", "SIM", "RUF"]

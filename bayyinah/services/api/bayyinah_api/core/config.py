@@ -153,6 +153,15 @@ class Settings(BaseSettings):
             return [o.strip() for o in v.split(",") if o.strip()]
         return v
 
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        # Hosted PostgreSQL providers hand out postgres:// or postgresql:// URLs; SQLAlchemy must be told the driver.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix) :]
+        return v
+
     @model_validator(mode="after")
     def _production_guards(self) -> Settings:
         if self.env != "production":

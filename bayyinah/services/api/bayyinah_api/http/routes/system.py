@@ -51,7 +51,7 @@ def readiness(db: Session = Depends(get_db)) -> JSONResponse:
         checks["database"] = "ok"
     except Exception as exc:
         checks["database"] = f"error: {type(exc).__name__}"
-    if s.redis_url:
+    if s.redis_url and s.rate_limit_backend == "redis":  # Redis is only used for rate limits
         try:
             import redis
 

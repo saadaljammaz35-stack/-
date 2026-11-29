@@ -1,0 +1,169 @@
+{
+  "asr.whisper-small": {
+    "files": {
+      "config.json": {
+        "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+        "size": 2370,
+        "verified_upstream": false
+      },
+      "model.bin": {
+        "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+        "size": 483546902,
+        "verified_upstream": true
+      },
+      "tokenizer.json": {
+        "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+        "size": 2203239,
+        "verified_upstream": false
+      },
+      "vocabulary.txt": {
+        "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+        "size": 459861,
+        "verified_upstream": false
+      }
+    },
+    "repo": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120"
+  },
+  "image.communityforensics-vit": {
+    "files": {
+      "config.json": {
+        "sha256": "4b425d089842fecf8f25fc52aa44d09f49607ef89a0e2ff685ced6ec1c70e9b1",
+        "size": 524,
+        "verified_upstream": false
+      },
+      "model.safetensors": {
+        "sha256": "275ba982236ddd6afddf7131f8133e89f537574b964cf8fa5825b4956d741692",
+        "size": 87270764,
+        "verified_upstream": true
+      },
+      "preprocessor_config.json": {
+        "sha256": "d5e70eaba99880a52978157cf4e6ee71502fed9479dd7b659854107e131ee8f6",
+        "size": 306,
+        "verified_upstream": false
+      }
+    },
+    "repo": "buildborderless/CommunityForensics-DeepfakeDet-ViT",
+    "revision": "ac6ee457bea904a373065754107451793b56db00"
+  },
+  "language.mdeberta-xnli": {
+    "files": {
+      "added_tokens.json": {
+        "sha256": "fb697283833d25e2c711f1bc37730ecd8b20f4bd5f015db1d84aefe0adc9155a",
+        "size": 23,
+        "verified_upstream": false
+      },
+      "config.json": {
+        "sha256": "bc7b85f164a17c1b007d87fb99d3676f4a4d2e6511d2288dd3f5334dc0f34e6b",
+        "size": 1093,
+        "verified_upstream": false
+      },
+      "model.safetensors": {
+        "sha256": "7c8e29f1115986d032e92b0fbaa0bdef1062a46f658b08705f237c05014a8541",
+        "size": 557652046,
+        "verified_upstream": true
+      },
+      "special_tokens_map.json": {
+        "sha256": "311de3f4eed9d76a43bf0d71f10e62e086ca65ccce9f15d5da0d2098bf519ecc",
+        "size": 173,
+        "verified_upstream": false
+      },
+      "spm.model": {
+        "sha256": "13c8d666d62a7bc4ac8f040aab68e942c861f93303156cc28f5c7e885d86d6e3",
+        "size": 4305025,
+        "verified_upstream": true
+      },
+      "tokenizer.json": {
+        "sha256": "e23095eb61ba944c7be3a5d3e8ec19e37ce7ced0daa03550bde03e83c21b3f8a",
+        "size": 16316151,
+        "verified_upstream": true
+      },
+      "tokenizer_config.json": {
+        "sha256": "25e9f84c6b43da7bff43a0aee8eeee2c8a39d246823d8464b9275ef704eab42f",
+        "size": 467,
+        "verified_upstream": false
+      }
+    },
+    "repo": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+    "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
+  },
+  "vision.deepfake-face-vit": {
+    "files": {
+      "config.json": {
+        "sha256": "b2a87a8b9c4fedab5ba35c3cd4cb3b3ba927c595c356a4897c7bd7713ea25565",
+        "size": 738,
+        "verified_upstream": false
+      },
+      "model.safetensors": {
+        "sha256": "88ac0939285009e3700cfc9b9a0912b14b092d200ef0df86efe4f2cf190ea4de",
+        "size": 343223968,
+        "verified_upstream": true
+      },
+      "preprocessor_config.json": {
+        "sha256": "445c77049d082004aa07593344d5e1f521f1198228bf586196f70ce7ae021414",
+        "size": 351,
+        "verified_upstream": false
+      }
+    },
+    "repo": "prithivMLmods/Deep-Fake-Detector-v2-Model",
+    "revision": "3a99ae26f52c7ac7c3a53103b6cf3a8b617f7093"
+  },
+  "vision.yunet-face": {
+    "files": {
+      "LICENSE": {
+        "sha256": "c83b8120c50ccbd4c4f96edf53141bdd566ebb8f8e9227e415326aa1b1aba958",
+        "size": 1085,
+        "verified_upstream": false
+      },
+      "face_detection_yunet_2023mar.onnx": {
+        "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "size": 232589,
+        "verified_upstream": true
+      }
+    },
+    "repo": "opencv/face_detection_yunet",
+    "revision": "3cc26e7f1014a5ee5d74a42acee58bafc9d0a310"
+  },
+  "voice.ast-asvspoof5": {
+    "files": {
+      "config.json": {
+        "sha256": "94095cd00035d7bdad8f64ca0fbc332c4c8e0adcdbed37609ea93b558b4aedc9",
+        "size": 824,
+        "verified_upstream": false
+      },
+      "model.safetensors": {
+        "sha256": "543bf4af1197efefbdbf9c2d361b4e2a700444810205c15f97f3c85ffeb7ec57",
+        "size": 344790040,
+        "verified_upstream": true
+      },
+      "preprocessor_config.json": {
+        "sha256": "1daf43b863db2057e84a4a433d9eaa60d38d7505290657ab49296525c5ac6d9c",
+        "size": 310,
+        "verified_upstream": false
+      }
+    },
+    "repo": "MattyB95/AST-ASVspoof5-Synthetic-Voice-Detection",
+    "revision": "f8187e7a7e8885df82c855ae833d4cf9d6f0d816"
+  },
+  "voice.xlsr-deepfake": {
+    "files": {
+      "config.json": {
+        "sha256": "bc86d455d78aa7c256844038e342e2beea9399bf0efc48e1748fdd918ddf3934",
+        "size": 2339,
+        "verified_upstream": false
+      },
+      "model.safetensors": {
+        "sha256": "8bff7244579a5c0f22f9994848c7eee2e038a07358bfebfbe75b38bd11d39b90",
+        "size": 1262859296,
+        "verified_upstream": true
+      },
+      "preprocessor_config.json": {
+        "sha256": "a2254a5b58f72cd4de3632f8eee64f3f098b7c1402128d2f419e7d00ae13e335",
+        "size": 212,
+        "verified_upstream": false
+      }
+    },
+    "repo": "Gustking/wav2vec2-large-xlsr-deepfake-audio-classification",
+    "revision": "f7050b586236dc910d1157f430def2d0647b02b4"
+  }
+}
