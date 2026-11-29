@@ -1,0 +1,104 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bayyinah"
+version = "0.1.0"
+description = "BAYYINAH - Multimodal AI Fraud & Deepfake Defense System (Truth Before Trust)"
+requires-python = ">=3.12"
+license = "LicenseRef-Proprietary"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.10",
+  "pydantic-settings>=2.6",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "psycopg[binary]>=3.2",
+  "redis>=5.2",
+  "argon2-cffi>=23.1",
+  "python-multipart>=0.0.18",
+  "httpx>=0.28",
+  "pyotp>=2.9",
+  "email-validator>=2.2",
+  "cryptography>=44",
+  "pyyaml>=6.0",
+  "psutil>=6.1",
+  "boto3>=1.35",
+  "numpy>=2.1",
+  "scipy>=1.14",
+  "scikit-learn>=1.6",
+  "soundfile>=0.12",
+  "pillow>=11",
+  "opencv-python-headless>=4.10",
+  "onnxruntime>=1.20",
+  "torch>=2.5",
+  "transformers>=5.4",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.26",
+  "sentencepiece>=0.2",
+  "tiktoken>=0.8",
+  "protobuf>=5",
+  "faster-whisper>=1.1",
+  "silero-vad>=5.1",
+  "c2pa-python>=0.39",
+  "tldextract>=5.1",
+  "idna>=3.10",
+  "confusable-homoglyphs>=3.3",
+  "pyarrow>=18",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3", "pytest-cov>=6", "ruff>=0.8", "mypy>=1.13"]
+
+[tool.setuptools.package-dir]
+bayyinah_ai = "ai"
+bayyinah_api = "services/api/bayyinah_api"
+bayyinah_worker = "services/worker/bayyinah_worker"
+bayyinah_inference = "services/inference/bayyinah_inference"
+
+[tool.setuptools]
+packages = [
+  "bayyinah_ai", "bayyinah_ai.core", "bayyinah_ai.text", "bayyinah_ai.link", "bayyinah_ai.audio",
+  "bayyinah_ai.video", "bayyinah_ai.image", "bayyinah_ai.fusion", "bayyinah_ai.provenance",
+  "bayyinah_ai.training", "bayyinah_ai.evaluation",
+  "bayyinah_api", "bayyinah_api.core", "bayyinah_api.http", "bayyinah_api.http.routes", "bayyinah_api.services",
+  "bayyinah_worker", "bayyinah_inference",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration", "tests/security"]
+addopts = "-ra --strict-markers"
+markers = [
+  "models: test needs downloaded model weights (skipped when unavailable)",
+  "slow: slow test (real model inference)",
+  "db: test needs PostgreSQL",
+]
+filterwarnings = ["ignore::DeprecationWarning:pyannote.*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["apps", "node_modules", ".venv", "var"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "A", "C4", "SIM", "RUF"]
+ignore = [
+  "S101",   # assert is used in tests
+  "S603",   # subprocess calls are deliberate and use argument lists, never shell=True
+  "S607",   # ffmpeg/ffprobe resolved from PATH by design (configurable)
+  "RUF001", "RUF002", "RUF003",  # Arabic text in strings/comments is intentional
+  "B008",   # FastAPI Depends() in defaults is the framework idiom
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311", "S108"]
+"ai/evaluation/**" = ["S311"]
+"ai/training/**" = ["S311"]
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true

@@ -1,0 +1,62 @@
+# BAYYINAH Fusion Engine configuration (v1).
+# These are PRIORS chosen by the team before evaluation. The research lab
+# (ai/evaluation) re-estimates reliabilities and thresholds on held-out data
+# and writes ai/fusion/reliability.json and ai/fusion/thresholds.json; when
+# those files exist they override the values below and the report states
+# their provenance.
+
+version: fusion-1.0.0
+
+# base_weight[i] in effective_weight = base * quality * reliability * availability
+base_weights:
+  voice.xlsr-deepfake: 1.0
+  voice.ast-asvspoof5: 1.0
+  vision.deepfake-face-vit: 1.0
+  image.communityforensics-vit: 1.0
+  image.metadata-v1: 0.5
+  provenance.c2pa: 0.8
+  language.rules-v1: 1.0
+  language.mdeberta-xnli: 0.8
+  link.static-v1: 1.0
+default_base_weight: 0.5
+
+# rho: how much a correlated co-member of a correlation group adds.
+# Group weight W_g = w_max + rho * (sum(w) - w_max). rho=0 -> the group counts
+# as one source; rho=1 -> naive summation (double counting).
+redundancy: 0.25
+
+# n0: pseudo-observations contributed by a signal with base*quality*reliability = 1.
+evidence_scale: 10.0
+# K: prior weight in the subjective-logic uncertainty mass u = K / (K + N).
+prior_weight: 2.0
+# Minimum evidence mass N for a dimension to be considered sufficient.
+min_evidence_mass: 1.5
+
+# Decision thresholds on the aggregate decision indicator R.
+tau_low: 0.35
+tau_high: 0.65
+# Above this uncertainty the engine refuses a decisive class (abstains to needs_verification).
+max_uncertainty_decisive: 0.6
+# "low_risk" additionally requires this much evidence coverage.
+min_coverage_for_low_risk: 0.6
+
+# Synthetic media without any request or identity claim is down-weighted in
+# the decision indicator (an AI-generated picture is not, by itself, fraud).
+context_factor_without_request: 0.5
+
+# Importance of each expected analysis for Evidence Coverage, per input kind.
+expected:
+  audio:
+    - {engine: voice, dimension: media_authenticity, importance: 1.0}
+    - {engine: language, dimension: fraud_intent, importance: 0.8}
+  video:
+    - {engine: vision, dimension: media_authenticity, importance: 1.0}
+    - {engine: voice, dimension: media_authenticity, importance: 0.6, if: has_audio}
+    - {engine: language, dimension: fraud_intent, importance: 0.6, if: has_audio}
+  image:
+    - {engine: image, dimension: media_authenticity, importance: 1.0}
+  text:
+    - {engine: language, dimension: fraud_intent, importance: 1.0}
+    - {engine: link, dimension: fraud_intent, importance: 0.8, if: has_links}
+  link:
+    - {engine: link, dimension: fraud_intent, importance: 1.0}

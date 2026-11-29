@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime data: models, datasets, encrypted storage, temp files (never committed)
+var/
+
+# Node / Next.js / Flutter build output
+node_modules/
+.next/
+out/
+build/
+.dart_tool/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+*.apk
+*.aab
+*.ipa
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
