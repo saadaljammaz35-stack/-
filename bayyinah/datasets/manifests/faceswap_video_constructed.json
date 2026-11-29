@@ -1,0 +1,416 @@
+{
+ "name": "faceswap_video_constructed",
+ "seed": 20261129,
+ "purpose": "video pipeline on constructed clips (stills + zoom, H.264)",
+ "license": "MIT (dataset card); underlying images may carry their own licences",
+ "positive_class": "face_swapped",
+ "limitation": "No temporal manipulation: tests frame-level detection through video encoding only.",
+ "n": 50,
+ "label_counts": {
+  "1": 25,
+  "0": 25
+ },
+ "items": [
+  {
+   "id": "vid_fake_00030",
+   "path": "var/eval/video/fake_00030.mp4",
+   "label": 1,
+   "pair": 30,
+   "sha256": "b2580a06c5517b887ae1d4dcec653df805917bcf6986d2ad2f3ae63db803f3b0",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00030",
+   "path": "var/eval/video/real_00030.mp4",
+   "label": 0,
+   "pair": 30,
+   "sha256": "bf2f0b7f046753807db468424063bb55040ec845b2d2a6f0d9cd5ee448537c0d",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00031",
+   "path": "var/eval/video/fake_00031.mp4",
+   "label": 1,
+   "pair": 31,
+   "sha256": "affc3d02938c087d69c300837e9522a492d87d0e239193092da9e84f00f7938f",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00031",
+   "path": "var/eval/video/real_00031.mp4",
+   "label": 0,
+   "pair": 31,
+   "sha256": "3db05622339d95d431bc2058a2ca299cbd856f25d5a51f54bc587e9d6db68622",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00032",
+   "path": "var/eval/video/fake_00032.mp4",
+   "label": 1,
+   "pair": 32,
+   "sha256": "37745ff326ed15a8bb4e4a3d3fe346d6a7d926a76c4194285097840b31f4ac23",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00032",
+   "path": "var/eval/video/real_00032.mp4",
+   "label": 0,
+   "pair": 32,
+   "sha256": "ab8736483410b5a93c8070e50190d1011e1bf713be158b89f5cfb45688a78441",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00033",
+   "path": "var/eval/video/fake_00033.mp4",
+   "label": 1,
+   "pair": 33,
+   "sha256": "36570b0e19305e56cda6b84f4d9685b353989dedbadc105e17d52c97d954be20",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00033",
+   "path": "var/eval/video/real_00033.mp4",
+   "label": 0,
+   "pair": 33,
+   "sha256": "2423ea9b4bceaee90bafedfd84c503958df836ec6513752143229f8a96f3f392",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00034",
+   "path": "var/eval/video/fake_00034.mp4",
+   "label": 1,
+   "pair": 34,
+   "sha256": "35f65c34d160b6ea0a8f218664674f3d065d36146f361f0a05de7af37861139d",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00034",
+   "path": "var/eval/video/real_00034.mp4",
+   "label": 0,
+   "pair": 34,
+   "sha256": "734aa5830e46c14a76e9b4148bfe541d0edfc76d5f124aa35ef9f5dfb131de3f",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00035",
+   "path": "var/eval/video/fake_00035.mp4",
+   "label": 1,
+   "pair": 35,
+   "sha256": "b7f70cb8e5a272be0a292784cb223e2ca399698902fc6f8304c86833039cee6f",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00035",
+   "path": "var/eval/video/real_00035.mp4",
+   "label": 0,
+   "pair": 35,
+   "sha256": "1b31315b8e6886969ea08ca33b9e64ee214290cd37c1c4f7cbf282aa8691e601",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00036",
+   "path": "var/eval/video/fake_00036.mp4",
+   "label": 1,
+   "pair": 36,
+   "sha256": "221204a7cdd3189890ea9b1902be573ef15b1dad58057c5ca5acc2007d85f72d",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00036",
+   "path": "var/eval/video/real_00036.mp4",
+   "label": 0,
+   "pair": 36,
+   "sha256": "48100a5c9b3fb8b7a2605f22b7a7be1bc435afa2b8220c31e5496029d8e04bfe",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00037",
+   "path": "var/eval/video/fake_00037.mp4",
+   "label": 1,
+   "pair": 37,
+   "sha256": "f8bc8ae43d07ea949e8d1620480a4864402bbbd3a0174e73eaaf26c0d11e6ad5",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00037",
+   "path": "var/eval/video/real_00037.mp4",
+   "label": 0,
+   "pair": 37,
+   "sha256": "1bb68c1e049c1409880334fb898d720b0d8a901c25eae235fb4526cd5ac9013c",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00038",
+   "path": "var/eval/video/fake_00038.mp4",
+   "label": 1,
+   "pair": 38,
+   "sha256": "e5b2938e7c9e04799144747d7ddf463ae02ebbfaf528dc4414182e7fb8264f74",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00038",
+   "path": "var/eval/video/real_00038.mp4",
+   "label": 0,
+   "pair": 38,
+   "sha256": "c65fce2cd0bdc946b1ee68a6751eebd64e5f2490daa81673ae810e9fa51f05fc",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00039",
+   "path": "var/eval/video/fake_00039.mp4",
+   "label": 1,
+   "pair": 39,
+   "sha256": "3bec74dc7fed7b69b9b7434ce12cbf4c3260872d9545c03cca4e271a4d5a430c",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00039",
+   "path": "var/eval/video/real_00039.mp4",
+   "label": 0,
+   "pair": 39,
+   "sha256": "a797c11a58e1d10206168d3f3679b8a837608aa6e887d5d8cbc5441c16cfb4d8",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00040",
+   "path": "var/eval/video/fake_00040.mp4",
+   "label": 1,
+   "pair": 40,
+   "sha256": "a14d1404306479e06ef78d75396b63e70eb8abefc3ddc0c1dcdd24b2993d0634",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00040",
+   "path": "var/eval/video/real_00040.mp4",
+   "label": 0,
+   "pair": 40,
+   "sha256": "66f2b0cae23e0e32b2e91cc43feb11a2230d5d74b35e2f5b03b642f363bc759c",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00041",
+   "path": "var/eval/video/fake_00041.mp4",
+   "label": 1,
+   "pair": 41,
+   "sha256": "cacd3d28d9d831b72a70f2a0655ca3daf8ee8d81f2c8b83e263d888fa22211d6",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00041",
+   "path": "var/eval/video/real_00041.mp4",
+   "label": 0,
+   "pair": 41,
+   "sha256": "5327e59a016cd5fba4107e417ebe34cd19495af7d955f156b41cf165a31b7266",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00042",
+   "path": "var/eval/video/fake_00042.mp4",
+   "label": 1,
+   "pair": 42,
+   "sha256": "de243a7367ac304cb303ea26dc1141efb83ad439170ccbbd4cc2f6e42d15bc7d",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00042",
+   "path": "var/eval/video/real_00042.mp4",
+   "label": 0,
+   "pair": 42,
+   "sha256": "b82353b6bdbd0c8903b73af5bf64294b51c43c4ab038d47151de71b5194a34f0",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00043",
+   "path": "var/eval/video/fake_00043.mp4",
+   "label": 1,
+   "pair": 43,
+   "sha256": "233120d8e9cc1300199a6ff941e005353263513b2ec66a23b88f29b4ad062d3a",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00043",
+   "path": "var/eval/video/real_00043.mp4",
+   "label": 0,
+   "pair": 43,
+   "sha256": "596af25083b318cb23c055984a66e98b46bb0ff66403010b1470d2fc78f5502e",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00044",
+   "path": "var/eval/video/fake_00044.mp4",
+   "label": 1,
+   "pair": 44,
+   "sha256": "8958b73ed0a74c96ac1bfade7951fbb3bf279f6565e12d4e120977ef5594003c",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00044",
+   "path": "var/eval/video/real_00044.mp4",
+   "label": 0,
+   "pair": 44,
+   "sha256": "2725b7bb435ee4566af4f4b14b0287406d88a7fb6092dd77c6a6d40688b66ca0",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00045",
+   "path": "var/eval/video/fake_00045.mp4",
+   "label": 1,
+   "pair": 45,
+   "sha256": "bb83d7bb5e91996346d47ff7366c15f084acbf97c2ebf2fe7c21d1ffb1e80766",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00045",
+   "path": "var/eval/video/real_00045.mp4",
+   "label": 0,
+   "pair": 45,
+   "sha256": "19449e6607b92afb3b83a0b41a834ac7b6a7850ce1491f45f3979a67a09e1a24",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00046",
+   "path": "var/eval/video/fake_00046.mp4",
+   "label": 1,
+   "pair": 46,
+   "sha256": "1eb1e3c2089421a8bfef3c416b5881087518d33f305a1ec112f23ead055a4816",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00046",
+   "path": "var/eval/video/real_00046.mp4",
+   "label": 0,
+   "pair": 46,
+   "sha256": "3c8d2e681eaa1eaf3f8bed4075aa663d14994d8bb80ee73d9a0158a89a86a669",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00047",
+   "path": "var/eval/video/fake_00047.mp4",
+   "label": 1,
+   "pair": 47,
+   "sha256": "0f9bf9bb60a03e876aa1d2d1df3b54cc7ccb3f01ba6fbf2478d8a934af7b27e9",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00047",
+   "path": "var/eval/video/real_00047.mp4",
+   "label": 0,
+   "pair": 47,
+   "sha256": "c0063eacfb0598b40f82133e5027a9a3c5107314f9f26bd53c72e1fdf6300d2b",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00048",
+   "path": "var/eval/video/fake_00048.mp4",
+   "label": 1,
+   "pair": 48,
+   "sha256": "8460b8c4c709fe035a705f98e884a52d7b6bb2fa4856de221b4a0ef9fc21ee8e",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00048",
+   "path": "var/eval/video/real_00048.mp4",
+   "label": 0,
+   "pair": 48,
+   "sha256": "4c8103a5ec3a82c7a1e767c5a8a799d829f3e931ef9abde0a3abaf355cf7e504",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00049",
+   "path": "var/eval/video/fake_00049.mp4",
+   "label": 1,
+   "pair": 49,
+   "sha256": "44197f827a18511731d45471d5bb80a0bb759eefea6b593516c9e28efdf16905",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00049",
+   "path": "var/eval/video/real_00049.mp4",
+   "label": 0,
+   "pair": 49,
+   "sha256": "80cab49a2d1ea1ce0fdd19b5b8f469a53ce8c5c39cb15c02186aa44c254d70d0",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00050",
+   "path": "var/eval/video/fake_00050.mp4",
+   "label": 1,
+   "pair": 50,
+   "sha256": "19ba8a00dca20fb8922fd9608a505928857e96fb4741fe3d33afe9dbb82d0131",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00050",
+   "path": "var/eval/video/real_00050.mp4",
+   "label": 0,
+   "pair": 50,
+   "sha256": "09bec57ce135a8af79d4b112c92a0952ccddb93c8850d277da07d6cf558d1070",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00051",
+   "path": "var/eval/video/fake_00051.mp4",
+   "label": 1,
+   "pair": 51,
+   "sha256": "ed5786275c4b6e3db7f1c03f8bf21fa42656a20480dee3047bda9776f9c82c30",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00051",
+   "path": "var/eval/video/real_00051.mp4",
+   "label": 0,
+   "pair": 51,
+   "sha256": "472fa633dbd267bcd4dd60352210d9114fb696b60342c5d8a7cada458edfa6bc",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00052",
+   "path": "var/eval/video/fake_00052.mp4",
+   "label": 1,
+   "pair": 52,
+   "sha256": "dd764b452a3aba257e203ecbca8ed5e3e8a3e2a767f24e999e29208b339cbe96",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00052",
+   "path": "var/eval/video/real_00052.mp4",
+   "label": 0,
+   "pair": 52,
+   "sha256": "72c5dfc4300ab37fb0d75b223bc81770f61eed61986d30870a112de3410ef829",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00053",
+   "path": "var/eval/video/fake_00053.mp4",
+   "label": 1,
+   "pair": 53,
+   "sha256": "fc7e0519e17ad06d3671b6bc9708a8b88cbbee165eacd1f1af8914e313eadf68",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00053",
+   "path": "var/eval/video/real_00053.mp4",
+   "label": 0,
+   "pair": 53,
+   "sha256": "7fd7788371e9cd22dd98a37298714d20f09ffeaad670d026e7b1173390f3803b",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_fake_00054",
+   "path": "var/eval/video/fake_00054.mp4",
+   "label": 1,
+   "pair": 54,
+   "sha256": "f4bababe2565860af8fda8a8e984c394c5433768972431f914303704affec591",
+   "source": "constructed-from-deepguard-faceswap"
+  },
+  {
+   "id": "vid_real_00054",
+   "path": "var/eval/video/real_00054.mp4",
+   "label": 0,
+   "pair": 54,
+   "sha256": "d6ab66180da54fd737c61520d037e728842e9415754e9bd315ebc1fa9f744c7a",
+   "source": "constructed-from-deepguard-faceswap"
+  }
+ ],
+ "manifest_sha256": "89169cd37216b046d2dd7804f8b7708deb8c283ca98938a474a90d997b711a97"
+}

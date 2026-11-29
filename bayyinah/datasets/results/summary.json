@@ -1,0 +1,515 @@
+{
+ "available": true,
+ "generated_at": "2026-11-29T18:42:07.381453+00:00",
+ "status": "partial",
+ "pending": [
+  "multimodal_v1_signals"
+ ],
+ "benchmarks": [
+  {
+   "id": "audio_aradf_t1_test",
+   "title": {
+    "ar": "ARA-DF — اختبار T1 (عربية مصرية)",
+    "en": "ARA-DF — T1 test (Egyptian Arabic)"
+   },
+   "task": {
+    "ar": "صوت حقيقي أم مصطنع",
+    "en": "Bona fide vs. synthetic speech"
+   },
+   "license": "ARA-DF terms (research)",
+   "n": 120,
+   "n_pos": 60,
+   "systems": [
+    {
+     "system": "voice.xlsr-deepfake",
+     "label": {
+      "ar": "XLS-R (كشف الصوت المصطنع)",
+      "en": "XLS-R deepfake-audio classifier"
+     },
+     "n": 120,
+     "abstained": 0,
+     "auc": 0.8253,
+     "auc_ci": [
+      0.7539,
+      0.889
+     ],
+     "eer": 0.2667,
+     "eer_ci": [
+      0.1764,
+      0.3382
+     ],
+     "ap": 0.8334,
+     "brier": 0.179,
+     "ece": 0.098
+    },
+    {
+     "system": "voice.ast-asvspoof5",
+     "label": {
+      "ar": "AST مدرَّب على ASVspoof5",
+      "en": "AST trained on ASVspoof5"
+     },
+     "n": 120,
+     "abstained": 0,
+     "auc": 0.4778,
+     "auc_ci": [
+      0.3748,
+      0.5786
+     ],
+     "eer": 0.5167,
+     "eer_ci": [
+      0.4306,
+      0.608
+     ],
+     "ap": 0.635,
+     "brier": 0.5069,
+     "ece": 0.508
+    },
+    {
+     "system": "lfcc_lr_v1",
+     "label": {
+      "ar": "خط أساس LFCC + انحدار لوجستي (مدرَّب لدينا)",
+      "en": "LFCC + logistic-regression baseline (trained here)"
+     },
+     "n": 120,
+     "abstained": 0,
+     "auc": 0.8028,
+     "auc_ci": [
+      0.7203,
+      0.8785
+     ],
+     "eer": 0.2667,
+     "eer_ci": [
+      0.1698,
+      0.3621
+     ],
+     "ap": 0.7976,
+     "brier": 0.3095,
+     "ece": 0.3311
+    }
+   ]
+  },
+  {
+   "id": "audio_aradf_t2_test",
+   "title": {
+    "ar": "ARA-DF — اختبار T2",
+    "en": "ARA-DF — T2 test"
+   },
+   "task": {
+    "ar": "صوت حقيقي أم مصطنع",
+    "en": "Bona fide vs. synthetic speech"
+   },
+   "license": "ARA-DF terms (research)",
+   "n": 100,
+   "n_pos": 50,
+   "systems": [
+    {
+     "system": "voice.xlsr-deepfake",
+     "label": {
+      "ar": "XLS-R (كشف الصوت المصطنع)",
+      "en": "XLS-R deepfake-audio classifier"
+     },
+     "n": 100,
+     "abstained": 0,
+     "auc": 0.5596,
+     "auc_ci": [
+      0.4492,
+      0.6764
+     ],
+     "eer": 0.46,
+     "eer_ci": [
+      0.3636,
+      0.5715
+     ],
+     "ap": 0.6418,
+     "brier": 0.3119,
+     "ece": 0.2596
+    },
+    {
+     "system": "voice.ast-asvspoof5",
+     "label": {
+      "ar": "AST مدرَّب على ASVspoof5",
+      "en": "AST trained on ASVspoof5"
+     },
+     "n": 100,
+     "abstained": 0,
+     "auc": 0.5556,
+     "auc_ci": [
+      0.4865,
+      0.6222
+     ],
+     "eer": 0.4651,
+     "eer_ci": [
+      0.4238,
+      0.5039
+     ],
+     "ap": 0.7949,
+     "brier": 0.4952,
+     "ece": 0.5007
+    },
+    {
+     "system": "lfcc_lr_v1",
+     "label": {
+      "ar": "خط أساس LFCC + انحدار لوجستي (مدرَّب لدينا)",
+      "en": "LFCC + logistic-regression baseline (trained here)"
+     },
+     "n": 100,
+     "abstained": 0,
+     "auc": 0.646,
+     "auc_ci": [
+      0.5347,
+      0.7541
+     ],
+     "eer": 0.4,
+     "eer_ci": [
+      0.2885,
+      0.5102
+     ],
+     "ap": 0.6994,
+     "brier": 0.3455,
+     "ece": 0.3446
+    }
+   ]
+  },
+  {
+   "id": "audio_brspeech_test",
+   "title": {
+    "ar": "BRSpeech-DF (برتغالية، خارج النطاق)",
+    "en": "BRSpeech-DF (Portuguese, out of domain)"
+   },
+   "task": {
+    "ar": "صوت حقيقي أم مصطنع",
+    "en": "Bona fide vs. synthetic speech"
+   },
+   "license": "CC BY-NC 4.0",
+   "n": 80,
+   "n_pos": 40,
+   "systems": [
+    {
+     "system": "voice.xlsr-deepfake",
+     "label": {
+      "ar": "XLS-R (كشف الصوت المصطنع)",
+      "en": "XLS-R deepfake-audio classifier"
+     },
+     "n": 80,
+     "abstained": 0,
+     "auc": 0.4047,
+     "auc_ci": [
+      0.2702,
+      0.5479
+     ],
+     "eer": 0.55,
+     "eer_ci": [
+      0.4318,
+      0.683
+     ],
+     "ap": 0.4189,
+     "brier": 0.3462,
+     "ece": 0.308
+    },
+    {
+     "system": "voice.ast-asvspoof5",
+     "label": {
+      "ar": "AST مدرَّب على ASVspoof5",
+      "en": "AST trained on ASVspoof5"
+     },
+     "n": 80,
+     "abstained": 0,
+     "auc": 0.4625,
+     "auc_ci": [
+      0.4146,
+      0.5
+     ],
+     "eer": 0.5195,
+     "eer_ci": [
+      0.5,
+      0.5467
+     ],
+     "ap": 0.8241,
+     "brier": 0.5,
+     "ece": 0.5
+    },
+    {
+     "system": "lfcc_lr_v1",
+     "label": {
+      "ar": "خط أساس LFCC + انحدار لوجستي (مدرَّب لدينا)",
+      "en": "LFCC + logistic-regression baseline (trained here)"
+     },
+     "n": 80,
+     "abstained": 0,
+     "auc": 0.2938,
+     "auc_ci": [
+      0.1772,
+      0.4256
+     ],
+     "eer": 0.7,
+     "eer_ci": [
+      0.5952,
+      0.8085
+     ],
+     "ap": 0.3835,
+     "brier": 0.4501,
+     "ece": 0.4737
+    }
+   ]
+  },
+  {
+   "id": "text_arfraud_v1_test",
+   "title": {
+    "ar": "ArFraud v1 — اختبار (رسائل عربية كتبها الفريق)",
+    "en": "ArFraud v1 — test (Arabic messages written by the team)"
+   },
+   "task": {
+    "ar": "رسالة احتيال أم رسالة عادية",
+    "en": "Fraud vs. benign message"
+   },
+   "license": "CC BY 4.0 (written by the BAYYINAH team)",
+   "note": {
+    "ar": "50 رسالة فقط؛ كتبها الفريق نفسه — مؤشر أولي وليس دليلًا على الأداء الميداني.",
+    "en": "Only 50 messages, written by the same team — an early signal, not evidence of field performance."
+   },
+   "n": 50,
+   "n_pos": 25,
+   "systems": [
+    {
+     "system": "language.rules-v1",
+     "label": {
+      "ar": "قواعد درع اللغة v1.1",
+      "en": "Language Shield rules v1.1"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.7936,
+     "auc_ci": [
+      0.6855,
+      0.8933
+     ],
+     "eer": 0.2855,
+     "eer_ci": [
+      0.1666,
+      0.384
+     ],
+     "ap": 0.9269,
+     "brier": 0.2718,
+     "ece": 0.295
+    },
+    {
+     "system": "language.mdeberta-xnli",
+     "label": {
+      "ar": "mDeBERTa XNLI (تصنيف صفري)",
+      "en": "mDeBERTa XNLI (zero-shot)"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.7168,
+     "auc_ci": [
+      0.5668,
+      0.84
+     ],
+     "eer": 0.32,
+     "eer_ci": [
+      0.2083,
+      0.4815
+     ],
+     "ap": 0.8219,
+     "brier": 0.2579,
+     "ece": 0.2794
+    }
+   ]
+  },
+  {
+   "id": "text_external_sms_spam",
+   "title": {
+    "ar": "مجموعة SMS Spam (إنجليزية، خارجية)",
+    "en": "SMS Spam Collection (English, external)"
+   },
+   "task": {
+    "ar": "رسائل مزعجة مقابل عادية (بديل تقريبي للاحتيال)",
+    "en": "Spam vs. ham (a rough proxy for fraud)"
+   },
+   "license": "CC BY 4.0 (UCI SMS Spam Collection)",
+   "note": {
+    "ar": "الرسائل المزعجة ليست كلها احتيالًا؛ لم تُستخدم في تطوير القواعد.",
+    "en": "Spam is not the same as fraud; not used while developing the rules."
+   },
+   "n": 300,
+   "n_pos": 150,
+   "systems": [
+    {
+     "system": "language.rules-v1",
+     "label": {
+      "ar": "قواعد درع اللغة v1.1",
+      "en": "Language Shield rules v1.1"
+     },
+     "n": 300,
+     "abstained": 0,
+     "auc": 0.5915,
+     "auc_ci": [
+      0.5581,
+      0.6288
+     ],
+     "eer": 0.4487,
+     "eer_ci": [
+      0.4251,
+      0.4682
+     ],
+     "ap": 0.9475,
+     "brier": 0.4301,
+     "ece": 0.4368
+    },
+    {
+     "system": "language.mdeberta-xnli",
+     "label": {
+      "ar": "mDeBERTa XNLI (تصنيف صفري)",
+      "en": "mDeBERTa XNLI (zero-shot)"
+     },
+     "n": 300,
+     "abstained": 0,
+     "auc": 0.7089,
+     "auc_ci": [
+      0.6668,
+      0.7534
+     ],
+     "eer": 0.3507,
+     "eer_ci": [
+      0.3103,
+      0.3836
+     ],
+     "ap": 0.8834,
+     "brier": 0.3591,
+     "ece": 0.3747
+    }
+   ]
+  },
+  {
+   "id": "images_faceswap",
+   "title": {
+    "ar": "صور تبديل الوجوه",
+    "en": "Face-swap images"
+   },
+   "task": {
+    "ar": "صورة أصلية أم معدّلة",
+    "en": "Original vs. manipulated image"
+   },
+   "license": "see datasets/manifests/faceswap_images.json",
+   "n": 120,
+   "n_pos": 60,
+   "systems": [
+    {
+     "system": "image.communityforensics-vit",
+     "label": {
+      "ar": "ViT لكشف الصور المولّدة",
+      "en": "Community Forensics ViT"
+     },
+     "n": 120,
+     "abstained": 0,
+     "auc": 0.9783,
+     "auc_ci": [
+      0.9543,
+      0.9953
+     ],
+     "eer": 0.0833,
+     "eer_ci": [
+      0.0339,
+      0.1379
+     ],
+     "ap": 0.9768,
+     "brier": 0.0628,
+     "ece": 0.0547
+    },
+    {
+     "system": "vision.deepfake-face-vit",
+     "label": {
+      "ar": "ViT لكشف تزييف الوجوه",
+      "en": "Deepfake face ViT"
+     },
+     "n": 120,
+     "abstained": 0,
+     "auc": 0.6233,
+     "auc_ci": [
+      0.5266,
+      0.7163
+     ],
+     "eer": 0.3667,
+     "eer_ci": [
+      0.2968,
+      0.4808
+     ],
+     "ap": 0.6113,
+     "brier": 0.2633,
+     "ece": 0.1634
+    }
+   ]
+  },
+  {
+   "id": "video_faceswap_constructed",
+   "title": {
+    "ar": "مقاطع مُنشأة من صور تبديل الوجوه",
+    "en": "Clips constructed from face-swap images"
+   },
+   "task": {
+    "ar": "مقطع أصلي أم معدّل",
+    "en": "Original vs. manipulated clip"
+   },
+   "license": "derived from the face-swap image set",
+   "n": 50,
+   "n_pos": 25,
+   "systems": [
+    {
+     "system": "image.communityforensics-vit",
+     "label": {
+      "ar": "ViT لكشف الصور المولّدة",
+      "en": "Community Forensics ViT"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.9936,
+     "auc_ci": [
+      0.9756,
+      1.0
+     ],
+     "eer": 0.04,
+     "eer_ci": [
+      0.0,
+      0.12
+     ],
+     "ap": 0.9941,
+     "brier": 0.0355,
+     "ece": 0.0504
+    },
+    {
+     "system": "vision.deepfake-face-vit",
+     "label": {
+      "ar": "ViT لكشف تزييف الوجوه",
+      "en": "Deepfake face ViT"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.6128,
+     "auc_ci": [
+      0.4464,
+      0.7635
+     ],
+     "eer": 0.4,
+     "eer_ci": [
+      0.2632,
+      0.5714
+     ],
+     "ap": 0.603,
+     "brier": 0.27,
+     "ece": 0.1837
+    }
+   ]
+  }
+ ],
+ "method": "AUC and EER with 95% bootstrap confidence intervals (1000 resamples, seed 20261129). Raw model scores, no threshold tuning on test sets. Abstained = items the model could not score.",
+ "limitations": [
+  {
+   "ar": "عينات صغيرة؛ فترات الثقة واسعة ويجب قراءتها قبل أي رقم منفرد.",
+   "en": "Small samples; read the confidence intervals before any single number."
+  },
+  {
+   "ar": "لا تعكس هذه الأرقام الأداء على المكالمات الهاتفية الحقيقية أو المحتوى المضغوط في تطبيقات المراسلة.",
+   "en": "These numbers do not reflect performance on real phone calls or messaging-app compressed media."
+  }
+ ]
+}

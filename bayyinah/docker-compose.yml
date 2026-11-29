@@ -1,0 +1,68 @@
+# Local / single-host deployment. Copy .env.example to .env and set real secrets first.
+# Models are not baked into images: run `python scripts/models.py download` into ./var/models.
+name: bayyinah
+
+x-python: &python
+  build: { context: ., dockerfile: infrastructure/docker/python.Dockerfile }
+  image: bayyinah-python:local
+  env_file: .env
+  environment:
+    BAYYINAH_DATABASE_URL: postgresql+psycopg://bayyinah:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/bayyinah
+    BAYYINAH_REDIS_URL: redis://redis:6379/0
+  volumes:
+    - ./var/models:/app/var/models:ro
+    - storage:/app/var/storage
+    - tmp:/app/var/tmp
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bayyinah
+      POSTGRES_USER: bayyinah
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U bayyinah"], interval: 5s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
+
+  migrate:
+    <<: *python
+    command: ["alembic", "-c", "alembic.ini", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    <<: *python
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"], interval: 10s, retries: 10 }
+
+  worker:
+    <<: *python
+    command: ["python", "-m", "bayyinah_worker.main"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ., dockerfile: infrastructure/docker/node.Dockerfile, args: { APP: web } }
+    environment: { PORT: "3000" }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+  admin:
+    build: { context: ., dockerfile: infrastructure/docker/node.Dockerfile, args: { APP: admin } }
+    environment: { PORT: "3001" }
+    ports: ["127.0.0.1:3001:3001"]
+    depends_on: [api]
+
+volumes:
+  pgdata: {}
+  storage: {}
+  tmp: {}
