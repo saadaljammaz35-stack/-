@@ -102,6 +102,19 @@ def models_status() -> dict[str, Any]:
             "checked_at": datetime.now(UTC).isoformat()}  # fmt: skip
 
 
+@router.get("/research/summary")
+def research_summary() -> dict[str, Any]:
+    """Public: the latest research-lab results (aggregate metrics only - no content, no ids)."""
+    import json
+
+    from ...core.config import REPO_ROOT
+
+    path = REPO_ROOT / "datasets" / "results" / "summary.json"
+    if not path.exists():
+        return {"available": False}
+    return {"available": True, **json.loads(path.read_text(encoding="utf-8"))}
+
+
 # ── privacy rights ──────────────────────────────────────────────────────────
 
 
