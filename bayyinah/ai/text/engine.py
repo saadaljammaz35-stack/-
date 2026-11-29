@@ -128,6 +128,8 @@ def analyze_text(
         "language": lang,
         "word_count": words,
         "origin": origin,
+        # owner-only content: stored in the encrypted sidecar, redacted from the database
+        "input_text": text if origin == "text" else None,
         "indicators": sorted(rr.categories),
         "contributions": {k: round(v, 3) for k, v in rr.contributions.items()},
         "rule_logit": round(rr.logit, 3),

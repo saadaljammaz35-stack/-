@@ -96,8 +96,18 @@ class Category:
     compiled: tuple[tuple[re.Pattern[str], str], ...] = field(default=(), compare=False)
 
 
+_LETTER_MAP = str.maketrans({"ى": "ي", "ة": "ه", "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ؤ": "و", "ئ": "ي"})
+_TASHKEEL = dict.fromkeys([*list(range(1611, 1619)), 1648, 1600])
+
+
+def normalize_pattern(rx: str) -> str:
+    """Patterns are matched against normalised text, so they are normalised the
+    same way at compile time (regex syntax is ASCII and is unaffected)."""
+    return rx.translate(_LETTER_MAP).translate(_TASHKEEL)
+
+
 def _cat(code: str, weight: float, severity: str, *pats: tuple[str, str]) -> Category:
-    patterns = tuple(Pattern(r, v) for r, v in pats)
+    patterns = tuple(Pattern(normalize_pattern(r), v) for r, v in pats)
     compiled = tuple((re.compile(p.regex, re.IGNORECASE), p.variety) for p in patterns)
     return Category(code, weight, severity, patterns, compiled)
 
@@ -140,7 +150,7 @@ CATEGORIES: tuple[Category, ...] = (
         (r"gift ?cards?|itunes|google play (?:card|gift)|steam (?:card|wallet)|bitcoin|\bcrypto\b|\busdt\b|western union|moneygram", "en"),
     ),  # fmt: skip
     _cat(
-        "language.investment_lure", 1.6, "medium",
+        "language.investment_lure", 2.6, "medium",
         (r"(?:استثمار|استثمر|استثمري)\s+(?:\S+\s+)?(?:مضمون|بدون مخاطره|بلا مخاطره)|(?:ارباح|ربح)\s+(?:مضمونه|يوميه|اسبوعيه|خياليه|ثابته)|"
          r"عايد\s+(?:يومي|مضمون|ثابت|شهري مضمون)|ضاعف\s+(?:فلوسك|مالك|راس مالك|استثمارك)|"
          r"(?:اربح|تربح|دخل)\s+(?:\S+\s+)?\d+\s*(?:ريال|دولار|\$)\s*(?:يوميا|في اليوم|باليوم|اسبوعيا)|منصه\s+تداول\s+(?:مضمونه|مرخصه عالميا)", "msa"),
@@ -160,7 +170,7 @@ CATEGORIES: tuple[Category, ...] = (
         (r"حول(?:ي|لي| لي)\b|حولها لي|حوله لي|(?:ابي|ابغي|ابغا|محتاج|محتاجه|احتاج)\s+(?:منك\s+)?(?:فلوس|مبلغ|\d+)|سلفني|سلفيني|اقرضني|"
          r"(?:ارسل|ابعث|دز|طرش)(?:ي)?\s+(?:لي\s+)?(?:مبلغ|فلوس|\d+ ?(?:ريال|الف|الاف))|ادفع(?:ي)?\s+(?:ال)?(?:رسوم|مبلغ|غرامه)|"
          r"(?:سدد|تسديد)\s+(?:ال)?(?:رسوم|مبلغ|غرامه|مخالفه)|حول\s+(?:على|ع)\s+(?:هذا|هال|ال)?\s*(?:حساب|ايبان|رقم)|"
-         r"(?:تحويل|حواله)\s+(?:مبلغ|ب?مبلغ|\d+)", "msa"),
+         r"(?:تحويل|حواله)\s+(?:مبلغ|ب?مبلغ|\d+)|حول\s+(?:لي\s+)?\d+\s*(?:ريال|الف|الاف|دولار|\$|ر\.?س)", "msa"),
         (r"(?:transfer|wire|send)\s+(?:me\s+)?(?:the\s+)?(?:money|funds|amount|payment|\$?\d+)|lend me|"
          r"pay (?:the|a|an) (?:fee|fine|amount|charge|delivery fee)|need (?:some )?money|make a (?:payment|deposit)", "en"),
     ),  # fmt: skip
@@ -214,12 +224,12 @@ CATEGORIES: tuple[Category, ...] = (
     ),  # fmt: skip
 )
 
-PROTECTIVE = re.compile(
+PROTECTIVE = re.compile(normalize_pattern(
     r"(?:لا|ما|لن)\s+(?:تشارك|تعطي|ترسل|تفصح|تخبر|تعط|نطلب|يطلب|نتصل|نسال)(?:ه|ها)?(?:\s+\S+){0,6}?\s*"
     r"(?:احد|لاحد|اي شخص|اي جهه|منك|ابدا|اطلاقا)|"
     r"احذر(?:\s+\S+){0,3}?\s*(?:الاحتيال|المحتالين|الروابط)|"
     r"never (?:share|give|disclose)|(?:do not|don'?t) (?:share|give|disclose) (?:this|your|the) (?:code|otp|password|pin)|"
-    r"we (?:will )?never ask",
+    r"we (?:will )?never ask"),
     re.IGNORECASE,
 )
 PROTECTIVE_WEIGHT = -1.5
@@ -255,6 +265,13 @@ COMBOS: tuple[tuple[str, frozenset[str], frozenset[str], float], ...] = (
         "language.combo_pressure_payment",
         frozenset({"language.account_threat"}),
         frozenset({"language.link_lure", "language.credential_request", "language.personal_info_request"}),
+        1.0,
+    ),
+    (
+        # unrealistic investment promise + a way to pay / a link: investment-scam script
+        "language.combo_lure_link",
+        frozenset({"language.investment_lure"}),
+        frozenset({"language.money_transfer_request", "language.unusual_payment", "language.link_lure"}),
         1.0,
     ),
     (

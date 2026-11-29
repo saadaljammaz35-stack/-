@@ -38,10 +38,12 @@ from ...core.models import (
     PrivacyRequest,
     Role,
     SecurityEvent,
-    Session as DbSession,
     User,
     UserFeedback,
     UserRole,
+)
+from ...core.models import (
+    Session as DbSession,
 )
 from ..deps import Principal, require_roles, roles_of
 from ..schemas import RoleChangeIn, StatusChangeIn

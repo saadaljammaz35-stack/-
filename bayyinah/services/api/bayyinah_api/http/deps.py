@@ -30,7 +30,8 @@ from ..core.config import get_settings
 from ..core.db import get_db
 from ..core.errors import Forbidden, Unauthorized
 from ..core.logging import user_id_var
-from ..core.models import Role, Session as DbSession, User, UserRole
+from ..core.models import Role, User, UserRole
+from ..core.models import Session as DbSession
 from ..core.ratelimit import get_rate_limiter, limits
 from ..core.security import constant_time_equals, sha256_hex
 

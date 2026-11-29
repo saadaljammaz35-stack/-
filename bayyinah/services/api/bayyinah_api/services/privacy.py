@@ -17,11 +17,13 @@ from ..core.models import (
     ConsentRecord,
     MediaFile,
     PrivacyRequest,
-    Session as DbSession,
     TrustContact,
     User,
     UserFeedback,
     VerificationRequest,
+)
+from ..core.models import (
+    Session as DbSession,
 )
 from ..core.storage import get_storage
 from .analyses import delete_case_data, results_for_case

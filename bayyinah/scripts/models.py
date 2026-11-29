@@ -39,7 +39,7 @@ HF_BASE = "https://huggingface.co"
 def _download(url: str, dest: Path, expected_size: int | None) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": "bayyinah-model-fetcher/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "bayyinah-model-fetcher/1.0"})  # noqa: S310 - fixed https host
     started = time.time()
     with urllib.request.urlopen(req, timeout=60) as resp, tmp.open("wb") as out:  # noqa: S310 - fixed https host
         done = 0

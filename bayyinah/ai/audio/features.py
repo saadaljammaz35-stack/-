@@ -117,8 +117,10 @@ def assess_quality(x: np.ndarray, speech_segments: list[tuple[int, int]], bitrat
     voiced = x[mask] if speech_s > 0.5 else x
     if len(voiced) >= 2048:
         f, pxx = welch(voiced, fs=SR, nperseg=1024)
-        cum = np.cumsum(pxx) / max(np.sum(pxx), 1e-20)
-        bandwidth = float(f[np.searchsorted(cum, 0.99)])
+        total = float(np.sum(pxx))
+        if total > 1e-12:  # digital silence has no meaningful bandwidth
+            cum = np.cumsum(pxx) / total
+            bandwidth = float(f[min(int(np.searchsorted(cum, 0.99)), len(f) - 1)])
 
     f_dur = min(1.0, speech_s / 4.0)
     f_snr = 1.0 if snr_db is None else float(np.clip((snr_db - 5.0) / 20.0, 0.2, 1.0))

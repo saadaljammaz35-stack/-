@@ -238,15 +238,15 @@ def report(
     case_id: uuid.UUID,
     p: Principal = Depends(current_principal),
     db: Session = Depends(get_db),
-    format: Literal["json", "html"] = "json",
+    fmt: Literal["json", "html"] = Query(default="json", alias="format"),
     lang: Literal["ar", "en"] = "ar",
 ) -> Response:
     case = svc.get_owned_case(db, p, case_id)
     rep = build_report(db, case)
-    audit(db, "analysis.report_export", actor_id=p.id, target_type="analysis", target_id=case.id, meta={"format": format})
+    audit(db, "analysis.report_export", actor_id=p.id, target_type="analysis", target_id=case.id, meta={"format": fmt})
     db.commit()
     fname = f"bayyinah-report-{str(case.id)[:8]}"
-    if format == "html":
+    if fmt == "html":
         return HTMLResponse(render_html(rep, lang), headers={
             "Content-Disposition": f'attachment; filename="{fname}.html"',
             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",

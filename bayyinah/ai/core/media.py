@@ -65,7 +65,7 @@ def _wrap(cmd: list[str], limits: Limits) -> list[str]:
 
 def run_limited(cmd: list[str], limits: Limits, *, stdout_limit: int | None = None) -> subprocess.CompletedProcess[bytes]:
     try:
-        proc = subprocess.run(  # noqa: S603 - argument list, no shell
+        proc = subprocess.run(
             _wrap(cmd, limits),
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -176,6 +176,30 @@ def summarize_probe(info: dict[str, Any]) -> ProbeSummary:
         other_streams=other,
         tags=tags,
     )
+
+
+def count_packets(path: Path, stream: str, seconds: float = 5.0, limits: Limits | None = None) -> int:
+    """Demux (no decode) the first seconds of a stream and count packets.
+
+    Headers can claim any duration; a truncated or forged file has headers but
+    no media packets. This catches it cheaply.
+    """
+    limits = limits or Limits(memory_mb=1024, cpu_seconds=30, timeout_seconds=30)
+    proc = run_limited(
+        [
+            FFPROBE, "-v", "error", "-protocol_whitelist", PROTOCOLS, "-select_streams", stream,
+            "-read_intervals", f"%+{seconds}", "-count_packets", "-show_entries", "stream=nb_read_packets",
+            "-of", "json", "-i", str(path),
+        ],
+        limits,
+    )  # fmt: skip
+    if proc.returncode != 0:
+        return 0
+    try:
+        streams = json.loads(proc.stdout.decode("utf-8", errors="replace")).get("streams") or []
+        return int(streams[0].get("nb_read_packets") or 0) if streams else 0
+    except (json.JSONDecodeError, ValueError):
+        return 0
 
 
 def validate_streams(summary: ProbeSummary, kind: str, max_seconds: float) -> None:

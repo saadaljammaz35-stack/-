@@ -14,7 +14,13 @@ from ...core.db import get_db
 from ...services import trust as svc
 from ..deps import Principal, current_principal
 from ..idempotency import run_idempotent
-from ..schemas import ChallengeCheckIn, ContactCreateIn, InviteRedeemIn, VerificationCreateIn, VerificationRespondIn
+from ..schemas import (
+    ChallengeCheckIn,
+    ContactCreateIn,
+    InviteRedeemIn,
+    VerificationCreateIn,
+    VerificationRespondIn,
+)
 
 router = APIRouter(prefix="/trust", tags=["trust-circle"])
 

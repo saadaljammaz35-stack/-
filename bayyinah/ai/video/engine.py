@@ -15,6 +15,7 @@ What it deliberately does NOT do:
 from __future__ import annotations
 
 import io
+import itertools
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -152,7 +153,7 @@ def analyze_video_file(
                                               "frames_with_faces": timeline_faces, "median_face_px": face_px,
                                               "reliability_source": src}))  # fmt: skip
                 models.append({"id": detectors.FACE_ID, "version": runtime.spec(detectors.FACE_ID).version, "calibrated": cal})
-                jumps = sum(1 for a, b in zip(fs, fs[1:], strict=False) if abs(a - b) > 0.5)
+                jumps = sum(1 for a, b in itertools.pairwise(fs) if abs(a - b) > 0.5)
                 if len(fs) >= 4 and jumps >= max(2, len(fs) // 4):
                     evidence.append(Evidence(code="vision.temporal_instability", kind="indicator", severity="low",
                                              detail={"jumps": jumps, "frames": len(fs)}))  # fmt: skip

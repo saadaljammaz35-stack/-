@@ -75,7 +75,7 @@ def _get(url: str, dest: Path) -> None:
         return
     tmp = dest.with_suffix(dest.suffix + ".part")
     t0 = time.time()
-    req = urllib.request.Request(url, headers={"User-Agent": "bayyinah-research-lab/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "bayyinah-research-lab/1.0"})  # noqa: S310 - fixed https host
     with urllib.request.urlopen(req, timeout=120) as r, tmp.open("wb") as out:  # noqa: S310 - fixed https host
         while chunk := r.read(4 * 1024 * 1024):
             out.write(chunk)

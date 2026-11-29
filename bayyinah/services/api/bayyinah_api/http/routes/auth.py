@@ -15,7 +15,8 @@ from ...core.audit import audit, security_event
 from ...core.config import get_settings
 from ...core.db import get_db
 from ...core.errors import AppError, Conflict, Forbidden, Unauthorized, Unprocessable
-from ...core.models import ConsentRecord, Profile, Role, Session as DbSession, User, UserRole
+from ...core.models import ConsentRecord, Profile, Role, User, UserRole
+from ...core.models import Session as DbSession
 from ...core.security import (
     hash_password,
     needs_rehash,

@@ -257,11 +257,11 @@ def fuse(signals: list[Signal], ctx: Context, cfg: FusionConfig | None = None) -
     elif R is None:
         level = "insufficient_evidence"
     else:
-        decisive = (U <= cfg.max_uncertainty_decisive) or not cfg.use_abstention
+        decisive = (cfg.max_uncertainty_decisive >= U) or not cfg.use_abstention
         enough_cov = cov is None or cov >= cfg.min_coverage_for_low_risk or not cfg.use_abstention
-        if R >= cfg.tau_high:
+        if cfg.tau_high <= R:
             level = "high_risk" if decisive else "needs_verification"
-        elif R <= cfg.tau_low:
+        elif cfg.tau_low >= R:
             if decisive and enough_cov:
                 level = "low_risk"
             elif not enough_cov:
@@ -282,13 +282,13 @@ def fuse(signals: list[Signal], ctx: Context, cfg: FusionConfig | None = None) -
     elif identity in ("confirmed", "challenge_passed"):
         code = "fusion.identity_confirmed" if identity == "confirmed" else "fusion.challenge_passed"
         reasons.append({"code": code, "text": both(code), "dimension": "identity"})
-        if level == "high_risk" and (F is None or F < cfg.tau_high):
+        if level == "high_risk" and (F is None or cfg.tau_high > F):
             level = "needs_verification"  # identity doubt resolved; the request itself is still not "safe"
 
-    if F is not None and F >= cfg.tau_low:
+    if F is not None and cfg.tau_low <= F:
         reasons.append({"code": "fusion.fraud_intent", "dimension": "fraud_intent", "score": F,
                         "text": both("fusion.fraud_intent")})  # fmt: skip
-    if A is not None and A >= cfg.tau_low:
+    if A is not None and cfg.tau_low <= A:
         reasons.append({"code": "fusion.synthetic_media", "dimension": "media_authenticity", "score": A,
                         "text": both("fusion.synthetic_media")})  # fmt: skip
     if coverage["missing"]:

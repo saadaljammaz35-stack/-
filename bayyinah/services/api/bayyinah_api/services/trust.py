@@ -34,7 +34,14 @@ from sqlalchemy.orm import Session
 from ..core.audit import audit, security_event
 from ..core.config import get_settings
 from ..core.errors import Conflict, Forbidden, NotFound, Unprocessable
-from ..core.models import AnalysisCase, AnalysisJob, TrustContact, User, VerificationRequest, VerificationResponse
+from ..core.models import (
+    AnalysisCase,
+    AnalysisJob,
+    TrustContact,
+    User,
+    VerificationRequest,
+    VerificationResponse,
+)
 from ..core.queue import enqueue
 from ..core.security import constant_time_equals, hmac_hex, new_code, normalize_code
 from ..http.deps import Principal, rate_limit

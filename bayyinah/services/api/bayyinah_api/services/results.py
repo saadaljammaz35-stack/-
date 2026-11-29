@@ -23,7 +23,7 @@ from ..core.models import AnalysisCase, AnalysisJob, AnalysisResult, EvidenceIte
 from ..core.storage import get_storage
 
 CONTENT_KEYS = {
-    "transcript", "segments", "urls", "matched", "url", "display", "ascii", "input", "normalized", "final_url",
+    "transcript", "segments", "urls", "input_text", "matched", "url", "display", "ascii", "input", "normalized", "final_url",
     "metadata", "hops", "host_unicode", "host_ascii", "registrable_domain", "final_analysis", "fetch", "tags",
     "claim_generator", "signer", "tool",
 }  # fmt: skip

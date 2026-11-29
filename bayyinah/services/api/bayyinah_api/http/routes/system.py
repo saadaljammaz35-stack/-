@@ -22,7 +22,7 @@ from ...core.models import AnalysisCase, ContactMessage, PrivacyRequest, UserFee
 from ...core.security import verify_password
 from ...core.storage import get_storage
 from ...services import privacy as psvc
-from ..deps import SESSION_COOKIE, CSRF_COOKIE, Principal, client_ip, current_principal, rate_limit
+from ..deps import CSRF_COOKIE, SESSION_COOKIE, Principal, client_ip, current_principal, rate_limit
 from ..schemas import ContactMessageIn, FeedbackIn, PrivacyDeleteIn
 
 router = APIRouter(tags=["system"])

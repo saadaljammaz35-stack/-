@@ -117,7 +117,10 @@ def render_html(report: dict[str, Any], lang: str = "ar") -> str:
             for e in eng.get("evidence", [])
         )  # fmt: skip
         transcript = (eng.get("summary") or {}).get("transcript")
+        input_text = (eng.get("summary") or {}).get("input_text")
         tr_html = f"<h4>{_e(t('النص المستخرج', 'Transcript'))}</h4><p class='quote'>{_e(transcript)}</p>" if transcript else ""
+        if input_text:
+            tr_html += f"<h4>{_e(t('النص الذي تم تحليله', 'Analysed text'))}</h4><p class='quote'>{_e(input_text)}</p>"
         engine_blocks.append(
             f"<section class='card'><h3>{_e(eng.get('engine'))} <small>{_e(eng.get('engine_version'))}</small> — "
             f"{_e(eng.get('status'))}</h3><table><tr><th>{_e(t('النموذج', 'Model'))}</th><th>{_e(t('الحالة', 'Status'))}</th>"
