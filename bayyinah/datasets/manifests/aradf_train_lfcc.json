@@ -1,0 +1,6015 @@
+{
+ "name": "aradf_train_lfcc",
+ "seed": 20261129,
+ "purpose": "training set for the in-house LFCC baseline only",
+ "license": "other (terms not stated; local non-commercial research evaluation only, no redistribution)",
+ "positive_class": "spoof",
+ "n": 600,
+ "label_counts": {
+  "1": 300,
+  "0": 300
+ },
+ "items": [
+  {
+   "id": "EGY_Female_train_1314621",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1314621.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.76,
+   "sha256": "a25edcec25de256787b7587d129198660d6e83512fb33dadbe9dbd59c5e7fb62",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7165733",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7165733.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "a9a0122497ae29505d8b31e0431e04a3d4e56271e51727a9e47a244a568641f6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2237991",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2237991.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.32,
+   "sha256": "bc0c8619d2d9d305578a1c84a0a92ca32c1e9e57e46552541963154434e9d0af",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9665040",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9665040.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.5,
+   "sha256": "98c3bddc4117a7ef90c1e0a3f755ad289300fa5924336a5aeed4dabc541fdab3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2707206",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2707206.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 15.0,
+   "sha256": "040516f373329f83ebe6091520b02890ce16ea03bb4bffbb658f54d9fd0a2e43",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2148076",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2148076.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.03,
+   "sha256": "4322afdb65133034062fed49c22b5b0eb3738ea0bad12540b09a6ca9d0d031d7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1376754",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1376754.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.14,
+   "sha256": "1aae534336247c7bc8a77cb8c024f348a03367e3a1fe2a91b6a52e34ac215355",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0348308",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0348308.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.76,
+   "sha256": "420779f91e75df503a213406932769ed2962dd4112b4feaa194eac28d3e479db",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2885337",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2885337.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.92,
+   "sha256": "ebd8b39ada762474d47b0edff4fd9fd3963dee7dd1a4ef2303f9ce5dfcb85850",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9470676",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9470676.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.84,
+   "sha256": "81b622eb66447c7389f31ac532540b75e8a0872f9e4c4f5a5bdbb692e0ed6a1f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3155878",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3155878.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.33,
+   "sha256": "b53c8b29fb5ad7a4e97a7f8cf595716578978d517c7b05a2478f7590aaa611f9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5079706",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5079706.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.46,
+   "sha256": "11629612ba9a0c305588b050b1c46648855dacf743ca0414f1709bbbd5e76d7a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6372258",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6372258.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.36,
+   "sha256": "7891666e74a6d37ee531d41e8c88f203ee230cce8b9428e4f3b6eecd16a37f8d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3642967",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3642967.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.04,
+   "sha256": "1d81d159a9b7be5dcac42805f67094c9f4ec1a1a17ea17fa2f87142c955b632e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0802312",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0802312.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.14,
+   "sha256": "ad64198a66e8b9753abf0ec3600627e142f7ec1d8197dd0b089d2abbff1891d8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2230976",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2230976.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.32,
+   "sha256": "b886807a19a7ef7e0e49a3a197866fcdc48434505bd45ece1a0d4275f3fec94e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0109117",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0109117.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.24,
+   "sha256": "775ecd28d425fac22101d63fb50ff6f8867f36b2670096d53d411b57f53f4a77",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7829115",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7829115.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.26,
+   "sha256": "775b30e70b639196eb9b2b7caaad1b97625cde0165d7ff7c0a3f998f38f09e10",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3541267",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3541267.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.92,
+   "sha256": "ff49c44323fefe727148ed548099870378af74a1d003cf74a75bee68ee776432",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0888828",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0888828.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.48,
+   "sha256": "0b50c3f48980f406cb9151b61da7a7f86061d7f5869704adde233e72f1842e84",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4361881",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4361881.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.36,
+   "sha256": "8e1fc6f656606ca408796ad0fc93ce6413b9ace7cccb36651530e7a8bf7eaac2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2926534",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2926534.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.5,
+   "sha256": "b21113458b8abd6d44849d05cc1dc68cf9cf748820587d1ce56cec0a9d980129",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6683347",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6683347.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.42,
+   "sha256": "4e785a4d6f1aaea99720006bdb7be8ca5fdefd309586341f3b6437d3dedda1f1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0111437",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0111437.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.901,
+   "sha256": "e117ea75f91e35230e072b2122905bcc1ad8257f74cebf620e191bf99ede5517",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1562605",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1562605.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.36,
+   "sha256": "5b7a7a6672ac31dfce1fa91fc093d5c8d92cd2cfa994b3e7faee1759f451393c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0283237",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0283237.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.44,
+   "sha256": "f907efc0373535bccfb8df4174e049993e2b025266b04035b2ed273267131d7f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3315384",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3315384.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.8,
+   "sha256": "c4a9ee717aedacbe5dde0b162cc4bf2a919b6f7ca9632de5135378b8df980055",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2133216",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2133216.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.281,
+   "sha256": "240bf22ed42b7cec7849bbf404455d1fa5385b61bebd3ec96f27119ce82507d7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2425264",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2425264.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.8,
+   "sha256": "a3dd22b5a5f8b057eb51fb4650c3e424a7b2097ed5cc015e62e7251b6adb05cf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1532543",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1532543.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.8,
+   "sha256": "53efdce16d5b01bc7d2dcb1055cf02f16286767a8eeffcb3f50b71db3716056b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3456019",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3456019.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.06,
+   "sha256": "95ccad4d6fce61823e44cae3f3f5afe3dae7c8609123745fe69f2fa4a8d14602",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9522374",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9522374.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.4,
+   "sha256": "18b1ae4ad54b32d4da92ec8c6e6a9195ec48bbdbb8682fe3c20f6b2eded757ac",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3447607",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3447607.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.13,
+   "sha256": "87813bbb4c6ca20602b4906599e34be0ba27ac76a1fc3a34e9760138b13c86d0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3404125",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3404125.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.92,
+   "sha256": "c2617a1c2a66f273a363eec2feeec4dff36a1908302729a43661738053cd2099",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2735560",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2735560.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.08,
+   "sha256": "bed8fc31707bef4094d61745a80c88f3254cfa43df8940cefece6307a9509c7d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2890609",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2890609.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.06,
+   "sha256": "93e3214a4a7c3370359588d23e4fc7e4dcaa2387d7038fbfccf72811669b6a1b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7564184",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7564184.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.68,
+   "sha256": "db4dcaf3e4a92c80a9561b9696e732362a76da836859e8280aebee8998597d96",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4722317",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4722317.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 3.86,
+   "sha256": "a6d87c2f445d3efc799b861ef9fc7b09b43500746d0b21a56b74db13adf5c114",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4082933",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4082933.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.56,
+   "sha256": "951109fe183698846cd22ac944ef6d40c31b4877e60f9be47c82f547529a1b79",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2070211",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2070211.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.76,
+   "sha256": "5870331f803e4248a1df10c3d52558a83bd80561a9cb4adef043748b28fbf346",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2628312",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2628312.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.48,
+   "sha256": "58864163138f0988219ea3adf5c0b60a071db249bfbff8cf070b081f40dc54e8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1800635",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1800635.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.92,
+   "sha256": "74c1e8933caab3d7a9150984d61f12fc4c6a4b16f6c67b749497285d23e5abde",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3467293",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3467293.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 1.41,
+   "sha256": "19031c85fe62c12c5d6fbc71feabd3350378b7a18ad58d69dc2f0dadb10169cf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0140322",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0140322.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "61ddd8a0fce098fca81444c64454a82daeb696c2d6b4ec4ef6b4bde1cc624e42",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3244920",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3244920.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.24,
+   "sha256": "4807c0a1ca8527bb788fece6005e76a616ed504900a224ca00b4e672ae3ea63d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1464778",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1464778.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.832,
+   "sha256": "bd4f57220efa6fc15a5f42398cc8edc4e398dc2f0843b8b558833826fdf6e6dc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2870438",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2870438.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.64,
+   "sha256": "c452d6e5110663b713d33b41c46b1d4af569b884cb446d4cfd7590a21f555011",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2529638",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2529638.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.52,
+   "sha256": "b3fae6ca7ae2424339b3c4d6fc04460f95e924568a1f947b084ac19bd72ab3da",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4472434",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4472434.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.64,
+   "sha256": "dc7c1748742259792e3510a87db306245c4a1698561aec38d55ce5de884b2654",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2365354",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2365354.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.72,
+   "sha256": "55146e91536787003ecbed4230b47bbc77ccd06b7f45112abeb1b14c3f156401",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2654077",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2654077.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.16,
+   "sha256": "e9bbb45583fd00914314c3546389bea653cd55b1197ab49d007eb0c19627eec7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6617200",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6617200.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.92,
+   "sha256": "c06cafbd47e5569a3ee8b44b8d6291154175814b9191341ec90d6889c2e3eb7b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2815524",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2815524.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.88,
+   "sha256": "37076fc32799d2b7163e1cd38a6fa73cf2e5adb58192cddd675b24ce1b360239",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2321704",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2321704.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.159,
+   "sha256": "4d2295c9ec065ef39799895c299251faf3171e848691565f547b817113e24a48",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3272432",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3272432.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.38,
+   "sha256": "ddfa25405b84a20a1c18a8af1594eb6dbe461cb3844bbbbfd409ea427cfbbe4c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3326210",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3326210.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.92,
+   "sha256": "5e1ca3a392d0dee2b9771b84eee33e7bc045a2606a4e98dc03649e17fc80cc3d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3551338",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3551338.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.92,
+   "sha256": "9df744314aeb600ce1f170437c46fd66bce49bfce264bfe0eea70c9c16034a77",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6576471",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6576471.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.88,
+   "sha256": "4dbf6168130880045bfb51cf65e8af0dfcef69f5729e9f8f295d9edacb11d5ba",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0172769",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0172769.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.28,
+   "sha256": "7a80ebfa212723d5b305688017ace76ecb3add622e4470c4b292692d138eabcc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3480042",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3480042.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.801,
+   "sha256": "062c00f1bc017aac70fb221e261d10bf518cea9b740c70be5d7db10e3551e192",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4464149",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4464149.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.44,
+   "sha256": "e5064a05278bc565ccc7ddbe93beb0b61bc52459760bc317dbbf18b5e7b656a8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3317250",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3317250.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.4,
+   "sha256": "1e7819747341c21bbdd10d56f8a2a7c963b7b5a937d5139a4f92019c399a9175",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7420640",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7420640.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.98,
+   "sha256": "d76e4c0c4eb3ed9591344b9437d286d4e93e5e1d001522fbe3927f318f87b2fa",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1728392",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1728392.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.04,
+   "sha256": "3772b3ae435d69fd3837b0f8790e4aa8c7a4b81fd9072dc0b4a9f121dbc689a0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0095280",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0095280.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.52,
+   "sha256": "1f266d5a7783a845ce329929627e4086afc5884a985542a3796b58e16cf2df1a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1557892",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1557892.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.88,
+   "sha256": "fb2b258ce1af8d8b8ecddfeeb59aab543aa3204ab18d3b33f7256bff1ea1fff2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0684913",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0684913.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.88,
+   "sha256": "050f07d2f483e5189be79eca16fdf512cb901daeb640355a522062604e6b94af",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8031561",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8031561.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.08,
+   "sha256": "69aec5a2e9a56ab7bd49c80d94b55b41ac23d4bae63af91a6c5f2c5317302e14",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3311179",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3311179.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.16,
+   "sha256": "4b46c5d454cf6a98f84ea59367400a46adc699fac742379f9bc2cef5f02c8e9f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1406808",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1406808.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.26,
+   "sha256": "962a2a686a9c669fcb459c90d123dfd8543fe9b910abba836f24d9494db0f4aa",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2061768",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2061768.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.76,
+   "sha256": "808b12c30377a884a76f141a577c9094148a2d764561dabaf331549086be1ded",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1294156",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1294156.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.83,
+   "sha256": "f7df5ea375fe66369e1c09a910e61c08694f4b3291810895f94c7993b4fff542",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6552209",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6552209.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.161,
+   "sha256": "2ab19a181cf0cf6cd0f606fd5cda6dc8105dc1e7763b55ea8f5203fc68e5982a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4107812",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4107812.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.78,
+   "sha256": "5cd22080ae2d68eeadcffe9e1ee68f812fb9812b2002ce6839e17d95178f2e37",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2309993",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2309993.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.56,
+   "sha256": "c79534d8822c14a03f17ab84d73a32d3c7acae9c8a053354972c6bbaf6d94f2b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2767460",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2767460.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.84,
+   "sha256": "d0d4cfc925320dda632389622bf021a788ca38dfd3eacd42f88eba266d39f50f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4093110",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4093110.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.279,
+   "sha256": "6f774053536a2b0b0448431278b42367f45d4b5cfa9188db5a4d5902ef1a88b5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6402326",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6402326.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.66,
+   "sha256": "ba31a4166fdd14a4b642ec829ed67f3f0bebe77fd4143b89707e76c9eccc21e1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3242704",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3242704.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.56,
+   "sha256": "fc57ca50509e6cec1217c182d75997a09096f6c5daed5838500a1b8ec799ea48",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3502697",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3502697.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.77,
+   "sha256": "0026e5be7ad68cb02bf9fe7ab90be707b0a00abc6daebb54a9204c90e7e6f78e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2917903",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2917903.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.56,
+   "sha256": "7ed087c7c5f0be849d2fca86bfcdc62f33ae613452c6df3ba78f07fd885e57bc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5390675",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5390675.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.96,
+   "sha256": "640e7d84d8026254c6de76ca59e04a0c9087aa55b7ef3d6ec08582aa2899780f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0590325",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0590325.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.36,
+   "sha256": "3145ad748e0b71131d009ffa27ad6e5a593fdc69bd6f6682da384c8ea0dad7ec",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1009035",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1009035.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.57,
+   "sha256": "fc750973d60263d5f850aa3a00cadb5ba1b0b4089b590ad2b8a11bbf090dc1cf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0552355",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0552355.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.2,
+   "sha256": "22dfd175b1887b254531fec525289fa5b7d6cbc72e5db07325d4aa65b21de7eb",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0494470",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0494470.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.08,
+   "sha256": "2654f7a5a64ac313f025c57f94dc00bc73c8a11c625464cfa779c6e02e0f1cca",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4000333",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4000333.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.06,
+   "sha256": "86c8242a85dab119415789cbf7abbe6b8e9e36e791f895a7b88396c06574683c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1436483",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1436483.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.6,
+   "sha256": "2182c093876c64c9ecf47785585869207874be6b746b5f0a43c656fbde0ec10a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4237194",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4237194.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.13,
+   "sha256": "b0160b302b288ad763020a7df00b91b7feea93a98f29e350afcaa9650b665ad3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2254613",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2254613.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.84,
+   "sha256": "de4bb49a1159ab09d479f81b13896c10a2a9bc0924ddba15791996c2f092df4e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2291120",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2291120.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.14,
+   "sha256": "79ee68dd5dfd6b07773fcf18a43e4240e5455156f9da9a62ba9b36a604b3ec9d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6498575",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6498575.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.84,
+   "sha256": "3b61c49f6bacef8ed6608f57da39043bc49e05ceaedc0bf9f33a0cb30aec9c2e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3775303",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3775303.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.04,
+   "sha256": "5f2efd2a1e366416a0c9d3a7340109a988f5a53df37e0452efe7129dadfe7ec6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1989796",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1989796.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.881,
+   "sha256": "bcee36231c3073c8d99433f0ef1ba83c6869ce8d713bd6c682778e46217debd7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3519835",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3519835.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.33,
+   "sha256": "6534a55b4eee8c3284ca9cfdb57ba2bc98539865b3f6212c92637fc8a7d1090a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3009860",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3009860.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.64,
+   "sha256": "2ddb6c46557e868e5ee315e0f920a2a5bfa560275fa1ff045217f74d3f929354",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8155644",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8155644.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.92,
+   "sha256": "b05da876c7f28610e96ab9b33191987192a727e829fde4217e3b44890bd77c57",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3489493",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3489493.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.28,
+   "sha256": "562e6eeedc0338ae6784d8e9b2f4317dd6a3e8cc3595c497122e7a2764b9ab50",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2078936",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2078936.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.24,
+   "sha256": "aa42d908d18c3206e73b04ce857b17c5172eca5d50c07bd6603154a18522e721",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3372392",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3372392.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.8,
+   "sha256": "e56e90b62973c1b740895b70c921f3ea882d682eac6545281fda5f7401fb4c69",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0739763",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0739763.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.779,
+   "sha256": "4adee475a083df6eda8a8ee6d047be0576a7c133f82be09372c16ff4cfc430dd",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0755796",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0755796.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.779,
+   "sha256": "0be8797b549144bf909ca0f9412029cc41fc80c4a7207243d3ad803ddd6d4225",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5209135",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5209135.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.56,
+   "sha256": "d1ebaccb33a98e42b1a95ef5e09e2db0b17504a2e1d427f33fe1c9a903ca5b57",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3097786",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3097786.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.08,
+   "sha256": "c78ad12decac623c000fe6b5c1a0f4070007bab865afeacb14b2bc5af12128af",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4414752",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4414752.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.24,
+   "sha256": "57d5e328462b26cd374cbd4626a39dbd7b15139b37f4b9c26e343a7e681126e6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3694531",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3694531.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.04,
+   "sha256": "d0b9cb500e59c193fec4f6d128efd33b7d520328bea1f02aadb6ad80de9d29ac",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0008383",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0008383.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.96,
+   "sha256": "fa9bcc227e04bf2817f02066737dd71bd0dd03ecb1c07709b8dd18ac8be29b31",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0954417",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0954417.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 2.8,
+   "sha256": "708f8667b30313ea0d4308dd677cdd31216eb813396a88ffd73a81c0cc487835",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1026058",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1026058.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.019,
+   "sha256": "11bd89585232f3c5c7f7a1250a89957696120c9223636e8d6bb3d6c9723f8da3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3934554",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3934554.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.281,
+   "sha256": "44224474627dfe315f5622751d7e20c10cf06fc34370b7ec1c95a36fa281cfb8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6982220",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6982220.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.74,
+   "sha256": "6c2f08574417a08028b08dab7deec18b50b5820a01befa5dcf4a8a81baa9897a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0497509",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0497509.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.4,
+   "sha256": "0091c8c4200885ef367a015f48c9572e74bcda3394fdeef26763906be0868105",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2562497",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2562497.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.82,
+   "sha256": "b58ddb7da51fa84dc2828ebb7e40f0a9b5e02bd2d612268854bc4a4f8d478cbc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2297851",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2297851.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.04,
+   "sha256": "94331ee404fe5973b11f1ff414387b0860808cb30b2c64399644774b1c19cc19",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1291638",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1291638.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.48,
+   "sha256": "633e05658b25a1a70c97f1d3fb16a62697f5b8ac296281e5663b1c7c48c66b85",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3666766",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3666766.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.82,
+   "sha256": "11358447c2dbb434dd1a2512410de9317c82186480cf62319d04e1bb02f3acae",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3232237",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3232237.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "a14ce39c507df4f99d57b45cab07e3c72d15fa205779e5967bedb2c890bc71d5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3623950",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3623950.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.72,
+   "sha256": "55fb4624b2c44a0dbffd4efce99077792b39dc7446cab093e3e7c2201996a562",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1657077",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1657077.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.84,
+   "sha256": "00d0c874d41ccf51c953142d738c8ab0e7ac4d09f5142fc98c434a514c30d1b8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3509144",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3509144.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.979,
+   "sha256": "8d169bb8e088ce3f35bdc2de340d53002e34a92a22677d93d34bf6c817b8956f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1529024",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1529024.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.64,
+   "sha256": "93d5c465ae3a06c02b16e6b7d507f1f1c739a222943a626d9c884ab0deead766",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2693653",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2693653.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.08,
+   "sha256": "5a34504350bf3970e5111c2427bd2c5a4bd87d099098fbcbb8735f3da9164102",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0392664",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0392664.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.779,
+   "sha256": "4fe79eb651bda2c2ff0c076982070bc25b4f1ce525a6d5937fb3438b494d12b4",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9890441",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9890441.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.32,
+   "sha256": "3cc6d1ba97189ea75a6fbd61433594634a90d4864d5cfe3435d55549a931fbf1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3153057",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3153057.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.12,
+   "sha256": "e82b4a8ba24ea41818bc868c1d0992793850108640ec0e6741f072159b5c5382",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3425683",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3425683.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.04,
+   "sha256": "559bd60dbc652a58447584b1933d5d4df7d33c0f2466d5c1fac173b060815f73",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2672400",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2672400.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.779,
+   "sha256": "f0143495eaa00bf2c89fd63380850e9684ea6bd06443ff8acc766f31946c14e7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5253989",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5253989.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.0,
+   "sha256": "85ede9ec9f973c67080e60dcf8365c8c349b6edd0757b107968fa77c9281c7e6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5068362",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5068362.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.939,
+   "sha256": "2a88b5f23c8c94a56a018ef6697db95b55eb2f205f1c69f386b6b90aa192f268",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7812448",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7812448.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.139,
+   "sha256": "0d95232a6135bda1c533e7f6bdc8873e7b96e72174b192c3f8c01445dcc0ef0f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8067119",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8067119.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.77,
+   "sha256": "2dd94f9a974e4f5e727ff91f64b8cf591ec10ff3e8398d1a9b6e7cbed63897c7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2860936",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2860936.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.26,
+   "sha256": "cb596c7d16a4a0afd7a0e73827e89e1bf179b41f5a3624c7f1c234ff18ef1905",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0647199",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0647199.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.0,
+   "sha256": "e49924d58ddc19a2e965872a1c5196bfdfa5e8eda31bb91ba0fec34aa64a48f3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2093495",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2093495.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.24,
+   "sha256": "a272c262205412d5066037b05d6e34f5fc9b1df02d7d10b9127102f084986cbe",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0878602",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0878602.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.336,
+   "sha256": "8995bd34993c07536c1b8fe6dbc872060e8b9d6e013133b0a9218674e6b02186",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2129381",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2129381.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.859,
+   "sha256": "adf447d339be3b8ff2d12194f3f640d958fdd34991103082efe56a82af578b11",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0679904",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0679904.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.54,
+   "sha256": "76be0375227c4af56166364f4cf0b3de92d605f714ef3a6ec24277d289d662d3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3930548",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3930548.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.1,
+   "sha256": "1700f0e79a13e4bfed1f27397f7fe51c55882eedd5addd795eb26972d61b2961",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3070406",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3070406.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.37,
+   "sha256": "0168210157a7e862e1f7f88a4606d0b653e743f3acf513cb781c8aa72cf27847",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3529609",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3529609.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 15.04,
+   "sha256": "2da57bae0109648d51146ba648766fd24cfc7c0f488707909617868f643b9a02",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0871458",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0871458.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.68,
+   "sha256": "8dc89e0994328144cb0135f86d039021c21f0850f40506a9a39f8cd442ec532f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1022439",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1022439.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.96,
+   "sha256": "7826e42c29b3c6bdf46d67398c14e0f7d95aae087d8119b0155ac1fd3d8eacc0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1833122",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1833122.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 15.12,
+   "sha256": "b86d0513e1d8c0e3966654a1311d28c39fcf237b8fd5daa901e9f7d6320b6163",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3248263",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3248263.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.49,
+   "sha256": "09cef358904bfa6595da28d18441a20789b90fa79d36c950882f2f21c45ede0a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0875321",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0875321.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.44,
+   "sha256": "68418292061cf0f78e5d8169aea38c945390dc1c4e05a36bffdb1a2da326f4df",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3205390",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3205390.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.96,
+   "sha256": "d2c09ecf695384bc29ac019dd84867a52d07f24ffca3687e62395994d15d0e87",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0570425",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0570425.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.8,
+   "sha256": "ccb6b34453f90517eb96535bd5481b67e3da349fd3556183f588c616b53cbd23",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9318184",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9318184.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.44,
+   "sha256": "087b38b056ad80182934430b874b083e738d66b8da37de5ddf2607c1901417a5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0345879",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0345879.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.8,
+   "sha256": "8d56e5d9e1b67a3c2952853d223a37d34a7b06addcf565c289a01bc69fb0df23",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3465001",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3465001.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.501,
+   "sha256": "6a9744eed675d49a141622e1714dd431c4412a3f67ab7764b3350628b4ae78e2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4170240",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4170240.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.84,
+   "sha256": "9ce795a9cff0386c328ae4f1c5624576385f56b66666d38182a49c8d8b508de0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1477887",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1477887.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.68,
+   "sha256": "4042fc20eba0b0ce6845e58cd0b55e45ac81ef1703b4f1ab6acc0e0d7643468d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1299580",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1299580.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.73,
+   "sha256": "4901c2da0e3f9a661ec064774d094f22f51b3a98baf6e4af4ae266f7bfb8b43f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0810312",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0810312.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.239,
+   "sha256": "d75611ceebcfa95423aee13cad730a43743324137d70e62b79136f17600d3b0a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9159999",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9159999.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "725a909c09c599483856fd77332ae04c9ef5fd3a7f8860cf34643d8273a9502b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6744388",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6744388.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.88,
+   "sha256": "bd3e8a346d2b85facf1911e6b4e399e07916586dbd238871178bdba5b11c40fc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0447844",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0447844.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.399,
+   "sha256": "ee15d84dd7dd7d5abd8046e540896745d27e7844c3ac8cd5f1ad088407d51c2b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1878182",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1878182.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.68,
+   "sha256": "0b654c8645e4aea99f5e850a9af68c18a128ab1006220008e739f6a9a40ef43b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1584257",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1584257.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.54,
+   "sha256": "7c951726149af553d00ba82683eb8711c4a51b5a20c196eeab14799436adfe63",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1195736",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1195736.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.68,
+   "sha256": "36ccbf57d374c4316ceea630a6dc5b9543b1385fa9c5f58c8895dfcfe4d6c176",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0158169",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0158169.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.599,
+   "sha256": "8c8821d24a81aef550e5e2882ddd0ac581b61c17805b6d25599a9440ed0be4e3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0488500",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0488500.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 16.32,
+   "sha256": "19ebc1c3bde402914144a89b4dad3c324bcbd9d2874845b80266bed4fd5a19ac",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6142063",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6142063.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "7ed4034e7249f0b29444fa0eba81d4168581be26abc57cef4bf6983fde954830",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7657231",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7657231.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.12,
+   "sha256": "4b3e674ee687aec25ff946d6e95db1e976bef684709e5df2cd23061bcdcb78c1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2695708",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2695708.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.6,
+   "sha256": "391ce3e6c72b87030330effb7640e71f03dcb6af440b072e00098de618682761",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3626143",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3626143.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.8,
+   "sha256": "bb882ed5ac0f4398c625f4c5a23dfbb5a06aff24d338fd2816e9f884f6e3f1b0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3571289",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3571289.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.74,
+   "sha256": "2d4cbbdbbd332948abcaec8e07e45c168f2854be0bbbb81f09ebaea165b2be2a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5421306",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5421306.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.279,
+   "sha256": "77ae59af6a3303a2076c499dd6ecffc9a7549249f6fb15cfdb555672d4e39dc1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5557012",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5557012.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.09,
+   "sha256": "0eb6eb10758530429370e0f9b2dc1007eda05a85798a70ce75c7c1a39dc345cb",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1181862",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1181862.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.2,
+   "sha256": "af982139293ffe08ae314aefc6a872825fd3cb02a367ea03b5ca3d1467f5c9c8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3543356",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3543356.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.68,
+   "sha256": "9505efc24b8a88313c74e28ae265fb752ef268cc172530af298a6c04ef5eb57b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1392562",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1392562.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.14,
+   "sha256": "f7211e2d0e49fb6648920ccfc5e9f50f82870fb4c89e992c77e50902c902877b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3393995",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3393995.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.5,
+   "sha256": "b0de8081fe9b34b06dbf774204e81d015344f88e3d8e852af3146b4cd73b1a99",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8505817",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8505817.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.72,
+   "sha256": "55f4e04e21352bf384c7f2b027baaac483b59d3f962400d46f6303257fae49ab",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1400679",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1400679.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.899,
+   "sha256": "00da5aca6dd98de0cc267d8db293966121bbf7829ee85303cbf3c8b85b05c43c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3183972",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3183972.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.36,
+   "sha256": "3481cfe3b70e743b7604c6732feab22f7fcbecbc5c58c3a89a7303a9cd4728e8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9058851",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9058851.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.78,
+   "sha256": "3cc638eb8278d629e4592ac5eb1dd935e40a1225bb9aab4f9279d66c6cfe6813",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0988299",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0988299.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.72,
+   "sha256": "390553f3f459c816de132e686d779574f3b4972511966157bac5540487baf04d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1504084",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1504084.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.36,
+   "sha256": "702ae4f1ad7fcc4452a0d796a247f218a5520187c70d278f24caef4d4f5d5c5a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1179348",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1179348.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.94,
+   "sha256": "c990c2bdf6598661d421384e0ea76e6a2063f54c99b4de21e0b95c96e1aeb34d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1593326",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1593326.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.0,
+   "sha256": "0920a3ff44f22bac3301949e299f728f2ff1356dc910ab2b9cf9705426aaf417",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8504266",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8504266.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.28,
+   "sha256": "f6c498630594f5621a22f89c740d8d2ed413b2e9cb7949bda2aa450eebbef757",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1558814",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1558814.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.72,
+   "sha256": "66b43e9c01782c2ea6db36de952b3ae1f0d5aff9d634eac112e345764876e519",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1877574",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1877574.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.6,
+   "sha256": "baf2d4afa099dac82a3aacd453747202981f7720dba2efde5674295f800f2561",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6868153",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6868153.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.36,
+   "sha256": "973fb361c33310dffb2421d3f5769cdeed3ff3247d2c1c73557275c8b148ea93",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2344106",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2344106.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.079,
+   "sha256": "3fdb3411ce2d526c8a98e2d8928ebf0905d8c98e380f95b7a26afd877e0a2688",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3121278",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3121278.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.04,
+   "sha256": "ba07965bbaebbbc4bdebd0266107e53afa72cd1f5229d794f4e664363c477baa",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6758323",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6758323.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.18,
+   "sha256": "594ae39441a31d7db246389063dd80fda19a25665f0900bf6912c5203f71b898",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3518435",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3518435.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.06,
+   "sha256": "94b4645806b58f012f7748d826753bb0f6df0f24fe1063f1e8f82af6df8e1fd7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3360998",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3360998.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.78,
+   "sha256": "cee8381e6963693f2e0e828785921258b41c1fc4b6f9fffdcee9251cfda13327",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5603323",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5603323.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.24,
+   "sha256": "d4583a0eeff5135937fa240e7e45e0cee1e4b612a2747028b489d812c7691846",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0370721",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0370721.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.35,
+   "sha256": "6ff2c40f29db2c22f580c6b662d279f6877226f2f00d3ee0d97da61f76870e46",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2022531",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2022531.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.201,
+   "sha256": "f10d96e3f9a92f2e5ca53fcf5b1567e903dd578fc0e3054046175b894057b95b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8049522",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8049522.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.36,
+   "sha256": "ceb7760fe8635727ec611f2ddaae7a1305076b365e0a974d23bc7ee468e4495f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3249511",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3249511.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.41,
+   "sha256": "2899cc9b9a54c7c77aaac72bb556d1f0923b4c6aa64e9ce1c701427ae12d2f92",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1338679",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1338679.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.479,
+   "sha256": "f31f91594b3b1ad7a8ff5af9a117533b38bcb73d944ec1c4fe179e1cc144638a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7092715",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7092715.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.2,
+   "sha256": "c07d80c8b34289461f04f0b590a253cc02319c93bfaa18dac9cd24e1815d5b38",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3081109",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3081109.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.92,
+   "sha256": "98915c13d701794c117f27376c56326c569a40f63073d3119c533ee788ae78b0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4063284",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4063284.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.779,
+   "sha256": "bf33b84d322be8914873b9c3bc17b850b04db03c0051be39bc29626a769986e0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2507225",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2507225.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.84,
+   "sha256": "a1e8224084b2196758b9b84fa273efe5fab179614d0af51ea10e9ac3c481115f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4844885",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4844885.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.48,
+   "sha256": "022b8f6ca25f1ac0bc05ece3a81140c26883f7934a9c1e1100527601bdb214e6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7674769",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7674769.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.29,
+   "sha256": "692ac6c40f9ca341dcbdb1fd37afce9dd4763b8eff5b2a956dc59b5aa54f1422",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1829910",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1829910.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.52,
+   "sha256": "b62480221bb5f10358e7617ec9e35bcd703592d115d31d94b26f741735a701d6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6043873",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6043873.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.079,
+   "sha256": "cc3bd2ac92570131ec5ef62ed41bdddbe1dbe84cf76d2040283eeacb55c80df8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2860915",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2860915.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.04,
+   "sha256": "9a5c85d26fbad85938d35a4bcda057e1b0d37d5875906f1c1b97afb44aa139fd",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1644202",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1644202.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.02,
+   "sha256": "4ae7f4783967bf07e67b5a6d788d0d4ec54e6bea21612157fef33b0685b8d4a1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9593963",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9593963.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.4,
+   "sha256": "66ed715e026db961b8bb0346b038c9012b4286495a2f8636a228dd2f758f5df8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5818860",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5818860.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.98,
+   "sha256": "1f008c7ff62260fd3aff7e775feb2c2dfa53bae2e60d7eeec0fa074533d94287",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3167116",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3167116.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 3.661,
+   "sha256": "9add00615247fd015b56614b8325531def8e350cdb6d9bb0f9d45b035769a639",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0492273",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0492273.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.621,
+   "sha256": "b1ac577124012466c71d16d61d0cb891ee46d7a38efe0e77f5afdc0b1edd20a4",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0855358",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0855358.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.04,
+   "sha256": "1460cd92bab44815fea272925878d99644a46ca80fb01ab07b39d183395917b8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4679012",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4679012.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.74,
+   "sha256": "7c228ab93b4d5e2924a4824f5bc239d4abcaad3eea19894c827a8761a4d25943",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2561112",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2561112.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.84,
+   "sha256": "81de99cba6dd08393ac4902b23f974762761d654e933d66df2b2b42a964baa04",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2658994",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2658994.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.92,
+   "sha256": "bedf91cf71391c481d103928694d684f563fcf82a8f459053acb9645f602d3b9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4580803",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4580803.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.3,
+   "sha256": "0e78fec1a99f5592659ef7666941e9759bf98d9fb679650b017298b1877a467f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2072384",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2072384.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.68,
+   "sha256": "e6495ebdac1897d8259d2be9a66729320331b141b3959fa988f33f53e91e5faa",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3625705",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3625705.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.44,
+   "sha256": "5bde7e0df9469847a07cbe7d4426f2d7adcd8b65c1ef04433946970ceb72198e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5055278",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5055278.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.92,
+   "sha256": "e2d9b453bc242e7b08e0b6266a0506f955199290351bdfcb566e2ac589353ac5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3957586",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3957586.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.15,
+   "sha256": "8aecd46b69dabaac48f75973676ef21dc9fe0d68d7e7c3c71e46e5f0528949f0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8363489",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8363489.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.76,
+   "sha256": "5f30e491202a4123a2904ba675990d0af84fafde951c42ed426ad69fedac5df1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1576735",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1576735.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.599,
+   "sha256": "1b93b1ac4054461fd8628e4fb2b38c9220bd54873ad50d360945872617c28176",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1804622",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1804622.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.64,
+   "sha256": "856f6859ea756d8fe8f174aa9a02730d4d980a40e992d8522a3cb37b0afbf4e9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0205131",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0205131.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.019,
+   "sha256": "a3e82e00e1e85491c0de7de37a0d4b2f58e094d0ccc1d40a2858f20e3657361e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2426112",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2426112.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.53,
+   "sha256": "cbcbbf96c876c0215b95701f36441ef338bad85f77b74f0c6790b84ec2db420e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2030169",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2030169.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.16,
+   "sha256": "fa41265453eef52df3c5a1c8389dcb87c355d786dd67d3e01f3a476936dd391f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4588407",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4588407.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.64,
+   "sha256": "c3a95f102dbf6e1fe3a9dfe7d3edda844d789cb908cb910cc409dc7ca695b2d1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0597340",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0597340.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.6,
+   "sha256": "b9f00f7c5d2626d5460d9357b2f22b58cae9b7e8b01d638973d37e6212ffb530",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3102917",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3102917.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.899,
+   "sha256": "d910cf0b302c69fcb82d59319d7cf64fcd460d8123d5f268811de9922f53bcb1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4395910",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4395910.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.021,
+   "sha256": "8b14ca0047e44b1bf27720124d0a96e9767e60be0b75f226d150aa1555d8f5d3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2907724",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2907724.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.88,
+   "sha256": "2a986d3a1b771b77f8e24f492a43bdb19a946b578383dc9a8befacb3596e3a3e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2716576",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2716576.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.759,
+   "sha256": "c1c9161d44ebb8d4f8658a633796de51659e3b2c50350b661e3d7e0b9dcdac96",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3027643",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3027643.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.05,
+   "sha256": "6fb2c57446c56470d40c75805abae50a635b6fae860e1f1ed2946529e5b34387",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1797346",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1797346.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.619,
+   "sha256": "f85f09c57328944cc2a5527cb23cf430d45123ec9798bc4948b560b321982279",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0470547",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0470547.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.559,
+   "sha256": "c8e636ef337e84dedd2b11f4e1233838269f93ac29ae82d2d6f7a7559ecff966",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2518745",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2518745.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.2,
+   "sha256": "718910655fe44d88f765b8f14211b3f7c99af478371b58ee6bab4a16d3903c27",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8263974",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8263974.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.52,
+   "sha256": "56a8a24c339a83588c80af4866cb932981b1be13bdf820a5ccc165033ed5f2dc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1696071",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1696071.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 2.7,
+   "sha256": "42e0f530774e0a5308c9f8a837aaa845c1d81efc3f26ea2fa068081b6d9565a3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3036582",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3036582.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.18,
+   "sha256": "a3e620820c1e8ae37a6c51ced6d329e9c4163055f1039186e6bb46c8d052cbb3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4405086",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4405086.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.48,
+   "sha256": "c306fb9478def103894048135d957e2ae26edcc278c929306850e9c763516e48",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2575261",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2575261.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.04,
+   "sha256": "f0fcd5d3973c935a2a9ecd503e4c4f4263d580bb69ad487f25546b452b008d18",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3180052",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3180052.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.36,
+   "sha256": "c7f181c0179d49e0d19690308c50ae8d2012ba0e7a217d5e2ab7ca88c07949d0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1250683",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1250683.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.84,
+   "sha256": "87af020c6be63012c7228b3aa63a00193248da609c4ed37cceeb1bc4c178c7cf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0147275",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0147275.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 2.88,
+   "sha256": "160161bc5da0b618b1f3ac6d4c2dc07dbad4329f3f407efdcdee6be33ec17d92",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1825012",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1825012.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.32,
+   "sha256": "aca47bca8a84686febfeb53e1ebe3dd719ec945c62a5af63c43698c9ef1faaf5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3033471",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3033471.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.2,
+   "sha256": "2712bdbee4e73c4b8938247d22a23445b2f285e624f83c93bb3f21c21ae879dc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0086058",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0086058.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.56,
+   "sha256": "72fcf59d0dafedfb3077f0a398e58770cff0d59a28d6d05d9591d944f42330b0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6995002",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6995002.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.801,
+   "sha256": "85b2189e450060b1edbb1a4f259acbb35551675b34972aca05c5002816a66825",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8192059",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8192059.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.02,
+   "sha256": "46ad374d120b633e9449a9e2a054bb5dfb260b50e096309bf665e085b3113e88",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8994981",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8994981.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.6,
+   "sha256": "ebb6f58c4d16b6c9cd7439d77a79b3ed21f6ad83c8f53817735eb0faf92f1a1c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7391968",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7391968.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.04,
+   "sha256": "87abfc0edfbeee858161eff99aea2764aa1ee8f3a31fd3fbf982aa4c1eee57d1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9040564",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9040564.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.32,
+   "sha256": "f7e64d5d5d32ad71edde54eb2b5047f91f8817113d849bc1501ea4024321ce09",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6866514",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6866514.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.88,
+   "sha256": "da597f34a9b6469832f9ff62922b0e2feb9e49dcd07d33ff58b82a16b6469dc1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2071186",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2071186.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.6,
+   "sha256": "721e394e5a898a90b3015d1e073f1914bcc4f60e74942c3f76be14f80efb8774",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2581369",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2581369.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.28,
+   "sha256": "facead814e3040632a0d28c10453d1a98dba392c50e5d0e4698487e1cab064e7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6457803",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6457803.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.84,
+   "sha256": "351d6cfeee4e2d33adacfd228fc480a086f00297a47557512c507915d5d78fc9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4860869",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4860869.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.68,
+   "sha256": "25ad7d28633aeef0497e039e4ea49d770de5328c16879de1cd68e2d84294c181",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6232957",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6232957.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.68,
+   "sha256": "a45b1b3e885c65ef1616a1369186bf22e1c31b4f1cc876d02e3543116a11fc78",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0659971",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0659971.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.32,
+   "sha256": "7fc8904f3522f6ad390106213154e144e6185f7f8125e2c50899ee3dd1f95904",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6263745",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6263745.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.49,
+   "sha256": "55b15cee42393bea566f3e701fd0e50b146ef1505324f1379e355e83dba67033",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1595173",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1595173.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.23,
+   "sha256": "674b02f3552d7e52eb61e9f108137fbe530dd5c112ba9da95b1b94236eb0bef7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3969719",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3969719.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.76,
+   "sha256": "dd4dcbda1941ac37c666113719497349be7981f0fcd1e77b1df6ac0058b9624f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3462608",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3462608.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.79,
+   "sha256": "7308939bc4f18a9f9c9250bb4ca97c118d60a01873fe055fc941cb0fd3912464",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1291637",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1291637.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.759,
+   "sha256": "e0025f0385e8032ca2cc695ee5deb0afc062c19fdf6b606b075aae2b5291af0d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2232036",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2232036.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.64,
+   "sha256": "fb31756a35af535382dce725d676510915abf351472759c4dbdf42a17e984c63",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9746835",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9746835.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.92,
+   "sha256": "e24df928074587a6892381cc9fc6815c0518547a4aa4a73b5113dce4007cd53a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3781187",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3781187.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.72,
+   "sha256": "267308d0be78943f28d0511964d9bc25f3207d330b63c8283570e5f83154fdbf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0539891",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0539891.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.581,
+   "sha256": "fac49387c96077cf58c46bd2031e3f64dde6a3daafeeb004717688fa3d440642",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0089757",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0089757.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.679,
+   "sha256": "91fbf735e27ee8e62c26a11ef8236c4d843808368f2c6111b108f417dca9391a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6809511",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6809511.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.48,
+   "sha256": "0ceda996d4463c6e074bce71c5357bb1334451484053af324618379b7272f2e2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2606924",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2606924.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.64,
+   "sha256": "ecfec67f4274fb7b8b913f198bcd87f931d9853a1ee5485e5a6d03089a0a397d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0067402",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0067402.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.88,
+   "sha256": "971c0e78ada248073b5bebae9f9b8e8d25eae3e26f6845d90e93b3cf4b918657",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3336350",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3336350.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.92,
+   "sha256": "375d410c1a30715cdbb0891accaf921f19effa56483212bd2926445e9b8863c8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5342796",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5342796.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.2,
+   "sha256": "66f62d5afc4e67c2f45e9a4713442bcbf18b9f8efb05fe2c98342c045238a85f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0686424",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0686424.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.261,
+   "sha256": "e4327f7b689d257de423731b3fc95b7368a1f332a27ba0cefa22ad7a0cbfb96d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5379388",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5379388.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.32,
+   "sha256": "c32817ee4dc1f2837764053cceab01a6fb12fb831e333db442374fa6d358aeda",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2664944",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2664944.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.12,
+   "sha256": "6d59d9b67c9399a3fac83e9cc6931b0f4c1dc3971a5e71a32bb5eae2523020cc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6135258",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6135258.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.94,
+   "sha256": "d815d1ad407c051766a681466ec195a40ad814ce8a2a1a78d9d96cfd1c43e2f6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0971692",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0971692.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.681,
+   "sha256": "02687f653177a04bdf1e2445ba0d31c74d1f64522ba705f58ac9ef599b6b107f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3409130",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3409130.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.679,
+   "sha256": "d6cd7b67f3b164bebc61588e7e6a5aef60b30580702ee85a961b883ad66a392c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2712381",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2712381.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.121,
+   "sha256": "169b7affa958f4e01b19a83e8e3f08db0e051f153ea290f0407054fcf1232be5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0680496",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0680496.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.44,
+   "sha256": "9985753e7abfff3d21a285a48fc6dcbf74a45e1e66d7d70fa1be8f92b9eb7c18",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6246550",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6246550.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.141,
+   "sha256": "c31ff75e11a3d55c394b2efbf04774930b907034363d666dc737346b3851cc9e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2756319",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2756319.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.059,
+   "sha256": "3cf9b1ad6c905c44ebf4bb5526bf81f6ab0eece569b15552d734f493ccb2a255",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4970761",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4970761.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.84,
+   "sha256": "c22557122dd0b358d32f293084f5e5fddd2d05f4d5c1a6b3edd19a8b9253225e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1118709",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1118709.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "abeee877d2fcf1c4855ef47fbe4677f9b56eeda6507a1972200f070ac6be9fb9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5699246",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5699246.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.24,
+   "sha256": "18396e55bf6e0e7d3045b39731adfb11fe858091fa7c3d9d818251f90e813d1c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1212119",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1212119.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.9,
+   "sha256": "39dbe3701493bce10171b6fa619d792c639aec087d2567a41d9ec1032f714606",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3128171",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3128171.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.72,
+   "sha256": "a06f18357f6c857e03de7844bc4189f1645d622ccb192971f5e102f9f3663ebf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1397713",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1397713.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.0,
+   "sha256": "e77112d16dcb7964490c772473f9a80d60d91dd2bf06000f546070a9ce61a6a8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7635887",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7635887.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.82,
+   "sha256": "b262c8351fc8243fcc10c77a0913abe4ee081ce8bda3c2368c2d9f3357e1b7f2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0007556",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0007556.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.46,
+   "sha256": "1d0f9cc33a03085ddfd1d2c2c59a52175bce0f42f925165520ce0f1f7ffd9d73",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3730745",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3730745.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.95,
+   "sha256": "5f870d758545f6c88d3c2372411a28e2c78b33bab70734133764421611208548",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9783798",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9783798.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.16,
+   "sha256": "13aaaed74b83c41b4cbd44458012b6d46873465200f2b880f23e9bca307c4e8e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2399348",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2399348.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.84,
+   "sha256": "408b500adb91f6bd038fbff296be0cae0194f081247ea524e93e329ad2c8f75a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5272150",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5272150.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.76,
+   "sha256": "192547683142dec1b635fa94e678a98d7baf20bc7413da0146d3d399c81cb65c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6842248",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6842248.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.56,
+   "sha256": "5e29906be702c5061355b048ce59da2cc7dc2d70563f03f4b51e88a1da30ca50",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0267392",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0267392.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.12,
+   "sha256": "7205a274b5590f29a2aaa740297e403655ccfd3ae4736e1e8d8e9b77f6af3bb6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7483622",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7483622.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.72,
+   "sha256": "d0d76a66a6547fba30fa1733e50f27147c01c1a4b7397e88147dba098b6adb5c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1672058",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1672058.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.42,
+   "sha256": "c703e994fe14223b790acff48497704e91c17a36a65d8efa34ffee787b96f475",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4578464",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4578464.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.4,
+   "sha256": "0b69c76c2b1f90417a7250f5e8e6718ffe685b3a80e4c6f53df5d9b82fdad651",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6213618",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6213618.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.12,
+   "sha256": "b628761506dceaec78c3b41f30cbd923343f57bde54748f99b7d9b21f661c577",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1788380",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1788380.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "8af569a530f19b86f737530f8ac50c95a191ac3a769d3e3ea2581ea41a80456d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0043621",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0043621.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.36,
+   "sha256": "5c21fc038059d72f150295f00368326c66382bdb20dc8188b7edb694b62e0121",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4043942",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4043942.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.04,
+   "sha256": "f578baa8d9d2c85ef54e2d653ddd687a7acbecc616c9ed30f093698ec2a9e903",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3963366",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3963366.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.18,
+   "sha256": "b18cef97d1d31a74662c323bcc6365cf96a05b9a44fdcb535e43e39012eac8a9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1236766",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1236766.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.76,
+   "sha256": "3406cbfeb92f256a3237a907d5f1b6d4c279e8568fdf6c160ea117f3804d906d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6447865",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6447865.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.68,
+   "sha256": "ca852cce3346f0603dae8b5ab0e7e976a629a2b76f75ed46e0f7aded1124e5a8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5974662",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5974662.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.28,
+   "sha256": "f4fb8083933df10d86fbf1c2cfab86247c137079f2a1bc6850c3d24274d3d7d4",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5239184",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5239184.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.96,
+   "sha256": "afcc8eb806df47ed7c4fe476896e3594d94c84d90430822974ddbb677cb6a219",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3797071",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3797071.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.64,
+   "sha256": "19eea1a5b96035b747da39d69e03c4f6298f7249d84bcc232fa078457246a343",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2113472",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2113472.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.94,
+   "sha256": "fba8c24899e1080df31d919cead9439d3812655b7825e6efa6b44578947d1d53",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1119030",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1119030.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.939,
+   "sha256": "5b51214fb25fe76128dc6fd1cc174775414b6f05ecf4b4cd891a3706b49f3cb6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2237403",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2237403.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.12,
+   "sha256": "f51e4ae1b73d0dd050b719731d9c6f2e3c349df4efa05610b3b95687d27931d3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1352886",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1352886.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.74,
+   "sha256": "ba44de1ad54c882bdf329eb6466ebc3f2a24bb0f1adc524d7c1144cb64604886",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8178841",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8178841.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.31,
+   "sha256": "4cd85b8c96ac6cdae66808abfffaee5d3fb2f809fa9b08eb2855a46f639c27ae",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2373452",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2373452.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.26,
+   "sha256": "84a880453dc61464fc7c3583a8fb1d403ca79891db908fbb1af72524a7a36a95",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3352991",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3352991.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.62,
+   "sha256": "318cfc6978fdf4ae2b03c26b3acbbc3606eab5b1cf99bba60ba0d58ff9287733",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5329681",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5329681.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.82,
+   "sha256": "b6e235204e959d5b40500d18e02e280839f93bf23ce0b2ae214b141d00c5be95",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9049538",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9049538.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.44,
+   "sha256": "7f7bded52b735fa96fd96d670b8a49c5d9c869ad40a74876aa008b82d7adb056",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3006991",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3006991.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.76,
+   "sha256": "dfebc9073d488d70c13458d05ce06d67cc007197189b350b061e2be03dfa5e48",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0912505",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0912505.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.52,
+   "sha256": "7cff67d9a9b03bfae2feb394a1a8150231321fbf43c06907e069b1c5c97abb8b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2826689",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2826689.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.84,
+   "sha256": "f71150973bdda75b2db6e975089fd14887d8817d4745c9a21cfd50932360366c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0085537",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0085537.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.06,
+   "sha256": "04bf1e90f9e3447af33ad5a616832eff6ac44d897aba6ad6b852ccd45e5a2a89",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3006421",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3006421.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.84,
+   "sha256": "06ae7d4d520b6571d8f6af2ba1a3fa99e3de5bef2704b9787f2dee20836e12f9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0976311",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0976311.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.019,
+   "sha256": "2ccb8ae4c4b1cfb0452e6ff30ed5ed7b08d3aa7aac553c6b693593766c80ea82",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3765224",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3765224.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "1ebdec182c50515f0ecf9bb0393d8bbd2bb3445ac3b53c01a2ade64c553bad0f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4282198",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4282198.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.44,
+   "sha256": "5dbc096a81f3a46ead2c7c615be1be7575e0513c832d497761ba22872731d0d1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1044068",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1044068.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.66,
+   "sha256": "9ffbb755be8bf5d435abcfe56b383d8c90e1981ad84e29c5c5ec5d6f39e4331b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9871837",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9871837.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.8,
+   "sha256": "1f9b66c025443824c7f81c1f86f03c0ae12069019b55c594bd40ac0a9e087708",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2685059",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2685059.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.1,
+   "sha256": "0732098af2084b76b4b0cf59b22a4c630aa81c8c703bc6681cc96a6f795384ff",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4845889",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4845889.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.56,
+   "sha256": "369e6ab626bbe1103a980126209cd5d736f9df47bb98dffdacc31674b924ec10",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2360330",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2360330.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.48,
+   "sha256": "4542b09f610bd4e6c6c46aa671964109991f4c60f92ed897b6c93fa7d1e0aeed",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3131894",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3131894.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.02,
+   "sha256": "5fedc8d6e1f7f5f56786437e04fbc47c2b669a2fcb77e64d24d353a1c5076071",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2406519",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2406519.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.42,
+   "sha256": "65606883a2b7fee6b76115ea721343ef5ee544dd878f3b444a92abb055d4926c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6155964",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6155964.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.04,
+   "sha256": "39d9799ee659cc887d40afc8b1418ad5aef195bf15688a73ade2b83c3545f0b6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1569250",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1569250.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.921,
+   "sha256": "0d13ef5b5fcc568beab704a69cde53b4bf35e4f124203a87c6e48d54b0c4061d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7003426",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7003426.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "7aba7f03d9bf3bab4a621d5a9a49316b4f7e7425060dbac8178d4d9ccfb08fa6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7467903",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7467903.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.48,
+   "sha256": "7a9f0283f2438a03fb32db4416b819ef3dfab25811aabde3db037ed60d6c2459",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3214981",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3214981.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.28,
+   "sha256": "a04c9bac34aedc13174beb6bed3d508f36a55c240902a742e5c5aa62b1f7dac3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0813196",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0813196.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.68,
+   "sha256": "2c3732844eb32ad265ca4e285fd58eaa55d8288bcb955bf6b7d74e9f7ced854f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2768731",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2768731.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.2,
+   "sha256": "d4c7d98e3e4f767ca8fef7a3932c02d617da01862003db60e20e19647eb33755",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3569999",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3569999.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.2,
+   "sha256": "2e620fc8bf041c863677901ebc61ec6fda1da940e4298352f93ddb749bb73ac4",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4881696",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4881696.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.8,
+   "sha256": "fc8bd1c6db2828adba4082f23a5dc04ebefb2c56104129a554ee98bd62c538ae",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3037528",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3037528.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.58,
+   "sha256": "2023facf42162b9d9dce168755d68a32a84d15f5d0262723f262c62feb884a9f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3712336",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3712336.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.561,
+   "sha256": "463a7fb132510720f3b3d21d3ce1addf5170dba430ca5d307356cbac6506e7b0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1543744",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1543744.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.24,
+   "sha256": "5fa3a9f2a50f99c9d9078a78207bbee17b92bd81c06181034e3ca84f08ffe7fe",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7812581",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7812581.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.521,
+   "sha256": "a2d28dd81e797fa50d6d4075dc707c3a4bcaf64ff01415207be0369a68b235a7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2041373",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2041373.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.69,
+   "sha256": "0081d9a4fd86029058012478fc43eea7fa9c0291b86f7312e679fd6bbb2aeca6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3140956",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3140956.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.52,
+   "sha256": "7a346a65a0799694cc60e6774d5f55b8f02f5e6251a99b5a6db13cb59dde4fbb",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0677772",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0677772.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.72,
+   "sha256": "e25cd64587ef94230880cd57d9f2ab187e3ce1babbf50e798e7fcb7dc87a29d8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7638538",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7638538.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.1,
+   "sha256": "9d86dcf599dc3988f03c46814dac16c7cc758cb458f817f44888d2129f80f2c9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3183070",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3183070.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.5,
+   "sha256": "72186fb3eff30a0d7e45505b256ef51fc150c0c35778b084a0141f831b92bbe6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3107361",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3107361.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.12,
+   "sha256": "87516c7e4c02eec5929c82a253a91d6888bf6f9f0160462648b45726ab4de41d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3654169",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3654169.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.08,
+   "sha256": "651b759b61653714c51ee148a1ae0421de5cf83d46701d32bdeab10640975e6f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0129622",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0129622.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.84,
+   "sha256": "1f6d5480cd3584cc375a0e3825a69b1e8f37c5ac314e30cc299d070e0fe81e5e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0712298",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0712298.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.08,
+   "sha256": "f05a26d39bdda4976cefda335e021b785515c0762245dd89511af677008ee282",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1927056",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1927056.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.08,
+   "sha256": "f4fb1bc60fe2876b4d3a6f6b46262c1a5e36a44a85408cf5f54041d623a4b69b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2613716",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2613716.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.88,
+   "sha256": "a92b15dacb62ee482c16f794892411f3775e10d293bfe8e9e83d0dab38a55f76",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5481926",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5481926.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.64,
+   "sha256": "6fd1ff2c3e342ee6db33b947c7f430dac769dc0a7bacb37233a6bc5f6654af51",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0115437",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0115437.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.4,
+   "sha256": "0210ae5882565d22339340b1b7122430a5e2d86a2be7d7e66ba2b647fb08eb41",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3549746",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3549746.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.32,
+   "sha256": "41745711e5c5a2f745bb0a16cf3252d5a35ccc85a98d1e4766f132b2c7c73b2e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0282557",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0282557.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.52,
+   "sha256": "6c7d419fdaf7a14214e1c8fd6a47f96c19adb08451d4ed73afa5af7c45216ce2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7551858",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7551858.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.0,
+   "sha256": "8ec6fea4fc92e929d670f72434ebd3fb8bf427d499a4f1730f275f9a9ceb18aa",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2032511",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2032511.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.11,
+   "sha256": "c1e6533ff5c7ef417326a11e011517ddf980395f2c8ec152a491493de816527e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5970545",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5970545.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.73,
+   "sha256": "ebf3533a0ff2e70f07729f57526759b04745597a0af1ad05e144ba4048034300",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1122864",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1122864.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.56,
+   "sha256": "5439a58f3803fe616b0158549c0ca28731c358a73776aa0bf5221a57021e3858",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0083267",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0083267.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.64,
+   "sha256": "61ce4f22fe8f108b447feb9a255f1ecd7777562027bd34fe41e94a4cd8ca9982",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6689166",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6689166.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.56,
+   "sha256": "bcdc43b73bbac5521858f05d4520ad14cfb82ca6e61a336d90cc7302c7646d0a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4609066",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4609066.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.859,
+   "sha256": "6dfc5fa2c9ee54f31491970678430a7f64bbd2903bc7ace7e96852cf71702084",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0438361",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0438361.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.54,
+   "sha256": "bc16d5f27941c6d0bf4c158ba78bf04904da0c07b119d3c3876df8b0de3cc803",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2949604",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2949604.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 15.12,
+   "sha256": "f377f823ca85a85ad7a7911da416192e70c8f8da22e8303e4b0ebc5fe6173edd",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8333889",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8333889.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 2.32,
+   "sha256": "c54dec418e4a993b3b16d8da22e229b161ef6eb57e634d4bd6a37d4381417551",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2112047",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2112047.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.26,
+   "sha256": "43a7b8871504b15d2ff23f27fb266fb79aae432b97c553390adb6c9714c31ba0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5083817",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5083817.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.52,
+   "sha256": "eaea8b8e18d545de59908ba91801dbe221c6912ea163da25c8a8dcc0ab30d7c9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1037760",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1037760.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.04,
+   "sha256": "b69648b3047bf3228bab0ffb09a453bc17b79164d2fdeedd730b202b7fb1d76a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2974692",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2974692.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.6,
+   "sha256": "53eea564a1b8c3a8fc2716b88f088a7f8e40a49b59e6c775614b68746336f134",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1969132",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1969132.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.28,
+   "sha256": "8e6eea0ba422a4997968875e95dc981c37c6954260a6040a54c263d80adcdc59",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0042226",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0042226.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.46,
+   "sha256": "7d46c442ce54c9fe625e4d9900b6ec93d6deebf2a50010e7d6e78f74a7956624",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0500331",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0500331.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.52,
+   "sha256": "a14bf5d5962c283bc615b51fe866057dc3808dad19ee693934c7176b7ffe6860",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3891849",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3891849.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.681,
+   "sha256": "3c29338582e5357c77935f37a7c3e563babc7df6f386684868663d4d126e9c08",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9077150",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9077150.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.24,
+   "sha256": "5609d307da386d84d9f46c00004ca45caa8d144191262aed0f1706d5c10bd9e3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3637472",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3637472.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.24,
+   "sha256": "c774e9bd4647c136d99fb3813141d15bbf7d16d16abd1a2a64cd921e003872e1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9140836",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9140836.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.28,
+   "sha256": "d0f3ab8ff09eae9c391d41fd7360d547b4423aac55cc7fb028092fee1ae8a8ff",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4148243",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4148243.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.44,
+   "sha256": "8f678b8d4166c9ed97a5fd9058408f44ce70ff5b017bbaae63b1f0c4fa38b838",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0593943",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0593943.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.04,
+   "sha256": "799de9615ac65a4931fb06b62a5a1abea07dea2213794784539d4e73a325fd65",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0933256",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0933256.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.14,
+   "sha256": "7ab4af89269a45798b6e5d66310656b2a694da0df551dd51a5e82b49d29e4167",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0474285",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0474285.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.24,
+   "sha256": "39c1d22245b9a601ec156e225cc7ce3554368fae87c4f242adecf05083e68e88",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2928837",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2928837.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.06,
+   "sha256": "75c18d2e89f8e0535bf1b77e65662f6e24c93b01759d03852ae6432cbca0cbc3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7765226",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7765226.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.24,
+   "sha256": "6af034852c1f768570c1ecd9523f66252820762cd79be1911bd688418969c4d0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0895718",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0895718.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.24,
+   "sha256": "ce0bd4b22ab5ac8ee34f194e4b3b7c129b619f2a2cfd932b2a97f28b2f5022c5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6572961",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6572961.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.75,
+   "sha256": "bcd643442258380ef6a3f9e21fd33158f42394ec92d4f4e34b5b439f9aefe832",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6976879",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6976879.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.49,
+   "sha256": "726c3e6a08f0f77d1e1a42e38388e17dab6aa8b0a776b937b388b0f057be568d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7830233",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7830233.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.8,
+   "sha256": "9afb6bd1382dbd6b18e6a878f0c72cddefcf17d231b604730b26eda435fee150",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4399618",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4399618.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.48,
+   "sha256": "35bfb7ac717726ac45f3325cb13a81694a2148a7ce856b3358a27e928d57a6d1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0392847",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0392847.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.36,
+   "sha256": "73e54deded2063ac64a9f68f4cfe700330d42e7fa205cd40974099d17df48bc8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1287363",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1287363.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.6,
+   "sha256": "fc9f312f492871288713875e42a6a40c6c9ca12003345bfa250f472da403f3ea",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0626532",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0626532.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.0,
+   "sha256": "b2333dcbedf762a09ee506b928e46ef1600fa42f2ec01f3147e8952b0d8ee35a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6395893",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6395893.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.76,
+   "sha256": "5caa1439a671ccc23e81dba94852518bbca8576e19c8753fe57dcfbeaffc1260",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3974116",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3974116.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.34,
+   "sha256": "e1e74b22e1c12822fbe266f67a556eb0c03ffeb18e889cc2a28afb6ed299f23a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0176705",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0176705.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.54,
+   "sha256": "e3718cc3444dcee037543c3c1c4cf0c2c8edd5b491f372f9d15b7f0a3a01ca4f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4044400",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4044400.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.44,
+   "sha256": "d220c60ed392a870334e956623795301ad709718fbb3721c0753782e3cddb71a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3639646",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3639646.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.92,
+   "sha256": "74ab96e6bc90edfbd7b1eb952af4f901c27818cff54c2d71fb1a7c07b63cccba",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0988790",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0988790.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.04,
+   "sha256": "d2bd1bcd94f66b3ad03024bc9ac4fe708b850818677d5b6399eced2fbd91139f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3719592",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3719592.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.859,
+   "sha256": "c2fec416dff4b0081e518059fb0e4a2d89322c64ce067795359bbdc4e2ec2f93",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7583858",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7583858.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.8,
+   "sha256": "a9a1aca0cb9ba8497de5faf826dae4b822e9f02b7b4d827c8cd851830929a428",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7037300",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7037300.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.85,
+   "sha256": "89f0877e17ff1be2040909e35a7ff27cb3b4529eeffe41b14ee552349c8cb2e7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9435504",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9435504.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.48,
+   "sha256": "919101720609bd21bf38bd216e8675317da292b6e7d825636c9b92e8e2b60080",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9274603",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9274603.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.36,
+   "sha256": "56c2972560f57d67309f9cde2eb77c451d4b50e6b4cfe94ac95d7f45bdd89aa9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1921909",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1921909.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.24,
+   "sha256": "50e03a41bc79508b6b2fda6bffb3f792ddf348c5a6ecc5dc2dda4728f4f00ac2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1708575",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1708575.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.6,
+   "sha256": "4306310268e27dcf7682acb1da542f3b02ada1edfaeb655da8afb661785a5a6b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1639245",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1639245.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.56,
+   "sha256": "5bfc667586cd30d99e7d20c930d9d013ac6249b95f18c621d0c2e925f1e1c8d7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4133453",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4133453.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.96,
+   "sha256": "cbc4b916c324754f527464ce2f44466c13b3e23c8c31d6de0eb99c3514123655",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5625292",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5625292.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.32,
+   "sha256": "bdfc7333a14732a354cf03bc344068bf7405de365865144a33fcf3b5196b0059",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7295146",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7295146.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.759,
+   "sha256": "3adcb36860c4d04f9a05d12ff54b801f3f127783919ac4ac3441bfd40c1c17bd",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0714854",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0714854.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.96,
+   "sha256": "ca494f944dad47a44384f279c29b09dbbfc21775794189cbb93c52f52625ec01",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0224547",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0224547.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.44,
+   "sha256": "7321db235359e9aad6d356f2260517f6e8d1e28e2eccf7a41b7f2ec409a42aa9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6328533",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6328533.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.48,
+   "sha256": "be565d22620b869c2f6793025d839561872fcee1697ae3c357310c4bf71b959d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2355526",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2355526.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.2,
+   "sha256": "6b7ab5fc2abebca695af0562b14b5501782a00a9ba8ae19de9ef93f3c207b272",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0621842",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0621842.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.28,
+   "sha256": "01af0dd4dda227cabfa9b3280c2b9e12729c162ef6bc874df7f9b0d4101d4de0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1624475",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1624475.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.73,
+   "sha256": "509964c8bac5374b90a0a7b49bdfd926bf59c6fbd7e3feeeb23d59f895fac108",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6273575",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6273575.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.799,
+   "sha256": "703d67a4e0ec7aa79f8151f0d27267ea9fa3f2dcdf57a0a1e2765072e88547d2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7595901",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7595901.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.36,
+   "sha256": "3ee217bea11452a8ee0c05a61d6c8315908a2757840306f6fd675289c557c6f5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0661057",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0661057.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.84,
+   "sha256": "32bee5eba41691b783ca19d4f35c76dd6670471168467ae3dd455af5f15afc5b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1222941",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1222941.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.55,
+   "sha256": "20d3c8f11b31f30553dcf5bdb5ce1fd81775a19e8b15bfe30adbee03fc83e1e1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0759971",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0759971.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.56,
+   "sha256": "e91439df577f131cb3193d6b526208de8842b0d8f716ad4f4fdd2292d25f2d65",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2912768",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2912768.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.88,
+   "sha256": "76fd55bb4b34363ef5f124c891c81255ef3ba2c77cc20431b085f4cdb03be599",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0475031",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0475031.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.481,
+   "sha256": "0c761b540dd40d0c9133ab01fe46b6163e02cdefe698ad1043861272fb81279d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9731747",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9731747.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 3.84,
+   "sha256": "ea3809aef7808e431fed006f027962219707e5a4e0da36cc5bffb9629c81b8e6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1785192",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1785192.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.32,
+   "sha256": "2fb8f2da98bb71bdc6bf0056005566d110613952adb60e53637e5454962a3ee9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5249396",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5249396.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.56,
+   "sha256": "97d854bbcb323932cbfc784e22ac849285d5caa995537b39462cdd07a62da606",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5472823",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5472823.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.76,
+   "sha256": "7a23f91deabbfa94031ab4a4d66e750f191f3b56012ae16075c6f49aab5f99d1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3987819",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3987819.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.16,
+   "sha256": "e955c55ee083a763a9c9f321cacdac30e48cfc70dbf2a3d1ef8b5a5099194383",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2303845",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2303845.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 14.14,
+   "sha256": "a4b9f8cfa1053dff2e2edc05fa4d64dee625d683b6ec06dab75f5cfb112fa505",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0552231",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0552231.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.27,
+   "sha256": "f2aeaea2b543d7db3a6f4a6d9a7dc419f00850357da34220a06f8140b92c2f37",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4075557",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4075557.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.0,
+   "sha256": "a0c763b2d3c0ffa7e23042b476f4941299f8f3289f02b1ce71e60cc081e76c36",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8576073",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8576073.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.341,
+   "sha256": "5f44a28f8b1702579e596f7e1984f81d8ed9e7850c81df4fea4d334b90b2f344",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0342005",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0342005.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.4,
+   "sha256": "54d70e35e6975d9762fef90e926296c78f3fd389169d908fcaeda673d9d9a14f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4467338",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4467338.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 4.96,
+   "sha256": "29b841591fa9209367e785436073c92a643c1a0dbb8d9fd83759a5bad20f451c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2059766",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2059766.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 3.86,
+   "sha256": "cdb4019c4e7f28d848f60786cffe33bca0fbb2fe89546555304241608e85052f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2039654",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2039654.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.32,
+   "sha256": "985aba8462304d26db6f7ab099713cfcdcb141a089501ff032a68d59b0de43d9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0062645",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0062645.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.0,
+   "sha256": "ad7345b77a009adf45b19b7d9112e22ba735308c38e71e059de20b12c3f0921a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2662687",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2662687.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.2,
+   "sha256": "eba563c2effcf35a1309fd60c72b9a62f99b09276a0f40aa8cd86ded084cfd8c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2600526",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2600526.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 5.6,
+   "sha256": "82246314ae4d2b4bb5ff6c330fe468731f6e8286b6d86b4476624dc2678f5d65",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3914115",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3914115.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 7.52,
+   "sha256": "390d436047de3a9e0c7e82dfaa21cc777f06b6048d9b28d96d7875bf2174e185",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2772712",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2772712.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.14,
+   "sha256": "210c272bb2e5d7502c6f0f227f580a1dbfcfda4fb1a4de98241709cb2b66f0a9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7791466",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7791466.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.84,
+   "sha256": "ab3b6c4da361243546a5a5732869a2e516b605e608c6f785d7f3eb3317cb2f54",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1060381",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1060381.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.12,
+   "sha256": "478f567fa3957ea5f3f775cf80942004262eef7585e8492be87935252bfb9d04",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2978526",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2978526.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.2,
+   "sha256": "b91c8e75253aadc1c49eb217e87540434ae66d547da396e5212f6f55cd6423cf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7303666",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7303666.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.74,
+   "sha256": "dee260f3ef40be683ec18bdae39b249f66e994e15973b1e8c67a731cdc6b51a6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9511892",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9511892.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.92,
+   "sha256": "0ba758a118439d4c2ec904b1660b9122039268ab015f4a2827dbe59afc511814",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7489638",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7489638.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.4,
+   "sha256": "b3ef918d2f92a58e76fcbc38fa4c0324150934a898f0adc45c213c4279bc97f9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1996524",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1996524.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.62,
+   "sha256": "7e303decad134a5c5e6728ad397e144e59e5e12e9ca8d2a56309af4c4c36fb2c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1768996",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1768996.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.98,
+   "sha256": "9939c2ff3baf2d43c74e4c19c9e8c379a6c584ca21e3ecaaa2151bf06b122284",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0642019",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0642019.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.32,
+   "sha256": "18712eff689c9b0c5cca3226faedc951d6496f4d4bf4988967542e07cbd38673",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1010126",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1010126.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 13.64,
+   "sha256": "899930a5dd1f06a9fd1a466c2c7da301a7f0c42a13d1e9cb281eb9987c17d405",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3567054",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3567054.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.64,
+   "sha256": "4d4a7d04f12baee3195cc9cd7ea8879e8c57dd6287e3dbae180337d9e02aa2bc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0438852",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0438852.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.8,
+   "sha256": "5187656146493cc5804077e0b868b361c96f612bfa24a461209648b1d2a14587",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4205746",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4205746.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 11.2,
+   "sha256": "d23b541d59f27b469d7584dd4e394c59397b0c29e32f81cc7235992d0e6fc94c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1858373",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1858373.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.76,
+   "sha256": "03f078dd4a0636d2239a22f9bb240cebc94a3cf8a8fa434aaac3e47a4c6cec16",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2652272",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2652272.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 12.2,
+   "sha256": "cd3dd79007cd116098971f38b8f0ec7a8b6d93aba6f56a11bab6288ef84e510a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1039620",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1039620.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.2,
+   "sha256": "9b8361b19c95130ef17e1a24222ffd41b7d63b0e6d982e0cf3e146d8ed0c81ae",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0567480",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0567480.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 9.35,
+   "sha256": "f0a35426e69b6dbe499dae834a55a78e588b9a235634cbacf45f6c93de8ce97c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2927424",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2927424.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 8.48,
+   "sha256": "d1e55343cebf14fe733fee024a973988457a22864980b278aee3c9e82a0668b9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2954276",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2954276.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 10.26,
+   "sha256": "3720eb14ae7aea0488c55479e987d77cd33abcb1d474e94591608c15c15b75e8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0694965",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0694965.flac",
+   "label": 1,
+   "dialect": "EGY",
+   "duration_s": 6.72,
+   "sha256": "ab221d2dbd1d9052f08e09e495d84e316316c08c14ce6aebfb92c37778285579",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6357736",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6357736.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.44,
+   "sha256": "d9a209133b603e4ee3b6e10957234a1c543850c00a41f0b4fcebb2b4ccb70204",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1630085",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1630085.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.799,
+   "sha256": "c10f68d63c8959ab903484d63d935e2f600d433494186e6436812e0bb5c4bf7b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2913817",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2913817.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.6,
+   "sha256": "c181e84364a672e4eeb835ee64c439a552a064443ff851d46555c173b45a35a3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2640879",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2640879.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.921,
+   "sha256": "5e082c0e1f876d751625b8c17bc4cd67424382be3e381a56e2172cbd36089c14",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1707081",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1707081.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.539,
+   "sha256": "100745cf00fda97471445a18209fd9eed34a4d6e7c7fa5595695affe5345f973",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8049303",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8049303.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.8,
+   "sha256": "f428ba797018c91d876f85dd5080fc606f9de99da46a48782186548dd5d600fb",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9475217",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9475217.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.34,
+   "sha256": "44c1ceb83edff3dfc7c2b119d11f65b3b0cc23bae68c5547ed10a147876f9608",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1075539",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1075539.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.06,
+   "sha256": "faea4f4b65812cd5673e541839427b4f4ea68036306a573048be26cf3f542366",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0776770",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0776770.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.42,
+   "sha256": "b6481e952828485b6aa250c198f43fe27ead208ef795c11acfc37e479d2cca8f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1732248",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1732248.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.999,
+   "sha256": "54c2f77ba8746be7f6b2a532cf383836db8dad6d17c00cf2db5bb7451686297c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1472755",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1472755.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.22,
+   "sha256": "a681a53ebf03ac1bd3ab7023e3a3a8ed8557252aaa3fc5225f446cabba61c766",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2526887",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2526887.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.68,
+   "sha256": "df3a9d3ca4d04ad10cb5caadff9a36da4aa49ee12fffe630a30356509b6cb211",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6075778",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6075778.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.48,
+   "sha256": "29ae4bd14456b8395a038f5a06e19a955f0dd857a6b1d2feb6dc8e6ae34f6f0b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4141856",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4141856.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.68,
+   "sha256": "2848b48f31eb411294f2dcc482f811dca973bab76e9193b61ef7b987e5e3d431",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2097183",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2097183.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.121,
+   "sha256": "0e6ce726d4944bf823b0744654b835d453ad2c6ca44743096a15dbbbc5a9efe3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9669021",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9669021.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.401,
+   "sha256": "77d1289cb980f4e958540e078b95dfefc91b3798c666821dd02fb146d9ee4e4c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4340475",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4340475.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.22,
+   "sha256": "78589f8b715cfdeb9e5e975e918e1dcfb6828375b14a9ffb055c76da71a881db",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2041919",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2041919.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.44,
+   "sha256": "033c78773f8b99fced5bb8673f71bef8f6977451433a1f1808df08a58d6823f2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6098422",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6098422.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.68,
+   "sha256": "79c85ace8c25e173ee41e2d9aacaa7b5fc79f0caa2ffb13e6b2e2d5b301f0b0d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5211602",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5211602.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.62,
+   "sha256": "ffd237d2aad4c37d1f6e2ae6cca8027b4d9443d770a287b75c7c27f2b874c7c6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2045668",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2045668.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.48,
+   "sha256": "8224fb6cb21b83f134b598763a501746173eb754d708fbcaf85219abbda8b557",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2627718",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2627718.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.92,
+   "sha256": "2280325e244a591ae7683d12f19f1672dfc3042d65f78202aa344a8cc0a21f81",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0649288",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0649288.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.201,
+   "sha256": "545c076e2f1f39526fdd1a545d3c95d5fc721974d14477405caec3107b86d735",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0948584",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0948584.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.921,
+   "sha256": "f4815c673d279de77f927b5f3e112eba030050da8a9534d57efe91e6471dbab6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1629590",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1629590.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.601,
+   "sha256": "09aa411e1eb7f15ba6e826fa437e7c621138212a4a0c3320dd8af21bbce70b21",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3832622",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3832622.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.44,
+   "sha256": "c52bb5faf5003598d49ffbfaa9414401ff36d55213721b04c5777110d735c733",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0824161",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0824161.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.881,
+   "sha256": "71f3c5f9d6f916a89da8a88960144feae290810fec544d216288d8996d34a2c1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2347622",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2347622.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 3.06,
+   "sha256": "5625d9a08dd6937d1011f92ee7ee4f5e6e8f2e18c9b4370a5ba69af1f994a5fb",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2702242",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2702242.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.46,
+   "sha256": "53fbbd29fec1898119e62a58d22573bddf53fe7597ca6e523dfb94db361fef41",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8946949",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8946949.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.479,
+   "sha256": "1f026d4177e2e39055c5997ae3d550a2f71633a5eb231d23263ff394622acc14",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1451648",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1451648.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 3.7,
+   "sha256": "a8318b74878c24a7800ec945c0544c12158ace130ae09ac0735cf3aed6a4e0b9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8634362",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8634362.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.601,
+   "sha256": "9642f35137ede4e7f8cf6ac0b3b8a6a17a4737e8a9909ead3567f0ec6947e1c0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9164825",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9164825.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.32,
+   "sha256": "9e7590664151a5a9aa426f1ac148bab2e41a588faee68554398e2b8251452144",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2203151",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2203151.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.819,
+   "sha256": "82eb1ccaf057be54609aaaae63f7eb2c6fb2859ac6cc6b7638eda7969fc594f4",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1108607",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1108607.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.44,
+   "sha256": "8f0e4a1bc49b99ab4a4c741b8155b032bfc1ef55ce39eaf2829c03387d2b8061",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9500491",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9500491.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.899,
+   "sha256": "f90334534fc3c1e9186b6074cf0e7c525f6d429b6bf100ba3b3cd0679699df7e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1720312",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1720312.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.561,
+   "sha256": "41c32d84bfc8e013b92f410bc55f0b16b44342caaeb7efa86af5c08c49875efe",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9020614",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9020614.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.88,
+   "sha256": "7fbb6a6125af61a009d358fa23af04b8e6c0e4d2e19c38c06133cb1add385cd8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2962529",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2962529.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.72,
+   "sha256": "8adea4f440836df41f0a4d32ad851df3c3741affbe0717642b8c50d0fdebf485",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2119226",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2119226.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.336,
+   "sha256": "3b657668f3d639430b5b4cf280c56394342c7cc4945183fa2b96c1b4ed207ff5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4140833",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4140833.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.521,
+   "sha256": "868064b517a8b889e98d374e78a9f9e86f000081a2c902cf263e0f9614b9375c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7908209",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7908209.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.161,
+   "sha256": "2e9e356dae90078a1ba47d2ab3f3160c3ea2b7db030d1ab33db2d29891cce7d5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0799549",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0799549.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.621,
+   "sha256": "a7b77800516defe1731b59d6a211310da58c22a8923bdf8f042459587b44010f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0828077",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0828077.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.839,
+   "sha256": "3c83d6a96e76dae6b82eaba88d43b85b566249574867d826bc96e336d65649a7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9994230",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9994230.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.4,
+   "sha256": "3482db94c1f6716165b66a7d056304ef0078cda8cc71e2e2b92a31aa80fae1a1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3675439",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3675439.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.081,
+   "sha256": "b2e96808ddaaaf2b9596f5522f5acbdb769ff7cf3be23d5c30679d5ca76f3c09",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0068775",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0068775.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.06,
+   "sha256": "2d75515a67b8c64b603e38601507e907564404a0181b2fe554da7fbae7829b3f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3555464",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3555464.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.659,
+   "sha256": "d8137136c5454f9577d2a6f2a19c5a76278b3a5c4a153fc966f3fc653e856b78",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0114719",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0114719.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.288,
+   "sha256": "c1cfbfebeca1601f94b2deadb21b02442377450262ee69e5e9d3c090c06dd53b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0098308",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0098308.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.76,
+   "sha256": "f45eaed37170dd56ca2a069335de1da6d8f7e1eaa77d5b2cbce0208ac4c877a9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1490249",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1490249.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.84,
+   "sha256": "7acfd6eb56c4f5dcd387015c1f5f7768e914278d90f150eaf5b8d6b84a68a42c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3038278",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3038278.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.9,
+   "sha256": "0ef5d6039f80f992ba851bdbdc2f7195777cf1713f1a090d29ccdef9179a3fc9",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1269059",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1269059.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.5,
+   "sha256": "fe941ba1e194dc90038d58e2a6f07abd434854057d05922dd06f3d1869c4b992",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7063305",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7063305.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.641,
+   "sha256": "2d13dee6758c3d454942dc0f65cf3652f73365687859206ccd3b0cefd2278f3c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2477501",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2477501.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.179,
+   "sha256": "464b75e316c78ce4a6bf6ead7c0d8afdc60486366a8573db62606192d70b690a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3721579",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3721579.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.18,
+   "sha256": "875556b616280312149d96285ae33716ee85f7f6f6ea57e678bc2dc0d9cee0e3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5920824",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5920824.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.46,
+   "sha256": "1f0dc624ad7be9057032071ae09e5e6db56a9ad116abfe4ae45993577b7cf96c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1207505",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1207505.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.96,
+   "sha256": "13019ce82baaf53d7783ba79db583b7ab276fe68dc0f614eb7af7b542afcace0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0226374",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0226374.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.841,
+   "sha256": "75faec5cda6d8c8d3ad34e0088abe8401400d460e71cda2e2dcbb9cdbe13aa66",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_3973441",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_3973441.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.021,
+   "sha256": "6c92411d9285f503410030b9f5493850517cd051365f48e64b1977d278884bc3",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2087657",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2087657.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.34,
+   "sha256": "476ce9ecc238a3e56b15e95a230c5a59d38c227bfe6926f78c01a01d94c7cd80",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7242949",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7242949.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.48,
+   "sha256": "7c07430e3085aa7d248d95874dcc1cc4031e50d830d5c16e3a67d5cfb1f7a085",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3573599",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3573599.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.221,
+   "sha256": "22390680a7f4510aa8158a0304455fa76bbe9b839b13bedb1c032b1fb908a4c7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1969769",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1969769.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.821,
+   "sha256": "a3a0720544a998dcc848179316420413c00a9718a9579f1048cf1a41397c4886",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0315548",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0315548.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.219,
+   "sha256": "d576f1fa847a117cda31a0f5d446104ba6338be106372a618e5d8d9ec4dcee71",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0082914",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0082914.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.621,
+   "sha256": "b39abb084ff01ef288bfebd544f8523a0497f3a54506c79918237df941137144",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3422309",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3422309.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.58,
+   "sha256": "a1cd495d1c06483f7a09ea81cda3b4ea28d376fd110674bf4b062ac6ff425d0d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6444653",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6444653.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.74,
+   "sha256": "74aa1ae2cd6d47b325f8d3bd3f82fec8d6d3e26e92f1b556caa54e4534e55d3b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7842126",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7842126.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.62,
+   "sha256": "9e719e864b4d5b7c3276c0eefd939a160775c1eaf9442161ef28aff48b0bb61d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8179356",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8179356.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.421,
+   "sha256": "f5047a1c4dd5d3d119e56994ea6b0ca2f4d23d9d4890cfc4b60cf9f53dde87ca",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1146181",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1146181.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 4.66,
+   "sha256": "cc7a833eff9cf70d089358a85d38718916d900cbf2615456fba3bd9c45fdf0d1",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2017106",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2017106.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.58,
+   "sha256": "5423740be63272aa165ae9cc0538b8576179c14019d30b66cce4af302254abad",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6229327",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6229327.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.419,
+   "sha256": "34077d7b38d12a6f16baf252cc61b67531009f182c4f4a120cac5c5d598b8996",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2151704",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2151704.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.52,
+   "sha256": "e1be1cd940c9f53f5a436a6deed35e82117200ea8d2b0ac2b4c1dc10db7b8618",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1073337",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1073337.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.3,
+   "sha256": "79fcce8c4b8520df20c19533a18972cc8c068a7ed88d25d9c72adfc011dfc4ab",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1478046",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1478046.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.781,
+   "sha256": "cc6ac7e4bdab58a4e27716320dd0efd50c63ea0f60c2161b67def7c548ec6d8d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1290292",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1290292.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.92,
+   "sha256": "ebd97ec53c812fef55329bb8d579a7a8fd43793377c3c1672b76f174ea671a7d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1360248",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1360248.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.54,
+   "sha256": "d3635a7ed13e85798ea590bce00c0a8cfb2d8ad0d4752a8ee3abfe09af8e69d7",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7289624",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7289624.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 5.36,
+   "sha256": "975a9ffaf1520f3d51da01d5477210f6a6a1d6c1bc2447e8a0bec7544c895585",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5023895",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5023895.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.18,
+   "sha256": "05490f45fff19f593a11a463ab8ed2bfc45d5dc11b1d766add97c429db7911d0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2221293",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2221293.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.641,
+   "sha256": "8ea72ee31acef547bd413df1b243d29d4218025842da9403b6de5b13049dbd41",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8661452",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8661452.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.52,
+   "sha256": "10ea80fd430ce85a2fa4c32dc359658373a554c01325ed87d2f28f2d6e304a9f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6651264",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6651264.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.96,
+   "sha256": "a0a60f159090eaaae78cfcd19d6e357282b3addd38f2e8d118e5782dff679f91",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5302160",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5302160.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.399,
+   "sha256": "e9b6d7913de9b9f4446c29cfe8c63bff74034e31a21ebc6ee493a7d9e144f225",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2090828",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2090828.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.38,
+   "sha256": "fc4f8b0b020ee84b384ed34d59f641ae47b75942539b401830f28d6c1a526afc",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3273228",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3273228.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.42,
+   "sha256": "c2d0480a4653557c5afb171d424f5f70682b3bce189e07503481a0527b9f1fcf",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0485619",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0485619.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.001,
+   "sha256": "ba5194975f0c93fceacfb1ff732737bb1f8705bccc22a33f79caec7eafa56621",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1372852",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1372852.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.74,
+   "sha256": "a7edf44b59dca3df8ebd2a6cf10e76659d63e6409fd46b7419c7efc184ba7676",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_4142648",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_4142648.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.66,
+   "sha256": "a8c412e9d2fb7e2bc0fcf21926f3e25361dae41b89b2a6f33f827b25d2a973d8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2163276",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2163276.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.344,
+   "sha256": "74a32580f57ab09b878bd93c379bf3f7428786db4b6f7ac4e92ffd23d7464c4b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5376039",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5376039.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.92,
+   "sha256": "d1c40fa540d70c39d8593d78559f3888ae4ebca708212e8659b93e40f9e9b961",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1375372",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1375372.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.92,
+   "sha256": "892f5620e2d3739b03a6cddea02f65db91ec1177d7064f016ec3c6e4f3fb2a31",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1151982",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1151982.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.1,
+   "sha256": "98d10e69980eeed84a199fefd04ae2c8b3b19147ab743b32132b2572378cad8f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1193244",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1193244.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.42,
+   "sha256": "33e7c438f8bac2f2600698f123b42c739db1bba6aaddfe0fc06056395a767b2c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2003297",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2003297.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.16,
+   "sha256": "92decb6d91cbe523766f2f38f944799eab7b6684d029c55e6c4125742fe00173",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0907340",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0907340.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.82,
+   "sha256": "b7021e8d0fd82bfa5451972ad3ef2141bf69646543d2277266a1e90ca96e500f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0902202",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0902202.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.02,
+   "sha256": "a6d3a13f6e98619f95551f1f367506ee4648a663615e8bb3c5cbc92f23bcd3dd",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1509166",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1509166.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.52,
+   "sha256": "ef665d1eefd240a3537259a680914ba240f55fa30d31fca979e8c85e760fb706",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0343440",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0343440.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.24,
+   "sha256": "96b8d381f06e16bf475fa6562eecedda454472879cba06ea0fec9daa99610367",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2845138",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2845138.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.121,
+   "sha256": "24770acdfdb9accc67649eda80cf41e12741ca5f95b857f7907348b9dcd4526d",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2171205",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2171205.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.179,
+   "sha256": "e0e1dc648193237d17780373c5356976f239a876320f3853ccc046a6634cae75",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1965859",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1965859.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.42,
+   "sha256": "17db11df463da91e598863453534e8b825ae8a36df0acf612e7148d2ae1ef927",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_1189093",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_1189093.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.74,
+   "sha256": "9e0325ee684b2cbaa6887662126782e5cd0c620150aa46566944806f4ec82aea",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8193926",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8193926.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.46,
+   "sha256": "b68d33dc1e74931037fd4d485e035cf17bdac127254abf9dfd49892cf9eb7263",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1862678",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1862678.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.6,
+   "sha256": "0e2a9d7e726f893a07b534815a832b0b68ce02169c0020b4c49564222fe137fb",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2727443",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2727443.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.72,
+   "sha256": "38921edbed9790a62dff15dd968da645a685d88acb6e24935120952248f878e0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_0665472",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_0665472.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.681,
+   "sha256": "70726aaf97dda19da82e3bfe1216b562d692494f64cf2a5f6730f3ae7015aa72",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1006917",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1006917.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.921,
+   "sha256": "3679ccb7a215c8d11d7f419a04d22a1e86eaa692c0b221a709a8d47a3071545c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2842610",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2842610.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.781,
+   "sha256": "dccbe57f466f08e86ebc547cd89ffe1359c979bcc92c14ab1fb18606b90c0341",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2321062",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2321062.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.961,
+   "sha256": "9657343052bf5701ede11f7b05552f0f921111a77f108b8b79e9f008f5e47818",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8300901",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8300901.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.82,
+   "sha256": "922efcc20a53d5ad60525f94b9d2ca690c56f7e8efdf9d10a792d7590c763e1b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_2788716",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_2788716.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 14.401,
+   "sha256": "1e88fbd520c96e66a7ab81ed282e8bcb10da25a62a25064404f512dd525d68e8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6866804",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6866804.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.92,
+   "sha256": "6b40f502e8380726d6c0ccd2b55502469d021af8d755afce2bb1f8e0857ba48f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_5282391",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_5282391.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 10.18,
+   "sha256": "4f941a4895964180ed0a10a0bdda67c0547daf3113ea5a2bea91cd396ca0cc38",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6513169",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6513169.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.659,
+   "sha256": "a0bac7f4993d5350fb2d57828efe965ece67104b1b786f36767adddf075bdcc0",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1687137",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1687137.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.82,
+   "sha256": "e1c025d0e0a220dd6a6cf268aec07faebfcd93746624fc872b2c671c0fffaed2",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2141260",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2141260.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.2,
+   "sha256": "744114095d258a6355bdd46eaaac05b777700412f979aa063b491be5f0d5b660",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1923102",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1923102.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.8,
+   "sha256": "89abf13740b32f62f834e34799db23572aa25b4a4c433f2a660a54efc71a42b4",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7097232",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7097232.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.401,
+   "sha256": "4151d85f6b39c5d454ed2240eba3595e41e30dcbe8285d4850b29d59a5a6766e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3292646",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3292646.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.14,
+   "sha256": "6a0047a27cf054caea2763a7e72eb5e85b1d26be2c30536b34a5223a5373fd60",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1505169",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1505169.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.799,
+   "sha256": "48f0e970264804be1007a354525351ad5cb49f240364f30c1fbfece2fabc1de8",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0211008",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0211008.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 9.04,
+   "sha256": "6818baee59127c08a109865036ac522ffeb682c21dabd9bddbe5a9ecd8f9ea7f",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1842011",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1842011.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.84,
+   "sha256": "9c728d8e5393fcdccbbf665f4632edcf13696eca5a3e36b2ef224f18b27ea1db",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3532573",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3532573.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.961,
+   "sha256": "b15c290219654cd911487d365c4ec41b279949238544b7957fb38fd1e16eea36",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_6920667",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_6920667.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.139,
+   "sha256": "5ebc5d96293f1235056e655cbfcf0834243ddc8d1fd36bfa84f6d8e2488c8d06",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_3691109",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_3691109.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.26,
+   "sha256": "e71f52f7899506bd8c3baaab50b388becd2947b34c7312a6506b53ce7f9be9f4",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1491187",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1491187.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.34,
+   "sha256": "0143ca1231228ceb406d35dd254dfddac595f798bfb250eda3ffd9237313b5c6",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_8603459",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_8603459.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.76,
+   "sha256": "28137f827765098d5f8adc8ee51e5c42c38c1eedae1c0cbb57a00462c480a91b",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1462039",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1462039.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 7.859,
+   "sha256": "84a92d9f2158f1a0f360a4b44b8237f0982d28e79841479d84c92c98743a8558",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_0451665",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_0451665.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.16,
+   "sha256": "9335e9ec750b6f8fddd814653aea18cdf3f4b71fd546029e1a6ee215dbe9046e",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_7660649",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_7660649.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 6.24,
+   "sha256": "8decd64b78c866e61455b13366b72e671921c04588f4e8e46862cb532d94b21a",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_9073216",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_9073216.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 12.24,
+   "sha256": "828078c00b730e4478c0fba410699d04f4a322598c4f21906a90020101270864",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_1237946",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_1237946.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 13.639,
+   "sha256": "446bebedfe0dea485c0468e6b59387496dfefdf020d8d5dcc16b908bf7bb68d5",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Female_train_4633621",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Female_train_4633621.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 11.42,
+   "sha256": "8164594065571fc5a72768e132514892bb9fe57a76a4cba91e29bb89bb4a563c",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  },
+  {
+   "id": "EGY_Male_train_2754701",
+   "path": "var/eval/audio/aradf_train_lfcc/EGY_Male_train_2754701.flac",
+   "label": 0,
+   "dialect": "EGY",
+   "duration_s": 8.181,
+   "sha256": "8e8ccaff874d0498bacd517bcbbf1d0cbeb9ac8a129861184ac1011bdb36be70",
+   "source": "ara-df-2026",
+   "source_split": "train"
+  }
+ ],
+ "manifest_sha256": "487f5727dec455ac0003c22b508f900f6334c5abdc45f37a5fefef4b4edde82a"
+}

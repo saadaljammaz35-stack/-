@@ -1,0 +1,167 @@
+/*
+ * BAYYINAH design tokens.
+ * Brand: Primary Navy #073344, Deep Navy #041C28, Mint #12DCB2, Soft Mint #A8F4E4,
+ * Light background #F6F8FA, Warning #F59E0B, Danger #DC4545.
+ * Text inks were contrast-checked (WCAG 2.2 AA >= 4.5:1) on their surfaces:
+ * navy/white 13.4, mint-ink/white 4.94, amber-ink/white 5.02, danger-ink/white 6.47,
+ * text/deep-navy 15.2, mint/deep-navy 9.9, secondary/dark-card 7.0.
+ * Red is reserved for real security warnings; mint/green never means "safe".
+ */
+@theme {
+  --color-navy: #073344;
+  --color-deep: #041c28;
+  --color-mint: #12dcb2;
+  --color-mint-soft: #a8f4e4;
+  --color-warn: #f59e0b;
+  --color-danger: #dc4545;
+  --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --radius-card: 1.125rem;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef2f5;
+  --border: #e1e7ec;
+  --text: #041c28;
+  --text-2: #5b6b75;
+  --brand: #073344;
+  --on-brand: #ffffff;
+  --accent: #12dcb2;
+  --on-accent: #041c28;
+  --accent-soft: #e3fbf5;
+  --accent-ink: #0a7f68;
+  --warn-ink: #b45309;
+  --warn-soft: #fef3c7;
+  --danger-ink: #b91c1c;
+  --danger-soft: #fde8e8;
+  --neutral-ink: #475569;
+  --neutral-soft: #eef2f5;
+  --focus: #0a7f68;
+  --header-bg: rgb(246 248 250 / 0.78);
+  --shadow-card: 0 1px 2px rgb(4 28 40 / 0.04), 0 8px 24px rgb(4 28 40 / 0.06);
+  --series-1: #257de0;
+  --series-2: #00b894;
+  --text-scale: 1;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #041c28;
+  --surface: #0b2836;
+  --surface-2: #0f3344;
+  --border: #1c4253;
+  --text: #e8f1f4;
+  --text-2: #9fb3bd;
+  --brand: #a8f4e4;
+  --on-brand: #041c28;
+  --accent: #12dcb2;
+  --on-accent: #041c28;
+  --accent-soft: #0d3b40;
+  --accent-ink: #12dcb2;
+  --warn-ink: #f59e0b;
+  --warn-soft: #3a2a0a;
+  --danger-ink: #f87171;
+  --danger-soft: #3b1418;
+  --neutral-ink: #b6c5cd;
+  --neutral-soft: #12384a;
+  --focus: #12dcb2;
+  --header-bg: rgb(4 28 40 / 0.78);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+  --series-1: #338ced;
+  --series-2: #00a888;
+}
+
+html {
+  font-size: calc(100% * var(--text-scale));
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="en"] body {
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+/* Size-specific tracking for Latin display text only. Never letter-space Arabic:
+   it breaks the cursive joins of the script. */
+html[lang="en"] .display {
+  letter-spacing: -0.02em;
+}
+.display {
+  line-height: 1.15;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Press feedback on pointer-down, instant (no click wait). */
+.pressable {
+  transition: transform 100ms ease-out, background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Calm, critically damped entry (no overshoot); cross-fade only for reduced motion. */
+@keyframes byn-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes byn-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rise {
+  animation: byn-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: byn-fade 160ms ease both; }
+  .pressable:active:not(:disabled) { transform: none; }
+  * { scroll-behavior: auto !important; }
+}
+:root[data-motion="reduce"] .rise { animation: byn-fade 160ms ease both; }
+:root[data-motion="reduce"] .pressable:active:not(:disabled) { transform: none; }
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --header-bg: var(--bg); }
+}
+@media (prefers-contrast: more) {
+  :root { --border: #5b6b75; --text-2: #2f3d45; }
+  :root[data-theme="dark"] { --border: #9fb3bd; --text-2: #d5e2e8; }
+}
+@media (forced-colors: active) {
+  .meter-fill { forced-color-adjust: none; background: Highlight; }
+}
+
+/* The logo artwork is never recoloured; on dark surfaces it sits on a light plate. */
+.logo-plate {
+  background: #f9fbfd;
+  border-radius: 0.75rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

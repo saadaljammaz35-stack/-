@@ -1,0 +1,1095 @@
+{
+ "name": "faceswap_images",
+ "seed": 20261129,
+ "purpose": "face-swap image detection (paired real/fake)",
+ "license": "MIT (dataset card); underlying images may carry their own licences",
+ "positive_class": "face_swapped",
+ "n": 120,
+ "label_counts": {
+  "1": 60,
+  "0": 60
+ },
+ "items": [
+  {
+   "id": "fake_00000",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00000.jpg",
+   "label": 1,
+   "pair": 0,
+   "sha256": "c69d7dc0e14fbb4cde40647c31480a09f233fbefd077bcc00963f7a3832335f5",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00000",
+   "path": "var/datasets/deepguard-faceswap/real/real_00000.jpg",
+   "label": 0,
+   "pair": 0,
+   "sha256": "ee7d2146d18103deb225725acf7fe75593ce35fa2349fc611c1d9a49bbcf0953",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00001",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00001.jpg",
+   "label": 1,
+   "pair": 1,
+   "sha256": "e0d3bd8a01b458a8776a8eb7a3a4eacfcac423e7d510945fadc84269b28ed741",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00001",
+   "path": "var/datasets/deepguard-faceswap/real/real_00001.jpg",
+   "label": 0,
+   "pair": 1,
+   "sha256": "d02ac85dbf48bdb749145a46dd977cdd7445bd50f53f834519873ba3faf76c92",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00002",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00002.jpg",
+   "label": 1,
+   "pair": 2,
+   "sha256": "33a0aa3be4a1a018fe64ea6094b3793ab73684b191301be29b61bd38147fe9e2",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00002",
+   "path": "var/datasets/deepguard-faceswap/real/real_00002.jpg",
+   "label": 0,
+   "pair": 2,
+   "sha256": "37d5805bbfd192fdb86cfca3b1c0dda612353580803c0bbe9bb2e921c54d064d",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00003",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00003.jpg",
+   "label": 1,
+   "pair": 3,
+   "sha256": "102f4330e5e2255d5cfb2e1e17625e2b4187ecf2a5ac84cdad99662ca89a3941",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00003",
+   "path": "var/datasets/deepguard-faceswap/real/real_00003.jpg",
+   "label": 0,
+   "pair": 3,
+   "sha256": "324af7cdbf23783a63237c2c92c0a0babc0c8d17a883e637d4c4b6b9562961b7",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00004",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00004.jpg",
+   "label": 1,
+   "pair": 4,
+   "sha256": "7a5a1d69b316aba609402bf1bd82eaaaa05621fb4aeac89bd9f6aeb2090ff224",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00004",
+   "path": "var/datasets/deepguard-faceswap/real/real_00004.jpg",
+   "label": 0,
+   "pair": 4,
+   "sha256": "ee16c9e0e87af3dcc2c46c8c0d9bdb0180402da666e5373d1633ab7ecc790c26",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00005",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00005.jpg",
+   "label": 1,
+   "pair": 5,
+   "sha256": "b65cf79b9f9eff1128d3f9547b5b4c6d8ee716d799c651b55eca71edde18f449",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00005",
+   "path": "var/datasets/deepguard-faceswap/real/real_00005.jpg",
+   "label": 0,
+   "pair": 5,
+   "sha256": "86d2a72d89ff298f8ce6fddf6080597a3c860df75115215d4776e7e55ea19c66",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00006",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00006.jpg",
+   "label": 1,
+   "pair": 6,
+   "sha256": "60177b92d3658e0ccdd0e35c1eb8888fb5fc77e7c25abb20e6d11baca6d05395",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00006",
+   "path": "var/datasets/deepguard-faceswap/real/real_00006.jpg",
+   "label": 0,
+   "pair": 6,
+   "sha256": "b36ba3cf9269b5a8ee4b2ddc6147161be86070bee9bbd03f1ff4d71597d109b9",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00007",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00007.jpg",
+   "label": 1,
+   "pair": 7,
+   "sha256": "861fd2a1c68d2ab7d719ae3cc07117c3daf4a6b2b41877cc4882403793407c59",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00007",
+   "path": "var/datasets/deepguard-faceswap/real/real_00007.jpg",
+   "label": 0,
+   "pair": 7,
+   "sha256": "dbe0dac44a1d60a8fc61f352000d1a7e5aacbc555decf434b5cb7bb7e2157be8",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00008",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00008.jpg",
+   "label": 1,
+   "pair": 8,
+   "sha256": "0b0eb6011aba9c7f6f5421b783765e11837983d0f3f05d723b330c6d9addaf1a",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00008",
+   "path": "var/datasets/deepguard-faceswap/real/real_00008.jpg",
+   "label": 0,
+   "pair": 8,
+   "sha256": "543e7e24d9bf2b63a750f95576c530cb6cbc6ad52910f450a1e3852a604dfcd3",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00009",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00009.jpg",
+   "label": 1,
+   "pair": 9,
+   "sha256": "f44e9f3f163a1b75eda3599bed026399dd49313bcfac0c32db62bdf3793060e4",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00009",
+   "path": "var/datasets/deepguard-faceswap/real/real_00009.jpg",
+   "label": 0,
+   "pair": 9,
+   "sha256": "82e3d071c934d964db2d9352f2886578b9b33cf5ff290473f3d802dfc7e0f0f1",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00010",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00010.jpg",
+   "label": 1,
+   "pair": 10,
+   "sha256": "3f635cfc8e06448182bd506c391a1cba979a654d9cc06ec76e1deeb39cec348a",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00010",
+   "path": "var/datasets/deepguard-faceswap/real/real_00010.jpg",
+   "label": 0,
+   "pair": 10,
+   "sha256": "0e3922b3c5e82cb3077092e1a4ea718814d5950200686eae716b96aaea971c71",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00011",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00011.jpg",
+   "label": 1,
+   "pair": 11,
+   "sha256": "bfc91377a0af6b2beef26cf8b3dd7fc6f63a08b02571613ee542ee5688d41cb6",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00011",
+   "path": "var/datasets/deepguard-faceswap/real/real_00011.jpg",
+   "label": 0,
+   "pair": 11,
+   "sha256": "101ce4d56026bf1859b10e70956f7616bb7bc20b9319bea3ead790090430562d",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00012",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00012.jpg",
+   "label": 1,
+   "pair": 12,
+   "sha256": "5f8d9496d0ba4b5657232a0ea8dc5eb163b40beda0b81efe1ce05705d3e94c08",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00012",
+   "path": "var/datasets/deepguard-faceswap/real/real_00012.jpg",
+   "label": 0,
+   "pair": 12,
+   "sha256": "cca0305dad3ffe0754c5ca138ed0a770c118ddbe08ca2727269d8713be84095e",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00013",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00013.jpg",
+   "label": 1,
+   "pair": 13,
+   "sha256": "a824bf83c3bbde056cd1ff4253fef739eee22b5b3dcb83b65628951d315f039f",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00013",
+   "path": "var/datasets/deepguard-faceswap/real/real_00013.jpg",
+   "label": 0,
+   "pair": 13,
+   "sha256": "8a18a56126598c20c242769fc0876014972ec35410fba3b1416ce87082584955",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00014",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00014.jpg",
+   "label": 1,
+   "pair": 14,
+   "sha256": "3a6f26255a15dee002ee4852662b021559bd0a05f29feb99ad5c3f5330d4122b",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00014",
+   "path": "var/datasets/deepguard-faceswap/real/real_00014.jpg",
+   "label": 0,
+   "pair": 14,
+   "sha256": "10f5013904fb775bcf14d0a130205e5dd18b1b72126ed76537f2950fe5dcb90d",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00015",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00015.jpg",
+   "label": 1,
+   "pair": 15,
+   "sha256": "757acbdde25c1734598a522a69ace9d6017e16db79f63dcde41f116345df11b1",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00015",
+   "path": "var/datasets/deepguard-faceswap/real/real_00015.jpg",
+   "label": 0,
+   "pair": 15,
+   "sha256": "3f4e8b76b8930358b22505321e1caefca5989337471ba26638157c6f90ce1c3c",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00016",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00016.jpg",
+   "label": 1,
+   "pair": 16,
+   "sha256": "10c8d5c978cf1d0f611fa8610fd09714064edec2c4df7298767217a1ef02252a",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00016",
+   "path": "var/datasets/deepguard-faceswap/real/real_00016.jpg",
+   "label": 0,
+   "pair": 16,
+   "sha256": "31740949285a70a748f904bd984efc280bce963c071ea495391adf679f318f08",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00017",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00017.jpg",
+   "label": 1,
+   "pair": 17,
+   "sha256": "27102a2dba837622d3281d4aeedbc52f9fe905b8147908f804b7bac2e75a6f71",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00017",
+   "path": "var/datasets/deepguard-faceswap/real/real_00017.jpg",
+   "label": 0,
+   "pair": 17,
+   "sha256": "6cf857331b73df7267f21c02659d751ada284d0b21f1be54775b37b511e81fe2",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00018",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00018.jpg",
+   "label": 1,
+   "pair": 18,
+   "sha256": "8aeb9f76a6759acd1c6d8e42c24c8bfda74a33d5080221d147bed6364db7f200",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00018",
+   "path": "var/datasets/deepguard-faceswap/real/real_00018.jpg",
+   "label": 0,
+   "pair": 18,
+   "sha256": "a254c71e537a97979869385d1c5691a04abf68ed21fbcb6a0dbedb3bceb868b5",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00019",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00019.jpg",
+   "label": 1,
+   "pair": 19,
+   "sha256": "c306d54cdd5bba034766cf77c36c8d2e813761fedbf12ac1df7e5fcd75c27ede",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00019",
+   "path": "var/datasets/deepguard-faceswap/real/real_00019.jpg",
+   "label": 0,
+   "pair": 19,
+   "sha256": "2277d7e1aed9af43156940a4511fb5a42cd5c8da30512d1e92dd58362dad1a3f",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00020",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00020.jpg",
+   "label": 1,
+   "pair": 20,
+   "sha256": "4ba1dc4586b3c6834fa2df9370172da9d942d479440cdf24adfec47ad94d959c",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00020",
+   "path": "var/datasets/deepguard-faceswap/real/real_00020.jpg",
+   "label": 0,
+   "pair": 20,
+   "sha256": "72b699243e7494bb0801663c1aa9e04702c00c2044cc535cae898687a10122c4",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00021",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00021.jpg",
+   "label": 1,
+   "pair": 21,
+   "sha256": "b2323c01f32b45b638c8d9cc2629626f0988ed933d2bd7496a8e90b8814b94da",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00021",
+   "path": "var/datasets/deepguard-faceswap/real/real_00021.jpg",
+   "label": 0,
+   "pair": 21,
+   "sha256": "c2210e7883a8ea362132169845ba2c65c7f271fe1e45b6e02eb419c1b3005562",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00022",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00022.jpg",
+   "label": 1,
+   "pair": 22,
+   "sha256": "b5b506b181ee89e25081cfb7d6b1369813e5f1447e21cfe22ac5b55412a0a0e4",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00022",
+   "path": "var/datasets/deepguard-faceswap/real/real_00022.jpg",
+   "label": 0,
+   "pair": 22,
+   "sha256": "d902e6b104e975378593604868f8647fa9040db810435d41406a91d87b21cbdd",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00023",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00023.jpg",
+   "label": 1,
+   "pair": 23,
+   "sha256": "ccb43fa87214b21045a8a24cae5524ce33a83c64f10aa6bfc0a566dae3e05691",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00023",
+   "path": "var/datasets/deepguard-faceswap/real/real_00023.jpg",
+   "label": 0,
+   "pair": 23,
+   "sha256": "00bf2b3d7cbdcaafd7cb3f5396755fdff2dc6368f1ba3f1e2cc5344500e92e0a",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00024",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00024.jpg",
+   "label": 1,
+   "pair": 24,
+   "sha256": "a3dd1a068962536ceecd81ae476e56728522e3be777c8d417cc2dec0d62bbc2f",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00024",
+   "path": "var/datasets/deepguard-faceswap/real/real_00024.jpg",
+   "label": 0,
+   "pair": 24,
+   "sha256": "4e83aa80fb4fcef61132de610cebfe7805b83ccf07662d671d2407ff90a670a1",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00025",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00025.jpg",
+   "label": 1,
+   "pair": 25,
+   "sha256": "590cb381ff7fe94f737b0c57a1e3f9b6088e5b0aa90312fc97b4ee386e97c84e",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00025",
+   "path": "var/datasets/deepguard-faceswap/real/real_00025.jpg",
+   "label": 0,
+   "pair": 25,
+   "sha256": "9933f6eeac358b5456ec8d325ecc451d90562516251c1b68b911cfa22c4b4e65",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00026",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00026.jpg",
+   "label": 1,
+   "pair": 26,
+   "sha256": "ab2f68f6af4c906b0ce1f58edf8913e386e968be12a5bc10b4c46e7aadde9246",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00026",
+   "path": "var/datasets/deepguard-faceswap/real/real_00026.jpg",
+   "label": 0,
+   "pair": 26,
+   "sha256": "248222b1b95a36ea703cab1980ba9be1cacfaadc1070b60c6842311df22f70c6",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00027",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00027.jpg",
+   "label": 1,
+   "pair": 27,
+   "sha256": "b5f2f51859ff05f0eb378e4db77f28cfb35a9303c9af580dac8ddc23d82c052d",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00027",
+   "path": "var/datasets/deepguard-faceswap/real/real_00027.jpg",
+   "label": 0,
+   "pair": 27,
+   "sha256": "8b62cfbb57ce0f878d019ea9b4a5175a337b17ac6633af72ed18f008b1ad2d90",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00028",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00028.jpg",
+   "label": 1,
+   "pair": 28,
+   "sha256": "b3cfd669045e18246c9d46ea30b4814f5cc991cf41825bf860c87cf16c0a04fe",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00028",
+   "path": "var/datasets/deepguard-faceswap/real/real_00028.jpg",
+   "label": 0,
+   "pair": 28,
+   "sha256": "7ad40f7edd4f30031696ae3e47663f35c4e9cd9b27df0009c364d6803012311a",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00029",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00029.jpg",
+   "label": 1,
+   "pair": 29,
+   "sha256": "56ccfb66cf7cd834483d196e5436c0cae82d77e333dcb7b37f8ea0bc75aeea46",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00029",
+   "path": "var/datasets/deepguard-faceswap/real/real_00029.jpg",
+   "label": 0,
+   "pair": 29,
+   "sha256": "73b3c7e983755a3e32b73a63209e0425ca1dc4bd9c3577ba870c80a07d4a1136",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00030",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00030.jpg",
+   "label": 1,
+   "pair": 30,
+   "sha256": "12f07bf7519c62ea56a258534783a827f5987eb1b87e0e725b40dc26b92a1676",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00030",
+   "path": "var/datasets/deepguard-faceswap/real/real_00030.jpg",
+   "label": 0,
+   "pair": 30,
+   "sha256": "93d46cf8b968a28add8ff0e4dbde215aa11434e86fdf1deb3193e30b83108a5a",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00031",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00031.jpg",
+   "label": 1,
+   "pair": 31,
+   "sha256": "bd729e06cd83251247eb81b86b1879c787b8b77acea64a3d1f026db58c17f94d",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00031",
+   "path": "var/datasets/deepguard-faceswap/real/real_00031.jpg",
+   "label": 0,
+   "pair": 31,
+   "sha256": "8d4489629b613d4fcbe65b7218ed813a7c65022f4dd30e0b133ea5cfacae2b03",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00032",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00032.jpg",
+   "label": 1,
+   "pair": 32,
+   "sha256": "b38f6128ecc18188b7120edc6dc693cd9edeb7ff0730fcec76cbac05da41ee56",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00032",
+   "path": "var/datasets/deepguard-faceswap/real/real_00032.jpg",
+   "label": 0,
+   "pair": 32,
+   "sha256": "40b6859a4053af97dfe2ed5e44669ed9f546419a4c64babdc797e7fb3774cf44",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00033",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00033.jpg",
+   "label": 1,
+   "pair": 33,
+   "sha256": "13df6d627435ac81b7eae580a7f71deccf99d12b53aa4eeacc6c15764b6a9418",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00033",
+   "path": "var/datasets/deepguard-faceswap/real/real_00033.jpg",
+   "label": 0,
+   "pair": 33,
+   "sha256": "7dc1ee2876c27f1b91948a31cce0d399c254474779d9d8661a13cfbe7a0b28f2",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00034",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00034.jpg",
+   "label": 1,
+   "pair": 34,
+   "sha256": "ae815b60e88d1e73c2fe25436c9a353b7dc5723e73ad4efcd14975e283ccde8f",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00034",
+   "path": "var/datasets/deepguard-faceswap/real/real_00034.jpg",
+   "label": 0,
+   "pair": 34,
+   "sha256": "a7ed6d2da287242b3aed58a2d5b0c985cad3ad08dab7810719a18fa11079337d",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00035",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00035.jpg",
+   "label": 1,
+   "pair": 35,
+   "sha256": "c45f4a98ec736149a7a63172d8e872fb1e815cd70bf07abc8053607de8af6278",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00035",
+   "path": "var/datasets/deepguard-faceswap/real/real_00035.jpg",
+   "label": 0,
+   "pair": 35,
+   "sha256": "e38f0b2c18510e12dc1f5c7a75e8b824195fc8147389a1c52c334f466632ef75",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00036",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00036.jpg",
+   "label": 1,
+   "pair": 36,
+   "sha256": "508688c8a9fc6218994182662f355f8676be8b456d809b0f251a9159166658b6",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00036",
+   "path": "var/datasets/deepguard-faceswap/real/real_00036.jpg",
+   "label": 0,
+   "pair": 36,
+   "sha256": "49b9ae9929141b51b99031b4bdf420207f9eb7ce793c1180593549a9bf5baa97",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00037",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00037.jpg",
+   "label": 1,
+   "pair": 37,
+   "sha256": "b01d3716e5894161b4847c27fa4c9a2bd2f983e582eae3541894e2be2128a593",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00037",
+   "path": "var/datasets/deepguard-faceswap/real/real_00037.jpg",
+   "label": 0,
+   "pair": 37,
+   "sha256": "2a8b0b64a2688d39b455e6765a4ddee41f30e4b976c5ad85594520b855cf0afb",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00038",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00038.jpg",
+   "label": 1,
+   "pair": 38,
+   "sha256": "46fb797a549c8aab6ea43bd4a0f1658bf0313b19c62318dbd2f35ce571424587",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00038",
+   "path": "var/datasets/deepguard-faceswap/real/real_00038.jpg",
+   "label": 0,
+   "pair": 38,
+   "sha256": "da623f61d4e0d0a9ac47bd1f2a3402af548dcc976b7c0e369591988699315589",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00039",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00039.jpg",
+   "label": 1,
+   "pair": 39,
+   "sha256": "f6178087fc101573d9858524e967678dda9bed11b82da85fe310038c8c27923d",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00039",
+   "path": "var/datasets/deepguard-faceswap/real/real_00039.jpg",
+   "label": 0,
+   "pair": 39,
+   "sha256": "8a87f90635fbef43ee26958ece3646e6de0fac95a04b02d44638614d676d1c46",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00040",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00040.jpg",
+   "label": 1,
+   "pair": 40,
+   "sha256": "81eb8d09d421f521992c4c00f5a2719629ef6c59cf78c7f6f30113801e79a414",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00040",
+   "path": "var/datasets/deepguard-faceswap/real/real_00040.jpg",
+   "label": 0,
+   "pair": 40,
+   "sha256": "a5beb6511a19dc9be58f7aee16f946b8bc93615a1a0f325f0f19cfa98c9917fc",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00041",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00041.jpg",
+   "label": 1,
+   "pair": 41,
+   "sha256": "6c762168aa1b6d89ebf88f08880444e6651f67c754a0566504df871230c2617e",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00041",
+   "path": "var/datasets/deepguard-faceswap/real/real_00041.jpg",
+   "label": 0,
+   "pair": 41,
+   "sha256": "a5676e66f5cbee87dc5b3a575c78368803ca20b33e18b442ef810e9e28dd10b7",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00042",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00042.jpg",
+   "label": 1,
+   "pair": 42,
+   "sha256": "b5d0623ba441c7d7804d9f4bd1a789a94971f039ffa9aa0b7df52b4f4d13c952",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00042",
+   "path": "var/datasets/deepguard-faceswap/real/real_00042.jpg",
+   "label": 0,
+   "pair": 42,
+   "sha256": "e57eae374f50498640b2f8e48840a5c806d2c13cfb763ecd867fb1a61bc94e74",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00043",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00043.jpg",
+   "label": 1,
+   "pair": 43,
+   "sha256": "905f839dbc12a36ff04bf5906c93d1c1742185ab886d0ce1299455db9816c707",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00043",
+   "path": "var/datasets/deepguard-faceswap/real/real_00043.jpg",
+   "label": 0,
+   "pair": 43,
+   "sha256": "88ff6c55aa962761b656391991605ba81c6eb21682b2b5eeec8c309a45451822",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00044",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00044.jpg",
+   "label": 1,
+   "pair": 44,
+   "sha256": "db28a4ea52e632feac03fdc2c7c6abb568f399565b0587b7c398c642c2747f52",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00044",
+   "path": "var/datasets/deepguard-faceswap/real/real_00044.jpg",
+   "label": 0,
+   "pair": 44,
+   "sha256": "bbb5aa441ae5b9677ebc3cde00281050ec8fad73376befd2dbd25c3e437357ff",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00045",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00045.jpg",
+   "label": 1,
+   "pair": 45,
+   "sha256": "ddddb52290ab48b081524ec6fd5f31f441f4a62f100134c49095b79960d4a3e1",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00045",
+   "path": "var/datasets/deepguard-faceswap/real/real_00045.jpg",
+   "label": 0,
+   "pair": 45,
+   "sha256": "a302e156ba5eb6bda7034edd0a7a1993b98a579520f028f04ef621607a402783",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00046",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00046.jpg",
+   "label": 1,
+   "pair": 46,
+   "sha256": "fec388f6892cdac657a9f398a1ea1fec5e729b1ee15491a03567180c83bc45b6",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00046",
+   "path": "var/datasets/deepguard-faceswap/real/real_00046.jpg",
+   "label": 0,
+   "pair": 46,
+   "sha256": "c9dbbb41c8305a3bb4475ddf12709e231bfdae3d4560e4c2486a773c8d644eee",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00047",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00047.jpg",
+   "label": 1,
+   "pair": 47,
+   "sha256": "3a939a30bfeb8a32c87f7f4da4dbec33b27a0d0bcecbaccfc83c6030e67c5e09",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00047",
+   "path": "var/datasets/deepguard-faceswap/real/real_00047.jpg",
+   "label": 0,
+   "pair": 47,
+   "sha256": "9227d1167fa340ba48539a15afd444d5c4aa7aafcf30096a2a24edb575afedcb",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00048",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00048.jpg",
+   "label": 1,
+   "pair": 48,
+   "sha256": "0346f1a9d58eaf9e197de370e16d8a4ff15417ac88a1a0e79b0d24300281384d",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00048",
+   "path": "var/datasets/deepguard-faceswap/real/real_00048.jpg",
+   "label": 0,
+   "pair": 48,
+   "sha256": "758165660c80210f2dbc766142e4a17b413c6bf00c61b249770da4aea2422de7",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00049",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00049.jpg",
+   "label": 1,
+   "pair": 49,
+   "sha256": "a2a6c7821400e0b18e2086cb74bfa21a250c5ab26c5bbe558cc6e4255044c4f3",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00049",
+   "path": "var/datasets/deepguard-faceswap/real/real_00049.jpg",
+   "label": 0,
+   "pair": 49,
+   "sha256": "16e418b45b88754f6da3cf2e18eb001360672386919401200e0b97e2928e0d8c",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00050",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00050.jpg",
+   "label": 1,
+   "pair": 50,
+   "sha256": "748214d13b07d3f43727af8b4ea493088c47b02f04374a4e715a09cb9af77073",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00050",
+   "path": "var/datasets/deepguard-faceswap/real/real_00050.jpg",
+   "label": 0,
+   "pair": 50,
+   "sha256": "016548def0e4fa25d8b40a7addf608014a792ddb4a37f060c0c8f5f4641f5978",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00051",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00051.jpg",
+   "label": 1,
+   "pair": 51,
+   "sha256": "6d2155b4fbd596e9b50dc8c54594f7a4f6284298309f7e3a91d9a948d38f5bb1",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00051",
+   "path": "var/datasets/deepguard-faceswap/real/real_00051.jpg",
+   "label": 0,
+   "pair": 51,
+   "sha256": "db5dadeadc75f1cb8a668ab5d9a09f420ebaa485215b745fbd52d5580611a20c",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00052",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00052.jpg",
+   "label": 1,
+   "pair": 52,
+   "sha256": "88082803f6819736ec59fb120881b05743258733ddeba6da48d9dc5703958230",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00052",
+   "path": "var/datasets/deepguard-faceswap/real/real_00052.jpg",
+   "label": 0,
+   "pair": 52,
+   "sha256": "88a23ef029e66ce0b99ee79f9aac7ffdabdeec24a1757c9f9383504e1db45284",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00053",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00053.jpg",
+   "label": 1,
+   "pair": 53,
+   "sha256": "65be9ab510dfa8b05c3c33dd00c92548885fb290780648ece989a2da1c910495",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00053",
+   "path": "var/datasets/deepguard-faceswap/real/real_00053.jpg",
+   "label": 0,
+   "pair": 53,
+   "sha256": "85b0a2f6d004d7ecb6c986d263c94948675e9686483cbdd7ae87998ea57041af",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00054",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00054.jpg",
+   "label": 1,
+   "pair": 54,
+   "sha256": "cb3c432be4c9cca0805684ecc247790d19c88ed05c502288aef5945d54deded6",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00054",
+   "path": "var/datasets/deepguard-faceswap/real/real_00054.jpg",
+   "label": 0,
+   "pair": 54,
+   "sha256": "d3ff8ebf8878ccbc1057ff8515d8f5bff6d7354e2c2caf61e7edc0d634eadb3f",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00055",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00055.jpg",
+   "label": 1,
+   "pair": 55,
+   "sha256": "a2073ad0b3e8a4b9ef2081bd5b35d2660c3c85d44811c2d1e78936661ee80300",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00055",
+   "path": "var/datasets/deepguard-faceswap/real/real_00055.jpg",
+   "label": 0,
+   "pair": 55,
+   "sha256": "cfecb972bc12d673f6efe138ac77a4a0a0bab500e09ad012c97e4353a309ab93",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00056",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00056.jpg",
+   "label": 1,
+   "pair": 56,
+   "sha256": "63acbb78fa5fff124c9ad1deed5602dd995cd57dc9ad6979d8c0a32992f8da52",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00056",
+   "path": "var/datasets/deepguard-faceswap/real/real_00056.jpg",
+   "label": 0,
+   "pair": 56,
+   "sha256": "04788c0c5d17a328adb329cf8e92f4969f4114ef35f6f9d1883a98ec367e981f",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00057",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00057.jpg",
+   "label": 1,
+   "pair": 57,
+   "sha256": "84f3087645cb74a7a1334fa90a8de3007334e291f5001bb836436e3a6727f408",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00057",
+   "path": "var/datasets/deepguard-faceswap/real/real_00057.jpg",
+   "label": 0,
+   "pair": 57,
+   "sha256": "4e2df9b928bbc91a1d0901f2d7cdea233ca5e8cc507750c0ac9c80fa13380ff6",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00058",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00058.jpg",
+   "label": 1,
+   "pair": 58,
+   "sha256": "c891154ff6540b96184bbe4898ba20b1c88a2ca0d36373f82bd7eed4cedb5642",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00058",
+   "path": "var/datasets/deepguard-faceswap/real/real_00058.jpg",
+   "label": 0,
+   "pair": 58,
+   "sha256": "6771d12b38795e161291238e96d7c416d5463e94e2bc817ff5a0f77fa1c3f3b2",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  },
+  {
+   "id": "fake_00059",
+   "path": "var/datasets/deepguard-faceswap/fake/fake_00059.jpg",
+   "label": 1,
+   "pair": 59,
+   "sha256": "cdf2d54160171c5bd1693b46238ff18fd7cfc4144b51b0675704a71437fa9bfe",
+   "source": "deepguard-faceswap",
+   "method": "inswapper_128"
+  },
+  {
+   "id": "real_00059",
+   "path": "var/datasets/deepguard-faceswap/real/real_00059.jpg",
+   "label": 0,
+   "pair": 59,
+   "sha256": "3cb82906cda72be4d32130650ac9e0eac1613579c81a2382611c805a7c30c030",
+   "source": "deepguard-faceswap",
+   "method": "original"
+  }
+ ],
+ "manifest_sha256": "8841824c6859904cd630137f84387a914526a19cbe533a23ff02ae9a731a88cc"
+}

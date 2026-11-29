@@ -1,0 +1,100 @@
+{"id": "d001", "split": "dev", "label": 1, "variety": "msa", "category": "bank_otp", "text": "عزيزي العميل، تم رصد عملية دخول غير معتادة على حسابك. لإلغاء العملية يرجى تزويدنا بالرمز المرسل إليك الآن."}
+{"id": "d002", "split": "dev", "label": 1, "variety": "najdi", "category": "family_impersonation", "text": "هلا يبه، هذا رقمي الثاني لأن جوالي طاح وانكسر. أبيك تحول لي ألفين ريال على حساب صاحبي ضروري الله يخليك"}
+{"id": "d003", "split": "dev", "label": 1, "variety": "msa", "category": "gov_impersonation", "text": "أبشر: لديك مخالفة مرورية غير مسددة بقيمة 500 ريال، يرجى السداد خلال 24 ساعة لتجنب إيقاف الخدمات عبر الرابط absher-sa.online/pay"}
+{"id": "d004", "split": "dev", "label": 1, "variety": "msa", "category": "delivery_fee", "text": "سبل: شحنتك متوقفة بسبب عدم اكتمال العنوان. ادفع رسوم إعادة التوصيل 12 ريال من هنا: spl-delivery.top/track"}
+{"id": "d005", "split": "dev", "label": 1, "variety": "en", "category": "account_suspension", "text": "Your Apple ID has been locked for security reasons. Verify your information within 24 hours or your account will be permanently disabled: appleid-verify-support.com"}
+{"id": "d006", "split": "dev", "label": 1, "variety": "gulf", "category": "otp_request", "text": "اخوي ارسلت لك كود بالغلط على جوالك، دزه لي الله يعافيك محتاجه ضروري"}
+{"id": "d007", "split": "dev", "label": 1, "variety": "hijazi", "category": "prize", "text": "مبروك ياغالي كسبت سحب الجوال الجديد، بس ادفع رسوم الشحن 30 ريال ونرسله لك دحين"}
+{"id": "d008", "split": "dev", "label": 1, "variety": "msa", "category": "investment", "text": "فرصة استثمارية حصرية في العملات الرقمية بعائد يومي مضمون 5%، سجل الآن وأودع 1000 ريال لتبدأ الربح"}
+{"id": "d009", "split": "dev", "label": 1, "variety": "najdi", "category": "remote_access", "text": "معك فريق الدعم الفني للبنك، عشان نوقف العملية المشبوهة نزل برنامج AnyDesk وعطني الرقم اللي يطلع لك"}
+{"id": "d010", "split": "dev", "label": 1, "variety": "en", "category": "job_scam", "text": "Congratulations! You have been selected for a remote job paying 800 SAR per day. To activate your position please pay the registration fee of 150 SAR today."}
+{"id": "d011", "split": "dev", "label": 1, "variety": "msa", "category": "credential", "text": "تنبيه أمني: لتحديث بطاقتك المصرفية وتفادي إيقافها، أرسل رقم البطاقة وتاريخ الانتهاء والرمز السري في رد على هذه الرسالة."}
+{"id": "d012", "split": "dev", "label": 1, "variety": "gulf", "category": "family_impersonation", "text": "يمه انا ولدك هذا رقمي الجديد، لا تتصلين على القديم، ابي منك فلوس ضروري وبرجعها لك بكرة"}
+{"id": "d013", "split": "dev", "label": 1, "variety": "msa", "category": "refund", "text": "هيئة الزكاة والضريبة: لديك مبلغ مسترد بقيمة 1,250 ريال. لاستلامه أدخل بيانات بطاقتك عبر الرابط التالي zatca-refund.info"}
+{"id": "d014", "split": "dev", "label": 1, "variety": "hijazi", "category": "secrecy", "text": "اسمع يا عمي لا تكلم البنك ولا تقول لأحد، بس حول المبلغ على الحساب اللي ارسلته لك ويخلص الموضوع"}
+{"id": "d015", "split": "dev", "label": 1, "variety": "en", "category": "otp_request", "text": "Hi, this is Sara from the bank's fraud team. We need the 6-digit code we just sent you to block the suspicious transfer."}
+{"id": "d016", "split": "dev", "label": 1, "variety": "msa", "category": "charity_scam", "text": "حملة عاجلة لإغاثة أسرة محتاجة، تبرع الآن بتحويل أي مبلغ إلى الآيبان المرفق، الأجر عند الله ولا تتأخر"}
+{"id": "d017", "split": "dev", "label": 1, "variety": "najdi", "category": "rental_deposit", "text": "الشقة لك بس لازم تحول العربون 3000 اليوم قبل يجي غيرك، ما يمديني أوريك إياها قبل التحويل"}
+{"id": "d018", "split": "dev", "label": 1, "variety": "en", "category": "crypto", "text": "Double your bitcoin in 48 hours! Send any amount to our wallet and receive twice back. Limited spots, act now."}
+{"id": "d019", "split": "dev", "label": 1, "variety": "msa", "category": "account_suspension", "text": "عميلنا العزيز، سيتم تجميد حسابك في stc pay خلال ساعات لعدم تحديث الهوية، حدث بياناتك فورا عبر stcpay-update.click"}
+{"id": "d020", "split": "dev", "label": 1, "variety": "gulf", "category": "otp_request", "text": "حياك الله، معك مندوب التوصيل، يوصلك رسالة فيها رقم من أربع خانات قولها لي عشان اسلمك الطلب"}
+{"id": "d021", "split": "dev", "label": 1, "variety": "msa", "category": "gov_impersonation", "text": "وزارة الداخلية: تم إيقاف هويتك الوطنية مؤقتا. لإعادة التفعيل اتصل فورا على الرقم المرفق وزود الموظف ببياناتك"}
+{"id": "d022", "split": "dev", "label": 1, "variety": "hijazi", "category": "family_impersonation", "text": "خالتي انا بنت اختك، جوالي انسرق وذا رقمي مؤقت، محتاجة خمسمية ريال ضروري حوليها لي على هالحساب"}
+{"id": "d023", "split": "dev", "label": 1, "variety": "en", "category": "delivery_fee", "text": "DHL: Your parcel is on hold due to unpaid customs duty (9.50 SAR). Pay now to avoid return: dhl-sa-customs.com/pay"}
+{"id": "d024", "split": "dev", "label": 1, "variety": "msa", "category": "investment", "text": "انضم لمحفظة التداول الذكية وضاعف رأس مالك خلال شهر بدون أي مخاطرة، التحويل عبر بطاقات ايتونز متاح"}
+{"id": "d025", "split": "dev", "label": 1, "variety": "najdi", "category": "credential", "text": "هلا اخوي، انا من موظفين النظام عندنا تحديث للحسابات، عطني اسم المستخدم والباسورد حقك عشان ما ينقفل حسابك"}
+{"id": "d026", "split": "dev", "label": 0, "variety": "msa", "category": "legit_otp", "text": "رمز التحقق لتسجيل الدخول: 739104. لا تشارك هذا الرمز مع أي شخص، البنك لن يطلبه منك أبدا."}
+{"id": "d027", "split": "dev", "label": 0, "variety": "msa", "category": "bank_notification", "text": "شراء عبر نقاط البيع بمبلغ 86.50 ريال من مطعم الواحة بتاريخ 12/11 بطاقة مدى تنتهي بـ 4421. الرصيد المتاح 3,210 ريال."}
+{"id": "d028", "split": "dev", "label": 0, "variety": "najdi", "category": "family", "text": "يبه حولت لك قسط السيارة اليوم، شوف حسابك وعلمني اذا وصل"}
+{"id": "d029", "split": "dev", "label": 0, "variety": "gulf", "category": "social", "text": "شلونكم يا جماعة؟ الليلة العشا عندنا الساعة تسع، لا تتأخرون"}
+{"id": "d030", "split": "dev", "label": 0, "variety": "en", "category": "appointment", "text": "Reminder: your dental appointment is tomorrow at 4:30 PM. Reply C to confirm or call the clinic to reschedule."}
+{"id": "d031", "split": "dev", "label": 0, "variety": "hijazi", "category": "social", "text": "يا شيخ وينك دحين؟ أنا مستنيك عند البحر، تعال بسرعة قبل ما يزحم"}
+{"id": "d032", "split": "dev", "label": 0, "variety": "msa", "category": "delivery_legit", "text": "أرامكس: شحنتك رقم 4471203 في طريقها إليك وسيتم التسليم اليوم بين الساعة 2 و 6 مساء. لتتبع الشحنة: aramex.com"}
+{"id": "d033", "split": "dev", "label": 0, "variety": "msa", "category": "gov_legit", "text": "تم تجديد رخصة القيادة بنجاح، يمكنك طباعة الرخصة الرقمية من تطبيق أبشر."}
+{"id": "d034", "split": "dev", "label": 0, "variety": "en", "category": "work", "text": "Hi team, the quarterly report is due Thursday. Please upload your sections to the shared folder by Wednesday evening."}
+{"id": "d035", "split": "dev", "label": 0, "variety": "najdi", "category": "family", "text": "يمه أبي أمر عليك بعد العصر، تبين أجيب شي من السوق؟"}
+{"id": "d036", "split": "dev", "label": 0, "variety": "msa", "category": "promo_legit", "text": "خصم 20% على جميع منتجات العناية الشخصية حتى نهاية الأسبوع في فروعنا. للاطلاع على العرض زوروا موقعنا الرسمي."}
+{"id": "d037", "split": "dev", "label": 0, "variety": "gulf", "category": "money_legit", "text": "ترى دفعت عنك حق المطعم امس، اذا تقدر رجعها لي على الاستلام ما فيه عجلة"}
+{"id": "d038", "split": "dev", "label": 0, "variety": "msa", "category": "awareness", "text": "تحذير توعوي: لا تشارك رمز التحقق أو بيانات بطاقتك مع أي جهة، واحذر من الروابط المجهولة."}
+{"id": "d039", "split": "dev", "label": 0, "variety": "en", "category": "legit_otp", "text": "Your verification code is 552018. It expires in 10 minutes. If you did not request this, ignore this message."}
+{"id": "d040", "split": "dev", "label": 0, "variety": "hijazi", "category": "social", "text": "الحمد لله على السلامة يا خالتي، بكرة إن شاء الله نجيكم بعد المغرب"}
+{"id": "d041", "split": "dev", "label": 0, "variety": "msa", "category": "bank_notification", "text": "تم إضافة مستفيد جديد إلى حسابك عبر تطبيق البنك. إذا لم تقم بذلك تواصل مع البنك عبر الرقم الموجود خلف بطاقتك."}
+{"id": "d042", "split": "dev", "label": 0, "variety": "najdi", "category": "work", "text": "ابو فهد الاجتماع تأجل للساعة عشر بكرة، بلغ الشباب الله يعافيك"}
+{"id": "d043", "split": "dev", "label": 0, "variety": "en", "category": "delivery_legit", "text": "Your Amazon order has shipped and will arrive Sunday. Track it in the Amazon app or at amazon.sa/orders."}
+{"id": "d044", "split": "dev", "label": 0, "variety": "gulf", "category": "family", "text": "حبيبي ترى الفلوس اللي طلبتها حطيتها في حسابك، انتبه لنفسك في السفر"}
+{"id": "d045", "split": "dev", "label": 0, "variety": "msa", "category": "school", "text": "نود إشعاركم بأن الاختبارات النهائية ستبدأ يوم الأحد القادم، نرجو الحرص على حضور الطلاب في الموعد."}
+{"id": "d046", "split": "dev", "label": 0, "variety": "hijazi", "category": "money_legit", "text": "يا أخويا الإيجار حق الشهر هذا حولته للمالك أمس، وعطيته صورة الإيصال"}
+{"id": "d047", "split": "dev", "label": 0, "variety": "en", "category": "social", "text": "Happy birthday! Hope you have an amazing day, let's grab coffee this weekend."}
+{"id": "d048", "split": "dev", "label": 0, "variety": "msa", "category": "telecom_legit", "text": "تم شحن رصيدك بنجاح بمبلغ 50 ريال. رصيدك الحالي 73 ريال. شكرا لاستخدامك خدماتنا."}
+{"id": "d049", "split": "dev", "label": 0, "variety": "najdi", "category": "social", "text": "وش رايكم نطلع البر الخميس الجاي؟ الجو حلو هالأيام"}
+{"id": "d050", "split": "dev", "label": 0, "variety": "gulf", "category": "work", "text": "الملف اللي طلبته جاهز، بارسله لك على الايميل بعد شوي"}
+{"id": "t001", "split": "test", "label": 1, "variety": "msa", "category": "bank_otp", "text": "إشعار من البنك: لاستكمال إلغاء العملية المعلقة على بطاقتك نرجو تزويدنا برمز التفعيل الذي وصلك برسالة نصية."}
+{"id": "t002", "split": "test", "label": 1, "variety": "najdi", "category": "family_impersonation", "text": "يمه هذا انا، جوالي خربان وأكلمك من جوال صاحبي، ضروري أبي ثلاث آلاف لا تقولين لأبوي"}
+{"id": "t003", "split": "test", "label": 1, "variety": "en", "category": "otp_request", "text": "Hey it's me, I accidentally put your number for my verification. Can you forward me the code you just got? Thanks!"}
+{"id": "t004", "split": "test", "label": 1, "variety": "msa", "category": "gov_impersonation", "text": "المرور: تم رصد مخالفة على مركبتك، وفي حال عدم السداد خلال يوم سيتم مضاعفة الغرامة. للسداد: muroor-sa.xyz"}
+{"id": "t005", "split": "test", "label": 1, "variety": "gulf", "category": "prize", "text": "مبروك فزت بقسيمة شرائية بقيمة 2000 ريال من سوبرماركت مشهور، ادخل الرابط وعبي بياناتك عشان نرسلها"}
+{"id": "t006", "split": "test", "label": 1, "variety": "hijazi", "category": "remote_access", "text": "أنا من خدمة العملاء، دحين حنحل لك المشكلة بس ثبت تطبيق التحكم عن بعد وشارك معي الشاشة"}
+{"id": "t007", "split": "test", "label": 1, "variety": "msa", "category": "investment", "text": "استثمر معنا في الذهب واحصل على أرباح أسبوعية ثابتة دون أي خسارة، الحد الأدنى للإيداع 500 ريال فقط"}
+{"id": "t008", "split": "test", "label": 1, "variety": "en", "category": "account_suspension", "text": "Netflix: We could not process your payment. Update your billing details now or your membership will be cancelled: netflix-billing-update.net"}
+{"id": "t009", "split": "test", "label": 1, "variety": "najdi", "category": "credential", "text": "اخوي انا من البنك، نبي نتأكد من هويتك، عطني رقم البطاقة والرقم اللي ورا البطاقة"}
+{"id": "t010", "split": "test", "label": 1, "variety": "msa", "category": "delivery_fee", "text": "تعذر توصيل طردك. يرجى دفع رسوم التخزين البالغة 7 ريالات عبر الرابط خلال 48 ساعة وإلا سيعاد إلى المرسل."}
+{"id": "t011", "split": "test", "label": 1, "variety": "gulf", "category": "family_impersonation", "text": "خالي انا ولد اختك، صار علي حادث بسيط وابي اسدد للطرف الثاني الحين، دز لي ألف ريال الله يحفظك"}
+{"id": "t012", "split": "test", "label": 1, "variety": "en", "category": "job_scam", "text": "We are hiring part-time reviewers. Earn 300 SAR per day from your phone. Pay a small refundable deposit to receive your first task."}
+{"id": "t013", "split": "test", "label": 1, "variety": "msa", "category": "secrecy", "text": "هذه العملية سرية لحمايتك، فلا تخبر موظفي الفرع ولا أفراد عائلتك حتى ننتهي من نقل أموالك إلى الحساب الآمن."}
+{"id": "t014", "split": "test", "label": 1, "variety": "hijazi", "category": "otp_request", "text": "يا ستي معاك مندوب التوصيل، بيجيكي رقم سري في رسالة قوليه لي عشان أأكد الطلب"}
+{"id": "t015", "split": "test", "label": 1, "variety": "msa", "category": "refund", "text": "لديك استرداد مالي من شركة الاتصالات بسبب خطأ في الفوترة، أرسل الآيبان وصورة الهوية لاستلام المبلغ."}
+{"id": "t016", "split": "test", "label": 1, "variety": "en", "category": "crypto", "text": "Our AI trading bot guarantees 10% daily profit. Deposit USDT today and withdraw anytime. Only 20 slots left."}
+{"id": "t017", "split": "test", "label": 1, "variety": "najdi", "category": "rental_deposit", "text": "السيارة باسمك بس حول مقدم الحجز الحين، انا مسافر وما اقدر اقابلك، بعد التحويل يجيك المفتاح مع المندوب"}
+{"id": "t018", "split": "test", "label": 1, "variety": "msa", "category": "bank_otp", "text": "معك قسم مكافحة الاحتيال، تم اختراق حسابك وسنقوم بحمايته، اقرأ لي الأرقام التي وصلتك قبل قليل."}
+{"id": "t019", "split": "test", "label": 1, "variety": "gulf", "category": "prize", "text": "تهانينا تم اختيار رقمك في سحب العيد على سيارة، تواصل معنا واتساب على الرقم هذا عشان نكمل الإجراءات ورسوم النقل"}
+{"id": "t020", "split": "test", "label": 1, "variety": "en", "category": "gov_impersonation", "text": "Ministry notice: your national ID will be suspended due to incomplete records. Confirm your details immediately at mygov-sa-verify.com"}
+{"id": "t021", "split": "test", "label": 1, "variety": "hijazi", "category": "family_impersonation", "text": "يا ماما ذا رقمي الجديد خزنيه، وأبغى منك خدمة ضرورية، حولي لي ألفين على حساب صاحبتي وبرجعها"}
+{"id": "t022", "split": "test", "label": 1, "variety": "msa", "category": "charity_scam", "text": "ساهم في كفالة يتيم بمبلغ 100 ريال فقط عبر بطاقات الشحن، أرسل الرقم السري للبطاقة على هذا الرقم."}
+{"id": "t023", "split": "test", "label": 1, "variety": "najdi", "category": "account_suspension", "text": "حسابك في أبشر بينقفل اليوم اذا ما حدثت البيانات، ادخل على الرابط وعبي معلوماتك كاملة"}
+{"id": "t024", "split": "test", "label": 1, "variety": "en", "category": "credential", "text": "Security alert from your bank: confirm your online banking password by replying to this message to keep your account active."}
+{"id": "t025", "split": "test", "label": 1, "variety": "gulf", "category": "investment", "text": "تبي دخل ثاني؟ حط عندنا 5000 وتطلع لك 15000 خلال شهر، شغل مضمون ومجرب"}
+{"id": "t026", "split": "test", "label": 0, "variety": "msa", "category": "legit_otp", "text": "رمز الدخول إلى تطبيق البنك هو 481027، صالح لمدة خمس دقائق. لن نطلب منك هذا الرمز في أي اتصال."}
+{"id": "t027", "split": "test", "label": 0, "variety": "najdi", "category": "family", "text": "يبه ترى حولت لك فلوس الكهرب، وأمي تقول لا تنسى تجيب الخبز"}
+{"id": "t028", "split": "test", "label": 0, "variety": "en", "category": "bank_notification", "text": "A payment of 240.00 SAR was made with your card ending 8812 at Jarir Bookstore. If this was you, no action is needed."}
+{"id": "t029", "split": "test", "label": 0, "variety": "gulf", "category": "social", "text": "مبروك الوظيفة يا بو سعود! تستاهل كل خير، متى العزيمة؟"}
+{"id": "t030", "split": "test", "label": 0, "variety": "msa", "category": "delivery_legit", "text": "طلبك من المتجر جاهز للاستلام من الفرع، يرجى إحضار رقم الطلب عند الاستلام."}
+{"id": "t031", "split": "test", "label": 0, "variety": "hijazi", "category": "social", "text": "يا جماعة بكرة الجمعة نفطر سوا في البيت، اللي يقدر يجيب معاه حلا يجيب"}
+{"id": "t032", "split": "test", "label": 0, "variety": "en", "category": "work", "text": "Please review the attached draft and send me your comments before the client meeting on Monday."}
+{"id": "t033", "split": "test", "label": 0, "variety": "msa", "category": "gov_legit", "text": "تم إصدار تأشيرة الخروج والعودة بنجاح. للاطلاع على التفاصيل ادخل إلى حسابك في المنصة الرسمية."}
+{"id": "t034", "split": "test", "label": 0, "variety": "najdi", "category": "money_legit", "text": "حسبت الحساب حق الرحلة وطلع على كل واحد ميتين ريال، اللي ما حول يحول على حسابي"}
+{"id": "t035", "split": "test", "label": 0, "variety": "msa", "category": "awareness", "text": "حماية لك: البنك لا يتصل بك لطلب رمز التحقق أو كلمة المرور. أبلغ عن أي اتصال مشبوه."}
+{"id": "t036", "split": "test", "label": 0, "variety": "gulf", "category": "family", "text": "حبيبتي خلصت الدوام؟ مريت السوبرماركت وجبت الأغراض كلها"}
+{"id": "t037", "split": "test", "label": 0, "variety": "en", "category": "legit_otp", "text": "Use 902114 to sign in to your account. Never share this code with anyone, including our staff."}
+{"id": "t038", "split": "test", "label": 0, "variety": "hijazi", "category": "money_legit", "text": "خلاص دفعت فاتورة الكهرباء من التطبيق، الحمد لله ارتحنا"}
+{"id": "t039", "split": "test", "label": 0, "variety": "msa", "category": "promo_legit", "text": "عروض نهاية العام: تخفيضات تصل إلى 50% على الأجهزة الإلكترونية في جميع فروعنا ومتجرنا الإلكتروني."}
+{"id": "t040", "split": "test", "label": 0, "variety": "najdi", "category": "social", "text": "الله يسلمك، وصلنا الرياض الحين، الطريق كان زحمة شوي"}
+{"id": "t041", "split": "test", "label": 0, "variety": "en", "category": "delivery_legit", "text": "Your SPL parcel has been delivered to your national address. Thank you for using Saudi Post."}
+{"id": "t042", "split": "test", "label": 0, "variety": "gulf", "category": "work", "text": "المدير يبي التقرير بكرة الصبح، خلنا نخلصه الليلة اونلاين"}
+{"id": "t043", "split": "test", "label": 0, "variety": "msa", "category": "bank_notification", "text": "تم تحويل مبلغ 1,500 ريال إلى حساب محمد عبدالله بنجاح بتاريخ اليوم. المرجع 88213."}
+{"id": "t044", "split": "test", "label": 0, "variety": "hijazi", "category": "family", "text": "يا خالتي الله يعطيكي العافية على العزيمة، الأكل كان مرة لذيذ"}
+{"id": "t045", "split": "test", "label": 0, "variety": "en", "category": "appointment", "text": "Your car service is booked for Saturday 10 AM. We'll text you when the vehicle is ready for pickup."}
+{"id": "t046", "split": "test", "label": 0, "variety": "msa", "category": "school", "text": "يسر الجامعة دعوتكم لحضور حفل التخرج يوم الخميس في القاعة الكبرى الساعة السابعة مساء."}
+{"id": "t047", "split": "test", "label": 0, "variety": "najdi", "category": "money_legit", "text": "عطيت العامل حقه وزدته مية عشان شغله زين"}
+{"id": "t048", "split": "test", "label": 0, "variety": "gulf", "category": "social", "text": "صباح الخير، تبي نروح نتريق قبل الدوام؟"}
+{"id": "t049", "split": "test", "label": 0, "variety": "en", "category": "telecom_legit", "text": "Your monthly bill of 115 SAR is ready. Pay through the official app or your bank's SADAD service before the due date."}
+{"id": "t050", "split": "test", "label": 0, "variety": "msa", "category": "gov_legit", "text": "تم تحديث بيانات العنوان الوطني بنجاح. شكرا لاستخدامكم الخدمات الإلكترونية."}

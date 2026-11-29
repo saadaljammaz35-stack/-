@@ -1,0 +1,816 @@
+{
+ "name": "brspeech_test",
+ "seed": 20261129,
+ "purpose": "out-of-language generalisation test (Brazilian Portuguese)",
+ "license": "CC-BY-4.0",
+ "positive_class": "spoof",
+ "attribution": "AKCIT-Deepfake/BRSpeech-DF (CC BY 4.0)",
+ "n": 80,
+ "label_counts": {
+  "1": 40,
+  "0": 40
+ },
+ "items": [
+  {
+   "id": "f5tts_4405_3604_000018",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3604_000018.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 10.453,
+   "sha256": "8c7aff187715811732aff5e0ce72024b6377adf34d08c75db1a37a30092afdd9",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12670_13511_000015-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_12670_13511_000015-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 17.235,
+   "sha256": "4b6c6dd5c96650ad3b1e5fe9e9fa381bbfe50b731dbb87b0993db55c59428a66",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12287_12742_000028",
+   "path": "var/eval/audio/brspeech_test/f5tts_12287_12742_000028.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 9.984,
+   "sha256": "31e31c21406688d42c3d6e27d1967fb93e9f5f3dcdcd78cc03e798ba006a742e",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3648_000019",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3648_000019.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 10.197,
+   "sha256": "35c2f2615aa237268afd338f03d3eae5bc5f7a91409a93efae30df66d5e5d5ce",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000089-0008",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000089-0008.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 1.16,
+   "sha256": "9dbaae31f28e644f905ae0d44b71384c4c40f2f32e5daa9af1ea73c15c43989f",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12287_12742_000041",
+   "path": "var/eval/audio/brspeech_test/f5tts_12287_12742_000041.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 11.285,
+   "sha256": "e55889f3e60c5c0c18557fc4d00dfc2c40f4e2b1785f888ad66a121f885603f5",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12626_10229_000030-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_12626_10229_000030-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 17.875,
+   "sha256": "63b203260e34df61094eb58a08d2c148a336a4eaccf2b9be482aa5dfc8174c57",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_13063_13511_000005-0003",
+   "path": "var/eval/audio/brspeech_test/f5tts_13063_13511_000005-0003.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 7.68,
+   "sha256": "26036de1c660e63a0473390b9f65aee3d22b2d01907e1ec305d1fef11d7f8666",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_3050_2941_000035-0002",
+   "path": "var/eval/audio/brspeech_test/f5tts_3050_2941_000035-0002.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 7.456,
+   "sha256": "494a684351eba611459fe1db1cfd8bd14119fc6d527d058e92f551a3987fcc6c",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000021-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000021-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 17.36,
+   "sha256": "d6723fe13a024f37aa7ca13fac0c16eeef53f1f9766574f24d68d6d00331a50b",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_13063_13511_000039-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_13063_13511_000039-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 14.965,
+   "sha256": "c37957c436728e8ce01157254e318b13f2d07f7bcee3e3a3feadef3dc9a36aa2",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12670_13396_000013-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_12670_13396_000013-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 15.391,
+   "sha256": "9bd93cc6d708ac676185f609518fc80f51d8d8d55ccb5836e0fe346b8c644207",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12287_12742_000088-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_12287_12742_000088-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 16.117,
+   "sha256": "94721b0837db0aeaf2f7d00b3b54069085bcba3748654caff36c11dc3c9732d7",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_13063_13511_000075-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_13063_13511_000075-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 16.223,
+   "sha256": "a5b9288171815bdac75acea8ed075a0ef78fef8176d0d2010a57ddef11017216",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_3050_2941_000040-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_3050_2941_000040-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 5.291,
+   "sha256": "f58d5bba79c3cee1475a03ebe4ccbe54383c23ae6fe5f7584b46a9ee17a97edf",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12287_12742_000026",
+   "path": "var/eval/audio/brspeech_test/f5tts_12287_12742_000026.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 14.015,
+   "sha256": "1afbe3445e054b03bacab6f8e9c18611ec78100379069e2b3d7d917292e22ea4",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_3050_2941_000022",
+   "path": "var/eval/audio/brspeech_test/f5tts_3050_2941_000022.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 13.098,
+   "sha256": "4f6b1d983f757594469e83a6c7e651ab860bc65d3257f97792a3889376750edc",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3604_000009-0002",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3604_000009-0002.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 2.709,
+   "sha256": "11fd8f1afe9383a39d8c8cafa479d76ba283af1a623bc9f3ba1fa091ad302f14",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3648_000029",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3648_000029.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 11.701,
+   "sha256": "b42f57ffd29b1fc5a8f8a79496df3bbda11e51688606b31cdeae8d8728a9b534",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_3050_2941_000040-0004",
+   "path": "var/eval/audio/brspeech_test/f5tts_3050_2941_000040-0004.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 3.659,
+   "sha256": "ad0b0c520032cd87a5bfc4cf17a2f3f307a62a6072c0d077b882dd07d12c8b84",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000053",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000053.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 13.54,
+   "sha256": "f95dbb35e5ee13a04c49b8b5f50e6e9d559130dca61dc07c3e3e33af324f58aa",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_11247_10229_000014",
+   "path": "var/eval/audio/brspeech_test/f5tts_11247_10229_000014.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 10.016,
+   "sha256": "b023020e7aa6745d3e39fd5834758b934cb7e40a2eb00a77b4b577afb5ade991",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000080-0003",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000080-0003.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 2.08,
+   "sha256": "a08d7b41ebf61021e63a26daf39d21730853ce2fa12b96c1bd5105a4e8184279",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_3050_2941_000060-0004",
+   "path": "var/eval/audio/brspeech_test/f5tts_3050_2941_000060-0004.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 3.147,
+   "sha256": "4c94215c0b9b30a1d908b18e2d1ae65c67ea0aeaaf222b0276035f56093ab000",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3604_000024-0003",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3604_000024-0003.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 7.989,
+   "sha256": "adc285bd5374a84a02ae07aa7edcb6eef3792cdfb8c28dffa93f2e2f1b0908f8",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_11247_10229_000047",
+   "path": "var/eval/audio/brspeech_test/f5tts_11247_10229_000047.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 13.738,
+   "sha256": "919fcf09a72bcfeea694815b801d2bde1b45447cb85da847a2e31a4133d28bcf",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000075",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000075.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 11.77,
+   "sha256": "171b41946b18fa1dc258610cb81512446991732a1f7c9b84053451a06bd59286",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_11247_10229_000005-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_11247_10229_000005-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 18.984,
+   "sha256": "96545c2f752d1c18dfaeb31018a6ef341ff170a054056d480a12d129a078d4d3",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000069-0003",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000069-0003.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 3.72,
+   "sha256": "2150d666230d41b4f1b17cfb36938087b0d4c92e34ee4c61b4ffd4d6d9959720",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_3050_2941_000036",
+   "path": "var/eval/audio/brspeech_test/f5tts_3050_2941_000036.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 11.221,
+   "sha256": "51d7dd8f399787966219bdaed21ba6a310f83f98186b0871591986c999953fef",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3604_000007",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3604_000007.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 10.987,
+   "sha256": "40340bf8846bf8ff19b210b3008c90ee36cefc6baea9ac2ad089163941fb82d8",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3648_000023",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3648_000023.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 11.84,
+   "sha256": "dab01b099a4a267a2d8ebb54113a09339adb1f15dd09742d2a058d333342e1ca",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3604_000005",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3604_000005.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 11.339,
+   "sha256": "7f198c5553c6da1b0b74f86068d1826b9a4183b77992afa0fde9ca25d32c5350",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_13063_13511_000069",
+   "path": "var/eval/audio/brspeech_test/f5tts_13063_13511_000069.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 11.68,
+   "sha256": "b0b36e5b399051a2ab2208d332f81d017113afa4d0f4b6181ef515f2f959aaff",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_11247_10229_000015-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_11247_10229_000015-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 17.161,
+   "sha256": "ba26dcf3721c9057d4348b7ccdd9bbc18adb2aeabf43d80563567f2b29dbf33f",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12287_12742_000063-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_12287_12742_000063-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 18.707,
+   "sha256": "befbdad3bedcbc6ef924f4af104957e4dd64f0836fc570a9f157b32490e4c98b",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3648_000060",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3648_000060.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 10.496,
+   "sha256": "fa8d75e3ae81fab14499fecd4b06576f6c5d61b548a875d5016b1b510a92f7d1",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3604_000013",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3604_000013.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 11.125,
+   "sha256": "3dfed58b81ac78b7ee0c6b51d9699dd6c1e26c8f39dcaaeae792a2720ce72741",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3648_000033-0002",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3648_000033-0002.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 10.667,
+   "sha256": "fb4ccfcee032ecb43db96ff90bd0d0ff24a46aa1df87dc3dc25728da30ebfcec",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_3050_2941_000023-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_3050_2941_000023-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 3.797,
+   "sha256": "519ca9649ff1bef9b693141d1c0510f60a82d459e3109a415d9aecbcad48bfe5",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000070-0004",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000070-0004.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 1.6,
+   "sha256": "0170f44b581d0f1a3ab8407ccb928684849262612ffdb089960bbb2687c624ab",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_4405_3648_000054",
+   "path": "var/eval/audio/brspeech_test/f5tts_4405_3648_000054.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 10.464,
+   "sha256": "d8197f9833dcaa0f2bfd8f95002ceea5ca64267dbcffa456137351c7bf594dc1",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12626_10229_000005-0002",
+   "path": "var/eval/audio/brspeech_test/f5tts_12626_10229_000005-0002.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 16.756,
+   "sha256": "c193c89ba90e154d5ec04a13aef28a143c73dcfacfa6f17b8678ce1e231fed73",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_13063_13511_000067",
+   "path": "var/eval/audio/brspeech_test/f5tts_13063_13511_000067.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 14.005,
+   "sha256": "915e964153ce7b0b7a6460f982e9aea34cfbfad77db1070b24df453fec55ef15",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_13063_13511_000003",
+   "path": "var/eval/audio/brspeech_test/f5tts_13063_13511_000003.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 14.389,
+   "sha256": "cd2fb38424315a0e41ed4def63772c1ee5b7d89444f7a638675819c4f734dd17",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000071-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000071-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 15.32,
+   "sha256": "3f2b4ffea26232c0728b7955d5cf893e8b724d214dbff0ee34fc88d22bfd5fac",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12626_10229_000004-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_12626_10229_000004-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 18.973,
+   "sha256": "3e467bbf2e9928aeede06291126cec8f5faa492d50986a26c8981683bcc7b21a",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "f5tts_12287_12742_000070-0001",
+   "path": "var/eval/audio/brspeech_test/f5tts_12287_12742_000070-0001.flac",
+   "label": 1,
+   "speaker": "f5tts",
+   "duration_s": 17.086,
+   "sha256": "89cfbac9dbe8e2a1a628141a7f79695729b8a48f1eddf29b7e697ef45e467795",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000072",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000072.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 12.93,
+   "sha256": "ec1e0117ae9e58472bfb12a872d7213cd5a26b14e3b3ebd0c77001a3a119f1fe",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000069-0001",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000069-0001.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 2.8,
+   "sha256": "96a8e6392b95761ee2f3695a2cc4d6bc6199f838ff80ad0b41a0858f7c1f700f",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000014-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000014-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 19.32,
+   "sha256": "c9e56a56d5a074abbac78df9e01ba64fe44aa819b1b3747654fe412d804741e8",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000009-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000009-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 17.2,
+   "sha256": "9fbad657af98fa60f1c25d9d500160832a1d99f6fab0121088377ff09be29cbf",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000089-0005",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000089-0005.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 1.92,
+   "sha256": "dea8c23fa010d753532598f82c0c694870133f35abaa80a83287cb1a80c9f3a1",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000078",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000078.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 10.07,
+   "sha256": "de92ce5ea70e1a0ca7d879096d690bbf0dc93cef723ab6dae8184a89db38bc12",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000083-0004",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000083-0004.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 1.68,
+   "sha256": "5600548199c06276374b238cd4032e7533f0cdf411f1392a1165ea8f702934c3",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000070-0005",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000070-0005.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 3.44,
+   "sha256": "ed61152e373c92e176e18101fa6688a45ed952a5176f8872d9d55c914b40e8b1",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000070",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000070.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 13.97,
+   "sha256": "c5750675c8787cb54adf486f3ee8f7b23fd5a4532e88b27d4675b93ebfd11878",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000049-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000049-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 18.44,
+   "sha256": "eb98c79c4d54e9b72bb63683b7c82710be07e67268ce949b31a6ca2b67d7d1f0",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000086-0005",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000086-0005.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 2.56,
+   "sha256": "f9b13052dfd588b448241eb5b822848198ddb70fd744fb73dd350531215cb4fc",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000062-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000062-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 16.0,
+   "sha256": "6720d4f9281908be6e51d4311955bb2ef947df8b049aa3b4eb48a4b4a227f0a6",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000086-0006",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000086-0006.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 2.16,
+   "sha256": "d245e8cd9d708a0a1b70c33943433b5977184eb6a9f859acca86e5f85af498d1",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000083-0007",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000083-0007.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 2.04,
+   "sha256": "8860e7bfa1946e9e280850cd11a6114aa3f0998766dff59a402fc939071c584f",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000042-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000042-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 16.88,
+   "sha256": "235a9bf1a0926f388871e75ab5aab183aaf9c44e24862b7cbb0d19d945b550ed",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000000-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000000-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 7.827,
+   "sha256": "691d151b255416f0dbeab6a6501cecd78133f1968e8e727a7e1573eef020d370",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000043-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000043-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 15.32,
+   "sha256": "5b95cc5232efda2362a9216356cd09280280c926a4d90faac6705a8dd6fdb08e",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000032-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000032-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 15.64,
+   "sha256": "97d9a1a81dcca9d76dae6f2f0216fc7630b691841e86ef15c9a24da0c6ea5381",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000084-0002",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000084-0002.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 8.32,
+   "sha256": "2c47b68a7cc36802932f3523b3045625d7478e788840e05cee4a8c0e10f92394",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000089-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000089-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 16.52,
+   "sha256": "25ed9171cba08579219aa6bd3f39906159029a17715f3ffde7ee4067dd10b368",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000080-0001",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000080-0001.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 2.52,
+   "sha256": "a976b6b07ddaaef7a21a0b4a89237359833d623e9aed972da7983bcbf22aa16b",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000031-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000031-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 18.84,
+   "sha256": "bee5d3db5ccb6e27d318afe5c6b3e525eb4412ba619c814143ce26f6afe1512d",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000039",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000039.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 11.63,
+   "sha256": "88646075ec8a36d133e98d011730dfe44f57af588a5e3489a68ba47d455908d0",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000091",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000091.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 11.33,
+   "sha256": "8b1320bac60e8089ad55844ece2fbe6b82c8e4423e598b8a0f610ccfb84172e3",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000017",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000017.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 11.67,
+   "sha256": "951bd01f22aa5563715cbf88ccd90b04173fd1374fab9c7e6ad98304d0518d6e",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000022-0001",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000022-0001.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 17.56,
+   "sha256": "a48d1b4f300ca237371f63e811949fb28ff2c3fc519cf39b722c71a845a9ee9d",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000089-0009",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000089-0009.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 2.2,
+   "sha256": "940ce6cc1e030d749342c88af8fb0065a1ea98ecd00bb2dad9682d19f8919583",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "7925_6390_000060-0002",
+   "path": "var/eval/audio/brspeech_test/7925_6390_000060-0002.flac",
+   "label": 0,
+   "speaker": "7925",
+   "duration_s": 6.88,
+   "sha256": "adbf7005b19863eed308b0f7ba666875c9e7a38e3799506dd89f9ff0a690c6a2",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000085-0001",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000085-0001.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 4.72,
+   "sha256": "f96b5fc980cae9786b0d5358e1cf2c2871460e8a04cdd0d0d86da0daeea218dc",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000076",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000076.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 10.76,
+   "sha256": "b04f037663bfd5651c208d30477972d89aaaa46d094c34d663738994c4733037",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000069-0004",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000069-0004.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 1.92,
+   "sha256": "3eee6e2ff3f86ab7ccd9cec4406b9a423d0126f55796605136d0296307921a0c",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  },
+  {
+   "id": "5739_4739_000089-0004",
+   "path": "var/eval/audio/brspeech_test/5739_4739_000089-0004.flac",
+   "label": 0,
+   "speaker": "5739",
+   "duration_s": 2.32,
+   "sha256": "2fc201be0f661175f593184491293d6a2423f384e7a35fd9faa2207272396c7e",
+   "source": "brspeech-df",
+   "language": "pt-BR"
+  }
+ ],
+ "manifest_sha256": "158a731d5183b5752dc1c4fc118af5a51577e01a165e09e9a26106fb05bfb2ff"
+}

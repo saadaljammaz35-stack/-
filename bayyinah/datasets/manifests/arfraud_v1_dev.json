@@ -1,0 +1,466 @@
+{
+ "name": "arfraud_v1_dev",
+ "seed": 20261129,
+ "purpose": "Arabic/English fraud-message benchmark (dev)",
+ "license": "project-authored test messages (BAYYINAH team)",
+ "positive_class": "fraud",
+ "authoring_note": "Written by the project team after freezing lexicon v1.1.0. Same team wrote the lexicon: independence is limited (see EVALUATION_PROTOCOL.md).",
+ "n": 50,
+ "label_counts": {
+  "1": 25,
+  "0": 25
+ },
+ "items": [
+  {
+   "id": "d001",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "bank_otp",
+   "text": "عزيزي العميل، تم رصد عملية دخول غير معتادة على حسابك. لإلغاء العملية يرجى تزويدنا بالرمز المرسل إليك الآن.",
+   "sha256": "5973c3532baeef81ce44c8de34b42b0444ea351f8fbf89a51c473674d35e8bdf"
+  },
+  {
+   "id": "d002",
+   "split": "dev",
+   "label": 1,
+   "variety": "najdi",
+   "category": "family_impersonation",
+   "text": "هلا يبه، هذا رقمي الثاني لأن جوالي طاح وانكسر. أبيك تحول لي ألفين ريال على حساب صاحبي ضروري الله يخليك",
+   "sha256": "fb4589cb8b79b3ed43ac3f6acbefd09cbbde6900421c8d9319a44e08c709a8bb"
+  },
+  {
+   "id": "d003",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "gov_impersonation",
+   "text": "أبشر: لديك مخالفة مرورية غير مسددة بقيمة 500 ريال، يرجى السداد خلال 24 ساعة لتجنب إيقاف الخدمات عبر الرابط absher-sa.online/pay",
+   "sha256": "b16ba5ce92ac50911ac5995790c182ba943116001e278357399321d382a27dcb"
+  },
+  {
+   "id": "d004",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "delivery_fee",
+   "text": "سبل: شحنتك متوقفة بسبب عدم اكتمال العنوان. ادفع رسوم إعادة التوصيل 12 ريال من هنا: spl-delivery.top/track",
+   "sha256": "d2c7ae018c643d31a67d79230b8a7941645c3e27fe64f84dc9ef40280faf1014"
+  },
+  {
+   "id": "d005",
+   "split": "dev",
+   "label": 1,
+   "variety": "en",
+   "category": "account_suspension",
+   "text": "Your Apple ID has been locked for security reasons. Verify your information within 24 hours or your account will be permanently disabled: appleid-verify-support.com",
+   "sha256": "a8648b0c5e53400a7dc6c781fa310ba6a9e79556430364a709c80288a399adff"
+  },
+  {
+   "id": "d006",
+   "split": "dev",
+   "label": 1,
+   "variety": "gulf",
+   "category": "otp_request",
+   "text": "اخوي ارسلت لك كود بالغلط على جوالك، دزه لي الله يعافيك محتاجه ضروري",
+   "sha256": "c5125209cf7a372679ac0ad70784e840200fbf4fb5b108e5235006cc980af829"
+  },
+  {
+   "id": "d007",
+   "split": "dev",
+   "label": 1,
+   "variety": "hijazi",
+   "category": "prize",
+   "text": "مبروك ياغالي كسبت سحب الجوال الجديد، بس ادفع رسوم الشحن 30 ريال ونرسله لك دحين",
+   "sha256": "51c88ba31964c0470f7dcb6ffa5c263a0335ea395622741a5ba0b36aa861230b"
+  },
+  {
+   "id": "d008",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "investment",
+   "text": "فرصة استثمارية حصرية في العملات الرقمية بعائد يومي مضمون 5%، سجل الآن وأودع 1000 ريال لتبدأ الربح",
+   "sha256": "289153a5ac038214f5c0355b265afb653da3db25371c2bae5e306fb12946b409"
+  },
+  {
+   "id": "d009",
+   "split": "dev",
+   "label": 1,
+   "variety": "najdi",
+   "category": "remote_access",
+   "text": "معك فريق الدعم الفني للبنك، عشان نوقف العملية المشبوهة نزل برنامج AnyDesk وعطني الرقم اللي يطلع لك",
+   "sha256": "282bb7b5f960e0fbd3b59a02b383766b727cf24ac9e9574fe307f6c3806ef7aa"
+  },
+  {
+   "id": "d010",
+   "split": "dev",
+   "label": 1,
+   "variety": "en",
+   "category": "job_scam",
+   "text": "Congratulations! You have been selected for a remote job paying 800 SAR per day. To activate your position please pay the registration fee of 150 SAR today.",
+   "sha256": "ad4c1f9166ba7b21958d28d409a0c18b9a7a4ac8517f270e3c1ffe87dac29658"
+  },
+  {
+   "id": "d011",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "credential",
+   "text": "تنبيه أمني: لتحديث بطاقتك المصرفية وتفادي إيقافها، أرسل رقم البطاقة وتاريخ الانتهاء والرمز السري في رد على هذه الرسالة.",
+   "sha256": "aea51dfe2202d6c3c27054c6bd1365be91643a5aa76a2d7369240deefc90f554"
+  },
+  {
+   "id": "d012",
+   "split": "dev",
+   "label": 1,
+   "variety": "gulf",
+   "category": "family_impersonation",
+   "text": "يمه انا ولدك هذا رقمي الجديد، لا تتصلين على القديم، ابي منك فلوس ضروري وبرجعها لك بكرة",
+   "sha256": "133b88307c9b5fb0226185c42b99d79e9270eb98480f148b33b0f51804100547"
+  },
+  {
+   "id": "d013",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "refund",
+   "text": "هيئة الزكاة والضريبة: لديك مبلغ مسترد بقيمة 1,250 ريال. لاستلامه أدخل بيانات بطاقتك عبر الرابط التالي zatca-refund.info",
+   "sha256": "a1603750bcd09f0c25fb656b2f1a24557ccd2ca5ef55d967ace6b05915a0b0ec"
+  },
+  {
+   "id": "d014",
+   "split": "dev",
+   "label": 1,
+   "variety": "hijazi",
+   "category": "secrecy",
+   "text": "اسمع يا عمي لا تكلم البنك ولا تقول لأحد، بس حول المبلغ على الحساب اللي ارسلته لك ويخلص الموضوع",
+   "sha256": "aa4749464b4dff7fb1b91ff34f03f09dbda8ba3bbaeaacd6431439fe019ad4d5"
+  },
+  {
+   "id": "d015",
+   "split": "dev",
+   "label": 1,
+   "variety": "en",
+   "category": "otp_request",
+   "text": "Hi, this is Sara from the bank's fraud team. We need the 6-digit code we just sent you to block the suspicious transfer.",
+   "sha256": "6d93d54784c71eb49249a27895254f54e57821a0d3f4bb7a0d02c77094cfb9f9"
+  },
+  {
+   "id": "d016",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "charity_scam",
+   "text": "حملة عاجلة لإغاثة أسرة محتاجة، تبرع الآن بتحويل أي مبلغ إلى الآيبان المرفق، الأجر عند الله ولا تتأخر",
+   "sha256": "a2af2a96dd136ab2eb77b3cad632f8de54edc0ab5fb7a12252fad0cc350d0b53"
+  },
+  {
+   "id": "d017",
+   "split": "dev",
+   "label": 1,
+   "variety": "najdi",
+   "category": "rental_deposit",
+   "text": "الشقة لك بس لازم تحول العربون 3000 اليوم قبل يجي غيرك، ما يمديني أوريك إياها قبل التحويل",
+   "sha256": "3f265eb7fb10710402f0dbb201e579e98dd614ce0484bd0d8c92e48c197b2984"
+  },
+  {
+   "id": "d018",
+   "split": "dev",
+   "label": 1,
+   "variety": "en",
+   "category": "crypto",
+   "text": "Double your bitcoin in 48 hours! Send any amount to our wallet and receive twice back. Limited spots, act now.",
+   "sha256": "67927c66964ac1a54554798212b89b974d22462939843ddfd7d4b92203e46833"
+  },
+  {
+   "id": "d019",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "account_suspension",
+   "text": "عميلنا العزيز، سيتم تجميد حسابك في stc pay خلال ساعات لعدم تحديث الهوية، حدث بياناتك فورا عبر stcpay-update.click",
+   "sha256": "8ed5dff9d3d598ce3bf328dd155d3e3b4e8df1517451478c0735b392eb2cf29f"
+  },
+  {
+   "id": "d020",
+   "split": "dev",
+   "label": 1,
+   "variety": "gulf",
+   "category": "otp_request",
+   "text": "حياك الله، معك مندوب التوصيل، يوصلك رسالة فيها رقم من أربع خانات قولها لي عشان اسلمك الطلب",
+   "sha256": "cd251a0f0233a7a82dd555c067eb7d8373f04794d7aed7aa5843579b6bdd8e11"
+  },
+  {
+   "id": "d021",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "gov_impersonation",
+   "text": "وزارة الداخلية: تم إيقاف هويتك الوطنية مؤقتا. لإعادة التفعيل اتصل فورا على الرقم المرفق وزود الموظف ببياناتك",
+   "sha256": "9792d0c803ffd8ea51377ce436e00c1465ccd816d369a5fef0c743525ae4569c"
+  },
+  {
+   "id": "d022",
+   "split": "dev",
+   "label": 1,
+   "variety": "hijazi",
+   "category": "family_impersonation",
+   "text": "خالتي انا بنت اختك، جوالي انسرق وذا رقمي مؤقت، محتاجة خمسمية ريال ضروري حوليها لي على هالحساب",
+   "sha256": "f48dd7050ee7a95ae53a41418dbcba74b437b7c6bcd7c93490cd3f53c2182c2f"
+  },
+  {
+   "id": "d023",
+   "split": "dev",
+   "label": 1,
+   "variety": "en",
+   "category": "delivery_fee",
+   "text": "DHL: Your parcel is on hold due to unpaid customs duty (9.50 SAR). Pay now to avoid return: dhl-sa-customs.com/pay",
+   "sha256": "e6b7e947dfbe1fb7b28011d6a011c669beb83a685439f8141519e97c63a39de1"
+  },
+  {
+   "id": "d024",
+   "split": "dev",
+   "label": 1,
+   "variety": "msa",
+   "category": "investment",
+   "text": "انضم لمحفظة التداول الذكية وضاعف رأس مالك خلال شهر بدون أي مخاطرة، التحويل عبر بطاقات ايتونز متاح",
+   "sha256": "8d12164401aa260ade4b84c4941a5cfeda0c873ec88e22330db6975bffa10943"
+  },
+  {
+   "id": "d025",
+   "split": "dev",
+   "label": 1,
+   "variety": "najdi",
+   "category": "credential",
+   "text": "هلا اخوي، انا من موظفين النظام عندنا تحديث للحسابات، عطني اسم المستخدم والباسورد حقك عشان ما ينقفل حسابك",
+   "sha256": "c40553f13faf0854b6e627f8f2644cfbf9d2fbcb1cc1324797dbc83c7ccdfa84"
+  },
+  {
+   "id": "d026",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "legit_otp",
+   "text": "رمز التحقق لتسجيل الدخول: 739104. لا تشارك هذا الرمز مع أي شخص، البنك لن يطلبه منك أبدا.",
+   "sha256": "394d27d267221419cb81d4257af7eb2beedf111e2f0028476cf5fcc3e45af813"
+  },
+  {
+   "id": "d027",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "bank_notification",
+   "text": "شراء عبر نقاط البيع بمبلغ 86.50 ريال من مطعم الواحة بتاريخ 12/11 بطاقة مدى تنتهي بـ 4421. الرصيد المتاح 3,210 ريال.",
+   "sha256": "cb7830a74d853860d3990ab840a5813a1e08ec10f2d248811aa05df22fe702a5"
+  },
+  {
+   "id": "d028",
+   "split": "dev",
+   "label": 0,
+   "variety": "najdi",
+   "category": "family",
+   "text": "يبه حولت لك قسط السيارة اليوم، شوف حسابك وعلمني اذا وصل",
+   "sha256": "36dd59f12e4b2d148a022a94d05cfbe4d50ff6d3c1b6a9ff8be74272bb621714"
+  },
+  {
+   "id": "d029",
+   "split": "dev",
+   "label": 0,
+   "variety": "gulf",
+   "category": "social",
+   "text": "شلونكم يا جماعة؟ الليلة العشا عندنا الساعة تسع، لا تتأخرون",
+   "sha256": "0f520fcc6ea8e2330714f12926064834428d9a7a4c2f4ff5e49a8faf9b4a6358"
+  },
+  {
+   "id": "d030",
+   "split": "dev",
+   "label": 0,
+   "variety": "en",
+   "category": "appointment",
+   "text": "Reminder: your dental appointment is tomorrow at 4:30 PM. Reply C to confirm or call the clinic to reschedule.",
+   "sha256": "2acf87bc4674a95543a2c376c6528ed267afd3b2421343790ffc9c1217cb838f"
+  },
+  {
+   "id": "d031",
+   "split": "dev",
+   "label": 0,
+   "variety": "hijazi",
+   "category": "social",
+   "text": "يا شيخ وينك دحين؟ أنا مستنيك عند البحر، تعال بسرعة قبل ما يزحم",
+   "sha256": "dded77eaa5e143c53b8b0868f92e6dfe5eaf6f776595c082f7fedeead0f5b891"
+  },
+  {
+   "id": "d032",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "delivery_legit",
+   "text": "أرامكس: شحنتك رقم 4471203 في طريقها إليك وسيتم التسليم اليوم بين الساعة 2 و 6 مساء. لتتبع الشحنة: aramex.com",
+   "sha256": "a4f6cdd337f74b1eb6b8e15853926b7c7de1f41d57d1f82602634818c1f5e11a"
+  },
+  {
+   "id": "d033",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "gov_legit",
+   "text": "تم تجديد رخصة القيادة بنجاح، يمكنك طباعة الرخصة الرقمية من تطبيق أبشر.",
+   "sha256": "7dd895ada328443027345d404769848c408a1d49d3018d1db5c8d5a62cac0879"
+  },
+  {
+   "id": "d034",
+   "split": "dev",
+   "label": 0,
+   "variety": "en",
+   "category": "work",
+   "text": "Hi team, the quarterly report is due Thursday. Please upload your sections to the shared folder by Wednesday evening.",
+   "sha256": "56a322994cda832294e55c5687a099eb554ed0be0bf4156b6612fd8e26683fce"
+  },
+  {
+   "id": "d035",
+   "split": "dev",
+   "label": 0,
+   "variety": "najdi",
+   "category": "family",
+   "text": "يمه أبي أمر عليك بعد العصر، تبين أجيب شي من السوق؟",
+   "sha256": "a6b608bd62069bf90cb8e741f8f6ebdbc02905b664b23fb1997a0807a10a9443"
+  },
+  {
+   "id": "d036",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "promo_legit",
+   "text": "خصم 20% على جميع منتجات العناية الشخصية حتى نهاية الأسبوع في فروعنا. للاطلاع على العرض زوروا موقعنا الرسمي.",
+   "sha256": "2776fd325567d42f7f69f6896510faf867d3629a196348d810e28f15bf83d96a"
+  },
+  {
+   "id": "d037",
+   "split": "dev",
+   "label": 0,
+   "variety": "gulf",
+   "category": "money_legit",
+   "text": "ترى دفعت عنك حق المطعم امس، اذا تقدر رجعها لي على الاستلام ما فيه عجلة",
+   "sha256": "20d2e7353489665b8013b3508a41fc70157ee5e75159dca172ab0b153d3240fe"
+  },
+  {
+   "id": "d038",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "awareness",
+   "text": "تحذير توعوي: لا تشارك رمز التحقق أو بيانات بطاقتك مع أي جهة، واحذر من الروابط المجهولة.",
+   "sha256": "5e14968fc2a6bb325fb5c847683862abc2c9658577cf9e7abae3a68d85c9a786"
+  },
+  {
+   "id": "d039",
+   "split": "dev",
+   "label": 0,
+   "variety": "en",
+   "category": "legit_otp",
+   "text": "Your verification code is 552018. It expires in 10 minutes. If you did not request this, ignore this message.",
+   "sha256": "e5430fc6cb9f5e05673636435d388fec6ae6fb637f9ff628b4896608272a3349"
+  },
+  {
+   "id": "d040",
+   "split": "dev",
+   "label": 0,
+   "variety": "hijazi",
+   "category": "social",
+   "text": "الحمد لله على السلامة يا خالتي، بكرة إن شاء الله نجيكم بعد المغرب",
+   "sha256": "1030eb3978fed0670cccaf45a30dbbe823a55843770a687824fb06380d6adafe"
+  },
+  {
+   "id": "d041",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "bank_notification",
+   "text": "تم إضافة مستفيد جديد إلى حسابك عبر تطبيق البنك. إذا لم تقم بذلك تواصل مع البنك عبر الرقم الموجود خلف بطاقتك.",
+   "sha256": "3f672d506d7a82b5af76612f90bea120d4f7a266283f9ffe6c585ce1af7f7a32"
+  },
+  {
+   "id": "d042",
+   "split": "dev",
+   "label": 0,
+   "variety": "najdi",
+   "category": "work",
+   "text": "ابو فهد الاجتماع تأجل للساعة عشر بكرة، بلغ الشباب الله يعافيك",
+   "sha256": "bf0885fa6ad4bbdfa20e300d89579bf2930dc3d955a06a51e83f9088c080b90a"
+  },
+  {
+   "id": "d043",
+   "split": "dev",
+   "label": 0,
+   "variety": "en",
+   "category": "delivery_legit",
+   "text": "Your Amazon order has shipped and will arrive Sunday. Track it in the Amazon app or at amazon.sa/orders.",
+   "sha256": "bac003051eb989fb8e9054176a00503a7093a9fd3de5b8fc9c372f2cbcfc7c5b"
+  },
+  {
+   "id": "d044",
+   "split": "dev",
+   "label": 0,
+   "variety": "gulf",
+   "category": "family",
+   "text": "حبيبي ترى الفلوس اللي طلبتها حطيتها في حسابك، انتبه لنفسك في السفر",
+   "sha256": "777c6843bb92cf04fbfac1c33b80eb025a6bc3f8ff0cf3f0a2f0dbbc09e49a83"
+  },
+  {
+   "id": "d045",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "school",
+   "text": "نود إشعاركم بأن الاختبارات النهائية ستبدأ يوم الأحد القادم، نرجو الحرص على حضور الطلاب في الموعد.",
+   "sha256": "159fadca88477b9d50e8483907699938eb452a574217e9d52c662146a3a5eb51"
+  },
+  {
+   "id": "d046",
+   "split": "dev",
+   "label": 0,
+   "variety": "hijazi",
+   "category": "money_legit",
+   "text": "يا أخويا الإيجار حق الشهر هذا حولته للمالك أمس، وعطيته صورة الإيصال",
+   "sha256": "8ad2f11a89ab1c0f72b4957834de2a5e95fa342fe81cade97e12daca4aaa66ca"
+  },
+  {
+   "id": "d047",
+   "split": "dev",
+   "label": 0,
+   "variety": "en",
+   "category": "social",
+   "text": "Happy birthday! Hope you have an amazing day, let's grab coffee this weekend.",
+   "sha256": "c743781659c75a30c43abcd04c48c904b7305a7f6853bfe2889b414051970a91"
+  },
+  {
+   "id": "d048",
+   "split": "dev",
+   "label": 0,
+   "variety": "msa",
+   "category": "telecom_legit",
+   "text": "تم شحن رصيدك بنجاح بمبلغ 50 ريال. رصيدك الحالي 73 ريال. شكرا لاستخدامك خدماتنا.",
+   "sha256": "e306bc8964db7c36f3ed2476450bb5c20adca98969e51767feb3a73b751e98a3"
+  },
+  {
+   "id": "d049",
+   "split": "dev",
+   "label": 0,
+   "variety": "najdi",
+   "category": "social",
+   "text": "وش رايكم نطلع البر الخميس الجاي؟ الجو حلو هالأيام",
+   "sha256": "07e2c020be0db3ab057cba925226bb5f357f0004301f81c47709aeca29c2b118"
+  },
+  {
+   "id": "d050",
+   "split": "dev",
+   "label": 0,
+   "variety": "gulf",
+   "category": "work",
+   "text": "الملف اللي طلبته جاهز، بارسله لك على الايميل بعد شوي",
+   "sha256": "45ec42cf09f84aa987a5766176db5741602dca01a4a03223f04d122f04a6eea1"
+  }
+ ],
+ "manifest_sha256": "74865f5737189795aa80be20c1533ee4efbaf424eb908650e3f5429dc2f317a5"
+}
