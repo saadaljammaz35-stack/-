@@ -1,4 +1,4 @@
-_Generated 2026-11-29T18:42:07Z by `python -m bayyinah_ai.evaluation.report` — status: **partial**._
+_Generated 2026-11-29T20:00:45Z by `python -m bayyinah_ai.evaluation.report` — status: **complete**._
 
 ### ARA-DF — T1 test (Egyptian Arabic)
 Bona fide vs. synthetic speech · n = 120 (60 positive) · licence: ARA-DF terms (research)
@@ -63,4 +63,21 @@ Original vs. manipulated clip · n = 50 (25 positive) · licence: derived from t
 | Community Forensics ViT | 50 | 0.9936 | [0.9756, 1.0] | 0.04 | [0.0, 0.12] | 0.9941 | 0 |
 | Deepfake face ViT | 50 | 0.6128 | [0.4464, 0.7635] | 0.4 | [0.2632, 0.5714] | 0.603 | 0 |
 
-**Still running / not yet available (no numbers reported):** `multimodal_v1_signals`
+### Multimodal experiment (50 cases)
+Fraud case vs. benign case · n = 50 (25 positive) · licence: constructed (see datasets/manifests/multimodal_v1.json)
+
+> Label = scam text OR scam speech OR synthetic voice, so fusion is favoured over single modalities by construction; the informative comparisons are the mean/max baselines, the learned combiner and the ablations.
+
+| System | n | AUC | 95% CI | EER | 95% CI | AP | abstained |
+|---|---|---|---|---|---|---|---|
+| A — audio only (spoof detectors + transcript) | 50 | 0.7656 | [0.6154, 0.8905] | 0.32 | [0.1739, 0.4401] | 0.745 | 0 |
+| A1 — synthetic-voice detectors only | 48 | 0.6826 | [0.5122, 0.833] | 0.3913 | [0.2361, 0.5185] | 0.6374 | 2 |
+| C — message text only | 50 | 0.8216 | [0.686, 0.9391] | 0.24 | [0.0967, 0.4286] | 0.882 | 0 |
+| D — BAYYINAH fusion v1 | 50 | 0.8656 | [0.7532, 0.9584] | 0.24 | [0.1153, 0.3704] | 0.8935 | 0 |
+| Baseline: mean of all signals | 50 | 0.8336 | [0.7142, 0.9432] | 0.24 | [0.1333, 0.3794] | 0.874 | 0 |
+| Baseline: max of all signals | 50 | 0.6016 | [0.5064, 0.6989] | 0.4419 | [0.375, 0.4966] | 0.4971 | 0 |
+| D without quality weighting | 50 | 0.84 | [0.7183, 0.9416] | 0.32 | [0.15, 0.4286] | 0.8782 | 0 |
+| D without reliability weighting | 50 | 0.8352 | [0.7163, 0.9416] | 0.28 | [0.15, 0.4138] | 0.8782 | 0 |
+| D without correlation handling | 50 | 0.8608 | [0.7471, 0.9568] | 0.24 | [0.1154, 0.3705] | 0.8914 | 0 |
+| D without request context | 50 | 0.7824 | [0.6394, 0.9039] | 0.28 | [0.1613, 0.4286] | 0.7538 | 0 |
+| Learned fusion (logistic regression, 5-fold CV) | 50 | 0.8016 | [0.6634, 0.9228] | 0.28 | [0.1471, 0.4] | 0.8652 | 0 |

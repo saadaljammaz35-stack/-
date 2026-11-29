@@ -3,7 +3,7 @@
 Numbers below are produced by `python -m bayyinah_ai.evaluation.report` from finished prediction files in
 `datasets/results/predictions/`. They are small-sample results: **read the confidence intervals first.**
 
-_Generated 2026-11-29T18:42:07Z by `python -m bayyinah_ai.evaluation.report` — status: **partial**._
+_Generated 2026-11-29T20:00:45Z by `python -m bayyinah_ai.evaluation.report` — status: **complete**._
 
 ### ARA-DF — T1 test (Egyptian Arabic)
 Bona fide vs. synthetic speech · n = 120 (60 positive) · licence: ARA-DF terms (research)
@@ -68,7 +68,28 @@ Original vs. manipulated clip · n = 50 (25 positive) · licence: derived from t
 | Community Forensics ViT | 50 | 0.9936 | [0.9756, 1.0] | 0.04 | [0.0, 0.12] | 0.9941 | 0 |
 | Deepfake face ViT | 50 | 0.6128 | [0.4464, 0.7635] | 0.4 | [0.2632, 0.5714] | 0.603 | 0 |
 
-**Still running / not yet available (no numbers reported):** `multimodal_v1_signals`
+### Multimodal experiment (50 cases)
+Fraud case vs. benign case · n = 50 (25 positive) · licence: constructed (see datasets/manifests/multimodal_v1.json)
+
+> Label = scam text OR scam speech OR synthetic voice, so fusion is favoured over single modalities by construction; the informative comparisons are the mean/max baselines, the learned combiner and the ablations.
+
+| System | n | AUC | 95% CI | EER | 95% CI | AP | abstained |
+|---|---|---|---|---|---|---|---|
+| A — audio only (spoof detectors + transcript) | 50 | 0.7656 | [0.6154, 0.8905] | 0.32 | [0.1739, 0.4401] | 0.745 | 0 |
+| A1 — synthetic-voice detectors only | 48 | 0.6826 | [0.5122, 0.833] | 0.3913 | [0.2361, 0.5185] | 0.6374 | 2 |
+| C — message text only | 50 | 0.8216 | [0.686, 0.9391] | 0.24 | [0.0967, 0.4286] | 0.882 | 0 |
+| D — BAYYINAH fusion v1 | 50 | 0.8656 | [0.7532, 0.9584] | 0.24 | [0.1153, 0.3704] | 0.8935 | 0 |
+| Baseline: mean of all signals | 50 | 0.8336 | [0.7142, 0.9432] | 0.24 | [0.1333, 0.3794] | 0.874 | 0 |
+| Baseline: max of all signals | 50 | 0.6016 | [0.5064, 0.6989] | 0.4419 | [0.375, 0.4966] | 0.4971 | 0 |
+| D without quality weighting | 50 | 0.84 | [0.7183, 0.9416] | 0.32 | [0.15, 0.4286] | 0.8782 | 0 |
+| D without reliability weighting | 50 | 0.8352 | [0.7163, 0.9416] | 0.28 | [0.15, 0.4138] | 0.8782 | 0 |
+| D without correlation handling | 50 | 0.8608 | [0.7471, 0.9568] | 0.24 | [0.1154, 0.3705] | 0.8914 | 0 |
+| D without request context | 50 | 0.7824 | [0.6394, 0.9039] | 0.28 | [0.1613, 0.4286] | 0.7538 | 0 |
+| Learned fusion (logistic regression, 5-fold CV) | 50 | 0.8016 | [0.6634, 0.9228] | 0.28 | [0.1471, 0.4] | 0.8652 | 0 |
+
+**Paired AUC differences (D − other, 95% bootstrap CI):** A: 0.1 [-0.0017, 0.2174]; A1: 0.1576 [0.0449, 0.2874]; C: 0.044 [-0.0385, 0.1433]; mean: 0.032 [-0.0191, 0.0912]; max: 0.264 [0.1392, 0.3849]; learned: 0.064 [-0.0164, 0.1659]
+
+**Fusion decisions (uncalibrated prior thresholds):** 25/25 should-verify cases flagged (high risk or needs verification); 5/25 benign cases cleared as low risk; 20 benign cases flagged; 0 abstentions.
 
 ## What the numbers say (honest reading)
 * **Voice deepfake detection does not generalise well yet.** The XLS-R detector reaches AUC 0.83 on ARA-DF T1 but
@@ -83,5 +104,13 @@ Original vs. manipulated clip · n = 50 (25 positive) · licence: derived from t
   CI 0.954–0.995); the face-crop ViT is weak (0.62).
 * **Video:** the same image model scores the constructed clips well (AUC 0.994), but those clips are built from the
   *same* face-swap image source, so this is not independent evidence of video performance on real-world deepfakes.
-* **Pending:** the multimodal fusion comparison (A/C/D, baselines, ablations, learned fusion) was still running when
-  this file was generated; it is not estimated here and will be appended by re-running the report.
+* **Multimodal experiment (50 cases, same cases for every system):** fusion D reaches AUC 0.866 (CI 0.75–0.96),
+  above audio-only A (0.766) and text-only C (0.822); it is significantly better than the voice detectors alone
+  (+0.158, paired CI 0.045–0.287) and than the max baseline (+0.264), but **not significantly better** than text-only
+  (+0.044, CI −0.04–0.14), the plain mean (+0.032) or a learned logistic combiner (+0.064). Labels are an OR of the
+  modalities, which favours fusion by construction. Ablations: removing the request context costs the most
+  (0.866 → 0.782); quality and reliability weighting help a little; correlation handling makes no measurable
+  difference here.
+* **Decision levels need calibration:** with the prior thresholds (0.35 / 0.65) every should-verify case was flagged
+  (25/25), but only 5 of 25 benign cases were cleared as low risk — the system is cautious to the point of many false
+  alarms. Calibrating thresholds on a larger dev set is the top research priority.

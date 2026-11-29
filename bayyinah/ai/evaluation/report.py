@@ -116,6 +116,20 @@ def _r(v: float | None, k: int = 4) -> float | None:
 
 
 def evaluate(bench: dict[str, Any]) -> dict[str, Any] | None:
+    if bench["id"] == "multimodal_v1_signals":  # single modalities vs. fusion on the same cases
+        from bayyinah_ai.evaluation.fusion_report import compute
+
+        res = compute()
+        if res is None:
+            return None
+        note = {
+            "ar": "الوسم = احتيال في النص أو في الكلام أو صوت مصطنع؛ لذلك يتفوق الدمج على الوسائط المنفردة بطبيعة التصميم. "
+            "المقارنة المفيدة هي مع خطوط الأساس (المتوسط/الأعلى) والدمج المُتعلَّم والتجارب الاستئصالية.",
+            "en": "Label = scam text OR scam speech OR synthetic voice, so fusion is favoured over single modalities by "
+            "construction; the informative comparisons are the mean/max baselines, the learned combiner and the ablations.",
+        }
+        return {k: bench[k] for k in ("id", "title", "task", "license")} | {"note": note, "n": res["n"], "n_pos": res["n_pos"],
+                                                                         "systems": res["systems"]}  # fmt: skip
     path = PRED / f"{bench['id']}.jsonl"
     if not path.exists():  # still running (only a .partial.jsonl exists) or not started
         return None

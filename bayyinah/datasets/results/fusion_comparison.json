@@ -1,0 +1,288 @@
+{
+ "id": "multimodal_v1",
+ "n": 50,
+ "n_pos": 25,
+ "systems": [
+  {
+   "system": "A",
+   "label": {
+    "ar": "A — الصوت فقط (كشف التزييف + تحليل النص المنطوق)",
+    "en": "A — audio only (spoof detectors + transcript)"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.7656,
+   "auc_ci": [
+    0.6154,
+    0.8905
+   ],
+   "eer": 0.32,
+   "eer_ci": [
+    0.1739,
+    0.4401
+   ],
+   "ap": 0.745
+  },
+  {
+   "system": "A1",
+   "label": {
+    "ar": "A1 — كاشفات الصوت المصطنع فقط",
+    "en": "A1 — synthetic-voice detectors only"
+   },
+   "n": 48,
+   "abstained": 2,
+   "auc": 0.6826,
+   "auc_ci": [
+    0.5122,
+    0.833
+   ],
+   "eer": 0.3913,
+   "eer_ci": [
+    0.2361,
+    0.5185
+   ],
+   "ap": 0.6374
+  },
+  {
+   "system": "C",
+   "label": {
+    "ar": "C — نص الرسالة فقط",
+    "en": "C — message text only"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.8216,
+   "auc_ci": [
+    0.686,
+    0.9391
+   ],
+   "eer": 0.24,
+   "eer_ci": [
+    0.0967,
+    0.4286
+   ],
+   "ap": 0.882
+  },
+  {
+   "system": "D",
+   "label": {
+    "ar": "D — محرك الدمج (بيّنة)",
+    "en": "D — BAYYINAH fusion v1"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.8656,
+   "auc_ci": [
+    0.7532,
+    0.9584
+   ],
+   "eer": 0.24,
+   "eer_ci": [
+    0.1153,
+    0.3704
+   ],
+   "ap": 0.8935
+  },
+  {
+   "system": "mean",
+   "label": {
+    "ar": "خط أساس: متوسط كل الإشارات",
+    "en": "Baseline: mean of all signals"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.8336,
+   "auc_ci": [
+    0.7142,
+    0.9432
+   ],
+   "eer": 0.24,
+   "eer_ci": [
+    0.1333,
+    0.3794
+   ],
+   "ap": 0.874
+  },
+  {
+   "system": "max",
+   "label": {
+    "ar": "خط أساس: أعلى إشارة",
+    "en": "Baseline: max of all signals"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.6016,
+   "auc_ci": [
+    0.5064,
+    0.6989
+   ],
+   "eer": 0.4419,
+   "eer_ci": [
+    0.375,
+    0.4966
+   ],
+   "ap": 0.4971
+  },
+  {
+   "system": "D-no-quality",
+   "label": {
+    "ar": "D بدون وزن الجودة",
+    "en": "D without quality weighting"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.84,
+   "auc_ci": [
+    0.7183,
+    0.9416
+   ],
+   "eer": 0.32,
+   "eer_ci": [
+    0.15,
+    0.4286
+   ],
+   "ap": 0.8782
+  },
+  {
+   "system": "D-no-reliability",
+   "label": {
+    "ar": "D بدون وزن الموثوقية",
+    "en": "D without reliability weighting"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.8352,
+   "auc_ci": [
+    0.7163,
+    0.9416
+   ],
+   "eer": 0.28,
+   "eer_ci": [
+    0.15,
+    0.4138
+   ],
+   "ap": 0.8782
+  },
+  {
+   "system": "D-no-correlation",
+   "label": {
+    "ar": "D بدون معالجة الإشارات المترابطة",
+    "en": "D without correlation handling"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.8608,
+   "auc_ci": [
+    0.7471,
+    0.9568
+   ],
+   "eer": 0.24,
+   "eer_ci": [
+    0.1154,
+    0.3705
+   ],
+   "ap": 0.8914
+  },
+  {
+   "system": "D-no-context",
+   "label": {
+    "ar": "D بدون سياق الطلب",
+    "en": "D without request context"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.7824,
+   "auc_ci": [
+    0.6394,
+    0.9039
+   ],
+   "eer": 0.28,
+   "eer_ci": [
+    0.1613,
+    0.4286
+   ],
+   "ap": 0.7538
+  },
+  {
+   "system": "learned",
+   "label": {
+    "ar": "دمج مُتعلَّم (انحدار لوجستي، تحقق متقاطع)",
+    "en": "Learned fusion (logistic regression, 5-fold CV)"
+   },
+   "n": 50,
+   "abstained": 0,
+   "auc": 0.8016,
+   "auc_ci": [
+    0.6634,
+    0.9228
+   ],
+   "eer": 0.28,
+   "eer_ci": [
+    0.1471,
+    0.4
+   ],
+   "ap": 0.8652
+  }
+ ],
+ "paired_auc_differences": {
+  "D_minus_A": {
+   "diff": 0.1,
+   "ci95": [
+    -0.0017,
+    0.2174
+   ]
+  },
+  "D_minus_A1": {
+   "diff": 0.1576,
+   "ci95": [
+    0.0449,
+    0.2874
+   ]
+  },
+  "D_minus_C": {
+   "diff": 0.044,
+   "ci95": [
+    -0.0385,
+    0.1433
+   ]
+  },
+  "D_minus_mean": {
+   "diff": 0.032,
+   "ci95": [
+    -0.0191,
+    0.0912
+   ]
+  },
+  "D_minus_max": {
+   "diff": 0.264,
+   "ci95": [
+    0.1392,
+    0.3849
+   ]
+  },
+  "D_minus_learned": {
+   "diff": 0.064,
+   "ci95": [
+    -0.0164,
+    0.1659
+   ]
+  }
+ },
+ "fusion_decisions": {
+  "levels_by_label": {
+   "high_risk|label=1": 4,
+   "low_risk|label=0": 5,
+   "needs_verification|label=0": 20,
+   "needs_verification|label=1": 21
+  },
+  "positives_flagged": 25,
+  "negatives_cleared_low_risk": 5,
+  "negatives_flagged": 20,
+  "abstained": 0,
+  "positives": 25,
+  "negatives": 25,
+  "negatives_decided": 25,
+  "thresholds": "tau_low 0.35 / tau_high 0.65 (prior, uncalibrated)"
+ },
+ "caveat": "Labels are an OR of modality labels, so fusion is favoured by construction over single modalities."
+}

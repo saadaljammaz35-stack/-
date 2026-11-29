@@ -1,10 +1,8 @@
 {
  "available": true,
- "generated_at": "2026-11-29T18:42:07.381453+00:00",
- "status": "partial",
- "pending": [
-  "multimodal_v1_signals"
- ],
+ "generated_at": "2026-11-29T20:00:45.866305+00:00",
+ "status": "complete",
+ "pending": [],
  "benchmarks": [
   {
    "id": "audio_aradf_t1_test",
@@ -497,6 +495,246 @@
      "ap": 0.603,
      "brier": 0.27,
      "ece": 0.1837
+    }
+   ]
+  },
+  {
+   "id": "multimodal_v1_signals",
+   "title": {
+    "ar": "التجربة متعددة الوسائط (50 حالة)",
+    "en": "Multimodal experiment (50 cases)"
+   },
+   "task": {
+    "ar": "حالة احتيال أم حالة سليمة",
+    "en": "Fraud case vs. benign case"
+   },
+   "license": "constructed (see datasets/manifests/multimodal_v1.json)",
+   "note": {
+    "ar": "الوسم = احتيال في النص أو في الكلام أو صوت مصطنع؛ لذلك يتفوق الدمج على الوسائط المنفردة بطبيعة التصميم. المقارنة المفيدة هي مع خطوط الأساس (المتوسط/الأعلى) والدمج المُتعلَّم والتجارب الاستئصالية.",
+    "en": "Label = scam text OR scam speech OR synthetic voice, so fusion is favoured over single modalities by construction; the informative comparisons are the mean/max baselines, the learned combiner and the ablations."
+   },
+   "n": 50,
+   "n_pos": 25,
+   "systems": [
+    {
+     "system": "A",
+     "label": {
+      "ar": "A — الصوت فقط (كشف التزييف + تحليل النص المنطوق)",
+      "en": "A — audio only (spoof detectors + transcript)"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.7656,
+     "auc_ci": [
+      0.6154,
+      0.8905
+     ],
+     "eer": 0.32,
+     "eer_ci": [
+      0.1739,
+      0.4401
+     ],
+     "ap": 0.745
+    },
+    {
+     "system": "A1",
+     "label": {
+      "ar": "A1 — كاشفات الصوت المصطنع فقط",
+      "en": "A1 — synthetic-voice detectors only"
+     },
+     "n": 48,
+     "abstained": 2,
+     "auc": 0.6826,
+     "auc_ci": [
+      0.5122,
+      0.833
+     ],
+     "eer": 0.3913,
+     "eer_ci": [
+      0.2361,
+      0.5185
+     ],
+     "ap": 0.6374
+    },
+    {
+     "system": "C",
+     "label": {
+      "ar": "C — نص الرسالة فقط",
+      "en": "C — message text only"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.8216,
+     "auc_ci": [
+      0.686,
+      0.9391
+     ],
+     "eer": 0.24,
+     "eer_ci": [
+      0.0967,
+      0.4286
+     ],
+     "ap": 0.882
+    },
+    {
+     "system": "D",
+     "label": {
+      "ar": "D — محرك الدمج (بيّنة)",
+      "en": "D — BAYYINAH fusion v1"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.8656,
+     "auc_ci": [
+      0.7532,
+      0.9584
+     ],
+     "eer": 0.24,
+     "eer_ci": [
+      0.1153,
+      0.3704
+     ],
+     "ap": 0.8935
+    },
+    {
+     "system": "mean",
+     "label": {
+      "ar": "خط أساس: متوسط كل الإشارات",
+      "en": "Baseline: mean of all signals"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.8336,
+     "auc_ci": [
+      0.7142,
+      0.9432
+     ],
+     "eer": 0.24,
+     "eer_ci": [
+      0.1333,
+      0.3794
+     ],
+     "ap": 0.874
+    },
+    {
+     "system": "max",
+     "label": {
+      "ar": "خط أساس: أعلى إشارة",
+      "en": "Baseline: max of all signals"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.6016,
+     "auc_ci": [
+      0.5064,
+      0.6989
+     ],
+     "eer": 0.4419,
+     "eer_ci": [
+      0.375,
+      0.4966
+     ],
+     "ap": 0.4971
+    },
+    {
+     "system": "D-no-quality",
+     "label": {
+      "ar": "D بدون وزن الجودة",
+      "en": "D without quality weighting"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.84,
+     "auc_ci": [
+      0.7183,
+      0.9416
+     ],
+     "eer": 0.32,
+     "eer_ci": [
+      0.15,
+      0.4286
+     ],
+     "ap": 0.8782
+    },
+    {
+     "system": "D-no-reliability",
+     "label": {
+      "ar": "D بدون وزن الموثوقية",
+      "en": "D without reliability weighting"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.8352,
+     "auc_ci": [
+      0.7163,
+      0.9416
+     ],
+     "eer": 0.28,
+     "eer_ci": [
+      0.15,
+      0.4138
+     ],
+     "ap": 0.8782
+    },
+    {
+     "system": "D-no-correlation",
+     "label": {
+      "ar": "D بدون معالجة الإشارات المترابطة",
+      "en": "D without correlation handling"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.8608,
+     "auc_ci": [
+      0.7471,
+      0.9568
+     ],
+     "eer": 0.24,
+     "eer_ci": [
+      0.1154,
+      0.3705
+     ],
+     "ap": 0.8914
+    },
+    {
+     "system": "D-no-context",
+     "label": {
+      "ar": "D بدون سياق الطلب",
+      "en": "D without request context"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.7824,
+     "auc_ci": [
+      0.6394,
+      0.9039
+     ],
+     "eer": 0.28,
+     "eer_ci": [
+      0.1613,
+      0.4286
+     ],
+     "ap": 0.7538
+    },
+    {
+     "system": "learned",
+     "label": {
+      "ar": "دمج مُتعلَّم (انحدار لوجستي، تحقق متقاطع)",
+      "en": "Learned fusion (logistic regression, 5-fold CV)"
+     },
+     "n": 50,
+     "abstained": 0,
+     "auc": 0.8016,
+     "auc_ci": [
+      0.6634,
+      0.9228
+     ],
+     "eer": 0.28,
+     "eer_ci": [
+      0.1471,
+      0.4
+     ],
+     "ap": 0.8652
     }
    ]
   }

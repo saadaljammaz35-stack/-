@@ -44,7 +44,7 @@ Development without Docker, mobile builds and signing: [`docs/deployment/DEPLOYM
 | Web + admin | `next build`, `tsc --noEmit` | both build; typecheck clean |
 | Localization parity | `node packages/localization/src/parity.test.mjs` | 531 keys AR = EN |
 | Docker | `docker compose config` | valid (7 services) — images not built here |
-| Research lab | `bash scripts/run_research_lab.sh` → `python -m bayyinah_ai.evaluation.report` | 7 benchmarks reported with CIs; multimodal comparison still running |
+| Research lab | `bash scripts/run_research_lab.sh` → `python -m bayyinah_ai.evaluation.report` | 8 benchmarks with CIs, incl. the 50-case fusion comparison (A/C/D, baselines, ablations, learned) |
 
 ## Completed
 - API with auth (Argon2id, sessions + CSRF, Bearer for mobile, TOTP MFA with replay guard), RBAC, rate limits,
@@ -61,8 +61,8 @@ Development without Docker, mobile builds and signing: [`docs/deployment/DEPLOYM
 - Docker Compose (validated with `docker compose config`), `.env.example`, GitHub Actions for mobile, 23 docs.
 
 ## Not completed / limitations
-- Multimodal fusion comparison (A/C/D + baselines + ablations + learned fusion): run in progress at
-  the time of writing — no numbers are reported until it finishes (`python -m bayyinah_ai.evaluation.report`).
+- Decision thresholds are uncalibrated priors: in the 50-case experiment 20 of 25 benign cases were flagged
+  (needs verification / high risk); calibration on a larger dev set is pending.
 - Planned 200-case competition experiment scaled down to 50 multimodal cases (CPU-only environment).
 - Thresholds and reliability are priors, not yet calibrated on a large dev set.
 - Mobile: no in-app recording or OS share-sheet yet; iOS build unsigned (needs your Apple Developer team);
