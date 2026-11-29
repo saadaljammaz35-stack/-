@@ -648,5 +648,24 @@
     "value": "Value",
     "system": "System",
     "count": "Count"
+  },
+  "mobile": {
+    "tabCheck": "Check",
+    "tabHistory": "History",
+    "tabTrust": "Trust",
+    "tabSettings": "Settings",
+    "server": "Server address",
+    "serverHint": "BAYYINAH API address. Use HTTPS outside development.",
+    "insecure": "Unencrypted connection — local testing only",
+    "noRecording": "In-app recording is not available in this version; choose an existing recording on your device.",
+    "callNote": "The app cannot listen to regular phone calls, WhatsApp calls or FaceTime.",
+    "noFile": "No file selected",
+    "pickFile": "Choose a file",
+    "sessionExpired": "Your session ended. Please sign in again.",
+    "linkSafe": "The app never opens the link on your device; it is checked on the server with safety controls.",
+    "about": "About",
+    "aboutText": "BAYYINAH is a decision aid, not a final verdict. Results can be wrong; always verify through an independent channel before any money transfer.",
+    "minorNote": "Accounts of people under 18 need guardian consent before analysing; it can be completed in the web app settings.",
+    "version": "Version"
   }
 }

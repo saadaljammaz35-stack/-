@@ -24,3 +24,10 @@ for t in targets:
     t.parent.mkdir(parents=True, exist_ok=True)
     t.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {len(M)} messages -> {t.relative_to(ROOT)}")
+
+# The mobile app ships the same UI dictionaries as the web app (single source of truth).
+for loc in ("ar", "en"):
+    src = ROOT / "packages" / "localization" / "src" / f"{loc}.json"
+    dst = ROOT / "apps" / "mobile" / "assets" / "i18n" / f"{loc}.json"
+    dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    print(f"copied UI dictionary -> {dst.relative_to(ROOT)}")

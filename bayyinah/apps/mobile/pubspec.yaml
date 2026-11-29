@@ -1,0 +1,32 @@
+name: bayyinah
+description: "BAYYINAH | بَيِّنة — Truth Before Trust. Mobile client for the BAYYINAH fraud & deepfake defense API."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Material/Cupertino are decoupled from the framework since Flutter 3.47 (published by flutter.dev).
+  material_ui: ^1.1.0
+  cupertino_ui: ^1.1.0
+  # Versions verified on pub.dev (2026-11-29); file_picker pinned to a release >2 weeks old.
+  http: 1.6.0
+  flutter_secure_storage: 11.2.0
+  shared_preferences: 2.5.6
+  file_picker: 13.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: any
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/
+    - assets/i18n/
