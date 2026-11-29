@@ -12,9 +12,10 @@ COPY services ./services
 COPY scripts ./scripts
 COPY infrastructure/migrations ./infrastructure/migrations
 COPY datasets/text ./datasets/text
+COPY deploy/requirements.lock.txt ./deploy/requirements.lock.txt
 # CPU-only PyTorch wheel first (avoids pulling CUDA), then the project (editable: paths resolve to /app).
-RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
- && pip install -e . \
+RUN pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 \
+ && pip install -c deploy/requirements.lock.txt -e . \
  && mkdir -p /app/var && chown -R bayyinah:bayyinah /app/var
 USER bayyinah
 EXPOSE 8000

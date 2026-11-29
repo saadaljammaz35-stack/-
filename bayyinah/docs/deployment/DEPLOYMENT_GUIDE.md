@@ -34,3 +34,18 @@ pnpm install && pnpm --filter @bayyinah/web dev   # http://localhost:3000
 ## Operations
 Backups: `pg_dump` + the storage volume (already encrypted). Retention is enforced by the worker sweeper.
 Monitor: `/api/v1/health`, admin console (worker heartbeat, error rate, latency), JSON logs.
+
+## Free public demo on Hugging Face Spaces (no secrets needed)
+1. Create a free account at huggingface.co → **New Space** → name `bayyinah` → SDK **Docker** (blank) → hardware
+   **CPU basic (free)** → Public → Create.
+2. In the Space: **Files → Add file → Create a new file**, name it `Dockerfile`, paste
+   [`deploy/huggingface/Dockerfile`](../../deploy/huggingface/Dockerfile), commit.
+3. Wait for the build (≈15–30 min: it downloads the source from GitHub, builds the website, installs pinned Python
+   packages and downloads/verifies the models). When the Space shows **Running**, the website and API are at
+   `https://<username>-bayyinah.hf.space` (API under `/api/v1`).
+4. In the mobile app: sign-in screen → **Server settings** → enter that address → **Test connection** → Save.
+
+Everything (PostgreSQL, Redis, API, worker, website) runs in one container via `deploy/huggingface/start.sh`
+in production mode. Free Spaces have no persistent disk: accounts and analyses are wiped when the Space restarts or
+sleeps, and content is processed on Hugging Face's servers — suitable for demos and judging, not for real users' data.
+To update, push to the branch and use **Settings → Factory rebuild** in the Space.
