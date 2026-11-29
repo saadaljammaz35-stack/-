@@ -666,6 +666,12 @@
     "about": "About",
     "aboutText": "BAYYINAH is a decision aid, not a final verdict. Results can be wrong; always verify through an independent channel before any money transfer.",
     "minorNote": "Accounts of people under 18 need guardian consent before analysing; it can be completed in the web app settings.",
-    "version": "Version"
+    "version": "Version",
+    "serverSettings": "Server settings",
+    "testConnection": "Test connection",
+    "connectionOk": "Connected to the server.",
+    "connectionFail": "Could not reach the server at this address.",
+    "triedAddress": "Address used",
+    "needServer": "The app needs a running BAYYINAH server on the internet. Enter its address in “Server settings”."
   }
 }

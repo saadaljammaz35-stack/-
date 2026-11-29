@@ -87,6 +87,18 @@ void main() {
       expect(api.baseUrl, 'https://example.org');
     });
 
+    test('ping reports whether the server is reachable, without credentials', () async {
+      final up = Api(baseUrl: 'https://api.test', tokens: MemoryTokenStore()..token = 'secret', client: MockClient((req) async {
+        expect(req.url.path, '/api/v1/health');
+        expect(req.headers.containsKey('Authorization'), isFalse);
+        return _json(200, {'status': 'ok'});
+      }));
+      await up.init();
+      expect(await up.ping(), isTrue);
+      final down = Api(baseUrl: 'http://10.0.2.2:8000', tokens: MemoryTokenStore(), client: MockClient((_) async => throw http.ClientException('unreachable')));
+      expect(await down.ping(), isFalse);
+    });
+
     test('links are shown defanged, never clickable', () {
       expect(defangUrl('https://evil.example.com/x'), 'hxxps://evil[.]example[.]com/x');
     });

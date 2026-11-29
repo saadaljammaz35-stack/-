@@ -91,6 +91,16 @@ class Api {
     await prefs.setString(_prefsKey, baseUrl);
   }
 
+  /// True when `/api/v1/health` answers 200 at the current address (no credentials sent).
+  Future<bool> ping() async {
+    try {
+      final res = await _client.get(_u('/health'), headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 8));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> setToken(String? t) async {
     _token = t;
     await tokens.write(t);

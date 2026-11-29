@@ -55,10 +55,62 @@ class _AuthScreenState extends State<AuthScreen> {
       }
       s.signedIn(r['user'] as Map<String, dynamic>);
     } catch (e) {
-      setState(() => _error = s.errorText(e));
+      setState(() => _error = e is ApiException && e.code == 'network_error'
+          ? '${s.errorText(e)}\n${s.t('mobile.needServer')}\n${s.t('mobile.triedAddress')}: ${s.api.baseUrl}'
+          : s.errorText(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _serverDialog() async {
+    final s = AppScope.of(context);
+    final ctrl = TextEditingController(text: s.api.baseUrl);
+    String? status;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => AlertDialog(
+          title: Text(s.t('mobile.serverSettings')),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.url,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(labelText: s.t('mobile.server'), helperText: s.t('mobile.serverHint'), helperMaxLines: 3),
+            ),
+            if (status != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(status!)),
+          ]),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                try {
+                  await s.api.setBaseUrl(ctrl.text);
+                  final ok = await s.api.ping();
+                  set(() => status = ok ? s.t('mobile.connectionOk') : s.t('mobile.connectionFail'));
+                } catch (e) {
+                  set(() => status = s.errorText(e));
+                }
+              },
+              child: Text(s.t('mobile.testConnection')),
+            ),
+            FilledButton(
+              onPressed: () async {
+                try {
+                  await s.api.setBaseUrl(ctrl.text);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                } catch (e) {
+                  set(() => status = s.errorText(e));
+                }
+              },
+              child: Text(s.t('common.save')),
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
+    if (mounted) setState(() => _error = null);
   }
 
   Future<bool> _mfa() async {
@@ -187,6 +239,11 @@ class _AuthScreenState extends State<AuthScreen> {
                       onPressed: () => s.setLocale(s.locale == 'ar' ? 'en' : 'ar'),
                       icon: const Icon(Icons.translate),
                       label: Text(s.t('nav.language')),
+                    ),
+                    TextButton.icon(
+                      onPressed: _serverDialog,
+                      icon: const Icon(Icons.dns_outlined),
+                      label: Text(s.t('mobile.serverSettings')),
                     ),
                   ]),
                 ),
