@@ -407,7 +407,8 @@
       "report_scam": "Report a scam"
     },
     "notProbability": "The indicator is a decision aid, not a calibrated probability.",
-    "regions": "Score per image region (the same detector on parts of the image)"
+    "regions": "Score per image region (the same detector on parts of the image)",
+    "model": "Model"
   },
   "history": {
     "title": "Analysis history",

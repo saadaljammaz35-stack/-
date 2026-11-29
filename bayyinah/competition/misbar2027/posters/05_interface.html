@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>05 · Application Interface</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .bg { position: absolute; inset: 0; background: radial-gradient(1100px 700px at 30% 60%, rgba(7,51,68,.95), transparent 70%); }
+  .head { margin-top: 10px; }
+  .stage { position: absolute; left: 88px; top: 322px; width: 1150px; height: 630px; }
+  .browser { position: absolute; left: 190px; top: 0; width: 960px; height: 600px; border-radius: 18px; overflow: hidden; background: #fff;
+    box-shadow: 0 40px 100px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.1); }
+  .chrome { height: 34px; background: #e9eef2; display: flex; align-items: center; gap: 8px; padding: 0 14px; direction: ltr; }
+  .chrome i { width: 11px; height: 11px; border-radius: 50%; background: #c7d0d6; display: block; }
+  .chrome .url { margin-left: 18px; flex: 1; height: 22px; border-radius: 7px; background: #fff; font-family: "Plex Sans"; font-size: 12px; color: #6b808b; display: flex; align-items: center; padding: 0 10px; }
+  .browser img { display: block; width: 100%; height: calc(100% - 34px); object-fit: cover; object-position: top right; }
+  .phone { position: absolute; width: 236px; height: 510px; border-radius: 38px; background: #0b1f29; padding: 10px;
+    box-shadow: 0 40px 90px rgba(0,0,0,.6), 0 0 0 1.5px rgba(255,255,255,.14); }
+  .phone img { width: 100%; height: 100%; border-radius: 30px; object-fit: cover; object-position: top; display: block; }
+  .phone.p1 { left: 0; top: 64px; }
+  .phone.p2 { left: 218px; top: 110px; transform: none; }
+  .caption { position: absolute; left: 88px; bottom: 82px; width: 1150px; display: flex; justify-content: space-between; font-size: 15px; color: var(--on-dark-3); }
+  .side { position: absolute; right: 88px; top: 322px; width: 520px; display: flex; flex-direction: column; gap: 8px; }
+  .feat { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 9px 16px; border-radius: 14px; }
+  .feat .ico { width: 44px; height: 44px; }
+  .feat b { font-size: 19.5px; font-weight: 600; display: block; line-height: 1.25; }
+  .feat .en { font-size: 14px; color: var(--on-dark-3); text-align: right; display: block; }
+  .feat .ok { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--mint); font-weight: 600; }
+  .also { margin-top: 4px; padding: 10px 16px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.22); font-size: 15px; color: var(--on-dark-2); line-height: 1.55; }
+  .also b { color: #fff; }
+</style>
+</head>
+<body class="dark" data-idx="05" data-topic="واجهة التطبيق · Application Interface">
+<div class="bg"></div>
+<div class="grid-bg"></div>
+<div class="frame">
+  <div class="head">
+    <div class="kicker" data-icon="monitor" data-size="24">واجهة التطبيق <span class="en">APPLICATION INTERFACE</span></div>
+    <h1 style="font-size:52px">نظام يعمل فعليًا — على الحاسب والجوال<span class="en">A working system — real screenshots, desktop and phone</span></h1>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="browser"><div class="chrome"><i></i><i></i><i></i><span class="url">bayyinah · /ar/app</span></div>
+    <img src="../assets/app/desktop_dashboard.png" alt="لوحة المستخدم في تطبيق الويب"></div>
+  <div class="phone p1"><img src="../assets/app/mobile_scan.png" alt="شاشة فحص جديد على الجوال"></div>
+  <div class="phone p2"><img src="../assets/app/mobile_voice_result.png" alt="نتيجة تحليل رسالة صوتية على الجوال"></div>
+</div>
+
+<div class="side">
+  <div class="card feat"><span class="ico" data-icon="mic"></span><div><b>فحص التسجيلات الصوتية</b><span class="en">Voice notes &amp; recordings</span></div><span class="ok" data-icon="circle-check" data-size="18">يعمل</span></div>
+  <div class="card feat"><span class="ico" data-icon="video"></span><div><b>فحص الفيديو</b><span class="en">Video clips</span></div><span class="ok" data-icon="circle-check" data-size="18">يعمل</span></div>
+  <div class="card feat"><span class="ico" data-icon="image"></span><div><b>فحص الصور</b><span class="en">Images</span></div><span class="ok" data-icon="circle-check" data-size="18">يعمل</span></div>
+  <div class="card feat"><span class="ico" data-icon="message-square-text"></span><div><b>فحص النصوص</b><span class="en">Messages &amp; chats</span></div><span class="ok" data-icon="circle-check" data-size="18">يعمل</span></div>
+  <div class="card feat"><span class="ico" data-icon="link"></span><div><b>فحص الروابط</b><span class="en">Links — never opened on the device</span></div><span class="ok" data-icon="circle-check" data-size="18">يعمل</span></div>
+  <div class="card feat"><span class="ico" data-icon="history"></span><div><b>سجل التحليلات</b><span class="en">Analysis history</span></div><span class="ok" data-icon="circle-check" data-size="18">يعمل</span></div>
+  <div class="card feat"><span class="ico" data-icon="users"></span><div><b>دائرة الثقة</b><span class="en">Trust Circle</span></div><span class="ok" data-icon="circle-check" data-size="18">يعمل</span></div>
+  <div class="also"><b>أيضًا:</b> واجهة عربية/إنجليزية مع RTL، والوضع الداكن، وتطبيق جوال أصلي (Flutter) لأندرويد وiOS مبني آليًا، ولوحة إدارة محمية بالتحقق الثنائي.</div>
+</div>
+
+<div class="caption"><span>لقطات حقيقية من النسخة العاملة (ويب، عرض حاسب وجوال) — حساب تجريبي ومحتوى اختبار، 29 نوفمبر 2026.</span><span class="en">Real screenshots · demo account · test content</span></div>
+<script src="../assets/data/icons.js"></script>
+<script src="common.js"></script>
+</body>
+</html>

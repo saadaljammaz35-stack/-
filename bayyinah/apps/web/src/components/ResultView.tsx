@@ -336,7 +336,7 @@ function EngineCard({ resultId, engine, r, analysisId, media, recorded }: { resu
           <table className="w-full text-sm">
             <thead className="text-[var(--text-2)]">
               <tr>
-                <th scope="col" className="py-1.5 pe-3 text-start font-medium">{t("enginesPage.version")}</th>
+                <th scope="col" className="py-1.5 pe-3 text-start font-medium">{t("result.model")}</th>
                 <th scope="col" className="py-1.5 pe-3 text-start font-medium">{t("result.score")}</th>
                 <th scope="col" className="py-1.5 pe-3 text-start font-medium">{t("result.quality")}</th>
                 <th scope="col" className="py-1.5 pe-3 text-start font-medium">{t("result.reliability")}</th>
@@ -346,7 +346,7 @@ function EngineCard({ resultId, engine, r, analysisId, media, recorded }: { resu
             <tbody>
               {r.signals.map((s) => (
                 <tr key={s.source} className="border-t border-[var(--border)]">
-                  <th scope="row" className="py-2 pe-3 text-start font-medium" dir="ltr">{MODEL_SHORT[s.source] ?? s.source}</th>
+                  <th scope="row" className="py-2 pe-3 text-start font-medium"><bdi dir="ltr">{MODEL_SHORT[s.source] ?? s.source}</bdi></th>
                   <td className="py-2 pe-3 tabular-nums">{s.status === "ok" ? pct100(s.score) : t(`status.${s.status}`)}</td>
                   <td className="py-2 pe-3 tabular-nums">{s.status === "ok" ? pct100(s.input_quality) : "—"}</td>
                   <td className="py-2 pe-3 tabular-nums">{s.status === "ok" ? pct100(s.reliability) : "—"}</td>

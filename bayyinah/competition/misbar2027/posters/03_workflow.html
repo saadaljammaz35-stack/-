@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>03 · System Workflow</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .head { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .legend { display: flex; gap: 12px; align-items: center; }
+  .flow { margin-top: 18px; display: grid; grid-template-columns: 1fr 92px 1fr 92px 1fr 92px 1fr; height: 612px; }
+  .layer { display: flex; flex-direction: column; gap: 10px; }
+  .lhead { display: flex; align-items: center; gap: 12px; padding: 0 4px 6px; }
+  .lhead .n { width: 40px; height: 40px; border-radius: 12px; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: "Plex Sans"; font-weight: 600; font-size: 19px; flex: none; }
+  .lhead b { font-size: 24px; display: block; line-height: 1.2; }
+  .lhead .en { font-size: 13px; letter-spacing: .18em; font-weight: 600; color: var(--ink-3); }
+  .node { display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; flex: 1; position: relative; }
+  .node .ico { width: 42px; height: 42px; border-radius: 12px; }
+  .node b { font-size: 18.5px; font-weight: 600; line-height: 1.3; display: block; }
+  .node .en { font-size: 13.5px; color: var(--ink-3); display: block; text-align: right; }
+  .node .d { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; display: block; margin-top: 2px; }
+  .node .pill { position: absolute; top: 10px; left: 10px; font-size: 12px; padding: 3px 9px; }
+  .node.planned { border: 1.5px dashed #9fb2bc; background: transparent; box-shadow: none; }
+  .node.input { flex: 1; }
+  body.light .card.fusion-core { background: var(--navy); color: #fff; border: none; box-shadow: 0 14px 34px rgba(7,51,68,.28); }
+  .fusion-core .en, .fusion-core .d { color: rgba(255,255,255,.75); }
+  .fusion-core .ico { background: rgba(18,220,178,.18); color: var(--mint); }
+  .conn { position: relative; display: flex; align-items: center; justify-content: center; }
+  .conn > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .conn .mid { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--light); padding: 12px 0; }
+  .conn .arw { width: 46px; height: 46px; border-radius: 50%; background: var(--mint); color: var(--deep); display: grid; place-items: center; box-shadow: 0 8px 22px rgba(18,220,178,.35); }
+  .conn .lbl { font-size: 14px; line-height: 1.35; color: var(--ink-2); text-align: center; font-weight: 600; width: 88px; }
+  .bottom { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  .privacy { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-radius: 14px; background: #fff; border: 1px solid var(--line-light); font-size: 16px; color: var(--ink-2); }
+  .privacy b { color: var(--ink); }
+</style>
+</head>
+<body class="light" data-idx="03" data-topic="آلية عمل النظام · System Workflow">
+<div class="grid-bg"></div>
+<div class="frame">
+  <div class="head">
+    <div>
+      <div class="kicker" data-icon="workflow" data-size="24">آلية عمل النظام <span class="en">SYSTEM WORKFLOW</span></div>
+      <h1 style="font-size:50px">من المُدخل إلى قرار مُفسَّر وتحقق مستقل<span class="en">From input to an explained decision and independent verification</span></h1>
+    </div>
+    <div class="legend">
+      <span class="pill st-done" data-icon="circle-check" data-size="16">منفّذ ومختبَر <span class="en">Implemented</span></span>
+      <span class="pill st-part" data-icon="circle-dashed" data-size="16">جزئي <span class="en">Partial</span></span>
+      <span class="pill st-plan" data-icon="circle-dashed" data-size="16">مخطّط <span class="en">Planned</span></span>
+    </div>
+  </div>
+
+  <div class="flow">
+    <!-- 1 INPUT -->
+    <section class="layer">
+      <div class="lhead"><span class="n">1</span><div><b>طبقة الإدخال</b><span class="en">INPUT LAYER</span></div></div>
+      <div class="card node input"><span class="ico" data-icon="mic"></span><div><b>صوت <span class="en">Audio</span></b><span class="d">رسائل صوتية وتسجيلات — رفع أو تسجيل بموافقة</span></div></div>
+      <div class="card node input"><span class="ico" data-icon="video"></span><div><b>فيديو <span class="en">Video</span></b><span class="d">MP4 · MOV · WebM · AVI</span></div></div>
+      <div class="card node input"><span class="ico" data-icon="image"></span><div><b>صور <span class="en">Images</span></b><span class="d">JPEG · PNG · WebP</span></div></div>
+      <div class="card node input"><span class="ico" data-icon="message-square-text"></span><div><b>نص <span class="en">Text</span></b><span class="d">رسائل SMS ومحادثات</span></div></div>
+      <div class="card node input"><span class="ico" data-icon="link"></span><div><b>روابط <span class="en">URLs</span></b><span class="d">لا تُفتح على جهاز المستخدم</span></div></div>
+    </section>
+    <div class="conn"><svg viewBox="0 0 92 612" preserveAspectRatio="none"><line x1="46" y1="70" x2="46" y2="600" stroke="#12dcb2" stroke-width="2" stroke-dasharray="4 6"/></svg>
+      <div class="mid"><span class="arw" data-icon="arrow-left" data-size="24" data-stroke="2.4"></span><span class="lbl">ملفات مُتحقَّق منها ومشفّرة</span></div></div>
+
+    <!-- 2 ANALYSIS -->
+    <section class="layer">
+      <div class="lhead"><span class="n">2</span><div><b>طبقة التحليل</b><span class="en">ANALYSIS LAYER</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="audio-waveform"></span><div><b>كشف التزييف الصوتي</b><span class="en">Audio Deepfake Detection</span><span class="d ltr" style="text-align:right">XLS-R + AST · Silero VAD · Whisper</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="scan-face"></span><div><b>الرؤية الحاسوبية</b><span class="en">Computer Vision</span><span class="d">كشف الصور المولّدة + تلاعب الوجوه + اتساق زمني</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="languages"></span><div><b>معالجة اللغة الطبيعية</b><span class="en">Natural Language Processing</span><span class="d">قواعد لهجات v1.1 + mDeBERTa XNLI</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="link"></span><div><b>تحليل خطورة الروابط</b><span class="en">URL Risk Analysis</span><span class="d">انتحال علامات، نطاقات مشبوهة، حماية SSRF</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="badge-check"></span><div><b>مصدر المحتوى</b><span class="en">Media Provenance</span><span class="d">تحقق C2PA للصور؛ غيابه لا يعني تزييفًا</span></div></div>
+    </section>
+    <div class="conn"><svg viewBox="0 0 92 612" preserveAspectRatio="none"><line x1="46" y1="70" x2="46" y2="600" stroke="#12dcb2" stroke-width="2" stroke-dasharray="4 6"/></svg>
+      <div class="mid"><span class="arw" data-icon="arrow-left" data-size="24" data-stroke="2.4"></span><span class="lbl">إشارات موزونة بالجودة والموثوقية</span></div></div>
+
+    <!-- 3 FUSION -->
+    <section class="layer">
+      <div class="lhead"><span class="n">3</span><div><b>طبقة الدمج</b><span class="en">FUSION LAYER</span></div></div>
+      <div class="card node fusion-core"><span class="pill st-done" style="background:rgba(18,220,178,.2);color:#12dcb2">منفّذ</span><span class="ico" data-icon="git-merge"></span><div><b>محرك دمج بيّنة</b><span class="en">BAYYINAH Fusion Engine v1</span><span class="d">خمسة مقاييس منفصلة + قرار مع امتناع</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="funnel"></span><div><b>جودة الأدلة</b><span class="en">Evidence Quality</span><span class="d">SNR، القص، عرض النطاق، الدقة، مدة الكلام</span></div></div>
+      <div class="card node"><span class="pill st-part">جزئي</span><span class="ico" data-icon="scale"></span><div><b>موثوقية النماذج</b><span class="en">Model Reliability</span><span class="d">قيم أولية مُعلنة؛ المعايرة على بيانات أكبر مخطّطة</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="split"></span><div><b>تحليل التعارض</b><span class="en">Conflict Analysis</span><span class="d">تباين الإشارات + خصم الأدلة المترابطة</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="gauge"></span><div><b>تقدير عدم اليقين</b><span class="en">Uncertainty Assessment</span><span class="d">كتلة الأدلة + التعارض ← «أدلة غير كافية»</span></div></div>
+    </section>
+    <div class="conn"><svg viewBox="0 0 92 612" preserveAspectRatio="none"><line x1="46" y1="70" x2="46" y2="600" stroke="#12dcb2" stroke-width="2" stroke-dasharray="4 6"/></svg>
+      <div class="mid"><span class="arw" data-icon="arrow-left" data-size="24" data-stroke="2.4"></span><span class="lbl">خمسة مقاييس ومستوى القرار</span></div></div>
+
+    <!-- 4 OUTPUT -->
+    <section class="layer">
+      <div class="lhead"><span class="n">4</span><div><b>طبقة المخرجات</b><span class="en">OUTPUT LAYER</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="triangle-alert"></span><div><b>مؤشر الخطورة</b><span class="en">Risk indicator</span><span class="d">5 مستويات؛ العتبات أولية غير معايرة</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="file-search"></span><div><b>الأدلة المكتشفة</b><span class="en">Detected evidence</span><span class="d">العبارة في النص، الثانية في الصوت، المنطقة في الصورة</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="lightbulb"></span><div><b>تفسير النتائج</b><span class="en">Explanations</span><span class="d">أسباب مكتوبة بالعربية والإنجليزية</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="shield-check"></span><div><b>توصيات السلامة</b><span class="en">Safety recommendations</span><span class="d">خطوات عملية قبل أي تحويل</span></div></div>
+      <div class="card node"><span class="pill st-done">منفّذ</span><span class="ico" data-icon="users"></span><div><b>التحقق المستقل</b><span class="en">Independent verification</span><span class="d">دائرة الثقة: رمز تحدٍّ يظهر على جهاز القريب فقط</span></div></div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <div class="privacy" data-icon="lock" data-size="22"><span><b>الخصوصية مدمجة:</b> تشفير AES-256-GCM · حذف الملف الأصلي خلال 24 ساعة · نماذج مفتوحة تعمل محليًا · لا وصول للمشرف إلى المحتوى</span></div>
+    <div class="card node planned" style="flex:none;width:520px;padding:10px 16px"><span class="ico" data-icon="scan-eye" style="width:38px;height:38px"></span><div><b style="font-size:16.5px">تحليل تزامن الشفاه + مصدر الفيديو (C2PA)</b><span class="d">مخطّط — يظهر حاليًا في النتيجة بحالة «غير متاح»</span></div><span class="pill st-plan" style="top:12px">مخطّط</span></div>
+  </div>
+</div>
+<script src="../assets/data/icons.js"></script>
+<script src="common.js"></script>
+</body>
+</html>

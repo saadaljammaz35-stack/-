@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>04 · BAEFP Innovation</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .head { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
+  .status { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 15px; color: var(--ink-2); max-width: 520px; }
+  .layers { margin-top: 16px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; height: 276px; }
+  .layer { position: relative; display: flex; flex-direction: column; padding: 16px 18px 12px; }
+  .layer .top { display: flex; align-items: center; justify-content: space-between; }
+  .layer .no { font-family: "Plex Sans"; font-size: 36px; font-weight: 300; color: var(--mint); line-height: 1; }
+  .layer .ico { width: 46px; height: 46px; }
+  .layer h3 { margin-top: 6px; font-size: 21px; }
+  .layer .en { font-size: 13.5px; color: var(--ink-3); font-weight: 600; letter-spacing: .03em; display: block; text-align: right; }
+  .layer p { font-size: 15.5px; color: var(--ink-2); line-height: 1.5; margin-top: 8px; }
+  .layer .eq { margin-top: auto; background: var(--light); border-radius: 12px; padding: 9px 10px; font-size: 16.5px; text-align: center; }
+  .layer .pill { position: absolute; top: 18px; left: 72px; font-size: 12px; padding: 3px 9px; }
+  .layer:not(:last-child)::after { content: ""; position: absolute; left: -14px; top: 50%; width: 14px; height: 2px; background: var(--mint); }
+  .row2 { margin-top: 14px; display: grid; grid-template-columns: 860px 1fr; gap: 18px; height: 334px; }
+  .formulas { padding: 16px 24px; position: relative; overflow: hidden; }
+  .formulas h3 { color: #fff; font-size: 21px; display: flex; align-items: center; gap: 10px; }
+  .formulas .src { position: absolute; top: 22px; left: 24px; font-family: "Plex Sans"; font-size: 13px; color: rgba(255,255,255,.55); direction: ltr; }
+  .eqs { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; }
+  .eqs .math { font-size: 20px; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 9px 14px; text-align: center; }
+  .eqs .math i { color: var(--mint); }
+  .eqs .wide { grid-column: 1 / -1; }
+  .legendq { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,.8); line-height: 1.6; }
+  .legendq .ltr { font-family: "Plex Sans"; color: var(--softmint); white-space: nowrap; }
+  .compare { padding: 14px 20px; display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+  .compare h3 { font-size: 20px; margin-bottom: 8px; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.cmp th { text-align: right; font-weight: 600; color: var(--ink-3); font-size: 13px; padding: 4px 6px; border-bottom: 1px solid var(--line-light); }
+  table.cmp td { padding: 5px 6px; border-bottom: 1px solid var(--line-light); vertical-align: top; line-height: 1.35; }
+  table.cmp td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  table.cmp td.ok { color: #0b7a66; font-weight: 600; }
+  .chart .cap { margin-top: 6px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 54px; align-items: center; gap: 10px; height: 28px; font-size: 14px; }
+  .bar-row .nm { text-align: right; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+  .bar-row.me .nm { color: var(--ink); font-weight: 700; }
+  .track { position: relative; height: 14px; direction: ltr; }
+  .track .ci { position: absolute; top: 6px; height: 2px; background: #9fb2bc; }
+  .track .ci::before, .track .ci::after { content: ""; position: absolute; top: -5px; width: 2px; height: 12px; background: #9fb2bc; }
+  .track .ci::before { left: 0; } .track .ci::after { right: 0; }
+  .track .pt { position: absolute; top: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--navy); transform: translateX(-6px); }
+  .bar-row.me .pt { background: var(--mint); box-shadow: 0 0 0 3px rgba(18,220,178,.25); }
+  .axis { display: grid; grid-template-columns: 150px 1fr 54px; gap: 10px; font-size: 12px; color: var(--ink-3); font-family: "Plex Sans"; }
+  .axis .t { position: relative; height: 16px; direction: ltr; }
+  .axis .t span { position: absolute; transform: translateX(-50%); }
+  .val { font-family: "Plex Sans"; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink); text-align: left; direction: ltr; }
+  .disclaim { position: absolute; bottom: 80px; right: 88px; left: 88px; font-size: 14.5px; color: var(--ink-3); }
+</style>
+</head>
+<body class="light" data-idx="04" data-topic="العنصر الابتكاري · BAEFP">
+<div class="grid-bg"></div>
+<div class="frame">
+  <div class="head">
+    <div>
+      <div class="kicker" data-icon="sparkles" data-size="24">العنصر الابتكاري <span class="en">CORE INNOVATION</span></div>
+      <h1 style="font-size:46px">BAEFP — بروتوكول بيّنة للدمج التكيّفي للأدلة<span class="en">BAYYINAH Adaptive Evidence Fusion Protocol</span></h1>
+    </div>
+    <div class="status">
+      <span class="pill st-done" data-icon="circle-check" data-size="16">مطبَّق في محرك الدمج <span class="en">Fusion Engine v1</span></span>
+      <span>الطبقات 1 و2 و4 و5 منفّذة ومختبَرة؛ الطبقة 3 جزئية (موثوقية أولية مُعلنة قبل التقييم، والمعايرة على بيانات أكبر مخطّطة).</span>
+    </div>
+  </div>
+
+  <div class="layers">
+    <div class="card layer"><div class="top"><span class="no">01</span><span class="ico" data-icon="file-search"></span></div><span class="pill st-done">منفّذ</span>
+      <h3>استخراج الأدلة<span class="en">Evidence Extraction</span></h3>
+      <p>كل محرك يُخرج إشارة لبُعد واحد (أصالة الوسائط أو نية الاحتيال) مع موضع الدليل.</p>
+      <div class="eq math">s<sub>i</sub> ∈ [0,1] · <i>d</i> ∈ {A, F} · <i>g</i></div></div>
+    <div class="card layer"><div class="top"><span class="no">02</span><span class="ico" data-icon="funnel"></span></div><span class="pill st-done">منفّذ</span>
+      <h3>تقييم الجودة<span class="en">Quality Assessment</span></h3>
+      <p>جودة المُدخل تحدد وزن الإشارة: الضجيج، القص، عرض النطاق، الدقة، مدة الكلام.</p>
+      <div class="eq math">q<sub>i</sub> = Q(SNR, clip, BW, res)</div></div>
+    <div class="card layer"><div class="top"><span class="no">03</span><span class="ico" data-icon="scale"></span></div><span class="pill st-part">جزئي</span>
+      <h3>معايرة الموثوقية<span class="en">Reliability Calibration</span></h3>
+      <p>موثوقية كل نموذج قيمة أولية مُعلنة، تُستبدل بقيمة مُقاسة على بيانات مستقلة.</p>
+      <div class="eq math">r<sub>i</sub> = r<sub>prior</sub> → r̂<sub>held-out</sub></div></div>
+    <div class="card layer"><div class="top"><span class="no">04</span><span class="ico" data-icon="split"></span></div><span class="pill st-done">منفّذ</span>
+      <h3>الدمج الواعي بالتعارض<span class="en">Conflict-Aware Fusion</span></h3>
+      <p>الأدلة المترابطة من المصدر نفسه لا تُحسب مرتين، والتعارض يرفع عدم اليقين.</p>
+      <div class="eq math">W<sub>g</sub> = w<sub>max</sub> + <i>ρ</i>(Σw − w<sub>max</sub>)</div></div>
+    <div class="card layer"><div class="top"><span class="no">05</span><span class="ico" data-icon="shield-check"></span></div><span class="pill st-done">منفّذ</span>
+      <h3>القرار الآمن والتحقق<span class="en">Safe Decision &amp; Verification</span></h3>
+      <p>امتناع عند نقص الأدلة؛ ورفض القريب في دائرة الثقة يرفع الخطورة فورًا.</p>
+      <div class="eq math">R = 1 − (1 − F)(1 − <i>c</i>·A)</div></div>
+  </div>
+
+  <div class="row2">
+    <div class="card navy formulas">
+      <h3><span data-icon="sigma" data-size="22"></span>المعادلات المستخدمة فعليًا في الكود</h3>
+      <span class="src">ai/fusion/engine.py · config fusion-1.0.0</span>
+      <div class="eqs">
+        <div class="math">w<sub>i</sub> = b<sub>i</sub> · q<sub>i</sub> · r<sub>i</sub></div>
+        <div class="math">S<sub>d</sub> = Σ<sub>g</sub> W<sub>g</sub>S<sub>g</sub> / Σ<sub>g</sub> W<sub>g</sub></div>
+        <div class="math">N = <i>n₀</i> Σ<sub>g</sub> W<sub>g</sub> ,&nbsp; u<sub>mass</sub> = <i>K</i> / (<i>K</i> + N)</div>
+        <div class="math">σ = √(Σ w<sub>i</sub>(s<sub>i</sub> − S<sub>d</sub>)² / Σ w<sub>i</sub>) ,&nbsp; u<sub>conf</sub> = min(1, 2σ)</div>
+        <div class="math wide">U<sub>d</sub> = 1 − (1 − u<sub>mass</sub>)(1 − u<sub>conf</sub>) &nbsp;&nbsp;·&nbsp;&nbsp; Interval<sub>90%</sub> = Beta(1 + N·S<sub>d</sub>, 1 + N·(1 − S<sub>d</sub>))</div>
+      </div>
+      <div class="legendq">
+        <span class="ltr">b</span> وزن أساسي للمصدر · <span class="ltr">q</span> جودة المُدخل · <span class="ltr">r</span> موثوقية النموذج · <span class="ltr">ρ = 0.25</span> معامل الترابط ·
+        <span class="ltr">n₀ = 10</span> · <span class="ltr">K = 2</span> · <span class="ltr">F</span> نية الاحتيال · <span class="ltr">A</span> خطر أصالة الوسائط ·
+        <span class="ltr">c = 1</span> عند وجود طلب مالي أو ادعاء هوية وإلا <span class="ltr">0.5</span> · القرار: <span class="ltr">R ≥ 0.65</span> مرتفع (إذا <span class="ltr">U ≤ 0.6</span>)،
+        <span class="ltr">R ≤ 0.35</span> منخفض (إذا التغطية ≥ 60%)، وغير ذلك «يحتاج تحقق»؛ <span class="ltr">N &lt; 1.5</span> ← «أدلة غير كافية». العتبات أولية غير معايرة.
+      </div>
+    </div>
+
+    <div class="card compare">
+      <div>
+        <h3>التقليدي مقابل التكيّفي</h3>
+        <table class="cmp">
+          <tr><th></th><th>دمج تقليدي<br><span class="en" style="font-size:11px">mean / max</span></th><th>BAEFP</th></tr>
+          <tr><td>الأوزان</td><td>متساوية</td><td class="ok">أساس × جودة × موثوقية</td></tr>
+          <tr><td>أدلة مترابطة</td><td>تُحسب مرتين</td><td class="ok">تُخصم بـ ρ</td></tr>
+          <tr><td>التعارض</td><td>لا يُقاس</td><td class="ok">يُقاس ويُعلن</td></tr>
+          <tr><td>عدم اليقين</td><td>غائب</td><td class="ok">فترة 90% + امتناع</td></tr>
+          <tr><td>السياق</td><td>غائب</td><td class="ok">طلب مالي / ادعاء هوية</td></tr>
+          <tr><td>المخرج</td><td>رقم واحد</td><td class="ok">5 مقاييس + أسباب</td></tr>
+        </table>
+      </div>
+      <div class="chart">
+        <h3>نتائج فعلية — 50 حالة متعددة الوسائط</h3>
+        <div id="bars"></div>
+        <div class="axis"><span></span><div class="t" id="axis"></div><span></span></div>
+        <div class="cap" id="sig"></div>
+      </div>
+    </div>
+  </div>
+  <div class="disclaim">BAEFP اسم بحثي للمنهجية المطبّقة في محرك الدمج. لا يُدّعى أنها حاصلة على براءة اختراع أو أنها الأولى عالميًا؛ تُعرض كمنهجية قابلة للتحقق، وكل الأرقام من تشغيل فعلي (AUC مع فترة ثقة bootstrap ‏95%).</div>
+</div>
+<script src="../assets/data/icons.js"></script>
+<script src="../assets/data/eval.js"></script>
+<script src="common.js"></script>
+<script>
+  const E = window.EVAL.multimodal, P = window.EVAL.paired;
+  const rows = [
+    ["D", "BAEFP (بيّنة)"], ["D-no-correlation", "بدون خصم الترابط"], ["D-no-quality", "بدون وزن الجودة"],
+    ["D-no-reliability", "بدون الموثوقية"], ["mean", "دمج تقليدي (متوسط)"], ["learned", "دمج مُتعلَّم (LR)"],
+    ["D-no-context", "بدون السياق"], ["max", "أعلى إشارة"],
+  ];
+  const lo = 0.45, hi = 1.0, X = (v) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+  document.getElementById("bars").innerHTML = rows.map(([k, label]) => {
+    const r = E[k];
+    return `<div class="bar-row ${k === "D" ? "me" : ""}"><span class="nm">${label}</span>
+      <div class="track"><span class="ci" style="left:${X(r.auc_ci[0])};width:calc(${X(r.auc_ci[1])} - ${X(r.auc_ci[0])})"></span><span class="pt" style="left:${X(r.auc)}"></span></div>
+      <span class="val">${r.auc.toFixed(3)}</span></div>`;
+  }).join("");
+  document.getElementById("axis").innerHTML = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].map((v) => `<span style="left:${X(v)}">${v.toFixed(1)}</span>`).join("");
+  const d = P.D_minus_mean, m = P.D_minus_max;
+  document.getElementById("sig").innerHTML =
+    `AUC مع فترة ثقة 95%. الفرق عن الدمج التقليدي <span class="ltr">${d.diff.toFixed(3)}</span> (فترة ثقة من <span class="ltr">${d.ci95[0].toFixed(3)}</span> إلى <span class="ltr">${d.ci95[1].toFixed(3)}</span>) <b>غير دالّ إحصائيًا</b>، ` +
+    `وعن «أعلى إشارة» <span class="ltr">${m.diff.toFixed(3)}</span> <b>دالّ</b>. إزالة السياق أكبر خسارة. العيّنة صغيرة (<span class="ltr">n = 50</span>).`;
+</script>
+</body>
+</html>

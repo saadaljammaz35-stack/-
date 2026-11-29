@@ -38,3 +38,4 @@ test-results/
 playwright-report/
 # In-progress (resumable) evaluation checkpoints; finished predictions are committed
 *.partial.jsonl
+competition/misbar2027/output/*.zip

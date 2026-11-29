@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>07 · Video Analysis</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .head { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .strip-wrap { margin-top: 16px; padding: 14px 18px; }
+  .strip-wrap h3 { font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .strip { margin-top: 10px; display: grid; grid-template-columns: repeat(11, 1fr); gap: 8px; direction: ltr; }
+  .fr { display: flex; flex-direction: column; gap: 4px; }
+  .fr img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; box-shadow: 0 0 0 1px var(--line-light); }
+  .fr .m { display: flex; justify-content: space-between; font-family: "Plex Sans"; font-size: 12.5px; color: var(--ink-3); }
+  .fr .m b { color: #0b7a66; font-weight: 600; }
+  .row { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr 560px; gap: 14px; height: 408px; }
+  .box { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .box h3 { font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .regions { position: relative; border-radius: 10px; overflow: hidden; direction: ltr; }
+  .regions img { display: block; width: 100%; }
+  .regions .cell { position: absolute; display: grid; place-items: center; font-family: "Plex Sans"; font-weight: 600; font-size: 14px; color: #fff;
+    border: 1px solid rgba(255,255,255,.55); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .srow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; font-size: 15.5px; padding: 6px 0; border-top: 1px dashed var(--line-light); }
+  .srow .v { font-family: "Plex Sans"; font-weight: 600; direction: ltr; }
+  .tag { font-size: 13px; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+  .t-na { background: #eef2f5; color: var(--ink-2); }
+  .t-un { border: 1.5px dashed #9fb2bc; color: var(--ink-3); }
+  .bar { display: grid; grid-template-columns: 120px 1fr 48px; gap: 10px; align-items: center; font-size: 14.5px; }
+  .bar .tr { height: 10px; background: #e7edf1; border-radius: 6px; overflow: hidden; direction: ltr; }
+  .bar .tr i { display: block; height: 100%; border-radius: 6px; }
+  .bar .v { font-family: "Plex Sans"; font-weight: 600; text-align: left; direction: ltr; }
+  .transcript { font-size: 16px; line-height: 1.7; background: var(--light); border-radius: 10px; padding: 8px 12px; color: var(--ink); }
+  .fusion { padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .fusion h3 { color: #fff; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  .lvl { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px; background: rgba(220,69,69,.2); color: #ffb4b4; font-size: 22px; font-weight: 700; align-self: flex-start; }
+  .dim { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; }
+  .dim .top { display: flex; justify-content: space-between; font-size: 16px; color: rgba(255,255,255,.85); }
+  .dim .top b { font-family: "Plex Sans"; color: #fff; direction: ltr; }
+  .dim .tr2 { margin-top: 8px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.12); position: relative; direction: ltr; }
+  .dim .tr2 .iv { position: absolute; top: 0; bottom: 0; background: rgba(168,244,228,.35); border-radius: 6px; }
+  .dim .tr2 .pt { position: absolute; top: -3px; width: 4px; height: 16px; border-radius: 2px; background: var(--mint); }
+  .dim .sm { margin-top: 6px; font-size: 13.5px; color: rgba(255,255,255,.65); }
+  .explain { font-size: 15.5px; color: rgba(255,255,255,.88); line-height: 1.6; }
+  .note { position: absolute; bottom: 80px; right: 88px; left: 88px; font-size: 14.5px; color: var(--ink-3); }
+</style>
+</head>
+<body class="light" data-idx="07" data-topic="تحليل الفيديو · Video Analysis">
+<div class="grid-bg"></div>
+<div class="frame">
+  <div class="head">
+    <div>
+      <div class="kicker" data-icon="film" data-size="24">تحليل الفيديو <span class="en">VIDEO ANALYSIS</span></div>
+      <h1 style="font-size:46px">مقطع «رسالة فيديو» اختباري — نتيجة فعلية من المحرك<span class="en">A team-made test clip — real engine output</span></h1>
+    </div>
+    <span class="pill st-done" data-icon="circle-check" data-size="16">نتائج تجريبية فعلية <span class="en">experimental results</span></span>
+  </div>
+
+  <div class="card strip-wrap">
+    <h3><span data-icon="layers" data-size="20"></span>الإطارات التي حللها المحرك فعليًا <span class="sub ltr" id="meta" style="margin-right:10px"></span><span class="sub" style="margin-right:auto">الرقم تحت كل إطار = درجة نموذج كشف التوليد</span></h3>
+    <div class="strip" id="strip"></div>
+  </div>
+
+  <div class="row">
+    <div class="card box">
+      <h3><span data-icon="scan-eye" data-size="20"></span>المؤشرات البصرية</h3>
+      <div class="regions" id="regions"><img src="../assets/app/video_frame_05.jpg" alt="إطار مختار"></div>
+      <div class="cap" style="margin-top:-4px">درجات نموذج كشف الصور المولّدة لتسع مناطق متداخلة من إطار مختار، معروضة كشبكة 3×3 مبسطة — ناتج النموذج لكل منطقة وليس خريطة حرارية تفسيرية.</div>
+      <div class="srow"><span>تحليل الوجوه</span><span class="tag t-na">لا وجوه — غير منطبق</span></div>
+      <div class="srow"><span>تزامن الشفاه</span><span class="tag t-un">غير متاح · مخطّط</span></div>
+      <div class="srow"><span>مصدر المحتوى (C2PA للفيديو)</span><span class="tag t-un">مخطّط</span></div>
+    </div>
+
+    <div class="card box">
+      <h3><span data-icon="audio-waveform" data-size="20"></span>المسار الصوتي للمقطع</h3>
+      <div class="bar"><span>XLS-R</span><div class="tr"><i id="b1" style="background:#257de0"></i></div><span class="v" id="v1"></span></div>
+      <div class="bar"><span>AST (ASVspoof5)</span><div class="tr"><i id="b2" style="background:#0b8a72"></i></div><span class="v" id="v2"></span></div>
+      <div class="cap">كاشفا الصوت المصطنع على المسار الصوتي المستخرج من الفيديو.</div>
+      <div class="transcript" id="tr"></div>
+      <div class="bar"><span>قواعد اللهجات</span><div class="tr"><i id="b3" style="background:#a16207"></i></div><span class="v" id="v3"></span></div>
+      <div class="bar"><span>mDeBERTa NLI</span><div class="tr"><i id="b4" style="background:#a16207;opacity:.7"></i></div><span class="v" id="v4"></span></div>
+      <div class="cap">نية الاحتيال في الكلام المفرَّغ (طلب تحويل، استعجال، سرية).</div>
+    </div>
+
+    <div class="card navy fusion">
+      <h3><span data-icon="git-merge" data-size="22"></span>دمج النتائج والقرار</h3>
+      <span class="lvl" id="lvl"></span>
+      <div class="dim"><div class="top"><span>خطر أصالة الوسائط</span><b id="a"></b></div><div class="tr2" id="ta"></div><div class="sm" id="sa"></div></div>
+      <div class="dim"><div class="top"><span>مؤشرات نية الاحتيال</span><b id="f"></b></div><div class="tr2" id="tf"></div><div class="sm" id="sf"></div></div>
+      <div class="explain">القناة البصرية لم ترصد علامات توليد في الإطارات، بينما رصد المسار الصوتي صوتًا مصطنعًا وطلبًا ماليًا عاجلًا. المحرك لا يختار قناة واحدة: <b>يقيس التعارض</b> فيرفع عدم اليقين في أصالة الوسائط، ويبني القرار على الأدلة الأقوى مع توصية بالتحقق المستقل.</div>
+    </div>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+<script src="../assets/data/icons.js"></script>
+<script src="../assets/data/app.js"></script>
+<script src="common.js"></script>
+<script>
+  const V = window.APP.video, I = window.APP.image;
+  document.getElementById("meta").textContent = `${V.frames_analyzed} frames · ${V.video.width}×${V.video.height} · ${V.video.fps} fps · ${V.video.codec.toUpperCase()} · ${V.quality.factors.duration_s.toFixed(1)} s`;
+  document.getElementById("strip").innerHTML = V.frames.map((f) =>
+    `<div class="fr"><img src="../assets/app/${f.file}" alt="إطار ${f.t} ث"><div class="m"><span>${f.t.toFixed(1)}s</span><b>${f.synthetic.toFixed(4)}</b></div></div>`).join("");
+  // region scores of the selected frame (image engine, real tile boxes)
+  const R = document.getElementById("regions"), W0 = 1280, H0 = 720;
+  // 9 overlapping tiles → draw each tile's centre cell (non-overlapping 3×3 view of the same scores)
+  I.regions.forEach((r, i) => {
+    const cx = (i % 3), cy = Math.floor(i / 3), s = r.score;
+    const el = document.createElement("div"); el.className = "cell";
+    Object.assign(el.style, { left: (cx * 33.333) + "%", top: (cy * 33.333) + "%", width: "33.333%", height: "33.333%",
+      background: `rgba(220,69,69,${(0.08 + s * 0.6).toFixed(2)})` });
+    el.textContent = s.toFixed(2); R.appendChild(el);
+  });
+  const sig = (arr, src) => arr.find((s) => s.source === src);
+  const set = (id, v) => { document.getElementById("b" + id).style.width = (v * 100).toFixed(1) + "%"; document.getElementById("v" + id).textContent = v.toFixed(2); };
+  set(1, sig(V.audio_signals, "voice.xlsr-deepfake").score); set(2, sig(V.audio_signals, "voice.ast-asvspoof5").score);
+  set(3, sig(V.language_signals, "language.rules-v1").score); set(4, sig(V.language_signals, "language.mdeberta-xnli").score);
+  document.getElementById("tr").textContent = "«" + V.transcript + "»";
+  const F = V.fusion, lv = { high_risk: "خطر مرتفع", needs_verification: "يحتاج تحقق", low_risk: "خطر منخفض" };
+  document.getElementById("lvl").innerHTML = window.icon("shield-alert", 24, 2) + (lv[F.level] || F.level) + ` <span class="en" style="font-size:16px;opacity:.8">R = ${F.indicator.toFixed(2)}</span>`;
+  const dim = (k, d) => {
+    document.getElementById(k).textContent = d.score.toFixed(2);
+    document.getElementById("t" + k).innerHTML = `<span class="iv" style="left:${d.interval_90[0] * 100}%;width:${(d.interval_90[1] - d.interval_90[0]) * 100}%"></span><span class="pt" style="left:calc(${d.score * 100}% - 2px)"></span>`;
+    document.getElementById("s" + k).innerHTML = `نطاق 90%: <span class="ltr">${d.interval_90[0].toFixed(2)}–${d.interval_90[1].toFixed(2)}</span> · عدم اليقين <span class="ltr">${d.uncertainty.toFixed(2)}</span>`;
+  };
+  dim("a", F.authenticity); dim("f", F.fraud);
+  const maxFrame = Math.max(...V.frames.map((f) => f.synthetic));
+  document.getElementById("note").innerHTML =
+    `المقطع رسوم حاسوبية أنشأها الفريق مع صوت اصطناعي (MMS-TTS) لنص كتبه الفريق — لا يتضمن أشخاصًا حقيقيين. أعلى درجة إطار <span class="ltr">${maxFrame.toFixed(4)}</span>. ` +
+    `زمن التحليل على المعالج <span class="ltr">${(V.timings_ms.total_ms / 1000).toFixed(1)} s</span>. نتائج تجريبية فعلية؛ الدرجات غير معايرة.`;
+</script>
+</body>
+</html>

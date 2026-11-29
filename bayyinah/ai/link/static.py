@@ -20,7 +20,7 @@ import idna
 import tldextract
 from confusable_homoglyphs import confusables
 
-from .brands import BRANDS, GOV_HINTS, LOGIN_WORDS, SUSPICIOUS_TLDS, URL_SHORTENERS, Brand
+from .brands import BAIT_TOKENS, BRANDS, GOV_HINTS, LOGIN_WORDS, SUSPICIOUS_TLDS, URL_SHORTENERS, Brand
 
 WEIGHTS: dict[str, float] = {
     "link.dangerous_scheme": 5.0,
@@ -36,6 +36,8 @@ WEIGHTS: dict[str, float] = {
     "link.shortener": 1.2,
     "link.nonstandard_port": 1.0,
     "link.excessive_subdomains": 1.0,
+    "link.phishing_pattern": 1.0,
+    "link.bait_words_in_domain": 1.2,
     "link.suspicious_tld": 0.8,
     "link.login_keywords": 0.8,
     "link.insecure_scheme": 0.6,
@@ -48,6 +50,7 @@ SEVERITY = {
     "link.typosquat_brand": "high", "link.fake_government": "high", "link.brand_in_subdomain": "high",
     "link.mixed_script": "high", "link.ip_host": "medium", "link.punycode": "medium", "link.brand_in_path": "medium",
     "link.shortener": "medium", "link.nonstandard_port": "low", "link.excessive_subdomains": "low",
+    "link.phishing_pattern": "medium", "link.bait_words_in_domain": "medium",
     "link.suspicious_tld": "low", "link.login_keywords": "low", "link.insecure_scheme": "low",
     "link.many_hyphens": "low", "link.long_url": "low", "link.official_domain_match": "info",
 }  # fmt: skip
@@ -231,6 +234,12 @@ def analyze_url(raw: str) -> UrlAnalysis:
         tld = (suffix or "").split(".")[-1]
         if tld in SUSPICIOUS_TLDS:
             findings.append(Finding("link.suspicious_tld", {"tld": "." + tld}))
+        # Bait words inside the registrable name itself ("secure-account-verify.top"): the
+        # attacker chose this name; two or more distinct bait words is a deliberate lure.
+        label_tokens = {t for t in re.split(r"[^a-z]+", (ext.domain or "").lower()) if t}
+        bait = sorted(label_tokens & BAIT_TOKENS)
+        if len(bait) >= 2:
+            findings.append(Finding("link.bait_words_in_domain", {"words": ", ".join(bait)}))
         if reg in URL_SHORTENERS or host_ascii in URL_SHORTENERS:
             findings.append(Finding("link.shortener", {"service": reg}))
 
@@ -250,6 +259,15 @@ def analyze_url(raw: str) -> UrlAnalysis:
         findings.append(Finding("link.login_keywords"))
     if len(candidate) > 200:
         findings.append(Finding("link.long_url", {"length": len(candidate)}))
+
+    # Classic credential-phishing shape: a throw-away or lure domain combined with login/verify wording.
+    # Each part alone is weak; together they are a pattern (never applied to recognised official domains).
+    found = {f.code for f in findings}
+    if "link.official_domain_match" not in found and (
+        ("link.suspicious_tld" in found and found & {"link.login_keywords", "link.bait_words_in_domain"})
+        or {"link.bait_words_in_domain", "link.login_keywords"} <= found
+    ):
+        findings.append(Finding("link.phishing_pattern"))
 
     return _finish(raw, candidate, scheme, host_ascii, host_unicode, reg, suffix, findings)
 

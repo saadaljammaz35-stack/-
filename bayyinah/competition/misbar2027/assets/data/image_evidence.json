@@ -1,0 +1,774 @@
+{
+ "analysis": {
+  "id": "05c35f4d-5cd8-4807-8492-ada41d89e0f1",
+  "kind": "image",
+  "title": "إطار من مقطع الاختبار",
+  "status": "completed",
+  "risk_level": "low_risk",
+  "created_at": "2026-11-29T22:52:49.779313Z",
+  "started_at": "2026-11-29T22:52:49.819311Z",
+  "completed_at": "2026-11-29T22:52:52.448079Z",
+  "retention_until": "2027-02-27T22:52:49.819311Z",
+  "is_demo": false,
+  "media": [
+   {
+    "id": "ca275586-9df3-4a4c-b715-6b2713b5d970",
+    "kind": "image",
+    "mime_type": "image/png",
+    "detected_format": "png",
+    "original_filename": "test_frame.png",
+    "size_bytes": 270763,
+    "sha256": "6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+    "duration_seconds": null,
+    "width": 1280,
+    "height": 720,
+    "storage_state": "stored",
+    "created_at": "2026-11-29T22:52:49.794322Z",
+    "original_deleted_at": null
+   }
+  ],
+  "jobs": [
+   {
+    "id": "0df533fb-68e3-4fcf-9f87-69d429988f5f",
+    "case_id": "05c35f4d-5cd8-4807-8492-ada41d89e0f1",
+    "media_file_id": "ca275586-9df3-4a4c-b715-6b2713b5d970",
+    "job_type": "analyze_media",
+    "status": "succeeded",
+    "progress": 100,
+    "stage": "succeeded",
+    "attempts": 1,
+    "cancel_requested": false,
+    "error_code": null,
+    "error_message": null,
+    "created_at": "2026-11-29T22:52:49.813979Z",
+    "started_at": "2026-11-29T22:52:50.058314Z",
+    "finished_at": "2026-11-29T22:52:52.434533Z"
+   },
+   {
+    "id": "64cdf66f-1808-4b51-9d7e-4708fa67ce67",
+    "case_id": "05c35f4d-5cd8-4807-8492-ada41d89e0f1",
+    "media_file_id": null,
+    "job_type": "fuse_case",
+    "status": "succeeded",
+    "progress": 100,
+    "stage": "succeeded",
+    "attempts": 1,
+    "cancel_requested": false,
+    "error_code": null,
+    "error_message": null,
+    "created_at": "2026-11-29T22:52:52.426236Z",
+    "started_at": "2026-11-29T22:52:52.440997Z",
+    "finished_at": "2026-11-29T22:52:52.448099Z"
+   }
+  ],
+  "summary": {
+   "config": {
+    "ablation": {
+     "use_context": true,
+     "use_quality": true,
+     "use_abstention": true,
+     "use_correlation": true,
+     "use_reliability": true
+    },
+    "redundancy": 0.25,
+    "evidence_scale": 10
+   },
+   "reasons": [],
+   "decision": {
+    "level": "low_risk",
+    "indicator": 0.0003,
+    "thresholds": {
+     "source": "prior_uncalibrated",
+     "tau_low": 0.35,
+     "tau_high": 0.65
+    },
+    "context_factor": 0.5,
+    "request_detected": false,
+    "identity_claim_detected": false,
+    "indicator_is_probability": false
+   },
+   "analyzed_at": "2026-11-29T22:52:52.446534+00:00",
+   "limitations": [
+    {
+     "code": "limit.not_identity_proof",
+     "text": {
+      "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+      "en": "This analysis cannot prove a person's identity from content alone."
+     }
+    },
+    {
+     "code": "limit.authenticity_vs_fraud",
+     "text": {
+      "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+      "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+     }
+    },
+    {
+     "code": "limit.new_generators",
+     "text": {
+      "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+      "en": "New generation tools may evade the current models."
+     }
+    },
+    {
+     "code": "limit.uncalibrated",
+     "text": {
+      "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+      "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+     }
+    }
+   ],
+   "engine_version": "fusion-1.0.0",
+   "evidence_coverage": {
+    "score": 1,
+    "missing": [],
+    "expected": [
+     {
+      "kind": "image",
+      "engine": "image",
+      "status": "ok",
+      "dimension": "media_authenticity",
+      "importance": 1
+     }
+    ]
+   },
+   "fraud_intent_risk": {
+    "score": null,
+    "groups": [],
+    "status": "not_applicable",
+    "interval_90": null,
+    "uncertainty": 1,
+    "signals_used": 0,
+    "evidence_mass": 0
+   },
+   "recommended_actions": [
+    {
+     "code": "action.low_risk_note",
+     "text": {
+      "ar": "انخفاض الخطر ليس ضمانًا؛ استمر في الحذر مع أي طلب مالي.",
+      "en": "Low risk is not a guarantee; stay careful with any financial request."
+     }
+    }
+   ],
+   "analysis_uncertainty": {
+    "score": 0.25
+   },
+   "identity_verification": {
+    "status": "not_requested"
+   },
+   "media_authenticity_risk": {
+    "score": 0.0006,
+    "groups": [
+     {
+      "group": "image:6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+      "score": 0.0006,
+      "weight": 0.6,
+      "members": [
+       {
+        "score": 0.0006,
+        "source": "image.communityforensics-vit",
+        "weight": 0.6,
+        "quality": 1,
+        "calibrated": false,
+        "reliability": 0.6
+       }
+      ],
+      "contribution": 0.0006
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.0074,
+     0.3489
+    ],
+    "uncertainty": 0.25,
+    "signals_used": 1,
+    "evidence_mass": 6,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0,
+     "evidence_mass": 0.25
+    }
+   }
+  }
+ },
+ "evidence": {
+  "analysis_id": "05c35f4d-5cd8-4807-8492-ada41d89e0f1",
+  "fusion": {
+   "config": {
+    "ablation": {
+     "use_context": true,
+     "use_quality": true,
+     "use_abstention": true,
+     "use_correlation": true,
+     "use_reliability": true
+    },
+    "redundancy": 0.25,
+    "evidence_scale": 10
+   },
+   "reasons": [],
+   "decision": {
+    "level": "low_risk",
+    "indicator": 0.0003,
+    "thresholds": {
+     "source": "prior_uncalibrated",
+     "tau_low": 0.35,
+     "tau_high": 0.65
+    },
+    "context_factor": 0.5,
+    "request_detected": false,
+    "identity_claim_detected": false,
+    "indicator_is_probability": false
+   },
+   "analyzed_at": "2026-11-29T22:52:52.446534+00:00",
+   "limitations": [
+    {
+     "code": "limit.not_identity_proof",
+     "text": {
+      "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+      "en": "This analysis cannot prove a person's identity from content alone."
+     }
+    },
+    {
+     "code": "limit.authenticity_vs_fraud",
+     "text": {
+      "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+      "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+     }
+    },
+    {
+     "code": "limit.new_generators",
+     "text": {
+      "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+      "en": "New generation tools may evade the current models."
+     }
+    },
+    {
+     "code": "limit.uncalibrated",
+     "text": {
+      "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+      "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+     }
+    }
+   ],
+   "engine_version": "fusion-1.0.0",
+   "evidence_coverage": {
+    "score": 1,
+    "missing": [],
+    "expected": [
+     {
+      "kind": "image",
+      "engine": "image",
+      "status": "ok",
+      "dimension": "media_authenticity",
+      "importance": 1
+     }
+    ]
+   },
+   "fraud_intent_risk": {
+    "score": null,
+    "groups": [],
+    "status": "not_applicable",
+    "interval_90": null,
+    "uncertainty": 1,
+    "signals_used": 0,
+    "evidence_mass": 0
+   },
+   "recommended_actions": [
+    {
+     "code": "action.low_risk_note",
+     "text": {
+      "ar": "انخفاض الخطر ليس ضمانًا؛ استمر في الحذر مع أي طلب مالي.",
+      "en": "Low risk is not a guarantee; stay careful with any financial request."
+     }
+    }
+   ],
+   "analysis_uncertainty": {
+    "score": 0.25
+   },
+   "identity_verification": {
+    "status": "not_requested"
+   },
+   "media_authenticity_risk": {
+    "score": 0.0006,
+    "groups": [
+     {
+      "group": "image:6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+      "score": 0.0006,
+      "weight": 0.6,
+      "members": [
+       {
+        "score": 0.0006,
+        "source": "image.communityforensics-vit",
+        "weight": 0.6,
+        "quality": 1,
+        "calibrated": false,
+        "reliability": 0.6
+       }
+      ],
+      "contribution": 0.0006
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.0074,
+     0.3489
+    ],
+    "uncertainty": 0.25,
+    "signals_used": 1,
+    "evidence_mass": 6,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0,
+     "evidence_mass": 0.25
+    }
+   }
+  },
+  "results": [
+   {
+    "id": "b0cf1650-306d-4fb6-9f3e-7cf6cd271521",
+    "engine": "image",
+    "media_file_id": "ca275586-9df3-4a4c-b715-6b2713b5d970",
+    "status": "ok",
+    "created_at": "2026-11-29T22:52:52.426236+00:00",
+    "result": {
+     "engine": "image",
+     "engine_version": "image-intelligence-1.0.0",
+     "status": "ok",
+     "signals": [
+      {
+       "source": "image.metadata-v1",
+       "engine": "image",
+       "dimension": "media_authenticity",
+       "status": "not_applicable",
+       "score": null,
+       "input_quality": 0,
+       "reliability": 0,
+       "calibrated": false,
+       "correlation_group": "imagemeta:6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+       "reason": "no generator metadata",
+       "detail": {}
+      },
+      {
+       "source": "image.communityforensics-vit",
+       "engine": "image",
+       "dimension": "media_authenticity",
+       "status": "ok",
+       "score": 0.0006,
+       "input_quality": 1,
+       "reliability": 0.6,
+       "calibrated": false,
+       "correlation_group": "image:6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+       "reason": null,
+       "detail": {
+        "raw": 0.0006,
+        "reliability_source": "prior"
+       }
+      },
+      {
+       "source": "vision.deepfake-face-vit",
+       "engine": "image",
+       "dimension": "media_authenticity",
+       "status": "not_applicable",
+       "score": null,
+       "input_quality": 0,
+       "reliability": 0,
+       "calibrated": false,
+       "correlation_group": "image:6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+       "reason": "no faces detected",
+       "detail": {}
+      }
+     ],
+     "evidence": [
+      {
+       "code": "image.metadata_absent",
+       "kind": "metadata",
+       "severity": "info",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {}
+      },
+      {
+       "code": "image.region_inconsistency",
+       "kind": "region",
+       "severity": "medium",
+       "score": 0.5191,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {
+        "box": [
+         640,
+         180,
+         1280,
+         540
+        ],
+        "spread": 0.515
+       }
+      }
+     ],
+     "quality": {
+      "score": 1,
+      "factors": {
+       "width": 1280,
+       "height": 720,
+       "jpeg_quality": null
+      },
+      "issues": []
+     },
+     "summary": {
+      "metadata": {
+       "format": "PNG",
+       "mode": "RGB",
+       "width": 1280,
+       "height": 720,
+       "exif": {},
+       "gps_present": false,
+       "text_chunks": [],
+       "generator": null,
+       "editor": null,
+       "jpeg_quality": null,
+       "has_metadata": false
+      },
+      "tiles": [
+       {
+        "box": [
+         0,
+         0,
+         640,
+         360
+        ],
+        "score": 0.0097
+       },
+       {
+        "box": [
+         320,
+         0,
+         960,
+         360
+        ],
+        "score": 0.0132
+       },
+       {
+        "box": [
+         640,
+         0,
+         1280,
+         360
+        ],
+        "score": 0.0169
+       },
+       {
+        "box": [
+         0,
+         180,
+         640,
+         540
+        ],
+        "score": 0.4884
+       },
+       {
+        "box": [
+         320,
+         180,
+         960,
+         540
+        ],
+        "score": 0.0097
+       },
+       {
+        "box": [
+         640,
+         180,
+         1280,
+         540
+        ],
+        "score": 0.5191
+       },
+       {
+        "box": [
+         0,
+         360,
+         640,
+         720
+        ],
+        "score": 0.0043
+       },
+       {
+        "box": [
+         320,
+         360,
+         960,
+         720
+        ],
+        "score": 0.0116
+       },
+       {
+        "box": [
+         640,
+         360,
+         1280,
+         720
+        ],
+        "score": 0.0189
+       }
+      ],
+      "faces": [],
+      "width": 1280,
+      "height": 720
+     },
+     "limitations": [
+      "limit.new_generators",
+      "limit.not_identity_proof"
+     ],
+     "timings_ms": {
+      "synthetic_ms": 2316.8,
+      "total_ms": 2353.3
+     },
+     "models": [
+      {
+       "id": "image.communityforensics-vit",
+       "version": "ac6ee457bea9",
+       "calibrated": false,
+       "latency_ms": 2316.8
+      }
+     ]
+    }
+   },
+   {
+    "id": "4460a083-e831-4fb5-872b-8ddfa3ecd7ad",
+    "engine": "provenance",
+    "media_file_id": "ca275586-9df3-4a4c-b715-6b2713b5d970",
+    "status": "ok",
+    "created_at": "2026-11-29T22:52:52.426236+00:00",
+    "result": {
+     "engine": "provenance",
+     "engine_version": "provenance-1.0.0",
+     "status": "ok",
+     "signals": [
+      {
+       "source": "provenance.c2pa",
+       "engine": "provenance",
+       "dimension": "media_authenticity",
+       "status": "not_applicable",
+       "score": null,
+       "input_quality": 0,
+       "reliability": 0,
+       "calibrated": false,
+       "correlation_group": "provenance:6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+       "reason": "provenance absent",
+       "detail": {}
+      }
+     ],
+     "evidence": [
+      {
+       "code": "provenance.absent",
+       "kind": "metadata",
+       "severity": "info",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {}
+      }
+     ],
+     "quality": null,
+     "summary": {
+      "state": "absent",
+      "sha256": "6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514"
+     },
+     "limitations": [],
+     "timings_ms": {
+      "total_ms": 1.54
+     },
+     "models": [
+      {
+       "id": "provenance.c2pa",
+       "version": "c2pa-python"
+      }
+     ]
+    }
+   },
+   {
+    "id": "5efacab9-653d-4c84-8566-43be37e5311c",
+    "engine": "fusion",
+    "media_file_id": null,
+    "status": "ok",
+    "created_at": "2026-11-29T22:52:52.442675+00:00",
+    "result": {
+     "config": {
+      "ablation": {
+       "use_context": true,
+       "use_quality": true,
+       "use_abstention": true,
+       "use_correlation": true,
+       "use_reliability": true
+      },
+      "redundancy": 0.25,
+      "evidence_scale": 10
+     },
+     "reasons": [],
+     "decision": {
+      "level": "low_risk",
+      "indicator": 0.0003,
+      "thresholds": {
+       "source": "prior_uncalibrated",
+       "tau_low": 0.35,
+       "tau_high": 0.65
+      },
+      "context_factor": 0.5,
+      "request_detected": false,
+      "identity_claim_detected": false,
+      "indicator_is_probability": false
+     },
+     "analyzed_at": "2026-11-29T22:52:52.446534+00:00",
+     "limitations": [
+      {
+       "code": "limit.not_identity_proof",
+       "text": {
+        "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+        "en": "This analysis cannot prove a person's identity from content alone."
+       }
+      },
+      {
+       "code": "limit.authenticity_vs_fraud",
+       "text": {
+        "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+        "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+       }
+      },
+      {
+       "code": "limit.new_generators",
+       "text": {
+        "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+        "en": "New generation tools may evade the current models."
+       }
+      },
+      {
+       "code": "limit.uncalibrated",
+       "text": {
+        "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+        "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+       }
+      }
+     ],
+     "engine_version": "fusion-1.0.0",
+     "evidence_coverage": {
+      "score": 1,
+      "missing": [],
+      "expected": [
+       {
+        "kind": "image",
+        "engine": "image",
+        "status": "ok",
+        "dimension": "media_authenticity",
+        "importance": 1
+       }
+      ]
+     },
+     "fraud_intent_risk": {
+      "score": null,
+      "groups": [],
+      "status": "not_applicable",
+      "interval_90": null,
+      "uncertainty": 1,
+      "signals_used": 0,
+      "evidence_mass": 0
+     },
+     "recommended_actions": [
+      {
+       "code": "action.low_risk_note",
+       "text": {
+        "ar": "انخفاض الخطر ليس ضمانًا؛ استمر في الحذر مع أي طلب مالي.",
+        "en": "Low risk is not a guarantee; stay careful with any financial request."
+       }
+      }
+     ],
+     "analysis_uncertainty": {
+      "score": 0.25
+     },
+     "identity_verification": {
+      "status": "not_requested"
+     },
+     "media_authenticity_risk": {
+      "score": 0.0006,
+      "groups": [
+       {
+        "group": "image:6ecad06b056ca89c6e954cfd48d3ff3ef3a6c42fe322786bd661fa41b8e65514",
+        "score": 0.0006,
+        "weight": 0.6,
+        "members": [
+         {
+          "score": 0.0006,
+          "source": "image.communityforensics-vit",
+          "weight": 0.6,
+          "quality": 1,
+          "calibrated": false,
+          "reliability": 0.6
+         }
+        ],
+        "contribution": 0.0006
+       }
+      ],
+      "status": "ok",
+      "interval_90": [
+       0.0074,
+       0.3489
+      ],
+      "uncertainty": 0.25,
+      "signals_used": 1,
+      "evidence_mass": 6,
+      "calibrated_fraction": 0,
+      "uncertainty_components": {
+       "conflict": 0,
+       "evidence_mass": 0.25
+      }
+     }
+    }
+   }
+  ],
+  "evidence": [
+   {
+    "engine": "image",
+    "code": "image.metadata_absent",
+    "kind": "metadata",
+    "severity": "info",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b0cf1650-306d-4fb6-9f3e-7cf6cd271521"
+   },
+   {
+    "engine": "image",
+    "code": "image.region_inconsistency",
+    "kind": "region",
+    "severity": "medium",
+    "score": 0.5191,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b0cf1650-306d-4fb6-9f3e-7cf6cd271521"
+   },
+   {
+    "engine": "provenance",
+    "code": "provenance.absent",
+    "kind": "metadata",
+    "severity": "info",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "4460a083-e831-4fb5-872b-8ddfa3ecd7ad"
+   }
+  ]
+ }
+}

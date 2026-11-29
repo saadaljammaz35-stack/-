@@ -44,6 +44,26 @@ def test_deception_patterns(url: str, expected: str) -> None:
     assert expected in codes(url)
 
 
+def test_lure_domain_with_login_page_is_a_phishing_pattern() -> None:
+    a = analyze_url("https://secure-account-verify.top/login?session=update")
+    found = {f.code for f in a.findings}
+    assert {"link.suspicious_tld", "link.bait_words_in_domain", "link.phishing_pattern"} <= found
+    assert a.score >= 0.65
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.top/",
+        "https://secure-shop.com/",
+        "https://www.account-team.com/about",
+        "https://google.com/accounts/login",
+    ],
+)
+def test_single_weak_cues_do_not_make_a_phishing_pattern(url: str) -> None:
+    assert "link.phishing_pattern" not in codes(url)
+
+
 def test_https_is_not_treated_as_safety() -> None:
     a = analyze_url("https://alrajhibank-secure-login.top/")
     assert a.score > 0.5

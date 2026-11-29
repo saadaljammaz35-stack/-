@@ -161,6 +161,14 @@
    "ar": "النطاق يحتوي شرطات كثيرة، وهو نمط شائع في نطاقات التصيد.",
    "en": "The domain contains many hyphens, a common phishing pattern."
   },
+  "link.bait_words_in_domain": {
+   "ar": "اسم النطاق نفسه مركّب من كلمات استدراج ({words}) — صاحب الموقع اختار اسمًا يوحي بالأمان أو بالتحقق.",
+   "en": "The domain name itself is built from lure words ({words}) — chosen to look like a security or verification page."
+  },
+  "link.phishing_pattern": {
+   "ar": "نمط تصيّد معروف: نطاق مشبوه أو مُستدرِج مع صفحة دخول أو تحقق. لا تُدخل أي بيانات.",
+   "en": "Known phishing shape: a suspicious or lure domain combined with a login or verification page. Enter no data."
+  },
   "link.login_keywords": {
    "ar": "الرابط يحتوي كلمات مثل تسجيل الدخول أو التحقق أو التحديث.",
    "en": "The link contains words such as login, verify or update."

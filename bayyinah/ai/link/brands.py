@@ -45,7 +45,9 @@ BRANDS: tuple[Brand, ...] = (
     Brand("absher", "Absher", "أبشر", ("absher.sa",), ("absher",), government=True),
     Brand("moi", "Ministry of Interior", "وزارة الداخلية", ("moi.gov.sa",), ("moi-sa", "moisa"), government=True),
     Brand("mygov", "Saudi National Portal", "المنصة الوطنية الموحدة", ("my.gov.sa",), ("mygov",), government=True),
-    Brand("sama", "Saudi Central Bank (SAMA)", "البنك المركزي السعودي", ("sama.gov.sa",), ("sama-gov", "samagov"), government=True),
+    Brand(
+        "sama", "Saudi Central Bank (SAMA)", "البنك المركزي السعودي", ("sama.gov.sa",), ("sama-gov", "samagov"), government=True
+    ),
     Brand("zatca", "ZATCA", "هيئة الزكاة والضريبة والجمارك", ("zatca.gov.sa",), ("zatca",), government=True),
     Brand("spl", "Saudi Post (SPL)", "سبل - البريد السعودي", ("splonline.com.sa",), ("splonline", "saudipost", "spl-sa")),
     Brand("aramex", "Aramex", "أرامكس", ("aramex.com",), ("aramex",)),
@@ -53,7 +55,9 @@ BRANDS: tuple[Brand, ...] = (
     Brand("amazon", "Amazon", "أمازون", ("amazon.sa", "amazon.com"), ("amazon",)),
     Brand("apple", "Apple", "أبل", ("apple.com", "icloud.com"), ("apple", "icloud", "appleid")),
     Brand("google", "Google", "جوجل", ("google.com",), ("google", "gmail")),
-    Brand("microsoft", "Microsoft", "مايكروسوفت", ("microsoft.com", "live.com", "office.com"), ("microsoft", "office365", "outlook")),
+    Brand(
+        "microsoft", "Microsoft", "مايكروسوفت", ("microsoft.com", "live.com", "office.com"), ("microsoft", "office365", "outlook")
+    ),
     Brand("paypal", "PayPal", "باي بال", ("paypal.com",), ("paypal",)),
     Brand("netflix", "Netflix", "نتفليكس", ("netflix.com",), ("netflix",)),
     Brand("whatsapp", "WhatsApp", "واتساب", ("whatsapp.com",), ("whatsapp",)),
@@ -78,5 +82,9 @@ SUSPICIOUS_TLDS = frozenset(
      "sbs", "icu", "cyou", "monster", "quest", "lol", "bond", "support", "live", "shop"}
 )  # fmt: skip
 
+# Lure words that phishing kits put in the registrable domain name itself (matched as whole tokens).
+BAIT_TOKENS = frozenset({"secure", "security", "account", "accounts", "verify", "verification", "login", "signin",
+                         "update", "confirm", "auth", "wallet", "billing", "recover", "unlock", "validate", "refund",
+                         "suspend", "suspended", "otp", "reward", "prize", "gift", "bonus"})  # fmt: skip
 LOGIN_WORDS = ("login", "log-in", "signin", "sign-in", "verify", "verification", "update", "secure", "account",
                "wallet", "confirm", "unlock", "suspend", "billing", "refund", "otp", "auth")  # fmt: skip

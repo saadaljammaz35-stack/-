@@ -36,8 +36,11 @@ def analyze_links(urls: list[str], *, correlation_key: str) -> EngineOutput:
             engine=ENGINE,
             engine_version=ENGINE_VERSION,
             status=Status.NOT_APPLICABLE,
-            signals=[Signal(MODEL_ID, ENGINE, Dimension.FRAUD_INTENT, Status.NOT_APPLICABLE, correlation_group=group,
-                            reason="no links")],  # fmt: skip
+            signals=[
+                Signal(
+                    MODEL_ID, ENGINE, Dimension.FRAUD_INTENT, Status.NOT_APPLICABLE, correlation_group=group, reason="no links"
+                )
+            ],  # fmt: skip
         )
     fetch_on = os.environ.get("BAYYINAH_LINK_FETCH_ENABLED", "false").lower() == "true"
     evidence: list[Evidence] = []
@@ -67,13 +70,18 @@ def analyze_links(urls: list[str], *, correlation_key: str) -> EngineOutput:
             if r.status == "listed":
                 logit += PROVIDER_LISTED_WEIGHT
                 evidence.append(
-                    Evidence(code="link.reputation_listed", kind="indicator", severity="high",
-                             detail={"provider": r.provider, "url": a.host_unicode or url[:200]})  # fmt: skip
+                    Evidence(
+                        code="link.reputation_listed",
+                        kind="indicator",
+                        severity="high",
+                        detail={"provider": r.provider, "url": a.host_unicode or url[:200]},
+                    )  # fmt: skip
                 )
             elif r.status == "not_listed":
                 evidence.append(
-                    Evidence(code="link.reputation_not_listed", kind="indicator", severity="info",
-                             detail={"provider": r.provider})  # fmt: skip
+                    Evidence(
+                        code="link.reputation_not_listed", kind="indicator", severity="info", detail={"provider": r.provider}
+                    )  # fmt: skip
                 )
         info["providers"] = prov
         # optional redirect resolution (SSRF-hardened)

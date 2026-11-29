@@ -1,0 +1,962 @@
+{
+ "analysis": {
+  "id": "19cce0a1-ed66-4c2e-a8a6-a38272bee992",
+  "kind": "text",
+  "title": "رسالة نصية مشبوهة",
+  "status": "completed",
+  "risk_level": "high_risk",
+  "created_at": "2026-11-29T22:51:54.579211Z",
+  "started_at": "2026-11-29T22:51:54.609506Z",
+  "completed_at": "2026-11-29T22:51:55.479354Z",
+  "retention_until": "2027-02-27T22:51:54.609506Z",
+  "is_demo": false,
+  "media": [
+   {
+    "id": "afff4295-1a8b-4d2d-b832-be7fd30dd51f",
+    "kind": "text",
+    "mime_type": "text/plain; charset=utf-8",
+    "detected_format": "text",
+    "original_filename": null,
+    "size_bytes": 204,
+    "sha256": "256cd0105e3b1a9b10602c791d148dcfa6311bbe2086b7727dfca82fce7d4ee8",
+    "duration_seconds": null,
+    "width": null,
+    "height": null,
+    "storage_state": "stored",
+    "created_at": "2026-11-29T22:51:54.593926Z",
+    "original_deleted_at": null
+   }
+  ],
+  "jobs": [
+   {
+    "id": "a908459d-b2d0-410e-947f-d8a7e807036f",
+    "case_id": "19cce0a1-ed66-4c2e-a8a6-a38272bee992",
+    "media_file_id": "afff4295-1a8b-4d2d-b832-be7fd30dd51f",
+    "job_type": "analyze_media",
+    "status": "succeeded",
+    "progress": 100,
+    "stage": "succeeded",
+    "attempts": 1,
+    "cancel_requested": false,
+    "error_code": null,
+    "error_message": null,
+    "created_at": "2026-11-29T22:51:54.605125Z",
+    "started_at": "2026-11-29T22:51:55.183665Z",
+    "finished_at": "2026-11-29T22:51:55.467259Z"
+   },
+   {
+    "id": "ac4c9c7b-e0d7-46d0-8858-483cf42abe63",
+    "case_id": "19cce0a1-ed66-4c2e-a8a6-a38272bee992",
+    "media_file_id": null,
+    "job_type": "fuse_case",
+    "status": "succeeded",
+    "progress": 100,
+    "stage": "succeeded",
+    "attempts": 1,
+    "cancel_requested": false,
+    "error_code": null,
+    "error_message": null,
+    "created_at": "2026-11-29T22:51:55.463012Z",
+    "started_at": "2026-11-29T22:51:55.474184Z",
+    "finished_at": "2026-11-29T22:51:55.479370Z"
+   }
+  ],
+  "summary": {
+   "config": {
+    "ablation": {
+     "use_context": true,
+     "use_quality": true,
+     "use_abstention": true,
+     "use_correlation": true,
+     "use_reliability": true
+    },
+    "redundancy": 0.25,
+    "evidence_scale": 10
+   },
+   "reasons": [
+    {
+     "code": "fusion.fraud_intent",
+     "text": {
+      "ar": "مؤشرات نية احتيالية في المحتوى.",
+      "en": "Indicators of fraudulent intent in the content."
+     },
+     "score": 0.9614,
+     "dimension": "fraud_intent"
+    }
+   ],
+   "decision": {
+    "level": "high_risk",
+    "indicator": 0.9614,
+    "thresholds": {
+     "source": "prior_uncalibrated",
+     "tau_low": 0.35,
+     "tau_high": 0.65
+    },
+    "context_factor": 1,
+    "request_detected": true,
+    "identity_claim_detected": true,
+    "indicator_is_probability": false
+   },
+   "analyzed_at": "2026-11-29T22:51:55.478226+00:00",
+   "limitations": [
+    {
+     "code": "limit.not_identity_proof",
+     "text": {
+      "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+      "en": "This analysis cannot prove a person's identity from content alone."
+     }
+    },
+    {
+     "code": "limit.authenticity_vs_fraud",
+     "text": {
+      "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+      "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+     }
+    },
+    {
+     "code": "limit.new_generators",
+     "text": {
+      "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+      "en": "New generation tools may evade the current models."
+     }
+    },
+    {
+     "code": "limit.uncalibrated",
+     "text": {
+      "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+      "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+     }
+    }
+   ],
+   "engine_version": "fusion-1.0.0",
+   "evidence_coverage": {
+    "score": 1,
+    "missing": [],
+    "expected": [
+     {
+      "kind": "text",
+      "engine": "language",
+      "status": "ok",
+      "dimension": "fraud_intent",
+      "importance": 1
+     }
+    ]
+   },
+   "fraud_intent_risk": {
+    "score": 0.9614,
+    "groups": [
+     {
+      "group": "text:256cd0105e3b1a9b10602c791d148dcfa6311bbe2086b7727dfca82fce7d4ee8",
+      "score": 0.9614,
+      "weight": 0.68,
+      "members": [
+       {
+        "score": 0.9644,
+        "source": "language.rules-v1",
+        "weight": 0.6,
+        "quality": 1,
+        "calibrated": false,
+        "reliability": 0.6
+       },
+       {
+        "score": 0.9558,
+        "source": "language.mdeberta-xnli",
+        "weight": 0.32,
+        "quality": 1,
+        "calibrated": false,
+        "reliability": 0.4
+       }
+      ],
+      "contribution": 0.9614
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.6344,
+     0.9859
+    ],
+    "uncertainty": 0.2336,
+    "signals_used": 2,
+    "evidence_mass": 6.8,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0.0082,
+     "evidence_mass": 0.2273
+    }
+   },
+   "recommended_actions": [
+    {
+     "code": "action.never_share_otp",
+     "text": {
+      "ar": "لا تشارك رمز التحقق أو كلمة المرور مع أي أحد.",
+      "en": "Never share a verification code or password with anyone."
+     }
+    },
+    {
+     "code": "action.verify_independently",
+     "text": {
+      "ar": "تحقق بنفسك عبر رقم أو قناة تعرفها مسبقًا، وليس عبر الرقم أو الرابط الموجود في الرسالة.",
+      "en": "Verify through a number or channel you already know — not the one in the message."
+     }
+    },
+    {
+     "code": "action.use_trust_circle",
+     "text": {
+      "ar": "استخدم دائرة الثقة لتطلب تأكيدًا من الشخص المعني عبر قناته المسجلة.",
+      "en": "Use Trust Circle to ask the person to confirm on their registered channel."
+     }
+    },
+    {
+     "code": "action.contact_bank",
+     "text": {
+      "ar": "تواصل مع بنكك عبر رقمه الرسمي المدوّن على بطاقتك أو تطبيقه الرسمي.",
+      "en": "Contact your bank through the official number on your card or its official app."
+     }
+    },
+    {
+     "code": "action.keep_evidence",
+     "text": {
+      "ar": "احتفظ بالرسائل والتسجيلات كدليل.",
+      "en": "Keep the messages and recordings as evidence."
+     }
+    },
+    {
+     "code": "action.report",
+     "text": {
+      "ar": "أبلغ بنكك فورًا إذا شاركت بيانات، ويمكنك الإبلاغ عبر القنوات الرسمية مثل تطبيق «كلنا أمن».",
+      "en": "Tell your bank immediately if you shared details; you can also report through official channels such as the Kollona Amn app."
+     }
+    }
+   ],
+   "analysis_uncertainty": {
+    "score": 0.2336
+   },
+   "identity_verification": {
+    "status": "not_requested"
+   },
+   "media_authenticity_risk": {
+    "score": null,
+    "groups": [],
+    "status": "not_applicable",
+    "interval_90": null,
+    "uncertainty": 1,
+    "signals_used": 0,
+    "evidence_mass": 0
+   }
+  }
+ },
+ "evidence": {
+  "analysis_id": "19cce0a1-ed66-4c2e-a8a6-a38272bee992",
+  "fusion": {
+   "config": {
+    "ablation": {
+     "use_context": true,
+     "use_quality": true,
+     "use_abstention": true,
+     "use_correlation": true,
+     "use_reliability": true
+    },
+    "redundancy": 0.25,
+    "evidence_scale": 10
+   },
+   "reasons": [
+    {
+     "code": "fusion.fraud_intent",
+     "text": {
+      "ar": "مؤشرات نية احتيالية في المحتوى.",
+      "en": "Indicators of fraudulent intent in the content."
+     },
+     "score": 0.9614,
+     "dimension": "fraud_intent"
+    }
+   ],
+   "decision": {
+    "level": "high_risk",
+    "indicator": 0.9614,
+    "thresholds": {
+     "source": "prior_uncalibrated",
+     "tau_low": 0.35,
+     "tau_high": 0.65
+    },
+    "context_factor": 1,
+    "request_detected": true,
+    "identity_claim_detected": true,
+    "indicator_is_probability": false
+   },
+   "analyzed_at": "2026-11-29T22:51:55.478226+00:00",
+   "limitations": [
+    {
+     "code": "limit.not_identity_proof",
+     "text": {
+      "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+      "en": "This analysis cannot prove a person's identity from content alone."
+     }
+    },
+    {
+     "code": "limit.authenticity_vs_fraud",
+     "text": {
+      "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+      "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+     }
+    },
+    {
+     "code": "limit.new_generators",
+     "text": {
+      "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+      "en": "New generation tools may evade the current models."
+     }
+    },
+    {
+     "code": "limit.uncalibrated",
+     "text": {
+      "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+      "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+     }
+    }
+   ],
+   "engine_version": "fusion-1.0.0",
+   "evidence_coverage": {
+    "score": 1,
+    "missing": [],
+    "expected": [
+     {
+      "kind": "text",
+      "engine": "language",
+      "status": "ok",
+      "dimension": "fraud_intent",
+      "importance": 1
+     }
+    ]
+   },
+   "fraud_intent_risk": {
+    "score": 0.9614,
+    "groups": [
+     {
+      "group": "text:256cd0105e3b1a9b10602c791d148dcfa6311bbe2086b7727dfca82fce7d4ee8",
+      "score": 0.9614,
+      "weight": 0.68,
+      "members": [
+       {
+        "score": 0.9644,
+        "source": "language.rules-v1",
+        "weight": 0.6,
+        "quality": 1,
+        "calibrated": false,
+        "reliability": 0.6
+       },
+       {
+        "score": 0.9558,
+        "source": "language.mdeberta-xnli",
+        "weight": 0.32,
+        "quality": 1,
+        "calibrated": false,
+        "reliability": 0.4
+       }
+      ],
+      "contribution": 0.9614
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.6344,
+     0.9859
+    ],
+    "uncertainty": 0.2336,
+    "signals_used": 2,
+    "evidence_mass": 6.8,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0.0082,
+     "evidence_mass": 0.2273
+    }
+   },
+   "recommended_actions": [
+    {
+     "code": "action.never_share_otp",
+     "text": {
+      "ar": "لا تشارك رمز التحقق أو كلمة المرور مع أي أحد.",
+      "en": "Never share a verification code or password with anyone."
+     }
+    },
+    {
+     "code": "action.verify_independently",
+     "text": {
+      "ar": "تحقق بنفسك عبر رقم أو قناة تعرفها مسبقًا، وليس عبر الرقم أو الرابط الموجود في الرسالة.",
+      "en": "Verify through a number or channel you already know — not the one in the message."
+     }
+    },
+    {
+     "code": "action.use_trust_circle",
+     "text": {
+      "ar": "استخدم دائرة الثقة لتطلب تأكيدًا من الشخص المعني عبر قناته المسجلة.",
+      "en": "Use Trust Circle to ask the person to confirm on their registered channel."
+     }
+    },
+    {
+     "code": "action.contact_bank",
+     "text": {
+      "ar": "تواصل مع بنكك عبر رقمه الرسمي المدوّن على بطاقتك أو تطبيقه الرسمي.",
+      "en": "Contact your bank through the official number on your card or its official app."
+     }
+    },
+    {
+     "code": "action.keep_evidence",
+     "text": {
+      "ar": "احتفظ بالرسائل والتسجيلات كدليل.",
+      "en": "Keep the messages and recordings as evidence."
+     }
+    },
+    {
+     "code": "action.report",
+     "text": {
+      "ar": "أبلغ بنكك فورًا إذا شاركت بيانات، ويمكنك الإبلاغ عبر القنوات الرسمية مثل تطبيق «كلنا أمن».",
+      "en": "Tell your bank immediately if you shared details; you can also report through official channels such as the Kollona Amn app."
+     }
+    }
+   ],
+   "analysis_uncertainty": {
+    "score": 0.2336
+   },
+   "identity_verification": {
+    "status": "not_requested"
+   },
+   "media_authenticity_risk": {
+    "score": null,
+    "groups": [],
+    "status": "not_applicable",
+    "interval_90": null,
+    "uncertainty": 1,
+    "signals_used": 0,
+    "evidence_mass": 0
+   }
+  },
+  "results": [
+   {
+    "id": "3005ece7-ef75-41f5-8002-85ef69f95c8c",
+    "engine": "language",
+    "media_file_id": "afff4295-1a8b-4d2d-b832-be7fd30dd51f",
+    "status": "ok",
+    "created_at": "2026-11-29T22:51:55.463012+00:00",
+    "result": {
+     "engine": "language",
+     "engine_version": "language-shield-1.0.0+lex1.1.0",
+     "status": "ok",
+     "signals": [
+      {
+       "source": "language.rules-v1",
+       "engine": "language",
+       "dimension": "fraud_intent",
+       "status": "ok",
+       "score": 0.9644,
+       "input_quality": 1,
+       "reliability": 0.6,
+       "calibrated": false,
+       "correlation_group": "text:256cd0105e3b1a9b10602c791d148dcfa6311bbe2086b7727dfca82fce7d4ee8",
+       "reason": null,
+       "detail": {
+        "raw_score": 0.9644,
+        "logit": 3.3,
+        "reliability_source": "prior"
+       }
+      },
+      {
+       "source": "language.mdeberta-xnli",
+       "engine": "language",
+       "dimension": "fraud_intent",
+       "status": "ok",
+       "score": 0.9558,
+       "input_quality": 1,
+       "reliability": 0.4,
+       "calibrated": false,
+       "correlation_group": "text:256cd0105e3b1a9b10602c791d148dcfa6311bbe2086b7727dfca82fce7d4ee8",
+       "reason": null,
+       "detail": {
+        "raw_score": 0.9558,
+        "pairs": 16,
+        "reliability_source": "prior"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "code": "language.authority_impersonation",
+       "kind": "span",
+       "severity": "low",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 0,
+       "span_end": 32,
+       "detail": {
+        "matched": "عميلنا العزيز، معك موظف من البنك",
+        "weight": 0.8,
+        "variety": "msa",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.account_threat",
+       "kind": "span",
+       "severity": "medium",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 34,
+       "span_end": 49,
+       "detail": {
+        "matched": "سيتم إيقاف حساب",
+        "weight": 1.6,
+        "variety": "msa",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.urgency",
+       "kind": "span",
+       "severity": "low",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 51,
+       "span_end": 60,
+       "detail": {
+        "matched": "خلال ساعة",
+        "weight": 0.9,
+        "variety": "msa",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.otp_request",
+       "kind": "span",
+       "severity": "high",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 62,
+       "span_end": 80,
+       "detail": {
+        "matched": "أرسل لي رمز التحقق",
+        "weight": 3,
+        "variety": "msa",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.combo_institution_otp",
+       "kind": "indicator",
+       "severity": "high",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {
+        "weight": 1.5,
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.protective_notice",
+       "kind": "span",
+       "severity": "info",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 97,
+       "span_end": 113,
+       "detail": {
+        "weight": -1.5,
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.nli_intent",
+       "kind": "span",
+       "severity": "medium",
+       "score": 0.9944,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 34,
+       "span_end": 113,
+       "detail": {
+        "label": "otp_request",
+        "label_ar": "طلب رمز تحقق",
+        "method": "nli"
+       }
+      },
+      {
+       "code": "language.nli_intent",
+       "kind": "span",
+       "severity": "medium",
+       "score": 0.9986,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 34,
+       "span_end": 113,
+       "detail": {
+        "label": "account_threat",
+        "label_ar": "تهديد بإيقاف الحساب",
+        "method": "nli"
+       }
+      }
+     ],
+     "quality": {
+      "score": 1,
+      "factors": {
+       "language": "ar",
+       "words": 22,
+       "upstream_quality": 1
+      },
+      "issues": []
+     },
+     "summary": {
+      "language": "ar",
+      "word_count": 22,
+      "origin": "text",
+      "input_text": "عميلنا العزيز، معك موظف من البنك. سيتم إيقاف حسابك خلال ساعة، أرسل لي رمز التحقق اللي وصلك الآن ولا تشاركه مع أحد",
+      "indicators": [
+       "language.account_threat",
+       "language.authority_impersonation",
+       "language.otp_request",
+       "language.urgency"
+      ],
+      "contributions": {
+       "language.account_threat": 1.6,
+       "language.authority_impersonation": 0.8,
+       "language.otp_request": 3,
+       "language.urgency": 0.9,
+       "language.combo_institution_otp": 1.5,
+       "language.protective_notice": -1.5
+      },
+      "rule_logit": 3.3,
+      "lexicon_version": "1.1.0",
+      "urls": [],
+      "nli_label_probs": {
+       "otp_request": 0.9944,
+       "credential_request": 0.0234,
+       "money_request": 0.0992,
+       "secrecy": 0.0467,
+       "account_threat": 0.9986,
+       "impersonation": 0.0451,
+       "prize": 0.0011,
+       "urgency": 0.0813
+      }
+     },
+     "limitations": [
+      "limit.dialect_coverage",
+      "limit.uncalibrated"
+     ],
+     "timings_ms": {
+      "rules_ms": 0.74,
+      "nli_ms": 265.57,
+      "total_ms": 267.47
+     },
+     "models": [
+      {
+       "id": "language.rules-v1",
+       "version": "1.1.0",
+       "calibrated": false,
+       "latency_ms": 0.74
+      },
+      {
+       "id": "language.mdeberta-xnli",
+       "version": "b5113eb38ab6",
+       "calibrated": false,
+       "device": "cpu",
+       "latency_ms": 265.6
+      }
+     ]
+    }
+   },
+   {
+    "id": "5ad7847e-7dd1-4ed8-848d-06bab007bb18",
+    "engine": "fusion",
+    "media_file_id": null,
+    "status": "ok",
+    "created_at": "2026-11-29T22:51:55.475182+00:00",
+    "result": {
+     "config": {
+      "ablation": {
+       "use_context": true,
+       "use_quality": true,
+       "use_abstention": true,
+       "use_correlation": true,
+       "use_reliability": true
+      },
+      "redundancy": 0.25,
+      "evidence_scale": 10
+     },
+     "reasons": [
+      {
+       "code": "fusion.fraud_intent",
+       "text": {
+        "ar": "مؤشرات نية احتيالية في المحتوى.",
+        "en": "Indicators of fraudulent intent in the content."
+       },
+       "score": 0.9614,
+       "dimension": "fraud_intent"
+      }
+     ],
+     "decision": {
+      "level": "high_risk",
+      "indicator": 0.9614,
+      "thresholds": {
+       "source": "prior_uncalibrated",
+       "tau_low": 0.35,
+       "tau_high": 0.65
+      },
+      "context_factor": 1,
+      "request_detected": true,
+      "identity_claim_detected": true,
+      "indicator_is_probability": false
+     },
+     "analyzed_at": "2026-11-29T22:51:55.478226+00:00",
+     "limitations": [
+      {
+       "code": "limit.not_identity_proof",
+       "text": {
+        "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+        "en": "This analysis cannot prove a person's identity from content alone."
+       }
+      },
+      {
+       "code": "limit.authenticity_vs_fraud",
+       "text": {
+        "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+        "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+       }
+      },
+      {
+       "code": "limit.new_generators",
+       "text": {
+        "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+        "en": "New generation tools may evade the current models."
+       }
+      },
+      {
+       "code": "limit.uncalibrated",
+       "text": {
+        "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+        "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+       }
+      }
+     ],
+     "engine_version": "fusion-1.0.0",
+     "evidence_coverage": {
+      "score": 1,
+      "missing": [],
+      "expected": [
+       {
+        "kind": "text",
+        "engine": "language",
+        "status": "ok",
+        "dimension": "fraud_intent",
+        "importance": 1
+       }
+      ]
+     },
+     "fraud_intent_risk": {
+      "score": 0.9614,
+      "groups": [
+       {
+        "group": "text:256cd0105e3b1a9b10602c791d148dcfa6311bbe2086b7727dfca82fce7d4ee8",
+        "score": 0.9614,
+        "weight": 0.68,
+        "members": [
+         {
+          "score": 0.9644,
+          "source": "language.rules-v1",
+          "weight": 0.6,
+          "quality": 1,
+          "calibrated": false,
+          "reliability": 0.6
+         },
+         {
+          "score": 0.9558,
+          "source": "language.mdeberta-xnli",
+          "weight": 0.32,
+          "quality": 1,
+          "calibrated": false,
+          "reliability": 0.4
+         }
+        ],
+        "contribution": 0.9614
+       }
+      ],
+      "status": "ok",
+      "interval_90": [
+       0.6344,
+       0.9859
+      ],
+      "uncertainty": 0.2336,
+      "signals_used": 2,
+      "evidence_mass": 6.8,
+      "calibrated_fraction": 0,
+      "uncertainty_components": {
+       "conflict": 0.0082,
+       "evidence_mass": 0.2273
+      }
+     },
+     "recommended_actions": [
+      {
+       "code": "action.never_share_otp",
+       "text": {
+        "ar": "لا تشارك رمز التحقق أو كلمة المرور مع أي أحد.",
+        "en": "Never share a verification code or password with anyone."
+       }
+      },
+      {
+       "code": "action.verify_independently",
+       "text": {
+        "ar": "تحقق بنفسك عبر رقم أو قناة تعرفها مسبقًا، وليس عبر الرقم أو الرابط الموجود في الرسالة.",
+        "en": "Verify through a number or channel you already know — not the one in the message."
+       }
+      },
+      {
+       "code": "action.use_trust_circle",
+       "text": {
+        "ar": "استخدم دائرة الثقة لتطلب تأكيدًا من الشخص المعني عبر قناته المسجلة.",
+        "en": "Use Trust Circle to ask the person to confirm on their registered channel."
+       }
+      },
+      {
+       "code": "action.contact_bank",
+       "text": {
+        "ar": "تواصل مع بنكك عبر رقمه الرسمي المدوّن على بطاقتك أو تطبيقه الرسمي.",
+        "en": "Contact your bank through the official number on your card or its official app."
+       }
+      },
+      {
+       "code": "action.keep_evidence",
+       "text": {
+        "ar": "احتفظ بالرسائل والتسجيلات كدليل.",
+        "en": "Keep the messages and recordings as evidence."
+       }
+      },
+      {
+       "code": "action.report",
+       "text": {
+        "ar": "أبلغ بنكك فورًا إذا شاركت بيانات، ويمكنك الإبلاغ عبر القنوات الرسمية مثل تطبيق «كلنا أمن».",
+        "en": "Tell your bank immediately if you shared details; you can also report through official channels such as the Kollona Amn app."
+       }
+      }
+     ],
+     "analysis_uncertainty": {
+      "score": 0.2336
+     },
+     "identity_verification": {
+      "status": "not_requested"
+     },
+     "media_authenticity_risk": {
+      "score": null,
+      "groups": [],
+      "status": "not_applicable",
+      "interval_90": null,
+      "uncertainty": 1,
+      "signals_used": 0,
+      "evidence_mass": 0
+     }
+    }
+   }
+  ],
+  "evidence": [
+   {
+    "engine": "language",
+    "code": "language.authority_impersonation",
+    "kind": "span",
+    "severity": "low",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 0,
+    "span_end": 32,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   },
+   {
+    "engine": "language",
+    "code": "language.account_threat",
+    "kind": "span",
+    "severity": "medium",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 34,
+    "span_end": 49,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   },
+   {
+    "engine": "language",
+    "code": "language.urgency",
+    "kind": "span",
+    "severity": "low",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 51,
+    "span_end": 60,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   },
+   {
+    "engine": "language",
+    "code": "language.otp_request",
+    "kind": "span",
+    "severity": "high",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 62,
+    "span_end": 80,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   },
+   {
+    "engine": "language",
+    "code": "language.combo_institution_otp",
+    "kind": "indicator",
+    "severity": "high",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   },
+   {
+    "engine": "language",
+    "code": "language.protective_notice",
+    "kind": "span",
+    "severity": "info",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 97,
+    "span_end": 113,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   },
+   {
+    "engine": "language",
+    "code": "language.nli_intent",
+    "kind": "span",
+    "severity": "medium",
+    "score": 0.9944,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 34,
+    "span_end": 113,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   },
+   {
+    "engine": "language",
+    "code": "language.nli_intent",
+    "kind": "span",
+    "severity": "medium",
+    "score": 0.9986,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 34,
+    "span_end": 113,
+    "result_id": "3005ece7-ef75-41f5-8002-85ef69f95c8c"
+   }
+  ]
+ }
+}

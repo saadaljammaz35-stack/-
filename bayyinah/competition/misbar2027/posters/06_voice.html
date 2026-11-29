@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>06 · Voice Analysis</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .head { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .steps { margin-top: 14px; display: flex; align-items: center; gap: 8px; }
+  .st { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line-light); font-size: 15.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .st .n { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 12px; font-family: "Plex Sans"; }
+  .chev { color: var(--mint); display: grid; place-items: center; }
+  .main { margin-top: 16px; display: grid; grid-template-columns: 1fr 610px; gap: 18px; height: 576px; min-height: 0; }
+  .left { display: grid; grid-template-rows: 300px 262px; gap: 14px; min-height: 0; }
+  .wave { padding: 16px 20px; }
+  .wave h3, .box h3 { font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .wave svg { display: block; width: 100%; direction: ltr; }
+  .legend2 { display: flex; gap: 16px; font-size: 13.5px; color: var(--ink-2); direction: ltr; font-family: "Plex Sans"; }
+  .legend2 i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .row3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
+  .box { padding: 14px 18px; overflow: hidden; }
+  .transcript { margin-top: 8px; font-size: 18px; line-height: 1.85; background: var(--light); border-radius: 12px; padding: 10px 14px; }
+  .transcript mark { background: rgba(245,158,11,.22); color: inherit; border-bottom: 2px solid var(--warn); border-radius: 3px; padding: 0 2px; }
+  .kv { margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 15.5px; }
+  .kv span:nth-child(odd) { color: var(--ink-2); }
+  .kv span:nth-child(even) { font-family: "Plex Sans"; font-weight: 600; direction: ltr; text-align: left; }
+  .issue { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(245,158,11,.16); color: #a16207; font-size: 13px; font-weight: 600; margin-left: 6px; }
+  .ind { margin-top: 6px; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.4; }
+  .ind li { display: grid; grid-template-columns: 10px 1fr; gap: 8px; }
+  .ind li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-top: 7px; }
+  .shot-card { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .shot-card .shot { flex: 1; min-height: 0; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-light); }
+  .shot-card .shot img { object-fit: contain; object-position: top center; background: #f6f8fa; }
+  .shot-card .cap { font-size: 14px; }
+  .note { position: absolute; bottom: 80px; right: 88px; left: 88px; font-size: 14.5px; color: var(--ink-3); }
+</style>
+</head>
+<body class="light" data-idx="06" data-topic="تحليل الصوت · Voice Analysis">
+<div class="grid-bg"></div>
+<div class="frame">
+  <div class="head">
+    <div>
+      <div class="kicker" data-icon="audio-waveform" data-size="24">تحليل الصوت <span class="en">VOICE ANALYSIS</span></div>
+      <h1 style="font-size:46px">رسالة صوتية تطلب تحويلًا — نتيجة فعلية من المحرك<span class="en">A voice note asking for a transfer — real engine output</span></h1>
+    </div>
+    <span class="pill st-done" data-icon="circle-check" data-size="16">نتائج فعلية <span class="en">real results</span></span>
+  </div>
+  <div class="steps" id="steps"></div>
+
+  <div class="main">
+    <div class="left">
+      <div class="card wave">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3><span data-icon="activity" data-size="22"></span>الموجة الصوتية الفعلية ونوافذ التحليل (4 ث، خطوة 2 ث)</h3>
+          <div class="legend2"><span><i style="background:#257de0"></i>XLS-R</span><span><i style="background:#0b8a72"></i>AST</span><span><i style="background:rgba(220,69,69,.25);height:10px"></i>window ≥ 0.5</span></div>
+        </div>
+        <svg id="wave" viewBox="0 0 1060 230"></svg>
+      </div>
+      <div class="row3">
+        <div class="card box"><h3><span data-icon="type" data-size="20"></span>النص المستخرج من الكلام</h3>
+          <div class="transcript" id="tr"></div>
+          <div class="cap" style="margin-top:6px">تفريغ Whisper small كما هو، بأخطائه — والعبارات المظللة هي ما رصده المحرك.</div></div>
+        <div class="card box"><h3><span data-icon="gauge" data-size="20"></span>جودة التسجيل</h3>
+          <div class="kv" id="q"></div><div id="qi"></div></div>
+        <div class="card box"><h3><span data-icon="list-checks" data-size="20"></span>مؤشرات الاحتيال اللغوي</h3>
+          <ul class="ind" id="ind"></ul></div>
+      </div>
+    </div>
+    <div class="card shot-card">
+      <div class="shot"><img src="../assets/app/voice_result_crop.png" alt="نتيجة التحليل داخل التطبيق"></div>
+      <div class="cap">من داخل التطبيق: القرار «خطر مرتفع» والمقاييس الخمسة المنفصلة، والأسباب والتوصيات الأمنية.</div>
+    </div>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+<script src="../assets/data/icons.js"></script>
+<script src="../assets/data/app.js"></script>
+<script src="common.js"></script>
+<script>
+  const V = window.APP.voice;
+  // pipeline
+  const steps = ["رفع التسجيل", "اكتشاف الكلام (VAD)", "جودة التسجيل", "كشف الصوت المصطنع", "استخراج النص", "التحليل اللغوي", "الدمج والقرار"];
+  document.getElementById("steps").innerHTML = steps.map((s, i) =>
+    `<span class="st"><span class="n">${i + 1}</span>${s}</span>` + (i < steps.length - 1 ? `<span class="chev">${window.icon("arrow-left", 20, 2.2)}</span>` : "")).join("");
+
+  // waveform (real samples) + windows + per-window detector scores
+  const W = 1060, ty = 8, wh = 120, dur = V.waveform.duration_s, mm = V.waveform.minmax, n = mm.length;
+  const x = (t) => 40 + (W - 60) * t / dur;
+  let svg = "";
+  V.timeline.forEach((w) => {
+    const m = Object.values(w.scores).reduce((a, b) => a + b, 0) / Object.values(w.scores).length;
+    if (m >= 0.5) svg += `<rect x="${x(w.start_ms / 1000)}" y="${ty}" width="${x(w.end_ms / 1000) - x(w.start_ms / 1000)}" height="${wh}" fill="rgba(220,69,69,.10)"/>`;
+  });
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const xx = x(dur * i / (n - 1));
+    d += `M${xx.toFixed(1)} ${(ty + wh / 2 - mm[i][1] * wh * 0.9).toFixed(1)}V${(ty + wh / 2 - mm[i][0] * wh * 0.9).toFixed(1)}`;
+  }
+  svg += `<path d="${d}" stroke="#073344" stroke-width="1" opacity=".85"/>`;
+  // score lines (window centres)
+  const cy0 = 150, ch = 62, y = (v) => cy0 + ch - v * ch;
+  svg += `<line x1="40" x2="${W - 20}" y1="${y(0.5)}" y2="${y(0.5)}" stroke="#9fb2bc" stroke-dasharray="4 5"/>`;
+  svg += `<text x="34" y="${y(1) + 4}" font-size="12" text-anchor="end" fill="#6b808b" font-family="Plex Sans">1.0</text><text x="34" y="${y(0.5) + 4}" font-size="12" text-anchor="end" fill="#6b808b" font-family="Plex Sans">0.5</text><text x="34" y="${y(0) + 4}" font-size="12" text-anchor="end" fill="#6b808b" font-family="Plex Sans">0</text>`;
+  [["voice.xlsr-deepfake", "#257de0"], ["voice.ast-asvspoof5", "#0b8a72"]].forEach(([k, c]) => {
+    const pts = V.timeline.map((w) => [x((w.start_ms + w.end_ms) / 2000), y(w.scores[k])]);
+    svg += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+    pts.forEach((p) => svg += `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${c}"/>`);
+  });
+  for (let t = 0; t <= Math.floor(dur); t += 2) svg += `<text x="${x(t)}" y="226" font-size="12" text-anchor="middle" fill="#6b808b" font-family="Plex Sans">${t}s</text>`;
+  document.getElementById("wave").innerHTML = svg;
+
+  // transcript with the engine's own evidence spans
+  const tr = V.language.transcript || "";
+  const spans = V.language.evidence.filter((e) => e.span && e.span[0] != null).map((e) => e.span).sort((a, b) => a[0] - b[0]);
+  let out = "", pos = 0;
+  spans.forEach(([s, e]) => { if (s >= pos) { out += tr.slice(pos, s) + "<mark>" + tr.slice(s, e) + "</mark>"; pos = e; } });
+  document.getElementById("tr").innerHTML = out + tr.slice(pos);
+
+  // quality (real factors)
+  const f = V.quality.factors;
+  document.getElementById("q").innerHTML = [
+    ["نسبة الإشارة للضجيج", f.snr_db.toFixed(1) + " dB"], ["القص (clipping)", (f.clipping_ratio * 100).toFixed(1) + "%"],
+    ["عرض النطاق", (f.bandwidth_hz / 1000).toFixed(1) + " kHz"], ["مدة الكلام", f.speech_s.toFixed(1) + " / " + f.duration_s.toFixed(1) + " s"],
+    ["درجة الجودة", Math.round(V.quality.score * 100) + " / 100"]].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("");
+  const qmap = { "quality.narrowband": "نطاق ضيق", "quality.low_bitrate": "معدل بت منخفض" };
+  document.getElementById("qi").innerHTML = (V.quality.issues || []).map((i) => `<span class="issue">${qmap[i] || i}</span>`).join("");
+
+  // language indicators (engine messages, deduplicated)
+  const seen = new Set(), items = [];
+  V.language.evidence.forEach((e) => { if (!seen.has(e.code) && e.severity !== "info") { seen.add(e.code); items.push(e.text.ar); } });
+  document.getElementById("ind").innerHTML = items.slice(0, 5).map((t) => `<li><span>${t.split("—")[0]}</span></li>`).join("");
+
+  const xs = V.timeline.map((w) => w.scores["voice.xlsr-deepfake"]), as = V.timeline.map((w) => w.scores["voice.ast-asvspoof5"]);
+  document.getElementById("note").innerHTML =
+    `عينة اختبار: صوت اصطناعي مولّد بنموذج MMS-TTS (‏CC BY-NC 4.0) لنص كتبه الفريق — لا يمثل شخصًا حقيقيًا. ` +
+    `${V.timeline.length} نوافذ تحليل؛ متوسط XLS-R <span class="ltr">${(xs.reduce((a, b) => a + b) / xs.length).toFixed(2)}</span> و AST <span class="ltr">${(as.reduce((a, b) => a + b) / as.length).toFixed(2)}</span>. ` +
+    `الدرجات مؤشرات غير معايرة؛ كاشفات الصوت لا تعمّم جيدًا على كل مجموعات البيانات (انظر اللوحة 08).`;
+</script>
+</body>
+</html>

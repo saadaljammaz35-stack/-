@@ -301,9 +301,9 @@
   "scan": {
     "title": "فحص جديد",
     "choose": "اختر نوع المحتوى",
-    "audioDesc": "رسالة صوتية أو تسجيل مكالمة (MP3, WAV, M4A, OGG, FLAC)",
-    "videoDesc": "مقطع فيديو (MP4, MOV, WebM, AVI)",
-    "imageDesc": "صورة (JPEG, PNG, WebP)",
+    "audioDesc": "رسالة صوتية أو تسجيل مكالمة — MP3 · WAV · M4A · OGG · FLAC",
+    "videoDesc": "مقطع فيديو — MP4 · MOV · WebM · AVI",
+    "imageDesc": "صورة — JPEG · PNG · WebP",
     "textDesc": "رسالة نصية أو محادثة",
     "linkDesc": "رابط مشبوه (لا نفتحه)",
     "caseDesc": "عدة ملفات تخص حالة واحدة",
@@ -371,8 +371,8 @@
     "models": "النماذج والإصدارات",
     "limitations": "حدود التحليل",
     "export": "تصدير التقرير",
-    "exportHtml": "تقرير قابل للطباعة (HTML)",
-    "exportJson": "بيانات كاملة (JSON)",
+    "exportHtml": "تقرير قابل للطباعة (⁨HTML⁩)",
+    "exportJson": "بيانات كاملة (⁨JSON⁩)",
     "deleteAnalysis": "حذف التحليل والملفات",
     "deleteConfirm": "سيُحذف التحليل وكل ملفاته ونتائجه نهائيًا. لا يمكن التراجع.",
     "deleted": "تم الحذف.",
@@ -407,7 +407,8 @@
       "report_scam": "أبلغ عن احتيال"
     },
     "notProbability": "المؤشر أداة مساعدة لاتخاذ القرار، وليس احتمالًا معايرًا.",
-    "regions": "مؤشر كل منطقة من الصورة (نفس الكاشف على أجزاء الصورة)"
+    "regions": "مؤشر كل منطقة من الصورة (نفس الكاشف على أجزاء الصورة)",
+    "model": "النموذج"
   },
   "history": {
     "title": "سجل التحليلات",

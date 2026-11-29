@@ -1,0 +1,1480 @@
+{
+ "analysis": {
+  "id": "fe2beec8-2b1a-445a-b116-abdc04c759f3",
+  "kind": "audio",
+  "title": "رسالة صوتية تطلب تحويلًا",
+  "status": "completed",
+  "risk_level": "high_risk",
+  "created_at": "2026-11-29T22:52:06.698978Z",
+  "started_at": "2026-11-29T22:52:06.876147Z",
+  "completed_at": "2026-11-29T22:52:20.680153Z",
+  "retention_until": "2027-02-27T22:52:06.876147Z",
+  "is_demo": false,
+  "media": [
+   {
+    "id": "bbbe9bd2-7599-49ce-84ec-a9e418ad92bd",
+    "kind": "audio",
+    "mime_type": "audio/ogg",
+    "detected_format": "ogg",
+    "original_filename": "voice_sample_mm018.ogg",
+    "size_bytes": 33703,
+    "sha256": "c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+    "duration_seconds": 11.1585,
+    "width": null,
+    "height": null,
+    "storage_state": "stored",
+    "created_at": "2026-11-29T22:52:06.717130Z",
+    "original_deleted_at": null
+   }
+  ],
+  "jobs": [
+   {
+    "id": "68309e98-c4ca-4587-b849-267ada528721",
+    "case_id": "fe2beec8-2b1a-445a-b116-abdc04c759f3",
+    "media_file_id": "bbbe9bd2-7599-49ce-84ec-a9e418ad92bd",
+    "job_type": "analyze_media",
+    "status": "succeeded",
+    "progress": 100,
+    "stage": "succeeded",
+    "attempts": 1,
+    "cancel_requested": false,
+    "error_code": null,
+    "error_message": null,
+    "created_at": "2026-11-29T22:52:06.870264Z",
+    "started_at": "2026-11-29T22:52:07.539011Z",
+    "finished_at": "2026-11-29T22:52:20.666039Z"
+   },
+   {
+    "id": "30f807f0-c6f4-4a38-b7e3-edeb2858ff76",
+    "case_id": "fe2beec8-2b1a-445a-b116-abdc04c759f3",
+    "media_file_id": null,
+    "job_type": "fuse_case",
+    "status": "succeeded",
+    "progress": 100,
+    "stage": "succeeded",
+    "attempts": 1,
+    "cancel_requested": false,
+    "error_code": null,
+    "error_message": null,
+    "created_at": "2026-11-29T22:52:20.659426Z",
+    "started_at": "2026-11-29T22:52:20.675518Z",
+    "finished_at": "2026-11-29T22:52:20.680167Z"
+   }
+  ],
+  "summary": {
+   "config": {
+    "ablation": {
+     "use_context": true,
+     "use_quality": true,
+     "use_abstention": true,
+     "use_correlation": true,
+     "use_reliability": true
+    },
+    "redundancy": 0.25,
+    "evidence_scale": 10
+   },
+   "reasons": [
+    {
+     "code": "fusion.fraud_intent",
+     "text": {
+      "ar": "مؤشرات نية احتيالية في المحتوى.",
+      "en": "Indicators of fraudulent intent in the content."
+     },
+     "score": 0.9692,
+     "dimension": "fraud_intent"
+    },
+    {
+     "code": "fusion.synthetic_media",
+     "text": {
+      "ar": "مؤشرات على أن الوسائط (صوت/صورة/فيديو) مولدة أو متلاعب بها.",
+      "en": "Indicators that the media (audio/image/video) is synthetic or manipulated."
+     },
+     "score": 0.8371,
+     "dimension": "media_authenticity"
+    }
+   ],
+   "decision": {
+    "level": "high_risk",
+    "indicator": 0.995,
+    "thresholds": {
+     "source": "prior_uncalibrated",
+     "tau_low": 0.35,
+     "tau_high": 0.65
+    },
+    "context_factor": 1,
+    "request_detected": true,
+    "identity_claim_detected": true,
+    "indicator_is_probability": false
+   },
+   "analyzed_at": "2026-11-29T22:52:20.679256+00:00",
+   "limitations": [
+    {
+     "code": "limit.not_identity_proof",
+     "text": {
+      "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+      "en": "This analysis cannot prove a person's identity from content alone."
+     }
+    },
+    {
+     "code": "limit.authenticity_vs_fraud",
+     "text": {
+      "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+      "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+     }
+    },
+    {
+     "code": "limit.new_generators",
+     "text": {
+      "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+      "en": "New generation tools may evade the current models."
+     }
+    },
+    {
+     "code": "limit.uncalibrated",
+     "text": {
+      "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+      "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+     }
+    }
+   ],
+   "engine_version": "fusion-1.0.0",
+   "evidence_coverage": {
+    "score": 1,
+    "missing": [],
+    "expected": [
+     {
+      "kind": "audio",
+      "engine": "voice",
+      "status": "ok",
+      "dimension": "media_authenticity",
+      "importance": 1
+     },
+     {
+      "kind": "audio",
+      "engine": "language",
+      "status": "ok",
+      "dimension": "fraud_intent",
+      "importance": 0.8
+     }
+    ]
+   },
+   "fraud_intent_risk": {
+    "score": 0.9692,
+    "groups": [
+     {
+      "group": "transcript:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+      "score": 0.9692,
+      "weight": 0.4631,
+      "members": [
+       {
+        "score": 0.9879,
+        "source": "language.rules-v1",
+        "weight": 0.4086,
+        "quality": 0.681,
+        "calibrated": false,
+        "reliability": 0.6
+       },
+       {
+        "score": 0.934,
+        "source": "language.mdeberta-xnli",
+        "weight": 0.2179,
+        "quality": 0.681,
+        "calibrated": false,
+        "reliability": 0.4
+       }
+      ],
+      "contribution": 0.9692
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.5554,
+     0.9857
+    ],
+    "uncertainty": 0.3375,
+    "signals_used": 2,
+    "evidence_mass": 4.631,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0.0513,
+     "evidence_mass": 0.3016
+    }
+   },
+   "recommended_actions": [
+    {
+     "code": "action.do_not_transfer",
+     "text": {
+      "ar": "لا تحوّل أي مبلغ قبل التحقق المستقل.",
+      "en": "Do not transfer any money before independent verification."
+     }
+    },
+    {
+     "code": "action.verify_independently",
+     "text": {
+      "ar": "تحقق بنفسك عبر رقم أو قناة تعرفها مسبقًا، وليس عبر الرقم أو الرابط الموجود في الرسالة.",
+      "en": "Verify through a number or channel you already know — not the one in the message."
+     }
+    },
+    {
+     "code": "action.use_trust_circle",
+     "text": {
+      "ar": "استخدم دائرة الثقة لتطلب تأكيدًا من الشخص المعني عبر قناته المسجلة.",
+      "en": "Use Trust Circle to ask the person to confirm on their registered channel."
+     }
+    },
+    {
+     "code": "action.keep_evidence",
+     "text": {
+      "ar": "احتفظ بالرسائل والتسجيلات كدليل.",
+      "en": "Keep the messages and recordings as evidence."
+     }
+    },
+    {
+     "code": "action.report",
+     "text": {
+      "ar": "أبلغ بنكك فورًا إذا شاركت بيانات، ويمكنك الإبلاغ عبر القنوات الرسمية مثل تطبيق «كلنا أمن».",
+      "en": "Tell your bank immediately if you shared details; you can also report through official channels such as the Kollona Amn app."
+     }
+    }
+   ],
+   "analysis_uncertainty": {
+    "score": 0.4572
+   },
+   "identity_verification": {
+    "status": "not_requested"
+   },
+   "media_authenticity_risk": {
+    "score": 0.8371,
+    "groups": [
+     {
+      "group": "audio:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+      "score": 0.8371,
+      "weight": 0.2835,
+      "members": [
+       {
+        "score": 0.6891,
+        "source": "voice.xlsr-deepfake",
+        "weight": 0.231,
+        "quality": 0.42,
+        "calibrated": false,
+        "reliability": 0.55
+       },
+       {
+        "score": 1,
+        "source": "voice.ast-asvspoof5",
+        "weight": 0.21,
+        "quality": 0.42,
+        "calibrated": false,
+        "reliability": 0.5
+       }
+      ],
+      "contribution": 0.8371
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.3411,
+     0.9553
+    ],
+    "uncertainty": 0.5957,
+    "signals_used": 2,
+    "evidence_mass": 2.835,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0.3105,
+     "evidence_mass": 0.4137
+    }
+   }
+  }
+ },
+ "evidence": {
+  "analysis_id": "fe2beec8-2b1a-445a-b116-abdc04c759f3",
+  "fusion": {
+   "config": {
+    "ablation": {
+     "use_context": true,
+     "use_quality": true,
+     "use_abstention": true,
+     "use_correlation": true,
+     "use_reliability": true
+    },
+    "redundancy": 0.25,
+    "evidence_scale": 10
+   },
+   "reasons": [
+    {
+     "code": "fusion.fraud_intent",
+     "text": {
+      "ar": "مؤشرات نية احتيالية في المحتوى.",
+      "en": "Indicators of fraudulent intent in the content."
+     },
+     "score": 0.9692,
+     "dimension": "fraud_intent"
+    },
+    {
+     "code": "fusion.synthetic_media",
+     "text": {
+      "ar": "مؤشرات على أن الوسائط (صوت/صورة/فيديو) مولدة أو متلاعب بها.",
+      "en": "Indicators that the media (audio/image/video) is synthetic or manipulated."
+     },
+     "score": 0.8371,
+     "dimension": "media_authenticity"
+    }
+   ],
+   "decision": {
+    "level": "high_risk",
+    "indicator": 0.995,
+    "thresholds": {
+     "source": "prior_uncalibrated",
+     "tau_low": 0.35,
+     "tau_high": 0.65
+    },
+    "context_factor": 1,
+    "request_detected": true,
+    "identity_claim_detected": true,
+    "indicator_is_probability": false
+   },
+   "analyzed_at": "2026-11-29T22:52:20.679256+00:00",
+   "limitations": [
+    {
+     "code": "limit.not_identity_proof",
+     "text": {
+      "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+      "en": "This analysis cannot prove a person's identity from content alone."
+     }
+    },
+    {
+     "code": "limit.authenticity_vs_fraud",
+     "text": {
+      "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+      "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+     }
+    },
+    {
+     "code": "limit.new_generators",
+     "text": {
+      "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+      "en": "New generation tools may evade the current models."
+     }
+    },
+    {
+     "code": "limit.uncalibrated",
+     "text": {
+      "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+      "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+     }
+    }
+   ],
+   "engine_version": "fusion-1.0.0",
+   "evidence_coverage": {
+    "score": 1,
+    "missing": [],
+    "expected": [
+     {
+      "kind": "audio",
+      "engine": "voice",
+      "status": "ok",
+      "dimension": "media_authenticity",
+      "importance": 1
+     },
+     {
+      "kind": "audio",
+      "engine": "language",
+      "status": "ok",
+      "dimension": "fraud_intent",
+      "importance": 0.8
+     }
+    ]
+   },
+   "fraud_intent_risk": {
+    "score": 0.9692,
+    "groups": [
+     {
+      "group": "transcript:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+      "score": 0.9692,
+      "weight": 0.4631,
+      "members": [
+       {
+        "score": 0.9879,
+        "source": "language.rules-v1",
+        "weight": 0.4086,
+        "quality": 0.681,
+        "calibrated": false,
+        "reliability": 0.6
+       },
+       {
+        "score": 0.934,
+        "source": "language.mdeberta-xnli",
+        "weight": 0.2179,
+        "quality": 0.681,
+        "calibrated": false,
+        "reliability": 0.4
+       }
+      ],
+      "contribution": 0.9692
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.5554,
+     0.9857
+    ],
+    "uncertainty": 0.3375,
+    "signals_used": 2,
+    "evidence_mass": 4.631,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0.0513,
+     "evidence_mass": 0.3016
+    }
+   },
+   "recommended_actions": [
+    {
+     "code": "action.do_not_transfer",
+     "text": {
+      "ar": "لا تحوّل أي مبلغ قبل التحقق المستقل.",
+      "en": "Do not transfer any money before independent verification."
+     }
+    },
+    {
+     "code": "action.verify_independently",
+     "text": {
+      "ar": "تحقق بنفسك عبر رقم أو قناة تعرفها مسبقًا، وليس عبر الرقم أو الرابط الموجود في الرسالة.",
+      "en": "Verify through a number or channel you already know — not the one in the message."
+     }
+    },
+    {
+     "code": "action.use_trust_circle",
+     "text": {
+      "ar": "استخدم دائرة الثقة لتطلب تأكيدًا من الشخص المعني عبر قناته المسجلة.",
+      "en": "Use Trust Circle to ask the person to confirm on their registered channel."
+     }
+    },
+    {
+     "code": "action.keep_evidence",
+     "text": {
+      "ar": "احتفظ بالرسائل والتسجيلات كدليل.",
+      "en": "Keep the messages and recordings as evidence."
+     }
+    },
+    {
+     "code": "action.report",
+     "text": {
+      "ar": "أبلغ بنكك فورًا إذا شاركت بيانات، ويمكنك الإبلاغ عبر القنوات الرسمية مثل تطبيق «كلنا أمن».",
+      "en": "Tell your bank immediately if you shared details; you can also report through official channels such as the Kollona Amn app."
+     }
+    }
+   ],
+   "analysis_uncertainty": {
+    "score": 0.4572
+   },
+   "identity_verification": {
+    "status": "not_requested"
+   },
+   "media_authenticity_risk": {
+    "score": 0.8371,
+    "groups": [
+     {
+      "group": "audio:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+      "score": 0.8371,
+      "weight": 0.2835,
+      "members": [
+       {
+        "score": 0.6891,
+        "source": "voice.xlsr-deepfake",
+        "weight": 0.231,
+        "quality": 0.42,
+        "calibrated": false,
+        "reliability": 0.55
+       },
+       {
+        "score": 1,
+        "source": "voice.ast-asvspoof5",
+        "weight": 0.21,
+        "quality": 0.42,
+        "calibrated": false,
+        "reliability": 0.5
+       }
+      ],
+      "contribution": 0.8371
+     }
+    ],
+    "status": "ok",
+    "interval_90": [
+     0.3411,
+     0.9553
+    ],
+    "uncertainty": 0.5957,
+    "signals_used": 2,
+    "evidence_mass": 2.835,
+    "calibrated_fraction": 0,
+    "uncertainty_components": {
+     "conflict": 0.3105,
+     "evidence_mass": 0.4137
+    }
+   }
+  },
+  "results": [
+   {
+    "id": "b518085e-1bf0-4eab-ac36-8362dcad34c1",
+    "engine": "voice",
+    "media_file_id": "bbbe9bd2-7599-49ce-84ec-a9e418ad92bd",
+    "status": "ok",
+    "created_at": "2026-11-29T22:52:20.659426+00:00",
+    "result": {
+     "engine": "voice",
+     "engine_version": "voice-intelligence-1.0.0",
+     "status": "ok",
+     "signals": [
+      {
+       "source": "voice.xlsr-deepfake",
+       "engine": "voice",
+       "dimension": "media_authenticity",
+       "status": "ok",
+       "score": 0.6891,
+       "input_quality": 0.42,
+       "reliability": 0.55,
+       "calibrated": false,
+       "correlation_group": "audio:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+       "reason": null,
+       "detail": {
+        "raw_mean": 0.6891,
+        "max": 0.8973,
+        "std": 0.3053,
+        "windows": 4,
+        "reliability_source": "prior",
+        "window_scores": [
+         0.8615,
+         0.8973,
+         0.8359,
+         0.1617
+        ]
+       }
+      },
+      {
+       "source": "voice.ast-asvspoof5",
+       "engine": "voice",
+       "dimension": "media_authenticity",
+       "status": "ok",
+       "score": 1,
+       "input_quality": 0.42,
+       "reliability": 0.5,
+       "calibrated": false,
+       "correlation_group": "audio:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+       "reason": null,
+       "detail": {
+        "raw_mean": 1,
+        "max": 1,
+        "std": 0,
+        "windows": 4,
+        "reliability_source": "prior",
+        "window_scores": [
+         1,
+         1,
+         1,
+         1
+        ]
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "code": "quality.narrowband",
+       "kind": "indicator",
+       "severity": "info",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {
+        "seconds": 9.4,
+        "snr": 37.5
+       }
+      },
+      {
+       "code": "quality.low_bitrate",
+       "kind": "indicator",
+       "severity": "info",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {
+        "seconds": 9.4,
+        "snr": 37.5
+       }
+      },
+      {
+       "code": "voice.synthetic_segment",
+       "kind": "segment",
+       "severity": "medium",
+       "score": 0.8446,
+       "start_ms": 0,
+       "end_ms": 10000,
+       "span_start": null,
+       "span_end": null,
+       "detail": {
+        "models_agreeing": 1,
+        "models_total": 2,
+        "start": 0,
+        "end": 10
+       }
+      },
+      {
+       "code": "voice.score_unstable",
+       "kind": "indicator",
+       "severity": "low",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {}
+      },
+      {
+       "code": "voice.synthetic_overall",
+       "kind": "indicator",
+       "severity": "high",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {}
+      },
+      {
+       "code": "voice.transcript_analyzed",
+       "kind": "indicator",
+       "severity": "info",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {}
+      }
+     ],
+     "quality": {
+      "score": 0.42,
+      "factors": {
+       "duration_s": 11.152,
+       "speech_s": 9.428,
+       "snr_db": 37.5121,
+       "clipping_ratio": 0,
+       "bandwidth_hz": 2015.625,
+       "rms_dbfs": -17.2773,
+       "score": 0.42,
+       "issues": [
+        "quality.narrowband",
+        "quality.low_bitrate"
+       ]
+      },
+      "issues": [
+       "quality.narrowband",
+       "quality.low_bitrate"
+      ]
+     },
+     "summary": {
+      "duration_s": 11.15,
+      "speech_s": 9.43,
+      "speech_segments_ms": [
+       [
+        290,
+        5726
+       ],
+       [
+        6146,
+        8157
+       ],
+       [
+        8706,
+        10686
+       ]
+      ],
+      "timeline": [
+       {
+        "start_ms": 0,
+        "end_ms": 4000,
+        "scores": {
+         "voice.xlsr-deepfake": 0.8615,
+         "voice.ast-asvspoof5": 1
+        }
+       },
+       {
+        "start_ms": 2000,
+        "end_ms": 6000,
+        "scores": {
+         "voice.xlsr-deepfake": 0.8973,
+         "voice.ast-asvspoof5": 1
+        }
+       },
+       {
+        "start_ms": 4000,
+        "end_ms": 8000,
+        "scores": {
+         "voice.xlsr-deepfake": 0.8359,
+         "voice.ast-asvspoof5": 1
+        }
+       },
+       {
+        "start_ms": 6000,
+        "end_ms": 10000,
+        "scores": {
+         "voice.xlsr-deepfake": 0.1617,
+         "voice.ast-asvspoof5": 1
+        }
+       }
+      ],
+      "suspicious_segments": [
+       {
+        "start_ms": 0,
+        "end_ms": 10000,
+        "score": 0.8446,
+        "models_agreeing": 1,
+        "models_total": 2
+       }
+      ],
+      "asr": {
+       "status": "ok",
+       "language": "ar",
+       "language_probability": 0.995,
+       "confidence": 0.681,
+       "model": "asr.whisper-small",
+       "device": "cpu"
+      }
+     },
+     "limitations": [
+      "limit.authenticity_vs_fraud",
+      "limit.new_generators",
+      "limit.dialect_coverage"
+     ],
+     "timings_ms": {
+      "vad_ms": 91.2,
+      "voice.xlsr-deepfake_ms": 4357.4,
+      "voice.ast-asvspoof5_ms": 5694,
+      "asr_ms": 2707.6,
+      "total_ms": 13006.2
+     },
+     "models": [
+      {
+       "id": "voice.xlsr-deepfake",
+       "version": "f7050b586236",
+       "calibrated": false,
+       "device": "cpu",
+       "latency_ms": 4357.4,
+       "windows": 4
+      },
+      {
+       "id": "voice.ast-asvspoof5",
+       "version": "f8187e7a7e88",
+       "calibrated": false,
+       "device": "cpu",
+       "latency_ms": 5694,
+       "windows": 4
+      },
+      {
+       "id": "asr.whisper-small",
+       "version": "536b0662742c",
+       "latency_ms": 2707.6
+      }
+     ]
+    }
+   },
+   {
+    "id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad",
+    "engine": "language",
+    "media_file_id": "bbbe9bd2-7599-49ce-84ec-a9e418ad92bd",
+    "status": "ok",
+    "created_at": "2026-11-29T22:52:20.659426+00:00",
+    "result": {
+     "engine": "language",
+     "engine_version": "language-shield-1.0.0+lex1.1.0",
+     "status": "ok",
+     "signals": [
+      {
+       "source": "language.rules-v1",
+       "engine": "language",
+       "dimension": "fraud_intent",
+       "status": "ok",
+       "score": 0.9879,
+       "input_quality": 0.681,
+       "reliability": 0.6,
+       "calibrated": false,
+       "correlation_group": "transcript:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+       "reason": null,
+       "detail": {
+        "raw_score": 0.9879,
+        "logit": 4.4,
+        "reliability_source": "prior"
+       }
+      },
+      {
+       "source": "language.mdeberta-xnli",
+       "engine": "language",
+       "dimension": "fraud_intent",
+       "status": "ok",
+       "score": 0.934,
+       "input_quality": 0.681,
+       "reliability": 0.4,
+       "calibrated": false,
+       "correlation_group": "transcript:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+       "reason": null,
+       "detail": {
+        "raw_score": 0.934,
+        "pairs": 8,
+        "reliability_source": "prior"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "code": "language.new_number_claim",
+       "kind": "span",
+       "severity": "medium",
+       "score": null,
+       "start_ms": 0,
+       "end_ms": 8160,
+       "span_start": 7,
+       "span_end": 21,
+       "detail": {
+        "matched": "هذا رقم الجديد",
+        "weight": 1.4,
+        "variety": "najdi",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.emergency_claim",
+       "kind": "span",
+       "severity": "medium",
+       "score": null,
+       "start_ms": 0,
+       "end_ms": 8160,
+       "span_start": 22,
+       "span_end": 31,
+       "detail": {
+        "matched": "جوالي خرب",
+        "weight": 1,
+        "variety": "najdi",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.money_transfer_request",
+       "kind": "span",
+       "severity": "medium",
+       "score": null,
+       "start_ms": 0,
+       "end_ms": 8160,
+       "span_start": 32,
+       "span_end": 44,
+       "detail": {
+        "matched": "أحتاج 3 آلاف",
+        "weight": 1.6,
+        "variety": "msa",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.urgency",
+       "kind": "span",
+       "severity": "low",
+       "score": null,
+       "start_ms": 0,
+       "end_ms": 8160,
+       "span_start": 51,
+       "span_end": 56,
+       "detail": {
+        "matched": "ضروري",
+        "weight": 0.9,
+        "variety": "msa",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.money_transfer_request",
+       "kind": "span",
+       "severity": "medium",
+       "score": null,
+       "start_ms": 0,
+       "end_ms": 8160,
+       "span_start": 57,
+       "span_end": 63,
+       "detail": {
+        "matched": "حوليها",
+        "weight": 1.6,
+        "variety": "msa",
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.combo_family_impersonation",
+       "kind": "indicator",
+       "severity": "high",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {
+        "weight": 1.6,
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.combo_pressure_payment",
+       "kind": "indicator",
+       "severity": "high",
+       "score": null,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": null,
+       "span_end": null,
+       "detail": {
+        "weight": 0.9,
+        "method": "rules"
+       }
+      },
+      {
+       "code": "language.nli_intent",
+       "kind": "span",
+       "severity": "medium",
+       "score": 0.9645,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 0,
+       "span_end": 87,
+       "detail": {
+        "label": "otp_request",
+        "label_ar": "طلب رمز تحقق",
+        "method": "nli"
+       }
+      },
+      {
+       "code": "language.nli_intent",
+       "kind": "span",
+       "severity": "medium",
+       "score": 0.998,
+       "start_ms": null,
+       "end_ms": null,
+       "span_start": 0,
+       "span_end": 87,
+       "detail": {
+        "label": "money_request",
+        "label_ar": "طلب تحويل مال",
+        "method": "nli"
+       }
+      }
+     ],
+     "quality": {
+      "score": 0.681,
+      "factors": {
+       "language": "ar",
+       "words": 17,
+       "upstream_quality": 0.681
+      },
+      "issues": []
+     },
+     "summary": {
+      "language": "ar",
+      "word_count": 17,
+      "origin": "transcript",
+      "input_text": null,
+      "indicators": [
+       "language.emergency_claim",
+       "language.money_transfer_request",
+       "language.new_number_claim",
+       "language.urgency"
+      ],
+      "contributions": {
+       "language.emergency_claim": 1,
+       "language.money_transfer_request": 1.6,
+       "language.new_number_claim": 1.4,
+       "language.urgency": 0.9,
+       "language.combo_family_impersonation": 1.6,
+       "language.combo_pressure_payment": 0.9
+      },
+      "rule_logit": 4.4,
+      "lexicon_version": "1.1.0",
+      "urls": [],
+      "nli_label_probs": {
+       "otp_request": 0.9645,
+       "credential_request": 0.3644,
+       "money_request": 0.998,
+       "secrecy": 0.1375,
+       "account_threat": 0.007,
+       "impersonation": 0.0091,
+       "prize": 0.1047,
+       "urgency": 0.0192
+      },
+      "transcript": "يا أمي هذا رقم الجديد جوالي خرب أحتاج 3 آلاف ريالي ضروري حوليها للحينة ولا تقولين لأحلي",
+      "segments": [
+       {
+        "start_ms": 0,
+        "end_ms": 8160,
+        "text": "يا أمي هذا رقم الجديد جوالي خرب أحتاج 3 آلاف ريالي ضروري حوليها للحينة",
+        "avg_logprob": -0.361,
+        "no_speech_prob": 0.023
+       },
+       {
+        "start_ms": 8160,
+        "end_ms": 11160,
+        "text": "ولا تقولين لأحلي",
+        "avg_logprob": -0.361,
+        "no_speech_prob": 0.023
+       }
+      ],
+      "asr": {
+       "status": "ok",
+       "language": "ar",
+       "language_probability": 0.995,
+       "confidence": 0.681,
+       "model": "asr.whisper-small",
+       "device": "cpu"
+      }
+     },
+     "limitations": [
+      "limit.dialect_coverage",
+      "limit.uncalibrated"
+     ],
+     "timings_ms": {
+      "rules_ms": 0.41,
+      "nli_ms": 139.01,
+      "total_ms": 140.07
+     },
+     "models": [
+      {
+       "id": "language.rules-v1",
+       "version": "1.1.0",
+       "calibrated": false,
+       "latency_ms": 0.41
+      },
+      {
+       "id": "language.mdeberta-xnli",
+       "version": "b5113eb38ab6",
+       "calibrated": false,
+       "device": "cpu",
+       "latency_ms": 139
+      }
+     ]
+    }
+   },
+   {
+    "id": "4004afba-92e8-4df2-a6b6-e6e5b6967a0d",
+    "engine": "fusion",
+    "media_file_id": null,
+    "status": "ok",
+    "created_at": "2026-11-29T22:52:20.676473+00:00",
+    "result": {
+     "config": {
+      "ablation": {
+       "use_context": true,
+       "use_quality": true,
+       "use_abstention": true,
+       "use_correlation": true,
+       "use_reliability": true
+      },
+      "redundancy": 0.25,
+      "evidence_scale": 10
+     },
+     "reasons": [
+      {
+       "code": "fusion.fraud_intent",
+       "text": {
+        "ar": "مؤشرات نية احتيالية في المحتوى.",
+        "en": "Indicators of fraudulent intent in the content."
+       },
+       "score": 0.9692,
+       "dimension": "fraud_intent"
+      },
+      {
+       "code": "fusion.synthetic_media",
+       "text": {
+        "ar": "مؤشرات على أن الوسائط (صوت/صورة/فيديو) مولدة أو متلاعب بها.",
+        "en": "Indicators that the media (audio/image/video) is synthetic or manipulated."
+       },
+       "score": 0.8371,
+       "dimension": "media_authenticity"
+      }
+     ],
+     "decision": {
+      "level": "high_risk",
+      "indicator": 0.995,
+      "thresholds": {
+       "source": "prior_uncalibrated",
+       "tau_low": 0.35,
+       "tau_high": 0.65
+      },
+      "context_factor": 1,
+      "request_detected": true,
+      "identity_claim_detected": true,
+      "indicator_is_probability": false
+     },
+     "analyzed_at": "2026-11-29T22:52:20.679256+00:00",
+     "limitations": [
+      {
+       "code": "limit.not_identity_proof",
+       "text": {
+        "ar": "التحليل لا يستطيع إثبات هوية شخص من المحتوى وحده.",
+        "en": "This analysis cannot prove a person's identity from content alone."
+       }
+      },
+      {
+       "code": "limit.authenticity_vs_fraud",
+       "text": {
+        "ar": "كون الصوت اصطناعيًا وكون المحادثة احتيالية أمران مختلفان يُقاسان بشكل منفصل.",
+        "en": "Synthetic media and fraudulent intent are different questions and are measured separately."
+       }
+      },
+      {
+       "code": "limit.new_generators",
+       "text": {
+        "ar": "أدوات التزييف الجديدة قد لا تكتشفها النماذج الحالية.",
+        "en": "New generation tools may evade the current models."
+       }
+      },
+      {
+       "code": "limit.uncalibrated",
+       "text": {
+        "ar": "المؤشرات ليست احتمالات معايرة؛ هي درجات مساعدة لاتخاذ القرار.",
+        "en": "Indicators are not calibrated probabilities; they are decision-support scores."
+       }
+      }
+     ],
+     "engine_version": "fusion-1.0.0",
+     "evidence_coverage": {
+      "score": 1,
+      "missing": [],
+      "expected": [
+       {
+        "kind": "audio",
+        "engine": "voice",
+        "status": "ok",
+        "dimension": "media_authenticity",
+        "importance": 1
+       },
+       {
+        "kind": "audio",
+        "engine": "language",
+        "status": "ok",
+        "dimension": "fraud_intent",
+        "importance": 0.8
+       }
+      ]
+     },
+     "fraud_intent_risk": {
+      "score": 0.9692,
+      "groups": [
+       {
+        "group": "transcript:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+        "score": 0.9692,
+        "weight": 0.4631,
+        "members": [
+         {
+          "score": 0.9879,
+          "source": "language.rules-v1",
+          "weight": 0.4086,
+          "quality": 0.681,
+          "calibrated": false,
+          "reliability": 0.6
+         },
+         {
+          "score": 0.934,
+          "source": "language.mdeberta-xnli",
+          "weight": 0.2179,
+          "quality": 0.681,
+          "calibrated": false,
+          "reliability": 0.4
+         }
+        ],
+        "contribution": 0.9692
+       }
+      ],
+      "status": "ok",
+      "interval_90": [
+       0.5554,
+       0.9857
+      ],
+      "uncertainty": 0.3375,
+      "signals_used": 2,
+      "evidence_mass": 4.631,
+      "calibrated_fraction": 0,
+      "uncertainty_components": {
+       "conflict": 0.0513,
+       "evidence_mass": 0.3016
+      }
+     },
+     "recommended_actions": [
+      {
+       "code": "action.do_not_transfer",
+       "text": {
+        "ar": "لا تحوّل أي مبلغ قبل التحقق المستقل.",
+        "en": "Do not transfer any money before independent verification."
+       }
+      },
+      {
+       "code": "action.verify_independently",
+       "text": {
+        "ar": "تحقق بنفسك عبر رقم أو قناة تعرفها مسبقًا، وليس عبر الرقم أو الرابط الموجود في الرسالة.",
+        "en": "Verify through a number or channel you already know — not the one in the message."
+       }
+      },
+      {
+       "code": "action.use_trust_circle",
+       "text": {
+        "ar": "استخدم دائرة الثقة لتطلب تأكيدًا من الشخص المعني عبر قناته المسجلة.",
+        "en": "Use Trust Circle to ask the person to confirm on their registered channel."
+       }
+      },
+      {
+       "code": "action.keep_evidence",
+       "text": {
+        "ar": "احتفظ بالرسائل والتسجيلات كدليل.",
+        "en": "Keep the messages and recordings as evidence."
+       }
+      },
+      {
+       "code": "action.report",
+       "text": {
+        "ar": "أبلغ بنكك فورًا إذا شاركت بيانات، ويمكنك الإبلاغ عبر القنوات الرسمية مثل تطبيق «كلنا أمن».",
+        "en": "Tell your bank immediately if you shared details; you can also report through official channels such as the Kollona Amn app."
+       }
+      }
+     ],
+     "analysis_uncertainty": {
+      "score": 0.4572
+     },
+     "identity_verification": {
+      "status": "not_requested"
+     },
+     "media_authenticity_risk": {
+      "score": 0.8371,
+      "groups": [
+       {
+        "group": "audio:c32667c7a8f713f1ddc8f8d1f72133144c354e3980bdfe3621bf305e92e1da07",
+        "score": 0.8371,
+        "weight": 0.2835,
+        "members": [
+         {
+          "score": 0.6891,
+          "source": "voice.xlsr-deepfake",
+          "weight": 0.231,
+          "quality": 0.42,
+          "calibrated": false,
+          "reliability": 0.55
+         },
+         {
+          "score": 1,
+          "source": "voice.ast-asvspoof5",
+          "weight": 0.21,
+          "quality": 0.42,
+          "calibrated": false,
+          "reliability": 0.5
+         }
+        ],
+        "contribution": 0.8371
+       }
+      ],
+      "status": "ok",
+      "interval_90": [
+       0.3411,
+       0.9553
+      ],
+      "uncertainty": 0.5957,
+      "signals_used": 2,
+      "evidence_mass": 2.835,
+      "calibrated_fraction": 0,
+      "uncertainty_components": {
+       "conflict": 0.3105,
+       "evidence_mass": 0.4137
+      }
+     }
+    }
+   }
+  ],
+  "evidence": [
+   {
+    "engine": "voice",
+    "code": "quality.narrowband",
+    "kind": "indicator",
+    "severity": "info",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b518085e-1bf0-4eab-ac36-8362dcad34c1"
+   },
+   {
+    "engine": "voice",
+    "code": "quality.low_bitrate",
+    "kind": "indicator",
+    "severity": "info",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b518085e-1bf0-4eab-ac36-8362dcad34c1"
+   },
+   {
+    "engine": "voice",
+    "code": "voice.synthetic_segment",
+    "kind": "segment",
+    "severity": "medium",
+    "score": 0.8446,
+    "start_ms": 0,
+    "end_ms": 10000,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b518085e-1bf0-4eab-ac36-8362dcad34c1"
+   },
+   {
+    "engine": "voice",
+    "code": "voice.score_unstable",
+    "kind": "indicator",
+    "severity": "low",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b518085e-1bf0-4eab-ac36-8362dcad34c1"
+   },
+   {
+    "engine": "voice",
+    "code": "voice.synthetic_overall",
+    "kind": "indicator",
+    "severity": "high",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b518085e-1bf0-4eab-ac36-8362dcad34c1"
+   },
+   {
+    "engine": "voice",
+    "code": "voice.transcript_analyzed",
+    "kind": "indicator",
+    "severity": "info",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "b518085e-1bf0-4eab-ac36-8362dcad34c1"
+   },
+   {
+    "engine": "language",
+    "code": "language.new_number_claim",
+    "kind": "span",
+    "severity": "medium",
+    "score": null,
+    "start_ms": 0,
+    "end_ms": 8160,
+    "span_start": 7,
+    "span_end": 21,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.emergency_claim",
+    "kind": "span",
+    "severity": "medium",
+    "score": null,
+    "start_ms": 0,
+    "end_ms": 8160,
+    "span_start": 22,
+    "span_end": 31,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.money_transfer_request",
+    "kind": "span",
+    "severity": "medium",
+    "score": null,
+    "start_ms": 0,
+    "end_ms": 8160,
+    "span_start": 32,
+    "span_end": 44,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.urgency",
+    "kind": "span",
+    "severity": "low",
+    "score": null,
+    "start_ms": 0,
+    "end_ms": 8160,
+    "span_start": 51,
+    "span_end": 56,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.money_transfer_request",
+    "kind": "span",
+    "severity": "medium",
+    "score": null,
+    "start_ms": 0,
+    "end_ms": 8160,
+    "span_start": 57,
+    "span_end": 63,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.combo_family_impersonation",
+    "kind": "indicator",
+    "severity": "high",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.combo_pressure_payment",
+    "kind": "indicator",
+    "severity": "high",
+    "score": null,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": null,
+    "span_end": null,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.nli_intent",
+    "kind": "span",
+    "severity": "medium",
+    "score": 0.9645,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 0,
+    "span_end": 87,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   },
+   {
+    "engine": "language",
+    "code": "language.nli_intent",
+    "kind": "span",
+    "severity": "medium",
+    "score": 0.998,
+    "start_ms": null,
+    "end_ms": null,
+    "span_start": 0,
+    "span_end": 87,
+    "result_id": "bcff8fe8-3d7b-4d2e-aa6a-182f72eb92ad"
+   }
+  ]
+ }
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>02 · Problem and Solution</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .head { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .cols { margin-top: 22px; display: grid; grid-template-columns: 900px 96px 1fr; gap: 0; height: 600px; }
+  .side-title { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .side-title .tag { font-size: 15px; font-family: "Plex Sans"; letter-spacing: .2em; font-weight: 600; color: var(--ink-3); }
+  .scenario { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: center; height: 316px; padding: 24px 30px; position: relative; overflow: hidden; }
+  .scenario .label { position: absolute; top: 18px; left: 22px; }
+  .scenario h3 { color: #fff; font-size: 25px; }
+  .scenario p { color: rgba(255,255,255,.8); font-size: 20px; line-height: 1.6; margin-top: 10px; }
+  .scenario .q { color: var(--softmint); font-weight: 600; }
+  .phone { width: 300px; height: 288px; display: flex; flex-direction: column; border-radius: 34px; background: #0a2a38; border: 2px solid rgba(255,255,255,.16); padding: 18px 16px; position: relative; overflow: hidden; }
+  .phone .bar { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 17px; font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .phone .avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; color: rgba(255,255,255,.7); }
+  .phone .num { font-family: "Plex Sans"; font-size: 13px; color: rgba(255,255,255,.55); font-weight: 400; direction: ltr; }
+  .bubble { margin-top: 12px; background: #fff; border-radius: 18px 18px 18px 6px; padding: 12px 14px; color: var(--navy); }
+  .bubble .play { display: flex; align-items: center; gap: 10px; }
+  .bubble .btn { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; color: #fff; flex: none; }
+  .bubble svg.w { height: 34px; flex: 1; }
+  .bubble .dur { font-family: "Plex Sans"; font-size: 13px; color: var(--ink-3); margin-top: 4px; direction: ltr; text-align: left; }
+  .bubble.text { margin-top: 10px; font-size: 15px; line-height: 1.5; padding: 10px 14px; }
+  .alert { margin-top: auto; background: rgba(220,69,69,.18); border: 1px solid rgba(255,140,140,.5); color: #ffd1d1; border-radius: 12px; padding: 8px 12px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .threats { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .threat { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+  .threat b { font-size: 21px; font-weight: 600; display: block; line-height: 1.3; }
+  .threat .en { font-size: 15px; color: var(--ink-3); letter-spacing: .02em; }
+  .threat .ico { background: rgba(220, 69, 69, .10); color: #b42318; }
+  .mid { display: flex; align-items: center; justify-content: center; }
+  .arrow { width: 68px; height: 68px; border-radius: 50%; background: var(--mint); color: var(--deep); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(18,220,178,.35); }
+  .solution { padding: 22px 28px; height: 548px; display: flex; flex-direction: column; }
+  .sol-head { display: flex; align-items: center; gap: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line-light); }
+  .sol-head .plate { width: 62px; height: 62px; border-radius: 16px; border: 1px solid var(--line-light); }
+  .steps { list-style: none; display: flex; flex-direction: column; gap: 0; margin-top: 8px; flex: 1; justify-content: space-between; }
+  .step { display: grid; grid-template-columns: 50px 1fr; gap: 16px; align-items: start; padding: 9px 0; }
+  .step + .step { border-top: 1px dashed var(--line-light); }
+  .step .ico { width: 50px; height: 50px; }
+  .step b { font-size: 22px; font-weight: 700; }
+  .step b .en { font-size: 16px; color: var(--ink-3); font-weight: 500; margin-right: 12px; letter-spacing: .02em; }
+  .step p { font-size: 17px; color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
+  .note { position: absolute; bottom: 84px; right: 88px; left: 88px; font-size: 15px; color: var(--ink-3); }
+</style>
+</head>
+<body class="light" data-idx="02" data-topic="المشكلة والحل · Problem & Solution">
+<div class="grid-bg"></div>
+<div class="frame">
+  <div class="head">
+    <div>
+      <div class="kicker" data-icon="target" data-size="24">المشكلة والحل <span class="en">PROBLEM &amp; SOLUTION</span></div>
+      <h1 style="font-size:52px">صوتٌ مألوف يطلب المال… فهل هو حقيقي؟<span class="en">A familiar voice asks for money — is it real?</span></h1>
+    </div>
+  </div>
+
+  <div class="cols">
+    <section>
+      <div class="side-title"><h2>المشكلة</h2><span class="tag">THE PROBLEM</span></div>
+      <div class="card navy scenario">
+        <div>
+          <span class="pill st-plan" style="color:#a8f4e4;border-color:rgba(168,244,228,.6)">سيناريو تمثيلي <span class="en">Illustrative scenario</span></span>
+          <h3 style="margin-top:16px">رسالة صوتية من «رقم جديد» بصوت يشبه الابن</h3>
+          <p>«<span class="q">يا أمي هذا رقمي الجديد، جوالي خرب. أحتاج ثلاثة آلاف ريال ضروري، حوليها لي الحين ولا تقولين لأحد</span>»</p>
+          <p style="font-size:17px;opacity:.85">استعجال، وسرية، وطلب تحويل، وادعاء هوية… وصوت قد يكون مُولَّدًا بالذكاء الاصطناعي.</p>
+        </div>
+        <div class="phone">
+          <div class="bar"><span class="avatar" data-icon="users" data-size="20"></span><div>رقم غير محفوظ<div class="num">+966 5X XXX XXXX</div></div></div>
+          <div class="bubble"><div class="play"><span class="btn" data-icon="phone-incoming" data-size="18"></span><svg class="w" id="wave" viewBox="0 0 200 34" preserveAspectRatio="none"></svg></div><div class="dur">0:11</div></div>
+          <div class="bubble text">أرجوك بسرعة، لا تتصلين على رقمي القديم</div>
+          <div class="alert" data-icon="triangle-alert" data-size="18">طلب مالي عاجل من رقم غير معروف</div>
+        </div>
+      </div>
+      <div class="threats">
+        <div class="card threat"><span class="ico" data-icon="audio-waveform"></span><div><b>استنساخ الأصوات</b><span class="en">Voice cloning</span></div></div>
+        <div class="card threat"><span class="ico" data-icon="venetian-mask"></span><div><b>انتحال الشخصيات</b><span class="en">Impersonation</span></div></div>
+        <div class="card threat"><span class="ico" data-icon="scan-face"></span><div><b>التزييف العميق</b><span class="en">Deepfakes</span></div></div>
+        <div class="card threat"><span class="ico" data-icon="message-square-text"></span><div><b>الرسائل الاحتيالية</b><span class="en">Scam messages</span></div></div>
+        <div class="card threat"><span class="ico" data-icon="fish"></span><div><b>التصيّد الإلكتروني</b><span class="en">Phishing</span></div></div>
+        <div class="card threat"><span class="ico" data-icon="megaphone"></span><div><b>التضليل الرقمي</b><span class="en">Disinformation</span></div></div>
+      </div>
+    </section>
+
+    <div class="mid"><span class="arrow" data-icon="arrow-left" data-size="34" data-stroke="2.4"></span></div>
+
+    <section style="display:flex;flex-direction:column">
+      <div class="side-title"><h2>الحل: بَيِّنة</h2><span class="tag">THE SOLUTION</span></div>
+      <div class="card solution">
+        <div class="sol-head"><div class="plate"><img src="../assets/brand/bayyinah-logo-original.png" alt="بَيِّنة"></div>
+          <div><b style="font-size:24px">قرار مُفسَّر قبل أي تحويل</b><div class="sub">An explained decision before any transfer</div></div></div>
+        <ul class="steps">
+          <li class="step"><span class="ico" data-icon="scan-eye" data-size="30"></span><div><b>تحليل المحتوى<span class="en">Content analysis</span></b><p>صوت، فيديو، صورة، نص، ورابط — بمحركات مستقلة ونماذج مفتوحة تعمل محليًا.</p></div></li>
+          <li class="step"><span class="ico" data-icon="git-merge" data-size="30"></span><div><b>دمج الأدلة<span class="en">Evidence fusion</span></b><p>خمسة مقاييس منفصلة بدل رقم واحد، مع الجودة والموثوقية وعدم اليقين.</p></div></li>
+          <li class="step"><span class="ico" data-icon="list-checks" data-size="30"></span><div><b>اكتشاف مؤشرات الاحتيال<span class="en">Fraud indicators</span></b><p>استعجال، طلب تحويل، انتحال جهة أو قريب — بالفصحى واللهجات السعودية والخليجية.</p></div></li>
+          <li class="step"><span class="ico" data-icon="lightbulb" data-size="30"></span><div><b>تفسير التحذيرات<span class="en">Explained warnings</span></b><p>كل تحذير مربوط بدليل وموضعه: العبارة في النص أو الثانية في التسجيل.</p></div></li>
+          <li class="step"><span class="ico" data-icon="shield-check" data-size="30"></span><div><b>التحقق المستقل<span class="en">Independent verification</span></b><p>«دائرة الثقة»: رمز يظهر على جهاز القريب الحقيقي فقط ويقرؤه المتصل.</p></div></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <div class="note">السيناريو تمثيلي ولا يمثل شخصًا حقيقيًا؛ لا تتضمن هذه اللوحة إحصاءات. كل الوظائف المذكورة في «الحل» منفّذة في النظام الحالي.</div>
+</div>
+<script src="../assets/data/icons.js"></script>
+<script src="../assets/data/app.js"></script>
+<script src="common.js"></script>
+<script>
+  const w = window.APP.voice.waveform.minmax, svg = document.getElementById("wave"), n = 64;
+  let bars = "";
+  for (let i = 0; i < n; i++) {
+    const seg = w.slice(Math.floor(i * w.length / n), Math.floor((i + 1) * w.length / n));
+    const a = Math.max(...seg.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1]))));
+    const h = Math.max(2, Math.min(32, a * 60));
+    bars += `<rect x="${i * 200 / n + 0.6}" y="${17 - h / 2}" width="${200 / n - 1.4}" height="${h}" rx="1.2" fill="#073344"/>`;
+  }
+  svg.innerHTML = bars;
+</script>
+</body>
+</html>

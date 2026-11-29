@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>08 · Scientific Evaluation</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .head { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .grid { margin-top: 14px; display: grid; grid-template-columns: 1fr 640px; gap: 16px; height: 624px; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .box { padding: 12px 18px; }
+  .box h3 { font-size: 18px; display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: right; font-weight: 600; color: var(--ink-3); font-size: 13.5px; padding: 5px 8px; border-bottom: 1.5px solid var(--line-light); white-space: nowrap; }
+  td { padding: 4px 8px; border-bottom: 1px solid var(--line-light); vertical-align: middle; }
+  td.n, th.n { font-family: "Plex Sans"; font-variant-numeric: tabular-nums; text-align: left; direction: ltr; white-space: nowrap; }
+  tr.me td { background: rgba(18,220,178,.10); font-weight: 600; }
+  tr.me td:first-child { border-right: 3px solid var(--mint); }
+  tr.alt td { color: var(--ink-2); }
+  .proto { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .proto span { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--light); border: 1px solid var(--line-light); color: var(--ink-2); }
+  .dot-row { display: grid; grid-template-columns: 170px 1fr 52px; gap: 10px; align-items: center; height: 26px; font-size: 14px; }
+  .dot-row .nm { text-align: right; color: var(--ink-2); white-space: nowrap; }
+  .dot-row.me .nm { color: var(--ink); font-weight: 700; }
+  .trk { position: relative; height: 14px; direction: ltr; }
+  .trk .ci { position: absolute; top: 6px; height: 2px; background: #9fb2bc; }
+  .trk .pt { position: absolute; top: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--navy); transform: translateX(-6px); }
+  .dot-row.me .pt { background: var(--mint); box-shadow: 0 0 0 3px rgba(18,220,178,.25); }
+  .dot-row.alt .pt { background: #fff; border: 2px solid var(--navy); }
+  .val { font-family: "Plex Sans"; font-size: 14px; text-align: left; direction: ltr; }
+  .ax { display: grid; grid-template-columns: 170px 1fr 52px; gap: 10px; font-family: "Plex Sans"; font-size: 12px; color: var(--ink-3); }
+  .ax .t { position: relative; height: 14px; direction: ltr; } .ax .t span { position: absolute; transform: translateX(-50%); }
+  ul.find { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.42; }
+  ul.find li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+  ul.find .k { color: var(--mint); }
+  .impact { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .imp { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 12px; background: var(--light); font-size: 14px; font-weight: 600; }
+  .imp .ico { width: 30px; height: 30px; border-radius: 9px; }
+  .note { position: absolute; bottom: 78px; right: 88px; left: 88px; font-size: 14px; color: var(--ink-3); }
+</style>
+</head>
+<body class="light" data-idx="08" data-topic="التقييم العلمي والأثر · Evaluation & Impact">
+<div class="grid-bg"></div>
+<div class="frame">
+  <div class="head">
+    <div>
+      <div class="kicker" data-icon="flask-conical" data-size="24">التقييم العلمي والأثر <span class="en">SCIENTIFIC EVALUATION &amp; IMPACT</span></div>
+      <h1 style="font-size:46px">قياس فعلي بفترات ثقة — بما فيه ما لم ينجح<span class="en">Measured with confidence intervals — including what did not work</span></h1>
+    </div>
+    <span class="pill st-done" data-icon="circle-check" data-size="16">تجارب منفّذة <span class="en">experiments run</span></span>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card box">
+        <h3><span data-icon="target" data-size="20"></span>خطة الاختبارات والمنفّذ فعليًا</h3>
+        <table>
+          <tr><th>الوسيط</th><th class="n">المستهدف</th><th class="n">المنفّذ</th><th>عينات الاختبار</th></tr>
+          <tr><td>صوت</td><td class="n">50</td><td class="n" id="d-audio"></td><td>ARA-DF (T1 120، T2 100) + BRSpeech-DF 80 — برتغالية خارج النطاق</td></tr>
+          <tr><td>فيديو</td><td class="n">50</td><td class="n" id="d-video"></td><td>مقاطع مُنشأة من صور تبديل وجوه بحثية (غير مستقلة عن مجموعة الصور)</td></tr>
+          <tr><td>نص</td><td class="n">50</td><td class="n" id="d-text"></td><td>50 رسالة عربية كتبها الفريق + 300 SMS إنجليزية (CC BY 4.0)</td></tr>
+          <tr><td>متعدد الوسائط</td><td class="n">50</td><td class="n" id="d-mm"></td><td>حالات مركّبة: صوت حقيقي/اصطناعي + نص سليم/احتيالي</td></tr>
+          <tr><td><b>الإجمالي</b></td><td class="n"><b>200</b></td><td class="n" id="d-total"></td><td id="d-extra"></td></tr>
+        </table>
+        <div class="proto"><span>بذور ثابتة</span><span>قاموس القواعد مُجمَّد قبل الاختبار</span><span>بدون ضبط على بيانات الاختبار</span><span>عتبة 0.5 محددة مسبقًا</span><span>Bootstrap ‏1000 لفترات الثقة</span></div>
+      </div>
+
+      <div class="card box" style="flex:1">
+        <h3><span data-icon="chart-column" data-size="20"></span>مقارنة الأنظمة — عند العتبة 0.5 (التجربة متعددة الوسائط، 50 حالة)</h3>
+        <table id="metrics">
+          <tr><th>النظام</th><th class="n">Accuracy</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">FPR</th><th class="n">AUC [95% CI]</th><th class="n">Latency*</th></tr>
+        </table>
+        <div class="cap" style="margin-top:6px;font-size:13px">† الرؤية وحدها لا تنطبق على حالات «صوت + نص»؛ أرقامها من مجموعة الفيديو (50 مقطعًا مختلفة) ولا تُقارن مباشرة. * زمن وسيط لكل حالة على المعالج (CPU) دون GPU.</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card box">
+        <h3><span data-icon="activity" data-size="20"></span>AUC مع فترة ثقة 95%</h3>
+        <div id="dots"></div>
+        <div class="ax"><span></span><div class="t" id="ax"></div><span></span></div>
+      </div>
+      <div class="card box">
+        <h3><span data-icon="lightbulb" data-size="20"></span>ما تقوله النتائج بصدق</h3>
+        <ul class="find" id="find"></ul>
+      </div>
+      <div class="card box" style="flex:1">
+        <h3><span data-icon="heart-handshake" data-size="20"></span>الأثر المتوقع <span class="pill st-plan" style="font-size:12px;padding:2px 10px">متوقع — غير مثبت بعد</span></h3>
+        <div class="impact">
+          <div class="imp"><span class="ico" data-icon="users" data-size="20"></span>حماية أفراد المجتمع</div>
+          <div class="imp"><span class="ico" data-icon="hand-coins" data-size="20"></span>تقليل مخاطر الاحتيال المالي</div>
+          <div class="imp"><span class="ico" data-icon="shield-check" data-size="20"></span>تعزيز الثقة الرقمية</div>
+          <div class="imp"><span class="ico" data-icon="languages" data-size="20"></span>دعم العربية واللهجات السعودية</div>
+          <div class="imp" style="grid-column:1/-1"><span class="ico" data-icon="landmark" data-size="20"></span>قابلية التطبيق: البنوك، الاتصالات، التوعية المجتمعية، الجهات التعليمية</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+<script src="../assets/data/icons.js"></script>
+<script src="../assets/data/eval.js"></script>
+<script src="common.js"></script>
+<script>
+  const E = window.EVAL, M = E.multimodal, L = E.latency;
+  const ds = Object.fromEntries(E.datasets.map((d) => [d.name, d.n]));
+  const audio = ds.audio_aradf_t1_test + ds.audio_aradf_t2_test + ds.audio_brspeech_test;
+  const text = ds.text_arfraud_v1_test + ds.text_external_sms_spam;
+  document.getElementById("d-audio").textContent = audio;
+  document.getElementById("d-video").textContent = ds.video_faceswap_constructed;
+  document.getElementById("d-text").textContent = text;
+  document.getElementById("d-mm").textContent = ds.multimodal_v1_signals;
+  document.getElementById("d-total").innerHTML = `<b>${audio + ds.video_faceswap_constructed + text + ds.multimodal_v1_signals}</b>`;
+  document.getElementById("d-extra").textContent = `+ ${ds.images_faceswap} صورة في تجربة إضافية لكشف الصور المعدّلة`;
+
+  const f2 = (v) => (v == null ? "—" : v.toFixed(2));
+  const sec = (ms) => (ms >= 1000 ? (ms / 1000).toFixed(1) + " s" : Math.round(ms) + " ms");
+  const rows = [
+    ["Audio-only", "صوت فقط (A)", M.A, sec(L.voice_two_detectors_ms), ""],
+    ["Vision-only", "رؤية فقط †", E.vision, sec(L.video_clip_ms), "alt"],
+    ["Text-only", "نص فقط (C)", M.C, sec(L.text_rules_ms + L.text_nli_ms), ""],
+    ["Traditional Fusion", "دمج تقليدي", M.mean, sec(L.multimodal_case_ms), ""],
+    ["Adaptive Fusion", "دمج بيّنة (D)", M.D, sec(L.multimodal_case_ms), "me"],
+  ];
+  document.getElementById("metrics").insertAdjacentHTML("beforeend", rows.map(([en, ar, r, lat, cls]) =>
+    `<tr class="${cls}"><td style="white-space:nowrap">${ar} <span class="en" style="font-size:11.5px;color:var(--ink-3)">${en}</span></td>` +
+    `<td class="n">${f2(r.accuracy)}</td><td class="n">${f2(r.precision)}</td><td class="n">${f2(r.recall)}</td><td class="n">${f2(r.f1)}</td><td class="n">${f2(r.fpr)}</td>` +
+    `<td class="n">${r.auc.toFixed(3)} [${r.auc_ci[0].toFixed(2)}, ${r.auc_ci[1].toFixed(2)}]</td><td class="n">${lat}</td></tr>`).join(""));
+
+  const dots = [["BAYYINAH (D)", M.D, "me"], ["دمج تقليدي", M.mean, ""], ["نص فقط (C)", M.C, ""], ["دمج مُتعلَّم", M.learned, ""],
+                ["صوت فقط (A)", M.A, ""], ["رؤية فقط † (فيديو)", E.vision, "alt"]];
+  const lo = 0.5, hi = 1.0, X = (v) => ((Math.max(lo, v) - lo) / (hi - lo) * 100).toFixed(2) + "%";
+  document.getElementById("dots").innerHTML = dots.map(([n, r, cls]) =>
+    `<div class="dot-row ${cls}"><span class="nm">${n}</span><div class="trk"><span class="ci" style="left:${X(r.auc_ci[0])};width:calc(${X(Math.min(1, r.auc_ci[1]))} - ${X(r.auc_ci[0])})"></span><span class="pt" style="left:${X(r.auc)}"></span></div><span class="val">${r.auc.toFixed(3)}</span></div>`).join("");
+  document.getElementById("ax").innerHTML = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].map((v) => `<span style="left:${X(v)}">${v.toFixed(1)}</span>`).join("");
+
+  const D = E.decision, P = E.paired.D_minus_mean;
+  const audioAucs = E.benchmarks.filter((b) => b.id.startsWith("audio_")).flatMap((b) => b.systems.filter((s) => s.system !== "lfcc_lr_v1").map((s) => s.auc));
+  document.getElementById("find").innerHTML = [
+    `دمج بيّنة أعلى AUC (<span class="ltr">${M.D.auc.toFixed(3)}</span>) وأقل إنذار كاذب عند 0.5 (<span class="ltr">${f2(M.D.fpr)}</span>)، لكن تفوّقه على الدمج التقليدي <b>غير دالّ إحصائيًا</b>: بفارق <span class="ltr">${P.diff.toFixed(3)}</span> وفترة ثقة من <span class="ltr">${P.ci95[0].toFixed(2)}</span> إلى <span class="ltr">${P.ci95[1].toFixed(2)}</span>.`,
+    `الصوت وحده يُطلق إنذارات كاذبة كثيرة (FPR <span class="ltr">${f2(M.A.fpr)}</span>)، وكاشفاته تتراجع خارج بيانات تدريبها: AUC بين <span class="ltr">${Math.min(...audioAucs).toFixed(2)}</span> و <span class="ltr">${Math.max(...audioAucs).toFixed(2)}</span> عبر 3 مجموعات.`,
+    `قاعدة القرار الحالية (عتبات أولية 0.35/0.65) رصدت <span class="ltr">${D.positives_flagged}/${D.positives}</span> من الحالات المشبوهة لكنها نبّهت <span class="ltr">${D.negatives_flagged}/${D.negatives}</span> من السليمة ← <b>المعايرة هي الأولوية التالية</b>.`,
+  ].map((t) => `<li><span class="k">${window.icon("chevrons-left" in (window.ICONS||{}) ? "chevrons-left" : "arrow-left", 18, 2.2)}</span><span>${t}</span></li>`).join("");
+
+  document.getElementById("note").innerHTML = `كل الأرقام من ملفات تنبؤ فعلية (datasets/results) ومولّدة آليًا؛ العينات صغيرة ولا تمثل الأداء الميداني. آخر توليد: <span class="ltr">${E.generated_at.slice(0, 10)}</span>.`;
+</script>
+</body>
+</html>
