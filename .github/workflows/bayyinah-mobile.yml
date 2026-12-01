@@ -23,6 +23,7 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.50.1'
+  DEFAULT_API_URL: 'https://bayyinah-api-sahm5.vercel.app'
 
 defaults:
   run:
@@ -48,9 +49,9 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       # Release build signed with the debug key (installable for testing only, not for Play upload).
-      # Set the repository variable BAYYINAH_API_URL (Settings → Variables) to bake the server address into builds;
-      # when unset the app falls back to the emulator address and users enter the server on the sign-in screen.
-      - run: flutter build apk --release --dart-define=BAYYINAH_API_URL=${{ vars.BAYYINAH_API_URL }}
+      # Server address baked into the build: the repository variable BAYYINAH_API_URL (Settings → Variables) when set,
+      # otherwise the public lite deployment. Users can still change it under "Server settings" on the sign-in screen.
+      - run: flutter build apk --release --dart-define=BAYYINAH_API_URL=${{ vars.BAYYINAH_API_URL || env.DEFAULT_API_URL }}
       - uses: actions/upload-artifact@v4
         with:
           name: bayyinah-android-apk
@@ -69,7 +70,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build ios --release --no-codesign --dart-define=BAYYINAH_API_URL=${{ vars.BAYYINAH_API_URL }}
+      - run: flutter build ios --release --no-codesign --dart-define=BAYYINAH_API_URL=${{ vars.BAYYINAH_API_URL || env.DEFAULT_API_URL }}
       - name: Package Runner.app as an unsigned .ipa
         run: |
           rm -rf build/ipa && mkdir -p build/ipa/Payload

@@ -1,7 +1,7 @@
 name: bayyinah
 description: "BAYYINAH | بَيِّنة — Truth Before Trust. Mobile client for the BAYYINAH fraud & deepfake defense API."
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.1+3
 
 environment:
   sdk: ^3.11.0
