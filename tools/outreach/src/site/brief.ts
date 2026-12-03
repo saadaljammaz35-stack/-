@@ -47,7 +47,7 @@ export function makeBrief(lead: Lead, assets: LocalAssets, langOverride?: Lang):
     extracted.length >= 3 ? extracted.slice(0, 8) : defaultServices(category, lang);
 
   const description = clean(site?.description) || site?.paragraphs[0];
-  const whatsappRaw = site?.whatsapp;
+  const whatsappRaw = site?.whatsapp ? normalizeWhatsapp(site.whatsapp) : undefined;
   const whatsapp =
     whatsappRaw ??
     (lead.phone && /^\+?9665|^05/.test(lead.phone.replace(/[\s-]/g, ''))
@@ -196,4 +196,17 @@ export function defaultServices(category: string | undefined, lang: Lang): strin
 
 export function categoryColor(category: string | undefined): string {
   return lookup(category)?.color ?? '#2563eb';
+}
+
+/**
+ * Sites often link "wa.me/0506662554" or "wa.me/506662554", which WhatsApp
+ * cannot open. Saudi mobiles get their country code; other links pass through.
+ */
+export function normalizeWhatsapp(link: string): string {
+  const m = /(?:wa\.me\/|phone=)\+?(\d+)/i.exec(link);
+  if (!m?.[1]) return link;
+  let digits = m[1];
+  if (/^05\d{8}$/.test(digits)) digits = `966${digits.slice(1)}`;
+  else if (/^5\d{8}$/.test(digits)) digits = `966${digits}`;
+  return `https://wa.me/${digits}`;
 }

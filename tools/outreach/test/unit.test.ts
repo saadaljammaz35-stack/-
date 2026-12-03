@@ -288,3 +288,41 @@ test('slugify: Arabic names become readable ids', () => {
   assert.equal(slugify('مجمع عيادات الابتسامة'), 'mjma-ayadat-alabtsamh');
   assert.equal(slugify("Joe's Plumbing & Heating"), 'joe-s-plumbing-heating');
 });
+
+test('extract: text from neighbouring elements is not glued together', async () => {
+  const { cleanEmails, visibleText } = await import('../src/extract.ts');
+  const cheerio = await import('cheerio');
+  const $ = cheerio.load(
+    '<body><span>0591000387</span><a>info@refresh.sa</a><p>working hours</p><script>var x="en"</script></body>',
+  );
+  const text = visibleText($);
+  assert.ok(!text.includes('var x'), 'scripts are not text');
+  const found = [...text.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi)].map(
+    (m) => m[0],
+  );
+  assert.deepEqual(found, ['info@refresh.sa']);
+  assert.deepEqual(cleanEmails(['05info@refresh.sa', 'INFO@refresh.sa', 'logo@2x.png']), [
+    'info@refresh.sa',
+  ]);
+});
+
+test('brief: WhatsApp links get a Saudi country code', async () => {
+  const { normalizeWhatsapp } = await import('../src/site/brief.ts');
+  assert.equal(normalizeWhatsapp('https://wa.me/506662554'), 'https://wa.me/966506662554');
+  assert.equal(normalizeWhatsapp('https://wa.me/0506662554'), 'https://wa.me/966506662554');
+  assert.equal(
+    normalizeWhatsapp('https://api.whatsapp.com/send?phone=966596436765'),
+    'https://wa.me/966596436765',
+  );
+});
+
+test('extract: Wix placeholders become full-size images', async () => {
+  const { fullSizeImage } = await import('../src/extract.ts');
+  assert.equal(
+    fullSizeImage(
+      'https://static.wixstatic.com/media/ab_12~mv2.jpg/v1/fill/w_61,h_41,blur_2/ab_12~mv2.jpg',
+    ),
+    'https://static.wixstatic.com/media/ab_12~mv2.jpg/v1/fit/w_1600,h_1600,q_85/ab_12~mv2.jpg',
+  );
+  assert.equal(fullSizeImage('https://x.sa/a.jpg'), 'https://x.sa/a.jpg');
+});

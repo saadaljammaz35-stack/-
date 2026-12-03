@@ -6,6 +6,49 @@ import { absUrl, clean, hostOf, isArabic, truncate, unique } from './util.ts';
 
 type Doc = cheerio.CheerioAPI;
 
+/** Icons, Snapchat/QR codes and placeholders: never the photo a redesign should lead with. */
+const NOT_A_PHOTO =
+  /icon|snap|qr[-_]?code|barcode|blank|placeholder|badge|flag|payment|mada|arrow|button|loader|spinner/i;
+
+/**
+ * Wix serves lazy-load placeholders (61px wide, blurred) and crops through
+ * /v1/ transforms on the original file. Ask for the original, scaled to fit.
+ */
+export function fullSizeImage(src: string): string {
+  const wix =
+    /^(https:\/\/static\.wixstatic\.com\/media\/([^/]+\.(?:jpe?g|png|webp)))(?:\/v1\/.*)?$/i.exec(
+      src,
+    );
+  if (wix?.[1] && wix[2]) return `${wix[1]}/v1/fit/w_1600,h_1600,q_85/${wix[2]}`;
+  return src;
+}
+
+/**
+ * Body text with a space between every text node. cheerio's `.text()` glues
+ * neighbouring elements together, which turns "<a>info@x.sa</a><p>Riyadh"
+ * into "info@x.saRiyadh" and breaks email and language detection.
+ */
+export function visibleText($: Doc): string {
+  const parts: string[] = [];
+  $('body')
+    .find('*')
+    .addBack()
+    .not('script, style, noscript, template, svg')
+    .contents()
+    .each((_, node) => {
+      if (node.type === 'text') parts.push(node.data);
+    });
+  return parts.join(' ').replace(/\s+/g, ' ');
+}
+
+/** Lower-cases, drops image names and placeholders, and drops "05info@x.sa" when "info@x.sa" is also there. */
+export function cleanEmails(found: string[]): string[] {
+  const all = unique(found.map((e) => e.toLowerCase().replace(/^[^a-z0-9]+/, ''))).filter(
+    (e) => !/\.(png|jpe?g|gif|webp|svg)$|example\.|sentry|wixpress|domain\.com/i.test(e),
+  );
+  return all.filter((e) => !all.some((o) => o !== e && e.endsWith(o)));
+}
+
 const PAGE_HINTS: { kind: 'about' | 'services' | 'contact'; re: RegExp }[] = [
   {
     kind: 'contact',
@@ -87,7 +130,7 @@ export function analyze(
   if (!home) throw new Error('analyze() needs at least one page');
   const $ = home.$;
 
-  const allText = pages.map((p) => p.$('body').text()).join(' ');
+  const allText = pages.map((p) => visibleText(p.$)).join(' ');
   const htmlLang = ($('html').attr('lang') ?? '').toLowerCase();
   const lang: Lang = htmlLang.startsWith('ar') || isArabic(allText) ? 'ar' : 'en';
 
@@ -181,7 +224,8 @@ export function analyze(
         )
       )
         return;
-      images.push(src);
+      if (NOT_A_PHOTO.test(src)) return;
+      images.push(fullSizeImage(src));
     });
 
     p$('a[href]').each((_, el) => {
@@ -197,8 +241,8 @@ export function analyze(
       }
     });
 
-    const bodyText = p$('body').text();
-    for (const m of bodyText.matchAll(/[\w.+-]+@[\w-]+\.[\w.-]+[a-z]/gi)) emails.push(m[0]);
+    for (const m of visibleText(p$).matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi))
+      emails.push(m[0]);
   }
 
   const logo = findLogo($, base);
@@ -233,11 +277,7 @@ export function analyze(
     about: about ? truncate(about, 900) : undefined,
     logo,
     images: unique(images).slice(0, 16),
-    emails: unique(emails.map((e) => e.toLowerCase()))
-      .filter(
-        (e) => !/\.(png|jpe?g|gif|webp)$|example\.|sentry|wixpress|domain\.com/i.test(e),
-      )
-      .slice(0, 5),
+    emails: cleanEmails(emails).slice(0, 5),
     phones: unique(phones.filter((p) => p.replace(/\D/g, '').length >= 7)).slice(0, 4),
     socials,
     whatsapp,
