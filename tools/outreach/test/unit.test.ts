@@ -349,3 +349,21 @@ test('apple: RTL, escaped, system fonts, no forms or external scripts', () => {
   assert.ok(!/<script[^>]+src=/i.test(html), 'no external scripts');
   assert.ok(!/letter-spacing:-/.test(html), 'no negative tracking on Arabic');
 });
+
+test('message: a hand-written pitch replaces the name and the audit wording', () => {
+  const cfg = testConfig();
+  const l = lead({ name: 'Muroona Spine & Joint Clinic' });
+  l.audit = {
+    checkedAt: '',
+    finalUrl: 'https://x.sa/',
+    reachable: true,
+    https: true,
+    score: 20,
+    issues: [{ code: 'slow', points: 10, detail: '' }],
+  };
+  l.pitch = { name: 'مركز مرونة', observation: 'أن الكلام يطلع مقصوص على الجوال' };
+  const msg = composeMessage(l, cfg, 'ar');
+  assert.ok(msg.includes('فريق مركز مرونة'));
+  assert.ok(msg.includes('ولاحظت أن الكلام يطلع مقصوص على الجوال'));
+  assert.ok(!msg.includes('بطيء'), 'the audit wording is not used');
+});

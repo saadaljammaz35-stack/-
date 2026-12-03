@@ -42,6 +42,7 @@ const FALLBACK: Record<Lang, string> = {
 };
 
 export function observation(lead: Lead, lang: Lang): string {
+  if (lead.pitch?.observation) return lead.pitch.observation;
   const parts: string[] = [];
   for (const issue of lead.audit?.issues ?? []) {
     const phrase = OBSERVATIONS[issue.code]?.[lang];
@@ -68,7 +69,7 @@ export function composeMessage(
   const s = cfg.sender;
   const contacts = [s.phone, s.email, s.website].filter(Boolean).join(' · ');
   const values: Record<string, string> = {
-    name: lead.name,
+    name: lead.pitch?.name || lead.name,
     previewUrl: lead.deploy?.url ?? '',
     observation: observation(lead, lang),
     senderName: s.name,

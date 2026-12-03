@@ -41,6 +41,7 @@ Records
   status                      Pipeline counts and every lead
   show <id>                   Full record as JSON
   message <id>                Print the message that would be sent
+  pitch <id>                  Personalise the message   --name "how to greet them"  --observation "what you noticed"
   optout <domain|email|id>    Never contact them (again)
   export [file.csv]           Export leads to CSV
   serve [--port 4321]         Serve output/ locally (previews and review.html)
@@ -607,6 +608,20 @@ async function main(): Promise<void> {
     case 'message': {
       const lead = args[0] ? store.get(args[0]) : undefined;
       if (!lead) throw new Error('usage: message <id> [--lang ar|en]');
+      return log(composeMessage(lead, cfg, lang(flags) ?? messageLang(lead, cfg)));
+    }
+    case 'pitch': {
+      const lead = args[0] ? store.get(args[0]) : undefined;
+      if (!lead)
+        throw new Error(
+          'usage: pitch <id> --name "…" --observation "…" (empty value clears)',
+        );
+      const pitch = { ...lead.pitch };
+      for (const key of ['name', 'observation'] as const) {
+        const v = str(flags, key);
+        if (v !== undefined) pitch[key] = v.trim() || undefined;
+      }
+      store.update(lead, { pitch }, 'pitch edited');
       return log(composeMessage(lead, cfg, lang(flags) ?? messageLang(lead, cfg)));
     }
     case 'optout':

@@ -118,6 +118,13 @@ export interface OutreachInfo {
   screenshots: string[];
 }
 
+export interface Pitch {
+  /** How to greet them, e.g. their Arabic name when the site is in English. */
+  name?: string;
+  /** What you noticed, phrased to follow "I noticed that …". Replaces the audit's wording. */
+  observation?: string;
+}
+
 export interface Lead {
   id: string;
   name: string;
@@ -139,6 +146,8 @@ export interface Lead {
   build?: BuildInfo;
   deploy?: DeployInfo;
   outreach?: OutreachInfo;
+  /** Hand-written overrides for the message, set with `pitch` after looking at the site. */
+  pitch?: Pitch;
   error?: string;
   history: { at: string; event: string }[];
   createdAt: string;
