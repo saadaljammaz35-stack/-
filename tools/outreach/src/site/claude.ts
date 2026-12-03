@@ -17,7 +17,7 @@ Content rules:
 - Write all visible text in the brief's language. For Arabic, set dir="rtl" on <html>, use an Arabic-first font stack (e.g. "IBM Plex Sans Arabic") and CSS logical properties so the layout mirrors correctly.
 
 Design:
-- Distinctive and premium, not a generic template: confident typography, generous whitespace, a clear visual hierarchy, subtle depth. Use the brand colour as the accent and make sure text on it meets WCAG AA contrast.
+- Apple-style design language, premium and calm: the system font stack first (-apple-system, BlinkMacSystemFont, "SF Pro Text" / "SF Arabic") with Inter / IBM Plex Sans Arabic as web fallbacks; large centred headlines (tight negative tracking for Latin, never for Arabic); generous whitespace; a translucent blurred sticky header; neutral colours (#1d1d1f text, #6e6e73 secondary, #f5f5f7 panels, one black statement section) with the brand colour as the only accent, meeting WCAG AA contrast; rounded bento tiles; pill buttons that respond on press; scroll-in motion that never hides the first screen.
 - Sections, in a sensible order: sticky header (logo or name, nav, call button), hero with headline and primary call-to-action, services, about, gallery (if there are 3+ images), reviews (if any), hours and location (with a link to the Google Maps URL), a final call-to-action band, footer. On phones add a fixed bottom bar with Call / WhatsApp buttons when those exist.
 - Semantic landmarks, alt text on every image, visible focus styles, prefers-reduced-motion respected. Keep the whole page under ~60 KB.`;
 

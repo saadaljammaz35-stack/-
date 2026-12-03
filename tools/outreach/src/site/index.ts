@@ -7,6 +7,7 @@ import type { BuildInfo, Lang, Lead } from '../types.ts';
 import { errorMessage, escapeHtml, nowIso } from '../util.ts';
 import { makeBrief, type LocalAssets } from './brief.ts';
 import { generateWithClaude } from './claude.ts';
+import { renderApple } from './apple.ts';
 import { renderTemplate } from './template.ts';
 
 const EXT: Record<string, string> = {
@@ -19,8 +20,12 @@ const EXT: Record<string, string> = {
   'image/svg+xml': 'svg',
 };
 
+export type SiteStyle = 'apple' | 'classic';
+
 export interface BuildOptions {
   engine?: 'claude' | 'template';
+  /** Look of the built-in template. Default: apple. */
+  style?: SiteStyle;
   lang?: Lang;
   log?: (msg: string) => void;
 }
@@ -46,6 +51,7 @@ export async function buildSite(
   const assets = await downloadAssets(lead, cfg, dir);
   const brief = makeBrief(lead, assets, opts.lang);
 
+  const render = opts.style === 'classic' ? renderTemplate : renderApple;
   let engine: BuildInfo['engine'] =
     opts.engine ?? (cfg.claude.available ? 'claude' : 'template');
   let html: string;
@@ -57,10 +63,10 @@ export async function buildSite(
         `  Claude build failed (${errorMessage(err)}); using the template instead`,
       );
       engine = 'template';
-      html = renderTemplate(brief);
+      html = render(brief);
     }
   } else {
-    html = renderTemplate(brief);
+    html = render(brief);
   }
 
   writeFileSync(path.join(dir, 'index.html'), finalizeHtml(html, lead, cfg, brief.lang));

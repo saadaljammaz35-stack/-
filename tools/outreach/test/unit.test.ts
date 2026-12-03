@@ -5,6 +5,7 @@ import { scoreHtml } from '../src/audit.ts';
 import { makeBrief } from '../src/site/brief.ts';
 import { finalizeHtml } from '../src/site/index.ts';
 import { cityFrom, palette, renderTemplate } from '../src/site/template.ts';
+import { renderApple } from '../src/site/apple.ts';
 import { extractHtml } from '../src/site/claude.ts';
 import { analyze, detectCaptcha, dominantColor } from '../src/extract.ts';
 import { parseRobots } from '../src/http.ts';
@@ -325,4 +326,26 @@ test('extract: Wix placeholders become full-size images', async () => {
     'https://static.wixstatic.com/media/ab_12~mv2.jpg/v1/fit/w_1600,h_1600,q_85/ab_12~mv2.jpg',
   );
   assert.equal(fullSizeImage('https://x.sa/a.jpg'), 'https://x.sa/a.jpg');
+});
+
+test('apple: RTL, escaped, system fonts, no forms or external scripts', () => {
+  const l = lead({ name: 'Smile <script>alert(1)</script>', phone: '0551234567' });
+  const html = renderApple(
+    makeBrief(
+      l,
+      { images: ['assets/img-1.jpg', 'assets/img-2.jpg', 'assets/img-3.jpg'] },
+      'ar',
+    ),
+  );
+  assert.match(html, /<html lang="ar" dir="rtl">/);
+  assert.ok(!html.includes('<script>alert(1)</script>'));
+  assert.ok(html.includes('Smile &lt;script&gt;'));
+  assert.ok(html.includes('-apple-system'), 'SF Arabic on Apple devices');
+  assert.ok(html.includes('href="tel:0551234567"'));
+  assert.ok(html.includes('https://wa.me/966551234567'));
+  assert.ok(html.includes('assets/img-2.jpg'), 'second photo goes in the bento grid');
+  assert.ok(html.includes('تعامل راقي'), 'services are listed');
+  assert.ok(!/<form/i.test(html));
+  assert.ok(!/<script[^>]+src=/i.test(html), 'no external scripts');
+  assert.ok(!/letter-spacing:-/.test(html), 'no negative tracking on Arabic');
 });

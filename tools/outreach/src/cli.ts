@@ -27,6 +27,7 @@ Pipeline
         --threshold N (35)  --pagespeed
   extract [ids]               Pull their text, photos, colours, contacts and contact form
   build [ids]                 Generate the redesign     --engine claude|template  --lang ar|en
+                                                        --style apple|classic (template look, default apple)
                               --include-no-website (build from Google data for businesses with no site)
   deploy [ids]                Publish previews to Vercel (needs VERCEL_TOKEN)
   set-url <id> <url>          Hosted a preview yourself? Record its public URL
@@ -222,6 +223,7 @@ async function cmdBuild(
     : ['extracted'];
   const leads = pick(store, ids, statuses);
   if (!leads.length) return log('Nothing to build (no leads in status "extracted").');
+  const style = str(flags, 'style') === 'classic' ? 'classic' : 'apple';
   const engineFlag = str(flags, 'engine');
   const engine =
     engineFlag === 'claude' || engineFlag === 'template' ? engineFlag : undefined;
@@ -238,7 +240,7 @@ async function cmdBuild(
     engine === 'template' || !cfg.claude.available ? 4 : 2,
     async (lead) => {
       try {
-        const build = await buildSite(lead, cfg, { engine, lang: lang(flags), log });
+        const build = await buildSite(lead, cfg, { engine, lang: lang(flags), style, log });
         store.update(lead, { build, status: 'built' }, `built (${build.engine})`);
         log(
           `  ${lead.id}: ${path.relative(process.cwd(), path.join(build.dir, 'index.html'))} (${build.engine})`,
