@@ -36,6 +36,7 @@ Pipeline
   reject <ids>                Veto a preview
   send [ids]                  Fill each approved lead's contact form. Dry run unless --confirm
         --confirm  --headed  --max N
+  sent <ids> --via whatsapp   Sent it yourself (WhatsApp, email, phone)? Record it so they're never contacted twice
 
 Records
   status                      Pipeline counts and every lead
@@ -623,6 +624,34 @@ async function main(): Promise<void> {
       }
       store.update(lead, { pitch }, 'pitch edited');
       return log(composeMessage(lead, cfg, lang(flags) ?? messageLang(lead, cfg)));
+    }
+    case 'sent': {
+      const via = str(flags, 'via')?.trim() || 'by hand';
+      if (!args.length) throw new Error('usage: sent <ids> --via whatsapp|email|phone');
+      for (const id of args) {
+        const lead = store.get(id);
+        if (!lead) throw new Error(`no lead with id ${id}`);
+        const msgLang = messageLang(lead, cfg);
+        const at = nowIso();
+        store.update(
+          lead,
+          {
+            outreach: {
+              channel: 'manual',
+              lang: msgLang,
+              message: composeMessage(lead, cfg, msgLang),
+              attemptedAt: at,
+              sentAt: at,
+              result: `sent by hand via ${via}`,
+              screenshots: [],
+            },
+            status: 'sent',
+          },
+          `sent by hand (${via})`,
+        );
+        log(`  ${lead.id}: recorded as sent via ${via}`);
+      }
+      return;
     }
     case 'optout':
       if (!args.length) throw new Error('usage: optout <domain|email|place id|lead id>');
