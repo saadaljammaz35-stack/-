@@ -71,10 +71,12 @@ export async function deployToVercel(
   if (!create.ok)
     throw new Error(`create deployment: ${create.status} ${created.error?.message ?? ''}`);
 
+  // Hobby accounts build one deployment at a time, so a static preview can sit
+  // in the queue behind the account's other projects for a while.
   let dep = created;
   for (
     let i = 0;
-    i < 60 && !['READY', 'ERROR', 'CANCELED'].includes(dep.readyState ?? '');
+    i < 200 && !['READY', 'ERROR', 'CANCELED'].includes(dep.readyState ?? '');
     i++
   ) {
     await sleep(3000);
@@ -83,6 +85,14 @@ export async function deployToVercel(
     });
     dep = (await res.json()) as VercelDeployment;
   }
+  if (
+    dep.readyState === 'QUEUED' ||
+    dep.readyState === 'BUILDING' ||
+    dep.readyState === 'INITIALIZING'
+  )
+    throw new Error(
+      `still ${dep.readyState} on Vercel after 10 minutes (other projects are ahead in the build queue). When it is ready, run: set-url ${lead.id} https://${name}.vercel.app`,
+    );
   if (dep.readyState !== 'READY')
     throw new Error(`deployment ended in state ${dep.readyState ?? 'unknown'}`);
 

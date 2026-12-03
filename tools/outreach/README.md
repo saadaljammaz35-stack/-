@@ -66,6 +66,8 @@ npm run outreach -- send --confirm
 | `export`                     | ملف CSV بكل العملاء                                     |
 | `serve`                      | يعرض `output/` على `localhost:4321`                     |
 
+> **في جلسات Claude Code السحابية:** الـ `fetch` في Node ما يمر على بروكسي الجلسة تلقائياً، فشغّل النشر كذا عشان يوصل مفتاح Vercel المحفوظ في إعدادات البيئة: `NODE_USE_ENV_PROXY=1 npm run outreach -- deploy`
+
 ## ما الذي يحدث في كل مرحلة
 
 - **find**: Google Places API الرسمي (وليس سحب صفحات Google Maps). يحفظ الاسم،
