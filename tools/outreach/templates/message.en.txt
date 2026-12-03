@@ -1,0 +1,12 @@
+Hi {{name}} team,
+
+I'm {{senderName}}{{senderCompanyEn}}. I visited your website and noticed {{observation}}, so I put together a complete redesign as a free concept, built from your existing business information:
+
+{{previewUrl}}
+
+The new version works properly on phones, loads faster and makes it easy for customers to call you or find you. If you like it, I can finish it and move it onto your domain. If not, there's no obligation at all.
+
+{{senderName}}
+{{contactLine}}
+
+P.S. If you'd rather not hear from me again, just reply "no" and I won't contact you again.
