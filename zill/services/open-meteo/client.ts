@@ -21,8 +21,11 @@ interface OpenMeteoResponse {
 const g = globalThis as unknown as { __zillWeather?: Map<string, { at: number; ttl: number; value: WeatherSnapshot }> };
 const cache = (g.__zillWeather ??= new Map());
 
+/** Environment variable, or undefined where there is no `process` (on-device build). */
+const env = (name: string): string | undefined => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
+
 export function weatherEnabled(): boolean {
-  return process.env.ZILL_WEATHER_ENABLED !== 'false';
+  return env('ZILL_WEATHER_ENABLED') !== 'false';
 }
 
 function unavailable(lat: number, lng: number, url: string, error: string): WeatherSnapshot {
@@ -55,7 +58,7 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
  * Days outside the provider's window (≈ −92 … +15 days) return current conditions only.
  */
 export async function getWeather(lat: number, lng: number, date: Date = new Date(), opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}): Promise<WeatherSnapshot> {
-  const base = process.env.ZILL_OPEN_METEO_URL || DEFAULT_URL;
+  const base = env('ZILL_OPEN_METEO_URL') || DEFAULT_URL;
   const day = date.toISOString().slice(0, 10);
   const key = `${lat.toFixed(3)},${lng.toFixed(3)},${day}`;
   const now = Date.now();

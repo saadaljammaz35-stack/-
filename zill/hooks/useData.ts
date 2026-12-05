@@ -1,6 +1,6 @@
 'use client';
 import { useFetch } from './useFetch';
-import type { datasetsSummary, datasetDetail, solarService } from '@/lib/server/app-services';
+import type { datasetsSummary, datasetDetail, solarService } from '@/lib/core/services';
 import type { WeatherSnapshot, ServicePoint } from '@/types/domain';
 
 export type DatasetSummary = ReturnType<typeof datasetsSummary>[number];

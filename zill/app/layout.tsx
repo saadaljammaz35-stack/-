@@ -25,6 +25,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Content may extend under the iPhone notch / home indicator; the shell pads with env(safe-area-inset-*).
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#F4F0E6' },
     { media: '(prefers-color-scheme: dark)', color: '#091B17' },
@@ -38,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" data-theme="light" suppressHydrationWarning>
       <head>
+        {process.env.NEXT_PUBLIC_ZILL_DEVICE_CSP ? <meta httpEquiv="Content-Security-Policy" content={process.env.NEXT_PUBLIC_ZILL_DEVICE_CSP} /> : null}
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
       </head>
       <body className="min-h-dvh">

@@ -4,6 +4,7 @@ import { BookOpen, Info, Scale, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useI18n } from '@/lib/localization/i18n';
 import { Card, CardTitle, PageHeader } from '@/components/ui/primitives';
 import type { MessageKey } from '@/locales/ar';
+import { DEVICE_BUILD } from '@/lib/client/api-transport';
 
 export default function AboutPage() {
   const { t } = useI18n();
@@ -17,6 +18,11 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader title={t('about.title')} subtitle={t('about.intro')} icon={<Info className="size-6" />} />
+      {DEVICE_BUILD ? (
+        <Card data-testid="about-device-build">
+          <p className="text-sm text-fg">{t('about.deviceBuild')}</p>
+        </Card>
+      ) : null}
       <Card>
         <CardTitle icon={<BookOpen className="size-5" />}>{t('about.howTitle')}</CardTitle>
         {list(['about.how1', 'about.how2', 'about.how3', 'about.how4'])}
@@ -28,11 +34,11 @@ export default function AboutPage() {
       <Card id="sources" className="scroll-mt-24">
         <CardTitle icon={<Scale className="size-5" />}>{t('about.sourcesTitle')}</CardTitle>
         <p className="mb-2 text-sm text-muted">{t('about.sourcesBody')}</p>
-        {list(['about.src.osm', 'about.src.openmeteo', 'about.src.openfreemap', 'about.src.demo', 'about.src.none'])}
+        {list(['about.src.osm', DEVICE_BUILD ? 'about.src.openmeteo.device' : 'about.src.openmeteo', 'about.src.openfreemap', 'about.src.demo', 'about.src.none'])}
       </Card>
       <Card id="privacy" className="scroll-mt-24">
         <CardTitle icon={<ShieldCheck className="size-5" />}>{t('about.privacyTitle')}</CardTitle>
-        {list(['about.privacy1', 'about.privacy2', 'about.privacy3'])}
+        {list(['about.privacy1', DEVICE_BUILD ? 'about.privacy2.device' : 'about.privacy2', 'about.privacy3'])}
       </Card>
       <Card id="licenses" className="scroll-mt-24">
         <CardTitle icon={<Scale className="size-5" />}>{t('about.licensesTitle')}</CardTitle>

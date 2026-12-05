@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createLocalProjection } from '@/lib/projections/local';
 import { closestOnPolyline, pointAlong, polylineLength, ringSignedArea, segmentVsMultiPoly, slicePolyline } from '@/lib/geo/planar';
-import { assessDataset, datasetVersion } from '@/engines/confidence';
+import { assessDataset } from '@/engines/confidence';
+import { datasetVersion } from '@/engines/confidence/metadata';
 import type { Dataset } from '@/types/domain';
 import { building, dataset, rect } from '../helpers/synthetic';
 

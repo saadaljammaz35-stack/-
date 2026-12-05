@@ -20,6 +20,7 @@ export default defineConfig([
   globalIgnores([
     '.next/**',
     'out/**',
+    'ios/**',
     'build/**',
     'next-env.d.ts',
     'public/vendor/**',

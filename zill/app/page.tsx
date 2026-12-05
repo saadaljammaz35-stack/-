@@ -1,13 +1,29 @@
 'use client';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Route, ShieldCheck, Sun } from 'lucide-react';
 import { useI18n } from '@/lib/localization/i18n';
 import { TripPlanner } from '@/components/trip/TripPlanner';
 import { DatasetSwitch } from '@/components/trip/DatasetSwitch';
 import { DataStatusCard, QuickServices, SunCard, WeatherCard } from '@/components/info/InfoCards';
 import { Card, CardTitle } from '@/components/ui/primitives';
+import { DEVICE_BUILD } from '@/lib/client/api-transport';
+
+/**
+ * iOS build: the app's asset handler answers every extension-less path (e.g. `/status` after the
+ * web view reloads) with this page's HTML. Hand such a URL back to the client router.
+ */
+function useDeviceDeepLink(): void {
+  const router = useRouter();
+  useEffect(() => {
+    if (!DEVICE_BUILD || window.location.pathname === '/') return;
+    router.replace(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+  }, [router]);
+}
 
 export default function HomePage() {
   const { t } = useI18n();
+  useDeviceDeepLink();
   return (
     <div className="space-y-6">
       <section className="relative overflow-hidden rounded-3xl bg-zill-primary px-5 py-8 text-white md:px-10 md:py-12" aria-labelledby="hero-title">

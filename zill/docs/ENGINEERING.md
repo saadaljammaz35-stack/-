@@ -6,19 +6,22 @@ team, not the competition write-up or a scientific report.
 ## 1. Architecture
 
 ```
-Browser (Next.js client pages, MapLibre, Zustand + localStorage)
-   │  fetch JSON (same origin only, CSP connect-src)
-   ▼
-Route handlers  app/api/**/route.ts  ── Zod validation · rate limit · structured errors · security headers
-   │
-   ▼
-lib/server/app-services.ts  (dataset cache, shadow cache, control state, weather)
-   │
-   ▼
+Pages (Next.js client, MapLibre, Zustand + localStorage)
+   │  apiFetch('/api/…')   (lib/client/api-transport.ts)
+   ├──────────── web build ─────────────┐         ┌──────────── iOS app build ───────────────┐
+   ▼                                    │         ▼                                          │
+Route handlers app/api/**/route.ts      │   lib/device/transport.ts → postMessage            │
+  serve(): rate limit · body limit ·    │   API Web Worker (out/device/zill-api-worker.js)   │
+  write auth · security headers         │   handleDeviceRequest() (lib/device/runtime.ts)    │
+   │                                    │         │                                          │
+   └──────────────► lib/core/endpoints.ts  (one endpoint table: Zod validation, structured errors)
+                          │
+                          ▼
+                    lib/core/services.ts  (dataset cache, shadow cache, control state, weather)
+                     │ dataset source: data/*.json via fs (server) · bundled JSON (app)
+                     │ control store: .data/control-state.json or memory (server) · localStorage (app)
+                          ▼
 engines/  solar → shadows → routing → exposure → safety → adaptive  (+ confidence, research)
-   │
-   ▼
-data/  demo/*.json · real/*.json (local files; the running app never calls Overpass)
 ```
 
 - One process, one machine: `next start` serves the pages and the APIs. Datasets are loaded from local JSON and
@@ -26,6 +29,14 @@ data/  demo/*.json · real/*.json (local files; the running app never calls Over
 - Control state lives in `.data/control-state.json` (or memory). Nothing about a user is stored on the server.
 - Client state (trip, preferences, language, theme, selected dataset) is in `localStorage`
   (`zill.preferences.v1`); the last route plan is kept in `sessionStorage`.
+- **iOS app build** (`ZILL_TARGET=device`, `npm run build:device`): static export (`output: 'export'`, no route
+  handlers) plus an esbuild bundle of the API worker with both datasets inlined. The page sends `/api/…` requests
+  to the worker (or, if a worker cannot start, runs the same runtime on the page). The same `ENDPOINTS` table and
+  engines answer, so the parity test can compare the two builds request by request. ZILL Control state is kept in
+  `localStorage` (`zill.device.control.v1`) with the auth mode `device` and the audit actor `device-operator`.
+  CSP comes from a `<meta>` tag (`'self' capacitor://localhost`, Open-Meteo for weather). Capacitor's iOS asset
+  handler serves `index.html` for any path without an extension; the home page then replaces the URL so a deep
+  route opens correctly. Details: `docs/IOS.md`.
 
 ## 2. Engines
 

@@ -8,7 +8,7 @@ import { useDatasetSummary } from '@/hooks/useData';
 import { HttpError, apiFetch, useMountSnapshot } from '@/hooks/useFetch';
 import { makkahDate } from '@/lib/client/trip';
 import { Alert, Badge, Button, Card, CardTitle, Kpi, PageHeader, Spinner, cx, inputClass } from '@/components/ui/primitives';
-import type { researchService } from '@/lib/server/app-services';
+import type { researchService } from '@/lib/core/services';
 
 type Run = ReturnType<typeof researchService>;
 

@@ -79,7 +79,8 @@ No government API, no official data feed and no partnership is used or implied. 
 | zustand | 5.1.0 | MIT |
 | lucide-react | 1.88.0 | ISC |
 | @fontsource/ibm-plex-sans-arabic, @fontsource/ibm-plex-sans | 5.3.0 | SIL Open Font License 1.1 |
-| Dev: typescript (Apache-2.0), eslint, eslint-config-next, tailwindcss, @tailwindcss/postcss, vitest, tsx (MIT), @playwright/test (Apache-2.0) | see `package-lock.json` | |
+| @capacitor/core, @capacitor/ios (iOS app shell) | 8.6.3 | MIT |
+| Dev: typescript (Apache-2.0), eslint, eslint-config-next, tailwindcss, @tailwindcss/postcss, vitest, tsx, esbuild 0.28.2, @capacitor/cli 8.6.3 (MIT), @playwright/test (Apache-2.0) | see `package-lock.json` | |
 
 `npm audit --omit=dev` on 2026-12-05: **0 vulnerabilities**.
 

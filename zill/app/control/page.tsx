@@ -9,7 +9,7 @@ import { ZillMap, type MapFeatureInfo } from '@/components/maps/ZillMap';
 import { ForecastChart } from '@/components/charts/ForecastChart';
 import { Alert, Badge, Button, Card, CardTitle, Kpi, PageHeader, Spinner, cx, inputClass } from '@/components/ui/primitives';
 import { fromMakkahLocalInput, makkahDate } from '@/lib/client/trip';
-import type { controlStateService, forecastService } from '@/lib/server/app-services';
+import type { controlStateService, forecastService } from '@/lib/core/services';
 import type { AuditLogEntry, Availability, RestrictionStatus } from '@/types/domain';
 import type { MessageKey } from '@/locales/ar';
 
@@ -35,7 +35,7 @@ export default function ControlPage() {
 
 
   const authMode = state?.auth.authMode;
-  const canWrite = authMode === 'local' || (authMode === 'token' && token.length >= 16);
+  const canWrite = authMode === 'local' || authMode === 'device' || (authMode === 'token' && token.length >= 16);
 
   const write = useCallback(
     async (url: string, method: string, body?: unknown) => {
@@ -91,6 +91,11 @@ export default function ControlPage() {
                 />
                 <span className="text-xs text-muted">{t('control.tokenNote')}</span>
               </div>
+            ) : null}
+            {authMode === 'device' ? (
+              <p className="w-full text-sm text-muted" data-testid="control-device-note">
+                {t('control.deviceNote')}
+              </p>
             ) : null}
             {state.auth.warnings.map((w) => (
               <Alert key={w} tone="warning" className="w-full">

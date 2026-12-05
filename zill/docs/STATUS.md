@@ -8,7 +8,9 @@ Labels:
 - **NOT IMPLEMENTED**: absent.
 
 Test references: `U` = Vitest unit, `I` = Vitest integration (API), `S01…S20` = Playwright scenario (each on 390×844,
-768×1024, 1440×900 and 1920×1080).
+768×1024, 1440×900 and 1920×1080), `P` = server ↔ on-device API parity test (`tests/integration/device-api.test.ts`),
+`D01…D08` = Playwright scenario of the iOS app build (no server; 390×844 and 768×1024), `CI` = GitHub Actions macOS
+job (`.github/workflows/zill-ios.yml`).
 
 ## Engines
 
@@ -90,6 +92,24 @@ Test references: `U` = Vitest unit, `I` = Vitest integration (API), `S01…S20` 
 | Typecheck, lint, unit/integration, e2e, build | TESTED | `TEST_LOG.md` |
 | Public deployment | NOT IMPLEMENTED | No deployment was made, so no link is given. A public deployment must set `ZILL_CONTROL_TOKEN` (or leave Control read-only) |
 
+## iOS app (on-device build, see `IOS.md`)
+
+| Feature | Status | Evidence / notes |
+|---|---|---|
+| Same endpoint table for server and app; on-device answers equal the server's (27-request session incl. errors) | TESTED | P |
+| Engines and both datasets inside the app (Web Worker), no server, no `/api/` request on the network | TESTED | D01–D03 (worker mode asserted) |
+| Routes, navigation steps, exposure map shadows (demo and real data) on the device | TESTED | D02, D03 |
+| Works offline (routing, shadows); weather shows «غير متاح» | TESTED | D07 |
+| ZILL Control on the device: kept on this phone across restarts, applied to its routing | TESTED | D04, D05, P. Per-device only: no sync, no operator accounts, no authentication (it changes only this phone's routes) |
+| Research Lab and CSV export on the device | TESTED | D06 |
+| Honest copy for the app (privacy, sources, Control scope) | TESTED | D08 |
+| Safe areas (notch, home indicator) | IMPLEMENTED | `viewport-fit=cover` + `env(safe-area-inset-*)`; not checked on a device |
+| Unsigned IPA built on macOS | see `TEST_LOG.md` §10 | CI job `ipa`; signing is done by the user with their own Apple ID |
+| App launch in the iOS Simulator, on-device API starts in WKWebView | see `TEST_LOG.md` §10 | CI job `simulator` (Debug build; checks the app log) |
+| App-build scenarios in WebKit | see `TEST_LOG.md` §10 | CI job `simulator` (Playwright WebKit, 390×844) |
+| Installation and use on a real iPhone | NOT TESTED | No device available; installation steps in `IOS.md` follow the tools' documented flow |
+| App Store / TestFlight distribution | NOT IMPLEMENTED | Needs a paid Apple Developer membership; not used |
+
 ## Known limitations (summary)
 
 1. Exposure is **modelled**, not measured: flat ground, OSM footprints and heights (38 % unknown in the study area),
@@ -103,3 +123,5 @@ Test references: `U` = Vitest unit, `I` = Vitest integration (API), `S01…S20` 
 6. Rate limiting is in-memory per process and keyed by `X-Forwarded-For`, which is reliable only behind a proxy you
    control.
 7. Shadow polygons on the real dataset take ≈ 0.4–0.6 s per new instant on this machine (cached afterwards).
+8. The iOS app is unsigned: each user signs it with their own Apple ID; a free Apple ID install lasts 7 days.
+   ZILL Control in the app is a per-phone demonstration, not a shared operator panel.

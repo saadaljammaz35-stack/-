@@ -1,7 +1,7 @@
 /** Builders for small, fully controlled synthetic datasets used by unit tests. */
 import type { Building, Canopy, Dataset, GraphEdge, GraphNode, LngLat, ServicePoint } from '@/types/domain';
 import { createLocalProjection, type XY } from '@/lib/projections/local';
-import { withComputedMetadata } from '@/engines/confidence';
+import { withComputedMetadata } from '@/engines/confidence/metadata';
 
 export const TEST_ORIGIN: LngLat = [39.8262, 21.4225];
 const proj = createLocalProjection(TEST_ORIGIN);

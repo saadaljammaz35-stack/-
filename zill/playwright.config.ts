@@ -12,6 +12,8 @@ const SHOTS = process.env.ZILL_E2E_SCREENSHOTS === '1';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // The iOS build has its own suite (playwright.device.config.ts).
+  testIgnore: '**/device.spec.ts',
   outputDir: './test-results',
   timeout: 60_000,
   expect: { timeout: 15_000 },

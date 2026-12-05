@@ -11,12 +11,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:device": "node scripts/build-device.mjs",
+    "serve:device": "node scripts/serve-device.mjs",
+    "ios:sync": "npm run build:device && cap sync ios",
+    "ios:open": "cap open ios",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
+    "test:e2e:device": "playwright test -c playwright.device.config.ts",
     "data:demo": "tsx scripts/generate-demo-dataset.ts",
     "data:import": "tsx scripts/import-osm.ts",
     "data:validate": "tsx scripts/validate-datasets.ts",
@@ -26,6 +31,7 @@
     "postinstall": "node scripts/copy-vendor.mjs"
   },
   "dependencies": {
+    "@capacitor/core": "8.6.3",
     "@fontsource/ibm-plex-sans": "5.3.0",
     "@fontsource/ibm-plex-sans-arabic": "5.3.0",
     "@turf/turf": "7.5.1",
@@ -42,6 +48,8 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/ios": "8.6.3",
     "@eslint/eslintrc": "3.3.7",
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "4.3.5",
@@ -49,11 +57,17 @@
     "@types/rbush": "4.0.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.1.3"
+    }
   }
 }

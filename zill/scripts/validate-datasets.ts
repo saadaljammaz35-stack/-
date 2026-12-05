@@ -12,7 +12,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Dataset, LngLat } from '../types/domain';
-import { datasetVersion } from '../engines/confidence';
+import { datasetVersion } from '../engines/confidence/metadata';
 import { prepareGraph, snapToGraph } from '../engines/routing/graph';
 
 const QUALITY = new Set(['MEASURED', 'SOURCE_REPORTED', 'ESTIMATED', 'SIMULATED', 'UNKNOWN']);

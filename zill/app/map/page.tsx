@@ -11,7 +11,7 @@ import { LAYER_KEYS, DEFAULT_VISIBILITY, type LayerVisibility } from '@/componen
 import { MapLegend } from '@/components/maps/Legend';
 import { fromMakkahLocalInput, inBbox, makkahDate, toMakkahLocalInput } from '@/lib/client/trip';
 import { Alert, Badge, Button, Spinner, cx, inputClass } from '@/components/ui/primitives';
-import type { ShadowsResponse } from '@/lib/server/app-services';
+import type { ShadowsResponse } from '@/lib/core/services';
 import type { LngLat } from '@/types/domain';
 import type { MessageKey } from '@/locales/ar';
 

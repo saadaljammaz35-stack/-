@@ -12,7 +12,7 @@ import { ExposureLegend } from '@/components/maps/Legend';
 import { RouteCard, roleLabelKey } from '@/components/route-cards/RouteCard';
 import { ExposureChips } from '@/components/route-cards/ExposureBar';
 import { Alert, Badge, Button, Card, CardTitle, PageHeader, Spinner } from '@/components/ui/primitives';
-import type { RoutesResponse } from '@/lib/server/app-services';
+import type { RoutesResponse } from '@/lib/core/services';
 import type { MessageKey } from '@/locales/ar';
 
 type Failure = { key: string; kind: 'rate' } | { key: string; kind: 'error'; message: string };

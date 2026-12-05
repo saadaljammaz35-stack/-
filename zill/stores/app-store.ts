@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { LngLat, UserPreferences } from '@/types/domain';
 import type { Locale } from '@/locales/ar-najdi';
-import type { RoutesResponse } from '@/lib/server/app-services';
+import type { RoutesResponse } from '@/lib/core/services';
 
 export type PointSelection =
   | { kind: 'place'; placeId: string; name: { ar: string; en: string }; lngLat: LngLat }

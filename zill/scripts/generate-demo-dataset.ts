@@ -14,7 +14,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Building, Canopy, Dataset, GeoFootprint, GraphEdge, GraphNode, LngLat, Place, ServicePoint } from '../types/domain';
 import { createLocalProjection, type XY } from '../lib/projections/local';
-import { withComputedMetadata } from '../engines/confidence';
+import { withComputedMetadata } from '../engines/confidence/metadata';
 import { REFERENCE_WALKING_SPEED_MPS, METERS_PER_LEVEL } from '../lib/constants/engine';
 
 const ORIGIN: LngLat = [39.8262, 21.4225];

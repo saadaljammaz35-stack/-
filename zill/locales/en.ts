@@ -555,4 +555,14 @@ export const en: Messages = {
   'research.demoWarning': 'Results on simulated demo data — they show engine behaviour only and are not evidence of field performance.',
   'research.avoided': 'Avoided',
   'research.notAvoided': 'Not avoided',
+  // iOS app build (engines run on the device)
+  'statusPage.subtitleDevice': 'Live results of checks the engines run now on this device.',
+  'statusPage.runtime': 'Runs on',
+  'statusPage.runtime.server': 'Server',
+  'statusPage.runtime.device': 'This device (no server)',
+  'control.auth.device': 'This device only: changes are stored on this phone and are not shared with any other device',
+  'control.deviceNote': 'The mobile app runs without a server: restrictions and service states here affect routes on this device only, for trial and demonstration.',
+  'about.privacy2.device': 'Device location is used only after your permission and stays on your device. In the mobile app, routes and shadows are computed on the device itself; trip coordinates are not sent to any server.',
+  'about.src.openmeteo.device': 'Open-Meteo — temperature, humidity and radiation (CC BY 4.0), fetched directly from the phone without a key, using the study-area coordinates (not your location); may be unavailable.',
+  'about.deviceBuild': 'This is the mobile app build: engines and data are bundled in the app and work offline; only the basemap and weather need a connection.',
 };

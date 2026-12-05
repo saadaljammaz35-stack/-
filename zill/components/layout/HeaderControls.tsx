@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useShellPathname } from '@/hooks/useShellPathname';
 import { Database, Languages, Menu, Moon, Sun, X } from 'lucide-react';
 import { useApp } from '@/stores/app-store';
 import { useI18n } from '@/lib/localization/i18n';
@@ -15,7 +15,7 @@ export function HeaderControls({ mode }: { mode: 'demo' | 'real' }) {
   const setLocale = useApp((s) => s.setLocale);
   const theme = useApp((s) => s.theme);
   const setTheme = useApp((s) => s.setTheme);
-  const path = usePathname() ?? '/';
+  const path = useShellPathname();
   // The menu belongs to the page it was opened on: navigating closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const menuOpen = openOn === path;
@@ -80,7 +80,7 @@ export function HeaderControls({ mode }: { mode: 'demo' | 'real' }) {
       {menuOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t('nav.menu')} id="mobile-menu">
           <button type="button" className="absolute inset-0 bg-black/40" aria-label={t('common.close')} onClick={() => setMenuOpen(false)} tabIndex={-1} />
-          <div className="absolute inset-y-0 end-0 flex w-72 max-w-[85vw] flex-col bg-surface p-4 shadow-xl">
+          <div className="absolute inset-y-0 end-0 flex w-72 max-w-[85vw] flex-col bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <p className="font-semibold">{t('nav.menu')}</p>
               <button ref={closeRef} type="button" className="inline-flex size-10 items-center justify-center rounded-xl hover:bg-surface-2" aria-label={t('common.close')} onClick={() => setMenuOpen(false)}>

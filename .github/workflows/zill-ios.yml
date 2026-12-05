@@ -1,0 +1,197 @@
+# ZILL | ظِلّ — iOS app build on GitHub-hosted macOS runners (free for public repositories).
+#
+# Job "ipa":       builds an UNSIGNED .ipa and uploads it as a workflow artifact. iOS installs only
+#                  signed apps: sign it at install time with your own Apple ID (Sideloadly or
+#                  AltStore; a free Apple ID gives a 7-day install) — see zill/docs/IOS.md.
+# Job "simulator": runs the same app in the iOS Simulator (Debug build) and checks the app log
+#                  for the on-device API start-up line; runs the iOS-build browser scenarios in
+#                  WebKit. Screenshots are uploaded as an artifact.
+# No Apple credentials, certificates or secrets are used anywhere in this workflow.
+name: ZILL iOS (unsigned IPA)
+
+on:
+  push:
+    branches: ['claude/zill-adaptive-engine-a92r3q']
+    paths: ['zill/**', '.github/workflows/zill-ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zill-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUNDLE_ID: app.zill.research
+
+jobs:
+  ipa:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: zill
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: zill/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit and integration tests (incl. on-device API parity)
+        run: npm test
+
+      - name: Build the app's web assets (static export + on-device API worker)
+        run: npm run build:device
+
+      - name: Copy the web assets into the iOS project
+        run: npx cap sync ios
+
+      - name: Select the newest stable Xcode on the runner
+        run: |
+          ls -d /Applications/Xcode_*.app || true
+          XC=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC/Contents/Developer"; fi
+          xcodebuild -version && swift --version
+          echo "::notice title=Toolchain::$(xcodebuild -version | tr '\n' ' ')"
+
+      - name: Build App.app (Release, iphoneos, without code signing)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > xcodebuild-release.log 2>&1 || {
+              grep -E '(error|fatal error):' xcodebuild-release.log | sort -u | head -30 | while IFS= read -r l; do echo "::error title=xcodebuild (Release)::$l"; done
+              tail -80 xcodebuild-release.log; exit 1; }
+          tail -15 xcodebuild-release.log
+
+      - name: Package the unsigned IPA
+        run: |
+          APP=build/ios/Build/Products/Release-iphoneos/App.app
+          test -d "$APP"
+          test -f "$APP/public/index.html"
+          test -f "$APP/public/device/zill-api-worker.js"
+          ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          MIN=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
+          test "$ID" = "$BUNDLE_ID"
+          rm -rf ipa && mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ../ZILL-unsigned.ipa Payload)
+          SIZE=$(du -h ZILL-unsigned.ipa | cut -f1)
+          SHA=$(shasum -a 256 ZILL-unsigned.ipa | tee ZILL-unsigned.ipa.sha256 | cut -d' ' -f1)
+          echo "::notice title=Unsigned IPA::ZILL-unsigned.ipa ${SIZE}, ${ID} v${VER}, iOS ${MIN}+, sha256 ${SHA}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZILL-ios-unsigned-ipa
+          path: |
+            zill/ZILL-unsigned.ipa
+            zill/ZILL-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  simulator:
+    name: Run in iOS Simulator and WebKit
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: zill
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: zill/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the app's web assets
+        run: npm run build:device
+
+      - name: Copy the web assets into the iOS project
+        run: npx cap sync ios
+
+      - name: Select the newest stable Xcode on the runner
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC/Contents/Developer"; fi
+          xcodebuild -version
+
+      - name: Build App.app for the Simulator (Debug, app log enabled)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO \
+            build > xcodebuild-sim.log 2>&1 || {
+              grep -E '(error|fatal error):' xcodebuild-sim.log | sort -u | head -30 | while IFS= read -r l; do echo "::error title=xcodebuild (Simulator)::$l"; done
+              tail -80 xcodebuild-sim.log; exit 1; }
+          tail -15 xcodebuild-sim.log
+
+      - name: Launch in the iOS Simulator and check the app log
+        run: |
+          APP=build/sim/Build/Products/Debug-iphonesimulator/App.app
+          read -r UDID NAME < <(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          best = None
+          for rt, devs in json.load(sys.stdin)["devices"].items():
+              m = re.search(r"iOS-(\d+)-(\d+)", rt)
+              if not m:
+                  continue
+              v = (int(m.group(1)), int(m.group(2)))
+              for d in devs:
+                  if d["name"].startswith("iPhone") and (best is None or v > best[0]):
+                      best = (v, d["udid"], d["name"].replace(" ", "_") + "_iOS_%d.%d" % v)
+          print(best[1], best[2]) if best else print("", "")')
+          test -n "$UDID" || { echo "::error title=iOS Simulator::no iPhone simulator available"; exit 1; }
+          echo "Simulator: $NAME ($UDID)"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > sim-console.log 2>&1 &
+          LPID=$!
+          for i in $(seq 1 120); do grep -q 'on-device API ready' sim-console.log && break; sleep 1; done
+          sleep 8
+          mkdir -p sim-shots
+          xcrun simctl io "$UDID" screenshot sim-shots/01-home.png
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+          kill "$LPID" 2>/dev/null || true
+          echo "----- app log -----"; cat sim-console.log
+          grep '⚡️' sim-console.log | grep -vE 'To Native|TO JS' | head -12 | while IFS= read -r l; do echo "::notice title=App log ($NAME)::$l"; done
+          if grep -qE 'JS ERROR|\[error\]|ERROR: Unable' sim-console.log; then
+            grep -E 'JS ERROR|\[error\]|ERROR: Unable' sim-console.log | head -10 | while IFS= read -r l; do echo "::error title=App log::$l"; done
+            exit 1
+          fi
+          grep -q 'on-device API ready (worker)' sim-console.log || { echo "::error title=iOS Simulator::the on-device API did not report ready within 120 s"; exit 1; }
+          echo "::notice title=iOS Simulator::App launched on $NAME; the on-device API started in a Web Worker inside WKWebView."
+
+      - name: iOS-build scenarios in WebKit (Playwright)
+        if: ${{ !cancelled() }}
+        run: |
+          npx playwright install webkit
+          ZILL_E2E_WEBKIT=1 ZILL_E2E_SCREENSHOTS=1 npx playwright test -c playwright.device.config.ts --trace off
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ZILL-ios-simulator-and-webkit-screenshots
+          path: |
+            zill/sim-shots/
+            zill/sim-console.log
+            zill/docs/screenshots/device-iphone-390-webkit/
+            zill/test-results/device/
+          if-no-files-found: warn
+          retention-days: 14

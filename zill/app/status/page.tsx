@@ -5,14 +5,15 @@ import { useI18n } from '@/lib/localization/i18n';
 import { Alert, Badge, Button, Card, CardTitle, PageHeader, Spinner } from '@/components/ui/primitives';
 import { DatasetFacts } from '@/components/info/InfoCards';
 import { useDatasets } from '@/hooks/useData';
-import type { healthService } from '@/lib/server/app-services';
+import { apiTransport, DEVICE_BUILD } from '@/lib/client/api-transport';
+import type { healthService } from '@/lib/core/services';
 
 type Health = ReturnType<typeof healthService>;
 
 /** 503 (degraded) still carries the check results in its body. */
 async function fetchHealth(): Promise<{ health: Health | null; err: boolean }> {
   try {
-    const r = await fetch('/api/health', { cache: 'no-store' });
+    const r = await apiTransport('/api/health', { cache: 'no-store' });
     return { health: (await r.json()) as Health, err: false };
   } catch {
     return { health: null, err: true };
@@ -50,7 +51,7 @@ export default function StatusPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <PageHeader
         title={t('statusPage.title')}
-        subtitle={t('statusPage.subtitle')}
+        subtitle={t(DEVICE_BUILD ? 'statusPage.subtitleDevice' : 'statusPage.subtitle')}
         icon={<Activity className="size-6" />}
         actions={
           <Button variant="secondary" size="sm" onClick={load} loading={loading}>
@@ -66,7 +67,8 @@ export default function StatusPage() {
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <Badge tone={health.status === 'ok' ? 'success' : 'warning'}>{t(health.status === 'ok' ? 'statusPage.ok' : 'statusPage.degraded')}</Badge>
             <span className="text-sm text-muted">
-              {t('statusPage.version')}: <span className="ltr-nums">{health.version}</span> · {t('statusPage.uptime')}: {f.durationPrecise(health.uptimeSeconds)} · {t('statusPage.checked')}: <span className="ltr-nums">{f.dateTime(health.timeIso)}</span>
+              {t('statusPage.version')}: <span className="ltr-nums">{health.version}</span> · {t('statusPage.uptime')}: {f.durationPrecise(health.uptimeSeconds)} · {t('statusPage.checked')}: <span className="ltr-nums">{f.dateTime(health.timeIso)}</span> · {t('statusPage.runtime')}:{' '}
+              <span data-testid="health-runtime">{t(health.runtime.platform === 'device' ? 'statusPage.runtime.device' : 'statusPage.runtime.server')}</span>
             </span>
           </div>
           <CardTitle as="h2">{t('statusPage.checks')}</CardTitle>

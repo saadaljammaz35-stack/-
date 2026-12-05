@@ -1,7 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
 import { useI18n } from '@/lib/localization/i18n';
-import type { ForecastPoint } from '@/lib/server/app-services';
+import type { ForecastPoint } from '@/lib/core/services';
 
 /**
  * 100% stacked columns: share of the walkable network by modelled exposure state, every 30 min.

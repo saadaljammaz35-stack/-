@@ -1,47 +1,14 @@
 /**
- * Small HTTP helpers shared by every Route Handler.
+ * Small HTTP helpers for the server Route Handlers.
  * - Uniform error envelope: { error: { code, message, details? } } — never a stack trace.
  * - Request body size limit enforced before parsing.
  * - Zod validation → 400 (malformed JSON) / 422 (well-formed but invalid).
+ * Errors and validation live in `lib/core/errors.ts` so the on-device API shares them.
  */
-import type { z } from 'zod';
+import { ApiError, ERROR_STATUS, MAX_BODY_BYTES, errorEnvelope, parseJsonBody } from '@/lib/core/errors';
 import { checkRateLimit, clientKey, type RateLimitRule } from './rate-limit';
 
-export type ApiErrorCode =
-  | 'BAD_REQUEST'
-  | 'VALIDATION_FAILED'
-  | 'NOT_FOUND'
-  | 'PAYLOAD_TOO_LARGE'
-  | 'RATE_LIMITED'
-  | 'UNAUTHORIZED'
-  | 'CONTROL_READ_ONLY'
-  | 'UNPROCESSABLE'
-  | 'INTERNAL_ERROR'
-  | 'UPSTREAM_UNAVAILABLE';
-
-const STATUS: Record<ApiErrorCode, number> = {
-  BAD_REQUEST: 400,
-  VALIDATION_FAILED: 422,
-  NOT_FOUND: 404,
-  PAYLOAD_TOO_LARGE: 413,
-  RATE_LIMITED: 429,
-  UNAUTHORIZED: 401,
-  CONTROL_READ_ONLY: 403,
-  UNPROCESSABLE: 422,
-  INTERNAL_ERROR: 500,
-  UPSTREAM_UNAVAILABLE: 503,
-};
-
-export class ApiError extends Error {
-  constructor(
-    readonly code: ApiErrorCode,
-    message: string,
-    readonly details?: unknown,
-    readonly headers?: Record<string, string>,
-  ) {
-    super(message);
-  }
-}
+export { ApiError, MAX_BODY_BYTES, validate, type ApiErrorCode } from '@/lib/core/errors';
 
 const BASE_HEADERS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
 
@@ -50,39 +17,16 @@ export function json(data: unknown, init: { status?: number; headers?: Record<st
 }
 
 export function errorResponse(err: unknown): Response {
-  if (err instanceof ApiError) {
-    return json({ error: { code: err.code, message: err.message, ...(err.details !== undefined ? { details: err.details } : {}) } }, { status: STATUS[err.code], headers: err.headers });
-  }
+  if (err instanceof ApiError) return json(errorEnvelope(err), { status: ERROR_STATUS[err.code], headers: err.headers });
   // Log server-side only; the client never sees internals.
   console.error('[zill] unhandled API error', err instanceof Error ? `${err.name}: ${err.message}` : err);
   return json({ error: { code: 'INTERNAL_ERROR', message: 'Internal error' } }, { status: 500 });
 }
 
-export const MAX_BODY_BYTES = 32 * 1024;
-
 export async function readJsonBody(req: Request, maxBytes: number = MAX_BODY_BYTES): Promise<unknown> {
   const declared = Number(req.headers.get('content-length') ?? '0');
   if (declared > maxBytes) throw new ApiError('PAYLOAD_TOO_LARGE', `Body exceeds ${maxBytes} bytes`);
-  const text = await req.text();
-  if (Buffer.byteLength(text, 'utf8') > maxBytes) throw new ApiError('PAYLOAD_TOO_LARGE', `Body exceeds ${maxBytes} bytes`);
-  if (!text.trim()) throw new ApiError('BAD_REQUEST', 'Empty request body');
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    throw new ApiError('BAD_REQUEST', 'Malformed JSON');
-  }
-}
-
-export function validate<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> {
-  const r = schema.safeParse(value);
-  if (!r.success) {
-    throw new ApiError(
-      'VALIDATION_FAILED',
-      'Request validation failed',
-      r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
-    );
-  }
-  return r.data;
+  return parseJsonBody(await req.text(), maxBytes);
 }
 
 export function queryObject(req: Request): Record<string, string> {

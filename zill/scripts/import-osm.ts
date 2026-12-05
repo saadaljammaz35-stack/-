@@ -16,7 +16,8 @@ import { join } from 'node:path';
 import type { Dataset, Place } from '../types/domain';
 import { buildQuery, bufferBbox, fetchOverpass, type OverpassResponse, type StudyArea } from '../services/overpass/client';
 import { parseOverpass } from '../services/osm/parse';
-import { withComputedMetadata, assessDataset } from '../engines/confidence';
+import { assessDataset } from '../engines/confidence';
+import { withComputedMetadata } from '../engines/confidence/metadata';
 import { prepareGraph, snapToGraph } from '../engines/routing/graph';
 import { METERS_PER_LEVEL, ROUTING } from '../lib/constants/engine';
 

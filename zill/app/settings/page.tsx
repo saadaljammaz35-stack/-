@@ -9,6 +9,7 @@ import { DatasetSwitch } from '@/components/trip/DatasetSwitch';
 import { Button, Card, CardTitle, PageHeader, Segmented, Spinner, Switch, cx, inputClass } from '@/components/ui/primitives';
 import type { RouteMode, WalkingSpeedPreset } from '@/types/domain';
 import type { MessageKey } from '@/locales/ar';
+import { DEVICE_BUILD } from '@/lib/client/api-transport';
 
 const MODES: RouteMode[] = ['adaptive', 'shade', 'fastest', 'shortest'];
 
@@ -143,7 +144,7 @@ export default function SettingsPage() {
           <CardTitle icon={<ShieldCheck className="size-5" />}>{t('settings.privacy')}</CardTitle>
           <ul className="list-disc space-y-1 ps-5 text-sm text-muted">
             <li>{t('about.privacy1')}</li>
-            <li>{t('about.privacy2')}</li>
+            <li>{t(DEVICE_BUILD ? 'about.privacy2.device' : 'about.privacy2')}</li>
             <li>{t('about.privacy3')}</li>
           </ul>
         </Card>

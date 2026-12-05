@@ -1,11 +1,6 @@
-import { handler, json, enforceRateLimit } from '@/lib/server/http';
-import { RATE_LIMITS } from '@/lib/server/rate-limit';
-import { healthService } from '@/lib/server/app-services';
+import { ENDPOINTS } from '@/lib/core/endpoints';
+import { serve } from '@/lib/server/serve';
 
 export const runtime = 'nodejs';
 
-export const GET = handler(async (req: Request) => {
-  enforceRateLimit(req, RATE_LIMITS.read);
-  const h = healthService();
-  return json(h, { status: h.status === 'ok' ? 200 : 503 });
-});
+export const GET = serve(ENDPOINTS.health);

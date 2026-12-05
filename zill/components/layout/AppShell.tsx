@@ -2,7 +2,7 @@
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { useShellPathname } from '@/hooks/useShellPathname';
 import { useApp, usePlan } from '@/stores/app-store';
 import { useI18n, DIR, HTML_LANG } from '@/lib/localization/i18n';
 import { useDatasetSummary } from '@/hooks/useData';
@@ -24,7 +24,7 @@ export function Logo({ className, priority }: { className?: string; priority?: b
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const path = usePathname() ?? '/';
+  const path = useShellPathname();
   const { t } = useI18n();
   const locale = useApp((s) => s.locale);
   const theme = useApp((s) => s.theme);
@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur supports-[backdrop-filter]:bg-bg/75">
+          <header className="sticky top-0 z-30 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-bg/75">
             <div className="flex h-16 items-center gap-3 px-4 md:px-6">
               <Link href="/" className="flex items-center lg:hidden" aria-label={t('nav.home')}>
                 <Logo className="w-20" priority />
@@ -109,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ModeBanner mode={mode} />
           </header>
 
-          <main id="main" tabIndex={-1} className={cx('flex-1 pb-24 lg:pb-0', fullBleed ? '' : 'mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8')}>
+          <main id="main" tabIndex={-1} className={cx('flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0', fullBleed ? '' : 'mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8')}>
             {children}
           </main>
           {!fullBleed ? <Footer /> : null}
@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur lg:hidden" aria-label={t('nav.main')}>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label={t('nav.main')}>
         <ul className="mx-auto grid max-w-md grid-cols-4">
           {NAV.filter((n) => n.mobile).map((n) => {
             const active = isActive(path, n.href);
