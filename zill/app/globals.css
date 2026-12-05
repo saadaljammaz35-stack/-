@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Brand palette (ZILL brand board). */
+@theme {
+  --color-zill-primary: #10483c;
+  --color-zill-secondary: #367963;
+  --color-zill-gold: #c5a36a;
+  --color-zill-cream: #f4f0e6;
+  --color-zill-dark: #091b17;
+  --color-zill-surface: #102620;
+  --color-zill-light: #f5f7f6;
+  --color-zill-muted: #a4b5ae;
+  --color-zill-border: #29413a;
+  --color-zill-success: #35c78a;
+  --color-zill-warning: #e5b354;
+  --color-zill-danger: #e35d5d;
+
+  --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --radius-card: 1rem;
+}
+
+/* Semantic tokens per theme (AA contrast checked against their backgrounds). */
+:root {
+  --bg: #f4f0e6;
+  --surface: #ffffff;
+  --surface-2: #faf8f2;
+  --fg: #0d2621;
+  --muted: #4d625b;
+  --line: #ded7c6;
+  --primary: #10483c;
+  --primary-fg: #ffffff;
+  --accent: #8a6a2f; /* gold darkened for text contrast on light backgrounds */
+  --accent-soft: #f1e6d0;
+  --focus: #c5a36a;
+  --shade: #1f8a5b;
+  --sun: #d9822b;
+  --unknown: #7b8a85;
+  --night: #3c4a7a;
+  --danger: #b83a3a;
+  --warning-bg: #fbf0d6;
+  --warning-fg: #6d4f0d;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #091b17;
+  --surface: #102620;
+  --surface-2: #0d211c;
+  --fg: #f5f7f6;
+  --muted: #a4b5ae;
+  --line: #29413a;
+  --primary: #367963;
+  --primary-fg: #ffffff;
+  --accent: #c5a36a;
+  --accent-soft: #2a2a1c;
+  --focus: #c5a36a;
+  --shade: #35c78a;
+  --sun: #f0a04b;
+  --unknown: #9aa8a3;
+  --night: #8fa0e0;
+  --danger: #e35d5d;
+  --warning-bg: #3a2f14;
+  --warning-fg: #f3d18b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-shade: var(--shade);
+  --color-sun: var(--sun);
+  --color-unknown: var(--unknown);
+  --color-night: var(--night);
+  --color-danger: var(--danger);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--primary);
+  color: var(--primary-fg);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* Numbers and ids read left-to-right inside RTL text. */
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* MapLibre control theming */
+.maplibregl-ctrl-group {
+  background: var(--surface) !important;
+  border: 1px solid var(--line);
+  box-shadow: none !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--line) !important;
+}
+[data-theme='dark'] .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+}
+.maplibregl-popup-content {
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 0.75rem;
+  font-family: var(--font-sans);
+}

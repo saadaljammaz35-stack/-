@@ -105,6 +105,10 @@ export interface ServicePoint {
   lastVerifiedIso: string | null;
   /** Whether the point itself is under cover (indoor, roofed). null = unknown. */
   covered: boolean | null;
+  /** Who set `availability`: the dataset, or an operator in ZILL Control. */
+  availabilitySource?: 'DATASET' | 'ZILL_CONTROL';
+  /** Operator note attached in ZILL Control (if any). */
+  controlNote?: string | null;
 }
 
 export interface Place {

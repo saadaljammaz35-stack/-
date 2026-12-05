@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const targets = [
+  // MapLibre GL 6 loads its tile worker from a URL resolved at runtime, which bundlers
+  // cannot follow; the self-contained worker module is served from /public instead.
   {
-    from: 'node_modules/@mapbox/mapbox-gl-rtl-text/dist/mapbox-gl-rtl-text.js',
-    to: 'public/vendor/mapbox-gl-rtl-text.js',
+    from: 'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
+    to: 'public/vendor/maplibre/maplibre-gl-worker.mjs',
   },
 ];
 

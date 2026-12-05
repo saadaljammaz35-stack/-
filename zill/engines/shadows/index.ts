@@ -111,6 +111,30 @@ function obstacleShading(p: XY, o: Obstacle, sun: SunVector, maxLen: number): { 
   return { definite: rel === 'inside', possible: rel !== 'outside' };
 }
 
+/** Whether the segment p + t·d, t ∈ [0, tMax], touches the box (inclusive, small tolerance). */
+function rayHitsBox(p: XY, d: XY, tMax: number, box: BBox): boolean {
+  const eps = 1e-6;
+  let t0 = 0;
+  let t1 = tMax;
+  for (let k = 0; k < 2; k++) {
+    const lo = (k === 0 ? box.minX : box.minY) - eps;
+    const hi = (k === 0 ? box.maxX : box.maxY) + eps;
+    const pk = p[k] as number;
+    const dk = d[k] as number;
+    if (Math.abs(dk) < 1e-12) {
+      if (pk < lo || pk > hi) return false;
+      continue;
+    }
+    let ta = (lo - pk) / dk;
+    let tb = (hi - pk) / dk;
+    if (ta > tb) [ta, tb] = [tb, ta];
+    if (ta > t0) t0 = ta;
+    if (tb < t1) t1 = tb;
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
 /** Distance along a ray from p (direction d) to the boundary of a bbox p is inside of. */
 function distanceToBoxExit(p: XY, d: XY, box: BBox): number {
   if (p[0] < box.minX || p[0] > box.maxX || p[1] < box.minY || p[1] > box.maxY) return 0;
@@ -142,6 +166,9 @@ export function classifyPoint(p: XY, sun: SunVector, index: ObstacleIndex): Poin
   let possible = false;
   for (const item of candidates) {
     const o = item.obstacle;
+    // Exact pre-filter: the ray p + t·s, t ∈ [0, shadow length of the obstacle top], must cross
+    // the obstacle's bounding box, otherwise the obstacle cannot shade p (slab test).
+    if (!rayHitsBox(p, s, cappedShadowLength(o.zHigh, sun, maxLen), item)) continue;
     const r = obstacleShading(p, o, sun, maxLen);
     if (r.definite) {
       if (!definite || QUALITY_RANK[o.quality] > QUALITY_RANK[definite.quality]) definite = { quality: o.quality, obstacle: o };
@@ -274,22 +301,65 @@ export function sweepPolygon(poly: Poly, u: XY, a: number, b: number): PcMulti {
   return safeUnion([first, ...rest]) ?? [];
 }
 
+/** Snap to a 1 cm grid: removes near-degenerate slivers that trip polygon-clipping's sweep line. */
+function snapGeom(g: PcMulti, q = 0.01): PcMulti {
+  return g.map((poly) => poly.map((ring) => ring.map((p) => [Math.round((p[0] as number) / q) * q, Math.round((p[1] as number) / q) * q] as [number, number])));
+}
+
+/** polygon-clipping accepts a Polygon (ring[]) or a MultiPolygon (polygon[]): normalise to MultiPolygon. */
+function asMulti(g: Geom): PcMulti {
+  const first = (g as unknown[])[0] as unknown[] | undefined;
+  const isPolygon = !!first && Array.isArray(first[0]) && typeof (first[0] as unknown[])[0] === 'number';
+  return (isPolygon ? [g] : g) as PcMulti;
+}
+
+function centroidX(g: PcMulti): number {
+  const r = g[0]?.[0];
+  if (!r || !r.length) return 0;
+  let s = 0;
+  for (const p of r) s += p[0] as number;
+  return s / r.length;
+}
+
+/**
+ * Robust dissolve. 1) snap to 1 cm and union everything at once (fast path);
+ * 2) if polygon-clipping throws (a known sweep-line robustness issue on large inputs), union
+ * spatially sorted halves recursively; 3) if a pair still fails, keep both parts undissolved —
+ * shade is never dropped, the only cost is overlapping (non-dissolved) display polygons.
+ */
 function safeUnion(geoms: Geom[]): PcMulti | null {
   if (geoms.length === 0) return [];
+  const parts = geoms.map((g) => snapGeom(asMulti(g))).sort((a, b) => centroidX(a) - centroidX(b));
   try {
-    const [g, ...r] = geoms as [Geom, ...Geom[]];
+    const [g, ...r] = parts as [Geom, ...Geom[]];
     return polygonClipping.union(g, ...r) as PcMulti;
   } catch {
-    // Fallback: union incrementally, skipping geometries that cannot be processed.
-    let acc: PcMulti = [];
-    for (const g of geoms) {
-      try {
-        acc = acc.length ? (polygonClipping.union(acc as Geom, g) as PcMulti) : (polygonClipping.union(g) as PcMulti);
-      } catch {
-        /* invalid geometry skipped; counted by caller */
-      }
+    return unionTree(parts);
+  }
+}
+
+function unionTree(parts: PcMulti[]): PcMulti {
+  if (parts.length === 0) return [];
+  if (parts.length === 1) {
+    try {
+      return polygonClipping.union(parts[0] as Geom) as PcMulti;
+    } catch {
+      return parts[0] as PcMulti;
     }
-    return acc;
+  }
+  const mid = parts.length >> 1;
+  const a = unionTree(parts.slice(0, mid));
+  const b = unionTree(parts.slice(mid));
+  if (!a.length) return b;
+  if (!b.length) return a;
+  try {
+    return polygonClipping.union(a as Geom, b as Geom) as PcMulti;
+  } catch {
+    try {
+      return polygonClipping.union(snapGeom(a, 0.05) as Geom, snapGeom(b, 0.05) as Geom) as PcMulti;
+    } catch {
+      return [...a, ...b];
+    }
   }
 }
 

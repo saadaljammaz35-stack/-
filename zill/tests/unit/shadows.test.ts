@@ -208,4 +208,31 @@ describe('shadow polygons', () => {
     // Only points within floating-point distance of a boundary may disagree.
     expect(disagree / checked).toBeLessThan(0.002);
   });
+
+  it('real OSM dataset: polygons are finite and agree with the exact ray cast', () => {
+    // Regression for the robust union (1 cm snapping + divide-and-conquer) on ~1000 footprints.
+    const ds = JSON.parse(readFileSync('data/real/makkah-haram-south.json', 'utf8')) as Dataset;
+    const idx = buildObstacleIndex(ds);
+    const [w, s, e, n] = ds.metadata.shadowBbox;
+    const a = idx.projection.toLocal([w, s]);
+    const b = idx.projection.toLocal([e, n]);
+    const rnd = prng(7);
+    let checked = 0;
+    let disagree = 0;
+    for (const iso of ['2026-06-21T05:00:00Z', '2026-12-05T11:00:00Z']) {
+      const sv = sunVector(getSolarPosition(ds.metadata.origin[1], ds.metadata.origin[0], new Date(iso)), idx);
+      const poly = computeShadowPolygons(idx, sv, null);
+      expect(poly.shadow.length).toBeGreaterThan(0);
+      for (const p of poly.shadow) for (const r of p) for (const v of r) expect(Number.isFinite(v[0]) && Number.isFinite(v[1])).toBe(true);
+      for (let i = 0; i < 1500; i++) {
+        const p: XY = [a[0] + rnd() * (b[0] - a[0]), a[1] + rnd() * (b[1] - a[1])];
+        const c = classifyPoint(p, sv, idx);
+        if (c.state === 'UNKNOWN') continue;
+        checked++;
+        if (pointInMultiPoly(p, poly.shadow as MultiPoly) !== (c.state === 'SHADED')) disagree++;
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
+    expect(disagree / checked).toBeLessThan(0.005);
+  }, 30_000);
 });

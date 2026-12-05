@@ -1,0 +1,74 @@
+{
+  "generatedAtIso": "2026-12-05T14:07:30.352Z",
+  "node": "v22.23.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpuCount": 4,
+  "results": [
+    {
+      "datasetId": "demo-district",
+      "mode": "demo",
+      "version": "da5fe3e568b3dfd9",
+      "buildings": 44,
+      "edges": 51,
+      "preparationMs": 7.75,
+      "shadowsMs": {
+        "n": 25,
+        "min": 1.91,
+        "median": 3.21,
+        "p95": 11.76,
+        "max": 34.81,
+        "mean": 5.51
+      },
+      "shadowPolygonsTotal": 815,
+      "planRoutesMs": {
+        "n": 40,
+        "min": 1.76,
+        "median": 4.27,
+        "p95": 11.02,
+        "max": 27.04,
+        "mean": 5.35
+      },
+      "candidatesEvaluated": {
+        "n": 40,
+        "min": 2,
+        "median": 6,
+        "p95": 7,
+        "max": 8,
+        "mean": 5.63
+      }
+    },
+    {
+      "datasetId": "makkah-haram-south",
+      "mode": "real",
+      "version": "a89b3c878ea2aa84",
+      "buildings": 1046,
+      "edges": 535,
+      "preparationMs": 18.71,
+      "shadowsMs": {
+        "n": 25,
+        "min": 393.53,
+        "median": 426.75,
+        "p95": 494.08,
+        "max": 640.52,
+        "mean": 440.45
+      },
+      "shadowPolygonsTotal": 5980,
+      "planRoutesMs": {
+        "n": 40,
+        "min": 4.49,
+        "median": 24.71,
+        "p95": 65.67,
+        "max": 78.86,
+        "mean": 28.36
+      },
+      "candidatesEvaluated": {
+        "n": 40,
+        "min": 2,
+        "median": 5,
+        "p95": 7,
+        "max": 7,
+        "mean": 4.7
+      }
+    }
+  ]
+}
