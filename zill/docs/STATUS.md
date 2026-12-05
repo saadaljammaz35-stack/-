@@ -105,9 +105,10 @@ job (`.github/workflows/zill-ios.yml`).
 | Opens on the real OSM study area (web build: demo district); an install that stored the old demo default moves to it once | TESTED | D01 (first launch); stored-state migration checked once by script |
 | Honest copy for the app (privacy, sources, Control scope) | TESTED | D08 |
 | Safe areas (notch, home indicator) | IMPLEMENTED | `viewport-fit=cover` + `env(safe-area-inset-*)`; not checked on a device |
-| Unsigned IPA built on macOS | see `TEST_LOG.md` §10 | CI job `ipa`; signing is done by the user with their own Apple ID |
-| App launch in the iOS Simulator, on-device API starts in WKWebView | see `TEST_LOG.md` §10 | CI job `simulator` (Debug build; checks the app log) |
-| App-build scenarios in WebKit | see `TEST_LOG.md` §10 | CI job `simulator` (Playwright WebKit, 390×844) |
+| Unsigned IPA built on macOS | TESTED | CI job `ipa` (Xcode 26.6), every run; signing is done by the user with their own Apple ID |
+| App launch in the iOS Simulator, on-device API starts in WKWebView (`/`, `/status`) | TESTED | CI job `simulator`, runs 1–4 (`TEST_LOG.md` §10) |
+| Map page in the iOS Simulator | BLOCKED | WebKit's GPU process stops on GitHub's virtual Mac (Simulator Metal service lost; crash reports in `TEST_LOG.md` §10). The map is covered in WebKit (D03 waits for the WebGL canvas on demo and real data); unverified on a real iPhone |
+| App-build scenarios in WebKit | TESTED | CI job `simulator` (Playwright WebKit, 390×844): 8/8 in runs 2–4 |
 | Installation and use on a real iPhone | NOT TESTED | No device available; installation steps in `IOS.md` follow the tools' documented flow |
 | App Store / TestFlight distribution | NOT IMPLEMENTED | Needs a paid Apple Developer membership; not used |
 

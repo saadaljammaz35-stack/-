@@ -492,3 +492,22 @@ timing), but the code was wrong on every platform. Fix: optional access; the eff
 installed on the new style. The app build also logs `Error` objects passed to `console.error` as text (they reach
 the native log as `{}` otherwise).
 
+**Run 3 — commit `f8a633f`** (run 47558255292): IPA ✓ (8.2 MB). WebKit **8 passed**. Simulator: boot took 6 min 35 s
+(data migration); `/` printed nothing within 120 s; on `/map` the app log shows `WebView process terminated` three
+times after `on-device API ready (worker)`. Logs alone did not tell why, so the check was extended (crash reports,
+WebKit log, a launch on `/status`, one retry).
+
+**Run 4 — commit `27304ae`** (run 47560183038)
+
+| Job | Result | Details |
+|---|---|---|
+| Build unsigned IPA | ✓ success | `ZILL-unsigned.ipa` 7.5 MB, sha256 `9d251d75d56de9210ee1e7a877420b3ace404af7d8c1b49ef6979c4c750de10d` |
+| Simulator `/` | ✓ | `Loading app at capacitor://localhost...`, `WebView loaded`, `[zill] on-device API ready (worker)` |
+| Simulator `/status` | ✓ | same three lines, no JavaScript error |
+| Simulator `/map` | ✗ not testable on this runner | Crash reports `com.apple.WebKit.GPU-*.ips` (3): `EXC_CRASH (SIGABRT)`, termination namespace `METAL`: «Connection to SimMetalHost … XPC service was lost: XPC_ERROR_CONNECTION_INTERRUPTED»; host model `VirtualMac2,1`. WebGL in the Simulator goes through SimMetalHost, which is lost on this virtual Mac; WebKit's GPU process stops and the page restarts. No JavaScript error was logged |
+| WebKit (Playwright, same runner, host Metal) | ✓ 8 passed | D03 creates the MapLibre map (WebGL canvas) on demo and real data and computes shadows, with no page or console error; D02/D07 open map pages too |
+
+Conclusion: the map page could not be exercised in the iOS Simulator on GitHub's virtual macOS runners; it is
+covered by the WebKit scenarios, and **on a real iPhone it is unverified**. From run 5 the check records this case
+as a warning (only when the SimMetalHost crash report is present and no JavaScript error was logged).
+
