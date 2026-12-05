@@ -6,6 +6,7 @@ import { Box, Compass, Crosshair, Expand, Minimize, Minus, Plus, Square } from '
 import { useApp } from '@/stores/app-store';
 import { useI18n } from '@/lib/localization/i18n';
 import { apiFetch } from '@/hooks/useFetch';
+import { DEVICE_BUILD } from '@/lib/client/api-transport';
 import type { LngLat, Route } from '@/types/domain';
 import { cx } from '@/components/ui/primitives';
 import { DEFAULT_VISIBILITY, basemapUrl, offlineStyle, paletteFor, sunIcon, type LayerKey, type LayerVisibility } from './map-style';
@@ -196,7 +197,9 @@ export function ZillMap(props: ZillMapProps) {
       try {
         const ml = await import('maplibre-gl');
         if (cancelled || !containerRef.current) return;
-        ml.setWorkerUrl('/vendor/maplibre/maplibre-gl-worker.mjs');
+        // The iOS shell types files by extension and may not know `.mjs`; a module worker served
+        // with a non-JavaScript type would not start, so the app build ships a `.js` copy.
+        ml.setWorkerUrl(DEVICE_BUILD ? '/vendor/maplibre/maplibre-gl-worker.js' : '/vendor/maplibre/maplibre-gl-worker.mjs');
         const th = useApp.getState().theme;
         const [w, s, e, n] = propsRef.current.bbox;
         const map = new ml.Map({
@@ -223,6 +226,8 @@ export function ZillMap(props: ZillMapProps) {
           // A style/basemap error before the style loaded → fall back to the offline background.
           if (!styleLoaded && !(ev as unknown as { sourceId?: string }).sourceId) toOffline();
         });
+        // One line for the app log (the iOS Simulator check in CI looks for it).
+        if (DEVICE_BUILD) map.once('idle', () => console.info('[zill] map ready (layers rendered)'));
         map.on('style.load', () => {
           styleLoaded = true;
           if (fallbackTimer) clearTimeout(fallbackTimer);

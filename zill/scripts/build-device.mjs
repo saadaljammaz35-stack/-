@@ -10,7 +10,7 @@
  * `npm start` for the web/server build.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,11 @@ const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
 
 const r = spawnSync(process.execPath, [nextBin, 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, ZILL_TARGET: 'device' } });
 if (r.status !== 0) process.exit(r.status ?? 1);
+
+// MapLibre's worker is an ES module named `.mjs`; the iOS shell types files by extension and may
+// not know `.mjs`, so the app loads a `.js` copy (served as JavaScript).
+const mlWorker = path.join(out, 'vendor', 'maplibre', 'maplibre-gl-worker.mjs');
+if (existsSync(mlWorker)) copyFileSync(mlWorker, mlWorker.replace(/\.mjs$/, '.js'));
 
 const workerFile = path.join(out, 'device', 'zill-api-worker.js');
 await build({
@@ -45,6 +50,7 @@ const index = path.join(out, 'index.html');
 if (!existsSync(index)) fail('out/index.html missing');
 const html = readFileSync(index, 'utf8');
 if (!html.includes('Content-Security-Policy')) fail('CSP meta tag missing');
+if (!existsSync(path.join(out, 'vendor', 'maplibre', 'maplibre-gl-worker.js'))) fail('MapLibre worker (.js copy) missing');
 if (existsSync(path.join(out, 'api'))) fail('out/api exists — Route Handlers must not be exported');
 for (const page of ['map', 'routes', 'navigate', 'services', 'settings', 'control', 'research', 'status', 'about', 'welcome']) {
   if (!existsSync(path.join(out, `${page}.html`))) fail(`out/${page}.html missing`);

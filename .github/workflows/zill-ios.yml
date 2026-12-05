@@ -160,23 +160,48 @@ jobs:
           echo "Simulator: $NAME ($UDID)"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > sim-console.log 2>&1 &
-          LPID=$!
-          for i in $(seq 1 120); do grep -q 'on-device API ready' sim-console.log && break; sleep 1; done
-          sleep 8
           mkdir -p sim-shots
-          xcrun simctl io "$UDID" screenshot sim-shots/01-home.png
-          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
-          kill "$LPID" 2>/dev/null || true
-          echo "----- app log -----"; cat sim-console.log
-          grep '⚡️' sim-console.log | grep -vE 'To Native|TO JS' | head -12 | while IFS= read -r l; do echo "::notice title=App log ($NAME)::$l"; done
-          if grep -qE 'JS ERROR|\[error\]|ERROR: Unable' sim-console.log; then
-            grep -E 'JS ERROR|\[error\]|ERROR: Unable' sim-console.log | head -10 | while IFS= read -r l; do echo "::error title=App log::$l"; done
-            exit 1
-          fi
-          grep -q 'on-device API ready (worker)' sim-console.log || { echo "::error title=iOS Simulator::the on-device API did not report ready within 120 s"; exit 1; }
-          echo "::notice title=iOS Simulator::App launched on $NAME; the on-device API started in a Web Worker inside WKWebView."
+          FAILED=0
+
+          # run <label> <start path> <log line to wait for>: install, launch, wait, screenshot, check the log.
+          run() {
+            local label="$1" start="$2" marker="$3" log="sim-$1.log"
+            python3 - "$APP/capacitor.config.json" "$start" <<'PY'
+          import json, sys
+          p, start = sys.argv[1], sys.argv[2]
+          c = json.load(open(p))
+          c.setdefault("server", {})
+          if start == "/":
+              c["server"].pop("appStartPath", None)
+          else:
+              c["server"]["appStartPath"] = start
+          json.dump(c, open(p, "w"))
+          PY
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > "$log" 2>&1 &
+            local lpid=$!
+            for i in $(seq 1 120); do grep -q "$marker" "$log" && break; sleep 1; done
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "sim-shots/$label.png"
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+            kill "$lpid" 2>/dev/null || true
+            echo "----- app log: $label (start path $start) -----"; cat "$log"
+            grep '⚡️' "$log" | grep -vE 'To Native|TO JS' | head -12 | while IFS= read -r l; do echo "::notice title=App log $label ($NAME)::$l"; done
+            if grep -qE 'JS ERROR|\[error\]|ERROR: Unable' "$log"; then
+              grep -E 'JS ERROR|\[error\]|ERROR: Unable' "$log" | head -10 | while IFS= read -r l; do echo "::error title=App log $label::$l"; done
+              FAILED=1
+            fi
+            if grep -q "$marker" "$log"; then
+              echo "::notice title=iOS Simulator $label::'$marker' seen on $NAME (start path $start)."
+            else
+              echo "::error title=iOS Simulator $label::'$marker' not seen within 120 s (start path $start)"
+              FAILED=1
+            fi
+          }
+
+          run 01-home / 'on-device API ready (worker)'
+          run 02-map /map 'map ready (layers rendered)'
+          exit $FAILED
 
       - name: iOS-build scenarios in WebKit (Playwright)
         if: ${{ !cancelled() }}
@@ -190,7 +215,7 @@ jobs:
           name: ZILL-ios-simulator-and-webkit-screenshots
           path: |
             zill/sim-shots/
-            zill/sim-console.log
+            zill/sim-*.log
             zill/docs/screenshots/device-iphone-390-webkit/
             zill/test-results/device/
           if-no-files-found: warn

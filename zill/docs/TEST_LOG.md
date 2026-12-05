@@ -294,28 +294,28 @@ run.
 
 | Scenario | mobile-390 | tablet-768 | desktop-1440 | desktop-1920 |
 |---|---|---|---|---|
-| S01 home: hero, trip planner, live info cards, RTL Arabic by default | ✓ 1.3 s | ✓ 0.6 s | ✓ 0.5 s | ✓ 0.5 s |
-| S02 data modes: demo banner, switch to real OSM dataset and back | ✓ 0.5 s | ✓ 0.6 s | ✓ 0.6 s | ✓ 0.5 s |
-| S03 route comparison: candidates, one recommendation, comparison table, explanations | ✓ 0.9 s | ✓ 1.7 s | ✓ 1.5 s | ✓ 1.6 s |
-| S04 selecting an alternative route updates the selection state | ✓ 0.9 s | ✓ 2.2 s | ✓ 1.9 s | ✓ 1.7 s |
-| S05 navigation view: turn-by-turn steps for the chosen route | ✓ 0.9 s | ✓ 1.8 s | ✓ 1.5 s | ✓ 1.2 s |
-| S06 exposure map: 13 layers and real shadow recomputation from the time slider | ✓ 1.6 s | ✓ 2.3 s | ✓ 1.7 s | ✓ 2.3 s |
-| S07 exposure map at night reports no direct sun; layers and 3D toggle respond | ✓ 2.1 s | ✓ 3.4 s | ✓ 2.5 s | ✓ 3.5 s |
-| S08 pick a trip origin directly on the map | ✓ 1.4 s | ✓ 1.9 s | ✓ 1.5 s | ✓ 1.7 s |
-| S09 services: filter by type, sort by device location, route to a service | ✓ 0.7 s | ✓ 0.8 s | ✓ 0.7 s | ✓ 0.7 s |
-| S10 settings: route mode, tolerance, English UI persisted across reloads | ✓ 0.8 s | ✓ 0.8 s | ✓ 0.8 s | ✓ 0.9 s |
-| S11 dark theme toggles and persists | ✓ 0.5 s | ✓ 0.7 s | ✓ 0.6 s | ✓ 0.6 s |
-| S12 ZILL Control: auth mode stated, KPIs, services, forecast chart, audit log | ✓ 1.1 s | ✓ 0.8 s | ✓ 1.1 s | ✓ 1.1 s |
-| S13 ZILL Control: a closure is saved, shown, applied to routing, then removed | ✓ 2.7 s | ✓ 3.0 s | ✓ 2.6 s | ✓ 2.6 s |
-| S14 ZILL Control: service availability change reaches the public services list | ✓ 1.6 s | ✓ 1.7 s | ✓ 1.5 s | ✓ 1.5 s |
+| S01 home: hero, trip planner, live info cards, RTL Arabic by default | ✓ 0.7 s | ✓ 0.6 s | ✓ 0.5 s | ✓ 0.5 s |
+| S02 data modes: demo banner, switch to real OSM dataset and back | ✓ 0.6 s | ✓ 0.7 s | ✓ 0.5 s | ✓ 0.5 s |
+| S03 route comparison: candidates, one recommendation, comparison table, explanations | ✓ 1.6 s | ✓ 1.8 s | ✓ 1.5 s | ✓ 0.8 s |
+| S04 selecting an alternative route updates the selection state | ✓ 1.7 s | ✓ 2.3 s | ✓ 1.6 s | ✓ 1.9 s |
+| S05 navigation view: turn-by-turn steps for the chosen route | ✓ 1.5 s | ✓ 1.8 s | ✓ 1.6 s | ✓ 2.1 s |
+| S06 exposure map: 13 layers and real shadow recomputation from the time slider | ✓ 1.5 s | ✓ 2.3 s | ✓ 1.8 s | ✓ 2.0 s |
+| S07 exposure map at night reports no direct sun; layers and 3D toggle respond | ✓ 1.9 s | ✓ 3.0 s | ✓ 1.9 s | ✓ 3.8 s |
+| S08 pick a trip origin directly on the map | ✓ 0.9 s | ✓ 1.3 s | ✓ 1.4 s | ✓ 1.6 s |
+| S09 services: filter by type, sort by device location, route to a service | ✓ 0.6 s | ✓ 0.7 s | ✓ 0.7 s | ✓ 0.8 s |
+| S10 settings: route mode, tolerance, English UI persisted across reloads | ✓ 0.8 s | ✓ 0.8 s | ✓ 0.7 s | ✓ 0.7 s |
+| S11 dark theme toggles and persists | ✓ 0.6 s | ✓ 0.6 s | ✓ 0.5 s | ✓ 0.6 s |
+| S12 ZILL Control: auth mode stated, KPIs, services, forecast chart, audit log | ✓ 1.2 s | ✓ 1.3 s | ✓ 1.0 s | ✓ 1.1 s |
+| S13 ZILL Control: a closure is saved, shown, applied to routing, then removed | ✓ 2.5 s | ✓ 3.0 s | ✓ 2.4 s | ✓ 2.5 s |
+| S14 ZILL Control: service availability change reaches the public services list | ✓ 1.6 s | ✓ 1.6 s | ✓ 1.4 s | ✓ 1.5 s |
 | S15 Research Lab: batch run with summary, per-case table and CSV export | ✓ 0.6 s | ✓ 0.7 s | ✓ 0.6 s | ✓ 0.6 s |
-| S16 Research Lab: JSON export is self-describing; results never cross datasets | ✓ 0.9 s | ✓ 0.9 s | ✓ 0.7 s | ✓ 0.9 s |
+| S16 Research Lab: JSON export is self-describing; results never cross datasets | ✓ 0.8 s | ✓ 0.9 s | ✓ 0.8 s | ✓ 0.8 s |
 | S17 API: validation errors are structured and leak no internals | ✓ 0.1 s | ✓ 0.2 s | ✓ 0.1 s | ✓ 0.1 s |
 | S18 security headers on pages and APIs | ✓ 0.1 s | ✓ 0.1 s | ✓ 0.1 s | ✓ 0.1 s |
-| S19 accessibility basics: skip link, landmarks, names for every control | ✓ 0.8 s | ✓ 0.9 s | ✓ 0.9 s | ✓ 0.9 s |
-| S20 status, about, welcome and the web app manifest | ✓ 0.7 s | ✓ 0.8 s | ✓ 0.7 s | ✓ 0.7 s |
+| S19 accessibility basics: skip link, landmarks, names for every control | ✓ 0.9 s | ✓ 0.9 s | ✓ 0.8 s | ✓ 0.8 s |
+| S20 status, about, welcome and the web app manifest | ✓ 0.7 s | ✓ 0.7 s | ✓ 0.7 s | ✓ 0.7 s |
 
-Totals: expected 80, unexpected 0, flaky 0, skipped 0; wall time 95.6 s; started 2026-12-05T18:26:45.334Z.
+Totals: expected 80, unexpected 0, flaky 0, skipped 0; wall time 93.7 s; started 2026-12-05T18:47:35.912Z.
 
 Screenshots of these runs: `docs/screenshots/<viewport>/` (generated with `ZILL_E2E_SCREENSHOTS=1`).
 
@@ -411,11 +411,11 @@ Route (app)
 
 ○  (Static)  prerendered as static content
 
-[zill] device build OK: out/ 14.5 MB; API worker 1.4 MB with both datasets; no Route Handlers.
+[zill] device build OK: out/ 15.0 MB; API worker 1.4 MB with both datasets; no Route Handlers.
 ```
 
 The script also checks that `out/` has no `api/` folder, that the worker contains both dataset ids and no
-`node:` import, and that the CSP meta tag is present.
+`node:` import, that the CSP meta tag is present, and that MapLibre's worker has a `.js` copy (see §10).
 
 ### `npm run test:e2e:device` (Playwright, Chromium)
 
@@ -426,16 +426,16 @@ WebKit view here.
 
 | Scenario | iphone-390 | ipad-768 |
 |---|---|---|
-| D01 starts without a server: home, data modes and status report on-device engines | ✓ 1.0 s | ✓ 1.0 s |
-| D02 plans and compares routes on the device, then shows turn-by-turn steps | ✓ 2.8 s | ✓ 2.5 s |
-| D03 exposure map: shadows are computed on the device for demo and real data | ✓ 4.4 s | ✓ 5.2 s |
-| D04 ZILL Control on the device: closure kept on this phone across restarts and applied to routing | ✓ 3.3 s | ✓ 3.9 s |
-| D05 service availability set on the device reaches the services list | ✓ 2.2 s | ✓ 2.8 s |
-| D06 Research Lab runs on the device and exports CSV | ✓ 0.7 s | ✓ 0.9 s |
-| D07 works offline: routing and shadows keep working without any network | ✓ 2.3 s | ✓ 2.0 s |
+| D01 starts without a server: home, data modes and status report on-device engines | ✓ 0.9 s | ✓ 0.9 s |
+| D02 plans and compares routes on the device, then shows turn-by-turn steps | ✓ 1.4 s | ✓ 1.8 s |
+| D03 exposure map: shadows are computed on the device for demo and real data | ✓ 4.4 s | ✓ 4.9 s |
+| D04 ZILL Control on the device: closure kept on this phone across restarts and applied to routing | ✓ 3.3 s | ✓ 3.6 s |
+| D05 service availability set on the device reaches the services list | ✓ 2.5 s | ✓ 2.7 s |
+| D06 Research Lab runs on the device and exports CSV | ✓ 0.6 s | ✓ 0.7 s |
+| D07 works offline: routing and shadows keep working without any network | ✓ 2.1 s | ✓ 2.0 s |
 | D08 honest copy for the app build: about, privacy and Control scope | ✓ 0.6 s | ✓ 0.7 s |
 
-Totals: expected 16, unexpected 0, flaky 0, skipped 0; wall time 37.5 s; started 2026-12-05T18:35:51.001Z.
+Totals: expected 16, unexpected 0, flaky 0, skipped 0; wall time 34.2 s; started 2026-12-05T18:49:28.292Z.
 
 ### `npx cap sync ios`
 
@@ -456,4 +456,24 @@ Runs on GitHub's hosted macOS runners for every push that touches `zill/`. Job `
 `build:device`, `cap sync ios`, `xcodebuild` (Release, `iphoneos`, code signing off), packaging of
 `ZILL-unsigned.ipa`. Job `simulator`: Debug build for the iOS Simulator, launch, app log check for
 `[zill] on-device API ready (worker)` and absence of JavaScript errors, a screenshot; then D01–D08 in Playwright
-WebKit. The result of the first run is recorded below.
+WebKit. Results are taken from the check-run annotations of each run.
+
+**Run 1 — commit `a424fdb`** (run 47555023664)
+
+| Job | Result | Details (annotations) |
+|---|---|---|
+| Build unsigned IPA | ✓ success, 2 min 5 s | Xcode 26.6 (17F113); `ZILL-unsigned.ipa` 7.3 MB, `app.zill.research` v1.0, iOS 15.0+, sha256 `67e8e9534d9d7e6bd1c845cd2d7a8874bdaba4d77b06a81c1deda6a5676e78fa` |
+| Run in iOS Simulator and WebKit | ✗ failure, 3 min 40 s | Simulator (iPhone 17 Pro, iOS 26.5) ✓: app log `⚡️  Loading app at capacitor://localhost...`, `⚡️  WebView loaded`, `⚡️  [info] - [zill] on-device API ready (worker)`, no JavaScript error. WebKit: 6 passed, 2 failed (D04, D07) |
+
+The two WebKit failures were errors that WebKit reports when a test's own `page.goto`/`reload` cancels loads still
+in flight (Next.js prefetches, MapLibre's worker script, basemap style): «… due to access control checks» and
+MapLibre's «Worker failed to load». They did not occur in D02/D03, where the same pages load to the end. Changes
+after run 1:
+
+- The test fixture records exactly those WebKit messages, only within 3 s of a top-level navigation, as test notes
+  instead of failures. Every other error still fails the test.
+- Review of the failure showed a real risk for the app: MapLibre's worker is an ES module named `.mjs`, and the iOS
+  asset handler types files by extension (`UTType`, then a fixed table without `mjs`). A module worker served as
+  `application/octet-stream` would not start, and the map would show no layers. The app build now ships and loads
+  a `.js` copy, and the Simulator check also starts the app on `/map` and waits for `[zill] map ready (layers
+  rendered)` (logged on MapLibre's first `idle` event, which needs the worker).

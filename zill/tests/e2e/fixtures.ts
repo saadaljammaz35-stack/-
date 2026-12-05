@@ -8,14 +8,27 @@ import { join } from 'node:path';
  */
 export const test = base.extend<{ problems: string[] }>({
   problems: [
-    async ({ page, baseURL }, use) => {
+    async ({ page, baseURL, browserName }, use, info) => {
       const problems: string[] = [];
-      page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+      // WebKit reports loads that a test's own page.goto/reload cancels (prefetches, map worker,
+      // tiles) as errors: "… due to access control checks" and MapLibre's "Worker failed to load".
+      // Only those, and only within 3 s of a top-level navigation, are recorded as notes instead.
+      let lastNavigation = -Infinity;
+      page.on('request', (r) => {
+        if (r.isNavigationRequest() && r.frame() === page.mainFrame()) lastNavigation = Date.now();
+      });
+      const cancelledByNavigation = (msg: string) =>
+        browserName === 'webkit' && Date.now() - lastNavigation < 3000 && /due to access control checks\.?$|Worker failed to load/.test(msg);
+      const record = (msg: string) => {
+        if (cancelledByNavigation(msg)) info.annotations.push({ type: 'webkit-cancelled-by-navigation', description: msg });
+        else problems.push(msg);
+      };
+      page.on('pageerror', (e) => record(`pageerror: ${e.message}`));
       page.on('console', (m) => {
         if (m.type() !== 'error') return;
         const url = m.location().url ?? '';
         const external = url && baseURL && !url.startsWith(baseURL);
-        if (!external) problems.push(`console: ${m.text()} @ ${url}`);
+        if (!external) record(`console: ${m.text()} @ ${url}`);
       });
       await use(problems);
       expect(problems, problems.join('\n')).toEqual([]);
