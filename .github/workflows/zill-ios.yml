@@ -163,8 +163,19 @@ jobs:
           mkdir -p sim-shots
           FAILED=0
 
-          # run <label> <start path> <log line to wait for>: install, launch, wait, screenshot, check the log.
-          run() {
+          # Why the web content process stopped, if it did (WebKit's own log and crash reports).
+          diagnose() {
+            echo "----- WebKit log ($1) -----"
+            xcrun simctl spawn "$UDID" log show --last 4m --style compact \
+              --predicate 'subsystem == "com.apple.WebKit" OR process CONTAINS "WebContent" OR process CONTAINS "com.apple.WebKit.GPU"' 2>/dev/null \
+              | grep -iE 'terminat|crash|memory|jetsam|exceed|limit|gpu|webgl|context lost|didClose|reason' | tail -60 || true
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -iE 'webcontent|gpu|App[-_]' | head -3); do
+              echo "----- crash report: $f -----"; head -60 ~/Library/Logs/DiagnosticReports/"$f"
+            done
+          }
+
+          # attempt <label> <start path> <log line to wait for>: install, launch, wait, screenshot.
+          attempt() {
             local label="$1" start="$2" marker="$3" log="sim-$1.log"
             python3 - "$APP/capacitor.config.json" "$start" <<'PY'
           import json, sys
@@ -177,18 +188,27 @@ jobs:
               c["server"]["appStartPath"] = start
           json.dump(c, open(p, "w"))
           PY
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
             xcrun simctl install "$UDID" "$APP"
             xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > "$log" 2>&1 &
             local lpid=$!
-            for i in $(seq 1 120); do grep -q "$marker" "$log" && break; sleep 1; done
+            for i in $(seq 1 120); do grep -q "$marker" "$log" && break; grep -q 'WebView process terminated' "$log" && [ "$i" -gt 45 ] && break; sleep 1; done
             sleep 6
-            xcrun simctl io "$UDID" screenshot "sim-shots/$label.png"
+            xcrun simctl io "$UDID" screenshot "sim-shots/$label.png" || true
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
             kill "$lpid" 2>/dev/null || true
             echo "----- app log: $label (start path $start) -----"; cat "$log"
+          }
+
+          # run <label> <start path> <log line to wait for>: one retry if the marker is missing.
+          run() {
+            local label="$1" start="$2" marker="$3" log="sim-$1.log"
+            attempt "$@"
+            if ! grep -q "$marker" "$log"; then diagnose "$label"; echo "retrying $label"; attempt "$@"; fi
+            grep -q "$marker" "$log" || diagnose "$label (retry)"
             grep '⚡️' "$log" | grep -vE 'To Native|TO JS' | head -12 | while IFS= read -r l; do echo "::notice title=App log $label ($NAME)::$l"; done
-            if grep -qE 'JS ERROR|\[error\]|ERROR: Unable' "$log"; then
-              grep -E 'JS ERROR|\[error\]|ERROR: Unable' "$log" | head -10 | while IFS= read -r l; do echo "::error title=App log $label::$l"; done
+            if grep -qE 'JS ERROR|\[error\]|ERROR: Unable|WebView process terminated' "$log"; then
+              grep -E 'JS ERROR|\[error\]|ERROR: Unable|WebView process terminated' "$log" | sort | uniq -c | head -10 | while IFS= read -r l; do echo "::error title=App log $label::$l"; done
               FAILED=1
             fi
             if grep -q "$marker" "$log"; then
@@ -200,7 +220,8 @@ jobs:
           }
 
           run 01-home / 'on-device API ready (worker)'
-          run 02-map /map 'map ready (layers rendered)'
+          run 02-status /status 'on-device API ready (worker)'
+          run 03-map /map 'map ready (layers rendered)'
           exit $FAILED
 
       - name: iOS-build scenarios in WebKit (Playwright)
