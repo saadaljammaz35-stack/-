@@ -109,6 +109,8 @@ const config = [
       '**/build/**',
       '**/*.d.ts',
       '**/.expo/**',
+      // ZILL is a self-contained Next.js project with its own ESLint config (zill/eslint.config.mjs).
+      'zill/**',
     ],
   },
   {

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "makkah-haram-south",
+    "name": {
+      "ar": "مكة المكرمة — المداخل الجنوبية للمسجد الحرام (أجياد / إبراهيم الخليل)",
+      "en": "Makkah — southern approaches to Al-Masjid Al-Haram (Ajyad / Ibrahim Al-Khalil)"
+    },
+    "description": {
+      "ar": "نطاق دراسة تجريبي محدود (قرابة 880 × 830 مترًا) مستخرج من بيانات OpenStreetMap. لا يغطي مكة المكرمة ولا المشاعر المقدسة بالكامل.",
+      "en": "A limited pilot study area (about 880 m × 830 m) extracted from OpenStreetMap. It does not cover Makkah or the holy sites as a whole."
+    },
+    "bbox": [39.8215, 21.4145, 39.8300, 21.4220],
+    "shadowBufferMeters": 200,
+    "origin": [39.82575, 21.41825]
+  }
+]

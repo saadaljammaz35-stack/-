@@ -1,0 +1,60 @@
+{
+  "name": "zill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZILL | ظِلّ — Intelligent Adaptive Solar Exposure Navigation System (research prototype)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "data:demo": "tsx scripts/generate-demo-dataset.ts",
+    "data:import": "tsx scripts/import-osm.ts",
+    "data:validate": "tsx scripts/validate-datasets.ts",
+    "research:batch": "tsx scripts/run-batch.ts",
+    "bench": "tsx scripts/benchmark.ts",
+    "vendor:copy": "node scripts/copy-vendor.mjs",
+    "postinstall": "node scripts/copy-vendor.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "5.3.0",
+    "@mapbox/mapbox-gl-rtl-text": "0.3.0",
+    "@turf/turf": "7.5.1",
+    "lucide-react": "1.88.0",
+    "maplibre-gl": "6.21.0",
+    "next": "16.5.0",
+    "polygon-clipping": "0.15.7",
+    "proj4": "2.23.0",
+    "rbush": "4.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "suncalc": "2.1.4",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "3.3.7",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/rbush": "4.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
