@@ -7,6 +7,13 @@ import { test, expect, planDemoTrip, shot, waitForMap } from './fixtures';
  * `/api/…` route exists on the network: the engines must answer inside the app.
  */
 
+/** Switch to the demo district (the app opens on the real data). */
+async function useDemo(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.getByTestId('dataset-demo').click();
+  await expect(page.getByTestId('demo-banner')).toBeVisible();
+}
+
 /** Records every request that would have gone to a ZILL server API. */
 function watchServerApi(page: Page): string[] {
   const hits: string[] = [];
@@ -17,18 +24,20 @@ function watchServerApi(page: Page): string[] {
   return hits;
 }
 
-test('D01 starts without a server: home, data modes and status report on-device engines', async ({ page }, info) => {
+test('D01 starts without a server on the real data: home, data modes and status report on-device engines', async ({ page }, info) => {
   const api = watchServerApi(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('إلى أين وجهتك؟');
-  await expect(page.getByTestId('demo-banner')).toHaveText('بيئة تجريبية — البيانات لا تمثل إرشادات ميدانية معتمدة');
-  await expect(page.getByTestId('data-status-card')).toBeVisible();
+  // First launch: the real OpenStreetMap study area, not the demo district.
+  await expect(page.getByTestId('real-banner')).toBeVisible();
+  await expect(page.getByTestId('demo-banner')).toHaveCount(0);
+  await expect(page.getByTestId('data-status-card')).toContainText('OpenStreetMap');
   await expect(page.getByTestId('sun-card')).toContainText('الشروق'); // computed on the device at any hour
   await shot(page, `device-${info.project.name}`, '01-home');
+  await page.getByTestId('dataset-demo').click();
+  await expect(page.getByTestId('demo-banner')).toHaveText('بيئة تجريبية — البيانات لا تمثل إرشادات ميدانية معتمدة');
   await page.getByTestId('dataset-real').click();
   await expect(page.getByTestId('real-banner')).toBeVisible();
-  await expect(page.getByTestId('data-status-card')).toContainText('OpenStreetMap');
-  await page.getByTestId('dataset-demo').click();
   await page.goto('/status');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('حالة النظام');
   await expect(page.getByTestId('health-runtime')).toHaveText('هذا الجهاز (دون خادم)');
@@ -52,6 +61,7 @@ test('D02 plans and compares routes on the device, then shows turn-by-turn steps
 
 test('D03 exposure map: shadows are computed on the device for demo and real data', async ({ page }, info) => {
   const api = watchServerApi(page);
+  await useDemo(page);
   await page.goto('/map');
   await waitForMap(page);
   await page.getByTestId('map-date').fill('2026-06-21');
@@ -78,6 +88,7 @@ test('D03 exposure map: shadows are computed on the device for demo and real dat
 
 test('D04 ZILL Control on the device: closure kept on this phone across restarts and applied to routing', async ({ page }, info) => {
   const reason = `device closure ${info.project.name}`;
+  await useDemo(page);
   await page.goto('/control');
   await expect(page.getByTestId('control-auth')).toContainText('على هذا الجهاز فقط');
   await expect(page.getByTestId('control-device-note')).toBeVisible();
@@ -104,6 +115,7 @@ test('D04 ZILL Control on the device: closure kept on this phone across restarts
 });
 
 test('D05 service availability set on the device reaches the services list', async ({ page }) => {
+  await useDemo(page);
   await page.goto('/control');
   const sel = page.getByTestId('service-status-w1');
   await expect(sel).toHaveValue('AVAILABLE');
@@ -117,6 +129,7 @@ test('D05 service availability set on the device reaches the services list', asy
 });
 
 test('D06 Research Lab runs on the device and exports CSV', async ({ page }, info) => {
+  await useDemo(page);
   await page.goto('/research');
   // The field is filled by the page once it has started; typing earlier would be reset.
   await expect(page.getByTestId('research-date')).not.toHaveValue('');

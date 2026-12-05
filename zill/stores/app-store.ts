@@ -30,7 +30,9 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   restDwellMinutes: 3,
 };
 
-export const DEFAULT_DATASET_ID = 'demo-district';
+/** The iOS app opens on the real OpenStreetMap study area; the web build on the demo district. */
+const APP_BUILD = process.env.NEXT_PUBLIC_ZILL_TARGET === 'device';
+export const DEFAULT_DATASET_ID = APP_BUILD ? 'makkah-haram-south' : 'demo-district';
 
 interface AppState {
   hydrated: boolean;
@@ -76,7 +78,14 @@ export const useApp = create<AppState>()(
     }),
     {
       name: 'zill.preferences.v1',
-      version: 1,
+      version: 2,
+      // v2: in the iOS app, a stored demo dataset was v1's default; move it to the real data (and
+      // clear the trip, whose places belong to the demo district). The web build keeps its choice.
+      migrate: (persisted, version) => {
+        const s = (persisted ?? {}) as Partial<AppState>;
+        if (version < 2 && APP_BUILD && s.datasetId === 'demo-district') return { ...s, datasetId: DEFAULT_DATASET_ID, origin: null, destination: null };
+        return s;
+      },
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (s) => ({

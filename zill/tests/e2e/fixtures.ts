@@ -55,6 +55,7 @@ export async function shot(page: Page, project: string, name: string, fullPage =
 /** Choose demo origin and destination on the home page and open the comparison. */
 export async function planDemoTrip(page: Page): Promise<void> {
   await page.goto('/');
+  await page.getByTestId('dataset-demo').click(); // the iOS app opens on the real data
   await expect(page.getByTestId('demo-banner')).toBeVisible();
   await page.getByTestId('origin-select').selectOption(DEMO.origin);
   await page.getByTestId('destination-select').selectOption(DEMO.destination);

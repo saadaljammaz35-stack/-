@@ -102,6 +102,7 @@ job (`.github/workflows/zill-ios.yml`).
 | Works offline (routing, shadows); weather shows «غير متاح» | TESTED | D07 |
 | ZILL Control on the device: kept on this phone across restarts, applied to its routing | TESTED | D04, D05, P. Per-device only: no sync, no operator accounts, no authentication (it changes only this phone's routes) |
 | Research Lab and CSV export on the device | TESTED | D06 |
+| Opens on the real OSM study area (web build: demo district); an install that stored the old demo default moves to it once | TESTED | D01 (first launch); stored-state migration checked once by script |
 | Honest copy for the app (privacy, sources, Control scope) | TESTED | D08 |
 | Safe areas (notch, home indicator) | IMPLEMENTED | `viewport-fit=cover` + `env(safe-area-inset-*)`; not checked on a device |
 | Unsigned IPA built on macOS | see `TEST_LOG.md` §10 | CI job `ipa`; signing is done by the user with their own Apple ID |

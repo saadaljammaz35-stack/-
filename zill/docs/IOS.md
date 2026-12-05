@@ -4,6 +4,8 @@
 
 نسخة iOS من ظِلّ هي الواجهة نفسها داخل غلاف تطبيق (Capacitor). الفرق الأساسي:
 
+- **يفتح على البيانات الحقيقية** (مقتطف OpenStreetMap جنوب المسجد الحرام، نطاق دراسة صغير غير متحقق منه ميدانيًا)،
+  مع شريط يوضح ذلك. يمكن التبديل إلى الحي التجريبي من الصفحة الرئيسية أو الإعدادات.
 - **لا يوجد خادم.** محركات الشمس والظلال والتوجيه والتعرض، ولوحة ZILL Control، ومختبر الأبحاث تعمل كلها
   **داخل الجوال** في Web Worker. ومجموعتا البيانات (الحي التجريبي ومقتطف OpenStreetMap) مضمّنتان في التطبيق.
 - **يعمل دون إنترنت:** تخطيط المسارات ومقارنتها، والخطوات، والظلال وطبقات البيانات المحلية على الخريطة، والخدمات،
@@ -71,7 +73,8 @@ iOS لا يثبّت إلا تطبيقًا موقّعًا بشهادة من Apple
 
 ## English summary
 
-- **What:** the same ZILL interface in a Capacitor iOS shell. The engines, ZILL Control and the Research Lab run
+- **What:** the same ZILL interface in a Capacitor iOS shell. The app opens on the real OpenStreetMap study area
+  (the web build opens on the demo district); the demo district is one tap away. The engines, ZILL Control and the Research Lab run
   **inside the app** in a Web Worker; both datasets are bundled. There is no server. Works offline except basemap
   tiles (OpenFreeMap) and weather (Open-Meteo, requested from the phone directly; «غير متاح» when offline).
   Location is used on the device only. ZILL Control changes are stored on this phone only and affect only its
