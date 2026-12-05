@@ -118,6 +118,8 @@ test('D05 service availability set on the device reaches the services list', asy
 
 test('D06 Research Lab runs on the device and exports CSV', async ({ page }, info) => {
   await page.goto('/research');
+  // The field is filled by the page once it has started; typing earlier would be reset.
+  await expect(page.getByTestId('research-date')).not.toHaveValue('');
   await page.getByTestId('research-date').fill('2026-06-21');
   await page.getByLabel(/عدد الحالات|Cases/).fill('8');
   await page.getByTestId('research-run').click();

@@ -224,6 +224,8 @@ test('S14 ZILL Control: service availability change reaches the public services 
 
 test('S15 Research Lab: batch run with summary, per-case table and CSV export', async ({ page }, info) => {
   await page.goto('/research');
+  // The field is filled by the page once it has started; typing earlier would be reset.
+  await expect(page.getByTestId('research-date')).not.toHaveValue('');
   await page.getByTestId('research-date').fill('2026-06-21');
   await page.getByLabel(/عدد الحالات|Cases/).fill('8');
   await page.getByTestId('research-run').click();
@@ -242,6 +244,8 @@ test('S15 Research Lab: batch run with summary, per-case table and CSV export', 
 
 test('S16 Research Lab: JSON export is self-describing; results never cross datasets', async ({ page }) => {
   await page.goto('/research');
+  // The field is filled by the page once it has started; typing earlier would be reset.
+  await expect(page.getByTestId('research-date')).not.toHaveValue('');
   await page.getByTestId('research-date').fill('2026-06-21');
   await page.getByLabel(/عدد الحالات|Cases/).fill('5');
   await page.getByTestId('research-run').click();
