@@ -511,3 +511,12 @@ Conclusion: the map page could not be exercised in the iOS Simulator on GitHub's
 covered by the WebKit scenarios, and **on a real iPhone it is unverified**. From run 5 the check records this case
 as a warning (only when the SimMetalHost crash report is present and no JavaScript error was logged).
 
+
+**Run 5 — commit `81edd72`** (run 47561849084; app opens on the real data): **both jobs ✓**
+
+| Job | Result | Details |
+|---|---|---|
+| Build unsigned IPA | ✓ success | `ZILL-unsigned.ipa` 7.5 MB, `app.zill.research` v1.0, iOS 15.0+, sha256 `1dc0ffdfa79798feb6010c403f2eefab056a24ef47ac26d33eb342e2634ebcae` |
+| Simulator `/`, `/status` (iPhone 17 Pro, iOS 26.5) | ✓ | `[zill] on-device API ready (worker)` seen, no JavaScript error |
+| Simulator `/map` | ⚠ not testable on this runner | SimMetalHost lost again (warning annotation); no JavaScript error logged |
+| WebKit (Playwright) | ✓ 8 passed | D01 now checks that the first launch shows the real data |
