@@ -477,3 +477,18 @@ after run 1:
   `application/octet-stream` would not start, and the map would show no layers. The app build now ships and loads
   a `.js` copy, and the Simulator check also starts the app on `/map` and waits for `[zill] map ready (layers
   rendered)` (logged on MapLibre's first `idle` event, which needs the worker).
+
+**Run 2 — commit `1a33fe9`** (run 47556071864)
+
+| Job | Result | Details (annotations) |
+|---|---|---|
+| Build unsigned IPA | ✓ success | `ZILL-unsigned.ipa` 7.5 MB, `app.zill.research` v1.0, iOS 15.0+, sha256 `9ee3765e22d1640bbfa9b3b427b38b37830975f04d691a1dfe94939ab87c3d17` |
+| Run in iOS Simulator and WebKit | ✗ failure | WebKit: **8 passed**. Simulator `/`: on-device API ready ✓. Simulator `/map`: `TypeError: undefined is not an object (evaluating 'a.getStyle().layers')` and no `map ready` within 120 s |
+
+Cause: the map's layer-visibility effect read `map.getStyle().layers` while a new style was still loading (MapLibre
+returns `undefined` from `getStyle()` until the style has loaded), which can happen after a theme switch or the
+offline fallback. The error stopped the map page. It did not occur in the Chromium or WebKit runs (different
+timing), but the code was wrong on every platform. Fix: optional access; the effect runs again when ZILL layers are
+installed on the new style. The app build also logs `Error` objects passed to `console.error` as text (they reach
+the native log as `{}` otherwise).
+

@@ -393,8 +393,10 @@ export function ZillMap(props: ZillMapProps) {
     const qc = ['match', ['get', 'heightQuality'], 'UNKNOWN', p.buildingUnknown, 'ESTIMATED', p.buildingEstimated, p.buildingKnown] as unknown as string;
     if (map.getLayer('zill-buildings-fill')) map.setPaintProperty('zill-buildings-fill', 'fill-color', v.heightQuality ? qc : p.building);
     if (map.getLayer('zill-buildings-3d')) map.setPaintProperty('zill-buildings-3d', 'fill-extrusion-color', v.heightQuality ? qc : p.building);
-    // Basemap = every style layer that is not ours.
-    for (const l of map.getStyle().layers ?? []) if (!l.id.startsWith('zill-') && l.id !== 'offline-background') map.setLayoutProperty(l.id, 'visibility', vis(v.basemap));
+    // Basemap = every style layer that is not ours. While a new style is loading (theme switch,
+    // offline fallback) getStyle() is undefined; `ready` changes once ZILL layers are installed on
+    // the new style, and this effect runs again then.
+    for (const l of map.getStyle()?.layers ?? []) if (!l.id.startsWith('zill-') && l.id !== 'offline-background') map.setLayoutProperty(l.id, 'visibility', vis(v.basemap));
   }, [visKey, props.is3d, ready]);
 
   useEffect(() => {
