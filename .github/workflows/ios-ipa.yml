@@ -1,5 +1,8 @@
 name: iOS IPA
 
+permissions:
+  contents: read
+
 on:
   push:
     paths:
@@ -10,7 +13,8 @@ on:
 jobs:
   build:
     name: Build unsigned IPA
-    runs-on: macos-15
+    runs-on: macos-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: ios/SportPlayer
