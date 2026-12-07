@@ -109,7 +109,7 @@ function MapView() {
   const layerLabel = (k: (typeof LAYER_KEYS)[number]) => t(`map.layer.${k}` as MessageKey);
 
   return (
-    <div className="relative flex h-[calc(100dvh-8.5rem)] min-h-[520px] flex-col md:h-[calc(100dvh-7rem)] lg:flex-row">
+    <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
       <h1 className="sr-only">{t('map.title')}</h1>
       <div className="relative min-h-0 flex-1">
         {ds ? (
@@ -135,7 +135,7 @@ function MapView() {
           </div>
         )}
         {pick ? (
-          <div className="absolute inset-x-3 top-3 z-20 mx-auto max-w-md rounded-xl border border-zill-gold bg-surface p-3 shadow-lg" role="status" data-testid="pick-banner">
+          <div className="glass absolute inset-x-3 top-3 z-20 mx-auto max-w-md rounded-[1.375rem] p-3.5" role="status" data-testid="pick-banner">
             <p className="flex items-center gap-2 text-sm font-semibold text-fg">
               <MapPinned className="size-4 text-accent" aria-hidden />
               {t('map.clickToSet', { which: t(pick === 'origin' ? 'map.setOrigin' : 'map.setDestination') })}
@@ -150,7 +150,7 @@ function MapView() {
 
       <aside
         className={cx(
-          'z-20 flex max-h-[55%] flex-col border-line bg-surface lg:max-h-none lg:w-[360px] lg:border-s',
+          'z-20 flex max-h-[48%] flex-col border-line bg-surface lg:max-h-none lg:w-[360px] lg:border-s',
           'border-t lg:border-t-0',
         )}
         aria-label={t('map.panel')}
@@ -223,7 +223,7 @@ function MapView() {
                 <span>23:55</span>
               </div>
             </div>
-            <div className="rounded-lg bg-surface-2 p-3 text-sm" aria-live="polite" data-testid="shadow-status">
+            <div className="rounded-2xl bg-surface-2 p-3 text-sm" aria-live="polite" data-testid="shadow-status">
               {computing && !shadows ? (
                 <Spinner label={t('map.computing')} />
               ) : shadowError ? (
@@ -276,7 +276,7 @@ function MapView() {
 
           {/* Selected feature */}
           {feature ? (
-            <section aria-labelledby="feat-h" className="space-y-2 rounded-xl border border-line p-3" data-testid="feature-info">
+            <section aria-labelledby="feat-h" className="space-y-2 rounded-2xl bg-surface-2 p-3" data-testid="feature-info">
               <div className="flex items-center justify-between">
                 <h2 id="feat-h" className="flex items-center gap-2 text-sm font-semibold text-fg">
                   <Info className="size-4 text-accent" aria-hidden />

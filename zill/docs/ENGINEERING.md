@@ -173,8 +173,15 @@ The shadow API caches results per dataset version and 1-minute instant (300 entr
 
 ## 7. Accessibility
 
-- RTL Arabic by default (`lang`/`dir` switched for English), IBM Plex Sans Arabic, skip link, landmarks, visible
-  focus, keyboard-operable controls, `aria-live` status for shadow recomputation.
+- RTL Arabic by default (`lang`/`dir` switched for English); the system font (San Francisco / SF Arabic on Apple
+  devices through `-apple-system`, IBM Plex Sans Arabic elsewhere); skip link, landmarks, visible focus,
+  keyboard-operable controls, `aria-live` status for shadow recomputation.
+- Visual design follows current iOS conventions in web form (`app/globals.css`, `components/ui/primitives.tsx`,
+  `components/layout/`): grouped backgrounds and inset cards, a large title per page, a floating translucent tab
+  bar and navigation bar (CSS `backdrop-filter`, an approximation: the native Liquid Glass material is not
+  available inside a web view), capsule buttons, iOS-style switches and segmented controls, press feedback on
+  touch-down. `prefers-reduced-transparency` makes the bars solid, `prefers-contrast: more` adds solid edges, and
+  `prefers-reduced-motion` removes the motion. These three media queries are not covered by the e2e suite.
 - Exposure is never encoded by colour alone: solid = shaded, sun dots = direct sun, hatching = unknown,
   dots = night, on the map (dashed / dotted lines, sun icons) and in every bar and chart; legends everywhere;
   the forecast chart has a table view.

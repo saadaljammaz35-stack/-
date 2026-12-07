@@ -7,21 +7,22 @@ export function cx(...c: (string | false | null | undefined)[]): string {
 }
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold';
+// iOS-style capsule buttons: filled (tint), gray (fill), plain (tinted text).
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-fg hover:brightness-110 shadow-sm',
-  secondary: 'bg-surface text-fg border border-line hover:bg-surface-2',
-  ghost: 'text-fg hover:bg-surface-2',
+  primary: 'bg-primary text-primary-fg hover:brightness-110',
+  secondary: 'bg-fill text-tint hover:brightness-95 contrast-more:border contrast-more:border-fg',
+  ghost: 'text-tint hover:bg-fill',
   danger: 'bg-danger text-white hover:brightness-110',
   gold: 'bg-zill-gold text-zill-dark hover:brightness-105',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'sm' | 'md' | 'lg'; loading?: boolean }>(
   function Button({ variant = 'primary', size = 'md', loading, className, children, disabled, ...rest }, ref) {
-    const sizes = { sm: 'h-9 px-3 text-sm gap-1.5', md: 'h-11 px-4 text-[15px] gap-2', lg: 'h-12 px-6 text-base gap-2' };
+    const sizes = { sm: 'h-9 px-3.5 text-sm gap-1.5', md: 'h-11 px-5 text-[15px] gap-2', lg: 'h-[3.25rem] px-6 text-[17px] gap-2' };
     return (
       <button
         ref={ref}
-        className={cx('inline-flex items-center justify-center rounded-xl font-semibold transition disabled:cursor-not-allowed disabled:opacity-50', VARIANTS[variant], sizes[size], className)}
+        className={cx('pressable inline-flex items-center justify-center rounded-full font-semibold disabled:cursor-not-allowed disabled:opacity-40', VARIANTS[variant], sizes[size], className)}
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         {...rest}
@@ -35,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
 
 export function Card({ className, children, as: As = 'section', ...rest }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article' | 'aside' } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <As className={cx('rounded-[var(--radius-card)] border border-line bg-surface p-4 md:p-5', className)} {...rest}>
+    <As className={cx('rounded-[var(--radius-card)] border border-transparent bg-surface p-4 contrast-more:border-line md:p-5', className)} {...rest}>
       {children}
     </As>
   );
@@ -43,8 +44,8 @@ export function Card({ className, children, as: As = 'section', ...rest }: { cla
 
 export function CardTitle({ children, icon, className, as: As = 'h2' }: { children: ReactNode; icon?: ReactNode; className?: string; as?: 'h2' | 'h3' }) {
   return (
-    <As className={cx('mb-3 flex items-center gap-2 text-base font-semibold text-fg', className)}>
-      {icon ? <span className="text-accent" aria-hidden>{icon}</span> : null}
+    <As className={cx('mb-3 flex items-center gap-2 text-[17px] font-semibold text-fg', className)}>
+      {icon ? <span className="text-tint" aria-hidden>{icon}</span> : null}
       {children}
     </As>
   );
@@ -52,20 +53,20 @@ export function CardTitle({ children, icon, className, as: As = 'h2' }: { childr
 
 type Tone = 'neutral' | 'primary' | 'gold' | 'success' | 'warning' | 'danger' | 'sun' | 'shade' | 'unknown';
 const TONES: Record<Tone, string> = {
-  neutral: 'bg-surface-2 text-muted border-line',
-  primary: 'bg-primary/10 text-primary border-primary/25 dark:text-zill-success',
-  gold: 'bg-accent-soft text-accent border-accent/30',
-  success: 'bg-shade/12 text-shade border-shade/30',
-  warning: 'bg-warning-bg text-warning-fg border-warning-fg/20',
-  danger: 'bg-danger/10 text-danger border-danger/30',
-  sun: 'bg-sun/12 text-sun border-sun/30',
-  shade: 'bg-shade/12 text-shade border-shade/30',
-  unknown: 'bg-unknown/12 text-muted border-unknown/30',
+  neutral: 'bg-fill text-muted',
+  primary: 'bg-tint/12 text-tint',
+  gold: 'bg-accent-soft text-accent',
+  success: 'bg-shade/12 text-shade',
+  warning: 'bg-warning-bg text-warning-fg',
+  danger: 'bg-danger/10 text-danger',
+  sun: 'bg-sun/12 text-sun',
+  shade: 'bg-shade/12 text-shade',
+  unknown: 'bg-unknown/12 text-muted',
 };
 
 export function Badge({ tone = 'neutral', children, className, icon }: { tone?: Tone; children: ReactNode; className?: string; icon?: ReactNode }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold', TONES[tone], className)}>
+    <span className={cx('inline-flex items-center gap-1 rounded-full border border-transparent px-2.5 py-0.5 text-xs font-semibold contrast-more:border-current', TONES[tone], className)}>
       {icon}
       {children}
     </span>
@@ -85,13 +86,13 @@ export function Alert({ tone = 'info', title, children, className, action }: { t
   const icon = { info: Info, warning: AlertTriangle, danger: OctagonAlert, success: CheckCircle2 }[tone];
   const Icon = icon;
   const styles = {
-    info: 'border-line bg-surface-2 text-fg',
-    warning: 'border-warning-fg/20 bg-warning-bg text-warning-fg',
-    danger: 'border-danger/30 bg-danger/10 text-fg',
-    success: 'border-shade/30 bg-shade/10 text-fg',
+    info: 'bg-fill text-fg',
+    warning: 'bg-warning-bg text-warning-fg',
+    danger: 'bg-danger/10 text-fg',
+    success: 'bg-shade/10 text-fg',
   }[tone];
   return (
-    <div role={tone === 'danger' ? 'alert' : 'note'} className={cx('flex gap-3 rounded-xl border p-3 text-sm', styles, className)}>
+    <div role={tone === 'danger' ? 'alert' : 'note'} className={cx('flex gap-3 rounded-2xl border border-transparent p-3.5 text-sm contrast-more:border-current', styles, className)}>
       <Icon className={cx('mt-0.5 size-4 shrink-0', tone === 'danger' ? 'text-danger' : tone === 'success' ? 'text-shade' : '')} aria-hidden />
       <div className="min-w-0 flex-1 space-y-1">
         {title ? <p className="font-semibold">{title}</p> : null}
@@ -107,7 +108,7 @@ export function Switch({ checked, onChange, label, description, disabled }: { ch
   return (
     <div className="flex items-start justify-between gap-4 py-2">
       <div className="min-w-0">
-        <label htmlFor={id} className="block text-sm font-medium text-fg">
+        <label htmlFor={id} className="block text-[15px] text-fg">
           {label}
         </label>
         {description ? <p className="mt-0.5 text-xs text-muted">{description}</p> : null}
@@ -119,9 +120,18 @@ export function Switch({ checked, onChange, label, description, disabled }: { ch
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={cx('relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition', checked ? 'border-primary bg-primary' : 'border-line bg-surface-2', disabled && 'opacity-50')}
+        className={cx(
+          'relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full border border-transparent transition-colors duration-200 contrast-more:border-fg',
+          checked ? 'bg-[var(--switch-on)]' : 'bg-fill',
+          disabled && 'opacity-50',
+        )}
       >
-        <span className={cx('inline-block size-5 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-[1.375rem] rtl:-translate-x-[1.375rem]' : 'translate-x-1 rtl:-translate-x-1')} />
+        <span
+          className={cx(
+            'inline-block size-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15),0_1px_1px_rgba(0,0,0,0.16)] transition-transform duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)]',
+            checked ? 'translate-x-[22px] rtl:-translate-x-[22px]' : 'translate-x-[2px] rtl:-translate-x-[2px]',
+          )}
+        />
       </button>
     </div>
   );
@@ -129,7 +139,7 @@ export function Switch({ checked, onChange, label, description, disabled }: { ch
 
 export function Segmented<T extends string>({ value, onChange, options, label, size = 'md' }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: ReactNode }[]; label: string; size?: 'sm' | 'md' }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex w-full flex-wrap gap-1 rounded-xl border border-line bg-surface-2 p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex w-full gap-0.5 overflow-x-auto rounded-full border border-transparent bg-fill p-[3px] [scrollbar-width:none] contrast-more:border-line">
       {options.map((o) => (
         <button
           key={o.value}
@@ -138,9 +148,11 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 font-medium transition',
-            size === 'sm' ? 'h-8 text-xs' : 'h-10 text-sm',
-            value === o.value ? 'bg-primary text-primary-fg shadow-sm' : 'text-muted hover:text-fg',
+            'pressable inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 font-medium',
+            size === 'sm' ? 'h-8 text-xs' : 'h-9 text-sm',
+            value === o.value
+              ? 'bg-white font-semibold text-fg shadow-[0_3px_8px_rgba(0,0,0,0.12),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-[#636366] contrast-more:ring-1 contrast-more:ring-fg'
+              : 'text-fg/80 hover:text-fg',
           )}
         >
           {o.icon}
@@ -154,7 +166,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
 export function Field({ label, htmlFor, children, hint }: { label: string; htmlFor: string; children: ReactNode; hint?: string }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-fg">
+      <label htmlFor={htmlFor} className="block text-[13px] font-medium text-muted">
         {label}
       </label>
       {children}
@@ -164,14 +176,14 @@ export function Field({ label, htmlFor, children, hint }: { label: string; htmlF
 }
 
 export const inputClass =
-  'h-11 w-full rounded-xl border border-line bg-surface px-3 text-[15px] text-fg placeholder:text-muted focus:border-zill-gold focus:outline-none focus-visible:outline-3 focus-visible:outline-[var(--focus)]';
+  'h-11 w-full rounded-xl border border-transparent bg-fill px-3 text-[16px] text-fg placeholder:text-muted contrast-more:border-line focus:outline-none focus-visible:outline-3 focus-visible:outline-[var(--focus)]';
 
 export function Kpi({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'sun' | 'shade' | 'unknown' | 'danger' | 'default' }) {
   const color = { sun: 'text-sun', shade: 'text-shade', unknown: 'text-muted', danger: 'text-danger', default: 'text-fg' }[tone ?? 'default'];
   return (
-    <div className="rounded-xl border border-line bg-surface-2 p-3">
+    <div className="rounded-2xl bg-surface-2 p-3">
       <p className="text-xs text-muted">{label}</p>
-      <p className={cx('mt-1 text-xl font-bold', color)}>{value}</p>
+      <p className={cx('mt-1 text-[22px] font-bold leading-tight', color)}>{value}</p>
       {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
     </div>
   );
@@ -181,11 +193,11 @@ export function PageHeader({ title, subtitle, actions, icon }: { title: string; 
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-fg md:text-[28px]">
-          {icon ? <span className="text-accent" aria-hidden>{icon}</span> : null}
+        <h1 className="large-title flex items-center gap-2 text-fg">
+          {icon ? <span className="text-tint [&_svg]:size-7" aria-hidden>{icon}</span> : null}
           {title}
         </h1>
-        {subtitle ? <p className="mt-1 max-w-3xl text-sm text-muted">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </header>

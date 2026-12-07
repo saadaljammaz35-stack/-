@@ -57,7 +57,8 @@ job (`.github/workflows/zill-ios.yml`).
 | Najdi variant (UI text only; safety text in Fusha) | IMPLEMENTED | Selectable in settings; not covered by e2e |
 | Other languages | NOT IMPLEMENTED | By rule: only after professional translation and review |
 | Light / dark theme | TESTED | S11 |
-| Responsive layout: mobile bottom navigation, desktop sidebar | TESTED | All scenarios on four viewports |
+| Responsive layout: floating tab bar (phone, tablet portrait), sidebar (desktop) | TESTED | All scenarios on four viewports |
+| iOS-style look: system font, grouped cards, translucent bars, capsule buttons, iOS switches | IMPLEMENTED | Screenshots on four viewports and in WebKit. A web approximation (CSS blur), not the native Liquid Glass material. Reduced transparency / increased contrast / reduced motion variants are not covered by e2e |
 | Desktop dashboard with map, comparison panel and time slider together | PARTIAL | `/routes` shows map and comparison side by side; the time slider is on `/map` |
 | Installable PWA (manifest, icons) | PARTIAL | Manifest and icons TESTED (S20). No service worker: no offline mode; installation not tested on a device |
 | Basemap (OpenFreeMap) | TESTED | Loads in the test browser (real-data screenshot); attribution shown |

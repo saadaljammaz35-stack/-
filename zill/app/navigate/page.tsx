@@ -43,7 +43,7 @@ export default function NavigatePage() {
       <div className="mx-auto max-w-xl py-10 text-center">
         <h1 className="text-xl font-bold text-fg">{t('navigate.title')}</h1>
         <p className="mt-2 text-muted">{t('navigate.noRoute')}</p>
-        <Link href="/routes" className="mt-5 inline-flex h-11 items-center rounded-xl bg-primary px-5 font-semibold text-white">
+        <Link href="/routes" className="pressable mt-5 inline-flex h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-fg">
           {t('routes.title')}
         </Link>
       </div>
@@ -60,7 +60,7 @@ export default function NavigatePage() {
         icon={<Navigation2 className="size-6" />}
         subtitle={`${f.durationPrecise(route.metrics.totalWalkingTimeSeconds)} · ${f.distance(route.metrics.totalDistanceMeters)} · ${t('routes.directSun')} ${f.durationPrecise(route.metrics.directSunSeconds)}`}
         actions={
-          <Link href="/routes" className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-medium text-fg hover:bg-surface-2">
+          <Link href="/routes" className="pressable inline-flex h-9 items-center rounded-full bg-fill px-4 text-sm font-semibold text-tint">
             {t('common.back')}
           </Link>
         }
@@ -98,7 +98,7 @@ export default function NavigatePage() {
                 const name = locale === 'en' ? s.name : (s.nameAr ?? s.name);
                 return (
                   <li key={i} className="flex items-start gap-3 py-3">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-primary dark:text-zill-gold" aria-hidden>
+                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-tint/12 text-tint" aria-hidden>
                       <Icon className="size-4" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -127,7 +127,7 @@ export default function NavigatePage() {
         </div>
         <div className="lg:sticky lg:top-24 lg:self-start">
           {ds ? (
-            <div className="overflow-hidden rounded-2xl border border-line">
+            <div className="overflow-hidden rounded-[var(--radius-card)]">
               <ZillMap
                 datasetId={datasetId}
                 bbox={ds.bbox}

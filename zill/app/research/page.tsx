@@ -175,7 +175,7 @@ export default function ResearchPage() {
       <Card>
         <CardTitle>{t('research.single')}</CardTitle>
         <p className="text-sm text-muted">{t('research.singleNote')}</p>
-        <Link href="/routes" className="mt-3 inline-flex h-9 items-center rounded-xl border border-line px-3 text-sm font-medium text-fg hover:bg-surface-2">
+        <Link href="/routes" className="pressable mt-3 inline-flex h-9 items-center rounded-full bg-fill px-4 text-sm font-semibold text-tint">
           {t('routes.title')}
         </Link>
       </Card>

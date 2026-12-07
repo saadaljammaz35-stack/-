@@ -28,8 +28,8 @@ export const viewport: Viewport = {
   // Content may extend under the iPhone notch / home indicator; the shell pads with env(safe-area-inset-*).
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F4F0E6' },
-    { media: '(prefers-color-scheme: dark)', color: '#091B17' },
+    { media: '(prefers-color-scheme: light)', color: '#F2F2F7' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
   ],
 };
 

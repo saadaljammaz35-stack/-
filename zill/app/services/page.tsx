@@ -65,7 +65,7 @@ function ServicesView() {
             <li key={s.id}>
               <Card as="article" className="h-full">
                 <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-primary dark:text-zill-gold" aria-hidden>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint/12 text-tint" aria-hidden>
                     <Icon className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1 space-y-1.5">

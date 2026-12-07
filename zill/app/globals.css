@@ -17,22 +17,28 @@
   --color-zill-warning: #e5b354;
   --color-zill-danger: #e35d5d;
 
-  --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
-  --radius-card: 1rem;
+  /* iOS: San Francisco (SF Pro / SF Arabic) through -apple-system; elsewhere IBM Plex. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Arabic', 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --radius-card: 1.375rem;
 }
 
-/* Semantic tokens per theme (AA contrast checked against their backgrounds). */
+/*
+ * Semantic tokens per theme, modelled on iOS system colours (grouped backgrounds, labels, fills,
+ * separators) with the ZILL green as the tint. Text pairs keep WCAG AA against their backgrounds.
+ */
 :root {
-  --bg: #f4f0e6;
-  --surface: #ffffff;
-  --surface-2: #faf8f2;
-  --fg: #0d2621;
-  --muted: #4d625b;
-  --line: #ded7c6;
+  --bg: #f2f2f7; /* systemGroupedBackground */
+  --surface: #ffffff; /* secondarySystemGroupedBackground */
+  --surface-2: #f2f2f7; /* tiles inside a card */
+  --fill: rgba(118, 118, 128, 0.12); /* tertiarySystemFill: inputs, segmented track */
+  --fg: #000000;
+  --muted: #6c6c70; /* secondaryLabel, opaque for AA on white and on --bg */
+  --line: #dcdce0; /* separator */
   --primary: #10483c;
   --primary-fg: #ffffff;
+  --tint: #10483c; /* tinted text and icons */
   --accent: #8a6a2f; /* gold darkened for text contrast on light backgrounds */
-  --accent-soft: #f1e6d0;
+  --accent-soft: #f4ead6;
   --focus: #c5a36a;
   --shade: #1f8a5b;
   --sun: #d9822b;
@@ -41,20 +47,28 @@
   --danger: #b83a3a;
   --warning-bg: #fbf0d6;
   --warning-fg: #6d4f0d;
+  --switch-on: #2a9d68;
+  /* Liquid-Glass-style material for floating bars */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --glass-solid: #f9f9f9;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #091b17;
-  --surface: #102620;
-  --surface-2: #0d211c;
-  --fg: #f5f7f6;
-  --muted: #a4b5ae;
-  --line: #29413a;
-  --primary: #367963;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --fill: rgba(118, 118, 128, 0.24);
+  --fg: #ffffff;
+  --muted: #98989f;
+  --line: #38383a;
+  --primary: #2f7a62;
   --primary-fg: #ffffff;
-  --accent: #c5a36a;
-  --accent-soft: #2a2a1c;
+  --tint: #5fd3a5;
+  --accent: #d4b47a;
+  --accent-soft: #2e2716;
   --focus: #c5a36a;
   --shade: #35c78a;
   --sun: #f0a04b;
@@ -63,6 +77,11 @@
   --danger: #e35d5d;
   --warning-bg: #3a2f14;
   --warning-fg: #f3d18b;
+  --switch-on: #30d158;
+  --glass-bg: rgba(37, 37, 40, 0.68);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --glass-solid: #1c1c1e;
   color-scheme: dark;
 }
 
@@ -70,6 +89,8 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-fill: var(--fill);
+  --color-tint: var(--tint);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -92,10 +113,15 @@ body {
   color: var(--fg);
 }
 
+html {
+  accent-color: var(--switch-on);
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
   /* iPhone in landscape (viewport-fit=cover): keep content clear of the notch. 0 elsewhere. */
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
@@ -104,7 +130,105 @@ body {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
+}
+
+/* Large title (iOS): tight leading; negative tracking only for Latin text (Arabic letters join). */
+.large-title {
+  font-size: 2.125rem;
+  line-height: 1.12;
+  font-weight: 700;
+}
+:lang(en) .large-title,
+.large-title:lang(en) {
+  letter-spacing: -0.022em;
+}
+
+/*
+ * Floating glass material (tab bar, toolbar buttons, nav bar). Content scrolls underneath.
+ * Reduced transparency and increased contrast get a solid surface with a defined edge.
+ */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+/* Nav bar: no hard divider, a soft fade where content meets it. */
+.glass-bar {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  /* Only the last few pixels (below the data-mode notice) fade into the content. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 0.625rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 0.625rem), transparent);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-solid);
+  }
+  .glass-bar {
+    background: var(--bg);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-bar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass {
+    background: var(--glass-solid);
+    border-color: var(--fg);
+  }
+  .glass-bar {
+    background: var(--bg);
+    -webkit-mask-image: none;
+    mask-image: none;
+    border-bottom: 1px solid var(--fg);
+  }
+}
+
+/* Press feedback on touch-down (instant), released with a short ease. */
+.pressable {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+
+/* Sheets rise from the bottom edge they dismiss to; the scrim fades. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheet-in {
+  animation: sheet-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sheet-scrim {
+  animation: scrim-in 240ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,6 +239,10 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+    opacity: 0.7;
   }
 }
 
@@ -141,9 +269,13 @@ body {
 
 /* MapLibre control theming */
 .maplibregl-ctrl-group {
-  background: var(--surface) !important;
-  border: 1px solid var(--line);
-  box-shadow: none !important;
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px !important;
+  box-shadow: var(--glass-shadow) !important;
+  overflow: hidden;
 }
 .maplibregl-ctrl-group button + button {
   border-top-color: var(--line) !important;
@@ -157,6 +289,7 @@ body {
 .maplibregl-popup-content {
   background: var(--surface);
   color: var(--fg);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
+  box-shadow: var(--glass-shadow);
   font-family: var(--font-sans);
 }

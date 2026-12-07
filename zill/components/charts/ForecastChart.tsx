@@ -110,7 +110,7 @@ export function ForecastChart({ points }: { points: ForecastPoint[] }) {
         {hp ? (
           <div
             role="status"
-            className="pointer-events-none absolute top-2 z-10 min-w-44 rounded-lg border border-line bg-surface p-2.5 text-xs shadow-lg"
+            className="pointer-events-none absolute top-2 z-10 min-w-44 rounded-xl border border-line bg-surface p-2.5 text-xs shadow-lg"
             style={{ [isRtl ? 'right' : 'left']: `${Math.min(70, Math.max(2, (((isRtl ? n - 1 - (hover as number) : (hover as number)) + 0.5) / n) * 100))}%` }}
           >
             <p className="mb-1 font-semibold text-fg ltr-nums">{hp.timeLocal}</p>

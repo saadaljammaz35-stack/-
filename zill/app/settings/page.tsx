@@ -1,6 +1,6 @@
 'use client';
 import { useId } from 'react';
-import { Accessibility, Database, Footprints, Palette, RotateCcw, Route as RouteIcon, Settings, ShieldCheck, Sofa } from 'lucide-react';
+import { Accessibility, Check, Database, Footprints, Palette, RotateCcw, Route as RouteIcon, Settings, ShieldCheck, Sofa } from 'lucide-react';
 import { useApp, usePlan } from '@/stores/app-store';
 import { useI18n } from '@/lib/localization/i18n';
 import { WALKING_SPEEDS_MPS, MAX_WALKING_SPEED_MPS, MIN_WALKING_SPEED_MPS } from '@/lib/constants/engine';
@@ -43,7 +43,7 @@ export default function SettingsPage() {
       <div className="space-y-5">
         <Card>
           <CardTitle icon={<RouteIcon className="size-5" />}>{t('settings.routeMode')}</CardTitle>
-          <div role="radiogroup" aria-label={t('settings.routeMode')} className="grid gap-2 sm:grid-cols-2">
+          <div role="radiogroup" aria-label={t('settings.routeMode')} className="-mx-4 divide-y divide-line border-y border-line md:-mx-5">
             {MODES.map((m) => {
               const on = p.routeMode === m;
               return (
@@ -54,22 +54,25 @@ export default function SettingsPage() {
                   aria-checked={on}
                   onClick={change(() => set({ routeMode: m }))}
                   data-testid={`mode-${m}`}
-                  className={cx('rounded-xl border p-3 text-start transition', on ? 'border-primary bg-primary/5 ring-2 ring-primary/25' : 'border-line hover:border-zill-gold')}
+                  className="pressable flex w-full items-center gap-3 px-4 py-3 text-start active:bg-fill md:px-5"
                 >
-                  <span className="block font-semibold text-fg">{t(`settings.mode.${m}` as MessageKey)}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{t(`settings.mode.${m}.desc` as MessageKey)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cx('block text-[15px] text-fg', on && 'font-semibold')}>{t(`settings.mode.${m}` as MessageKey)}</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t(`settings.mode.${m}.desc` as MessageKey)}</span>
+                  </span>
+                  <Check className={cx('size-5 shrink-0 text-tint', on ? 'opacity-100' : 'opacity-0')} strokeWidth={2.6} aria-hidden />
                 </button>
               );
             })}
           </div>
           <div className="mt-5">
-            <label htmlFor={limitId} className="flex items-center justify-between text-sm font-medium text-fg">
+            <label htmlFor={limitId} className="flex items-center justify-between text-[15px] text-fg">
               {t('settings.maxIncrease')}
               <output htmlFor={limitId} className="ltr-nums text-base font-bold">
                 {f.num(p.maxTimeIncreasePct)}%
               </output>
             </label>
-            <input id={limitId} type="range" min={0} max={60} step={5} value={p.maxTimeIncreasePct} onChange={(e) => change((v: number) => set({ maxTimeIncreasePct: v }))(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-primary)]" dir="ltr" data-testid="max-increase" />
+            <input id={limitId} type="range" min={0} max={60} step={5} value={p.maxTimeIncreasePct} onChange={(e) => change((v: number) => set({ maxTimeIncreasePct: v }))(Number(e.target.value))} className="mt-2 w-full accent-[var(--switch-on)]" dir="ltr" data-testid="max-increase" />
           </div>
         </Card>
 

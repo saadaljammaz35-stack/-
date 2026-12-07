@@ -9,11 +9,11 @@ const config: CapacitorConfig = {
   appId: 'app.zill.research',
   appName: 'ظِلّ',
   webDir: 'out',
-  backgroundColor: '#F4F0E6',
+  backgroundColor: '#F2F2F7',
   ios: {
     // Safe areas are handled in CSS (viewport-fit=cover + env(safe-area-inset-*)).
     contentInset: 'never',
-    backgroundColor: '#F4F0E6',
+    backgroundColor: '#F2F2F7',
     // Links to other sites (e.g. OpenStreetMap credits) open outside the app.
     limitsNavigationsToAppBoundDomains: false,
   },

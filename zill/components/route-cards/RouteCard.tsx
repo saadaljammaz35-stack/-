@@ -20,13 +20,13 @@ export function RouteCard({ name, route, fastest, recommended, selected, onSelec
   return (
     <article
       aria-labelledby={titleId}
-      className={cx('rounded-2xl border bg-surface p-4 transition', selected ? 'border-primary ring-2 ring-primary/25 dark:border-zill-success dark:ring-zill-success/25' : 'border-line')}
+      className={cx('rounded-[var(--radius-card)] border-2 bg-surface p-4 transition-colors md:p-5', selected ? 'border-tint' : 'border-transparent contrast-more:border-line')}
       data-testid="route-card"
       data-route-id={route.id}
       data-recommended={recommended ? 'true' : 'false'}
     >
       <header className="mb-3 flex flex-wrap items-center gap-2">
-        <h3 id={titleId} className="text-base font-bold text-fg">
+        <h3 id={titleId} className="text-[17px] font-semibold text-fg">
           {name}
         </h3>
         {recommended ? (
@@ -38,7 +38,7 @@ export function RouteCard({ name, route, fastest, recommended, selected, onSelec
       </header>
 
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="flex items-center gap-1 text-xs text-muted">
             <Clock className="size-3.5" aria-hidden />
             {t('routes.walkingTime')}
@@ -51,14 +51,14 @@ export function RouteCard({ name, route, fastest, recommended, selected, onSelec
             </dd>
           ) : null}
         </div>
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="flex items-center gap-1 text-xs text-muted">
             <Footprints className="size-3.5" aria-hidden />
             {t('routes.distance')}
           </dt>
           <dd className="font-bold text-fg">{f.distance(m.totalDistanceMeters)}</dd>
         </div>
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="flex items-center gap-1 text-xs text-muted">
             <Sun className="size-3.5 text-sun" aria-hidden />
             {t('routes.directSun')}
@@ -72,7 +72,7 @@ export function RouteCard({ name, route, fastest, recommended, selected, onSelec
             </dd>
           ) : null}
         </div>
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="flex items-center gap-1 text-xs text-muted">
             <Umbrella className="size-3.5 text-shade" aria-hidden />
             {t('routes.shaded')}
@@ -142,7 +142,7 @@ export function RouteCard({ name, route, fastest, recommended, selected, onSelec
           {selected ? t('routes.selected') : t('routes.select')}
         </Button>
         {selected ? (
-          <Link href="/navigate" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-zill-gold px-3 text-sm font-semibold text-zill-dark hover:brightness-95" data-testid="start-navigation">
+          <Link href="/navigate" className="pressable inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg" data-testid="start-navigation">
             <Navigation className="size-4" aria-hidden />
             {t('routes.start')}
           </Link>

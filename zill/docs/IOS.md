@@ -14,6 +14,9 @@
   (Open-Meteo) يُطلب من الجوال مباشرة، ودون اتصال يظهر «غير متاح».
 - **الموقع:** يُطلب الإذن عند الحاجة فقط، ويُستخدم على الجهاز لترتيب الخدمات وعرض موقعك، ولا يُرسل إلى أي خادم
   ولا يُخزَّن.
+- **التصميم:** بأسلوب iOS الحالي: خط النظام (San Francisco)، وعنوان كبير لكل صفحة، وبطاقات مجمّعة، وشريط تبويب
+  زجاجي عائم، وأزرار كبسولية ومفاتيح iOS. هو محاكاة بتقنيات الويب (تمويه CSS) وليس مادة Liquid Glass الأصلية في
+  iOS، ويتبع إعدادات «تقليل الشفافية» و«زيادة التباين» و«تقليل الحركة».
 - **ZILL Control على الجوال:** ما تُدخله (إغلاقات، حالة خدمات) يُحفظ **على هذا الجوال فقط** ويؤثر في مساراته فقط.
   لا توجد مزامنة مع أجهزة أخرى ولا حسابات مشغّلين؛ هي للعرض والتجربة. حذف التطبيق يحذفها.
 
@@ -79,7 +82,10 @@ iOS لا يثبّت إلا تطبيقًا موقّعًا بشهادة من Apple
   **inside the app** in a Web Worker; both datasets are bundled. There is no server. Works offline except basemap
   tiles (OpenFreeMap) and weather (Open-Meteo, requested from the phone directly; «غير متاح» when offline).
   Location is used on the device only. ZILL Control changes are stored on this phone only and affect only its
-  routes (no sync, no operator accounts).
+  routes (no sync, no operator accounts). The look follows current iOS conventions (system font, large titles,
+  grouped cards, a floating translucent tab bar, capsule buttons, iOS switches); it is a web approximation (CSS
+  blur), not the native Liquid Glass material, and it honours Reduce Transparency, Increase Contrast and Reduce
+  Motion.
 - **Get the IPA:** GitHub → Actions → *ZILL iOS (unsigned IPA)* → latest green run → Artifacts →
   `ZILL-ios-unsigned-ipa` (GitHub sign-in required; kept 30 days; *Run workflow* rebuilds it).
 - **Why unsigned:** iOS installs only signed apps. No Apple account, certificate or secret is in the repository;

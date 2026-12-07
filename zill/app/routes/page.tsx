@@ -90,7 +90,7 @@ export default function RoutesPage() {
         <RouteIcon className="mx-auto mb-3 size-10 text-accent" aria-hidden />
         <h1 className="text-xl font-bold text-fg">{t('routes.title')}</h1>
         <p className="mt-2 text-muted">{t('routes.noPlan')}</p>
-        <Link href="/" className="mt-5 inline-flex h-11 items-center rounded-xl bg-primary px-5 font-semibold text-white">
+        <Link href="/" className="pressable mt-5 inline-flex h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-fg">
           {t('routes.goHome')}
         </Link>
       </div>
@@ -112,7 +112,7 @@ export default function RoutesPage() {
         subtitle={`${pointLabel(origin, locale, t)} ← ${pointLabel(destination, locale, t)}`.replace('←', locale === 'en' ? '→' : '←')}
         actions={
           <>
-            <Link href="/" className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-medium text-fg hover:bg-surface-2">
+            <Link href="/" className="pressable inline-flex h-9 items-center rounded-full bg-fill px-4 text-sm font-semibold text-tint">
               {t('routes.editTrip')}
             </Link>
             <Button variant="secondary" size="sm" onClick={recalc} loading={loading} data-testid="recalculate">
@@ -237,7 +237,7 @@ export default function RoutesPage() {
           </div>
 
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <div className="overflow-hidden rounded-2xl border border-line">
+            <div className="overflow-hidden rounded-[var(--radius-card)]">
               {ds ? (
                 <ZillMap
                   datasetId={datasetId}
@@ -254,7 +254,7 @@ export default function RoutesPage() {
                 />
               ) : null}
             </div>
-            <div className="mt-3 rounded-xl border border-line bg-surface p-3">
+            <div className="mt-3 rounded-[var(--radius-card)] bg-surface p-3">
               <ExposureLegend compact />
             </div>
           </div>

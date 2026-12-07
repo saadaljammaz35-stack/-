@@ -25,7 +25,7 @@ export function WeatherCard() {
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-3xl font-bold text-fg ltr-nums">{data.temperatureC !== null ? `${f.num(data.temperatureC, 1)}°C` : t('common.notAvailable')}</p>
+          <p className="text-[34px] font-semibold leading-none tracking-tight text-fg ltr-nums">{data.temperatureC !== null ? `${f.num(data.temperatureC, 1)}°C` : t('common.notAvailable')}</p>
           <dl className="grid grid-cols-2 gap-2 text-sm">
             {[
               [t('weather.feelsLike'), data.apparentTemperatureC !== null ? `${f.num(data.apparentTemperatureC, 1)}°C` : '—'],
@@ -34,7 +34,7 @@ export function WeatherCard() {
               [t('weather.uv'), data.uvIndex !== null ? f.num(data.uvIndex, 1) : '—'],
               [t('weather.radiation'), data.directRadiationWm2 !== null ? `${f.num(data.directRadiationWm2)} ${t('unit.wm2')}` : '—'],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-lg bg-surface-2 p-2">
+              <div key={k} className="rounded-xl bg-surface-2 px-2.5 py-2">
                 <dt className="text-xs text-muted">{k}</dt>
                 <dd className="font-semibold ltr-nums">{v}</dd>
               </div>
@@ -100,13 +100,15 @@ export function QuickServices() {
   return (
     <Card>
       <CardTitle>{t('home.quickServices')}</CardTitle>
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <ul className="grid grid-cols-5 gap-1">
         {items.map((i) => {
           const Icon = i.icon;
           return (
             <li key={i.type}>
-              <Link href={`/services?type=${i.type}`} className="flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 text-sm font-medium text-fg hover:border-zill-gold">
-                <Icon className="size-5 text-primary dark:text-zill-gold" aria-hidden />
+              <Link href={`/services?type=${i.type}`} className="pressable flex flex-col items-center gap-1.5 rounded-2xl py-1 text-center text-[12px] font-medium leading-tight text-fg">
+                <span className="flex size-12 items-center justify-center rounded-full bg-tint/12 text-tint" aria-hidden>
+                  <Icon className="size-[22px]" />
+                </span>
                 {t(i.key)}
               </Link>
             </li>
@@ -124,19 +126,19 @@ export function DatasetFacts({ ds }: { ds: DatasetSummary }) {
     <div className="space-y-3 text-sm">
       <p className="font-semibold text-fg">{locale === 'en' ? ds.name.en : ds.name.ar}</p>
       <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="text-xs text-muted">{t('data.buildings')}</dt>
           <dd className="font-semibold ltr-nums">{f.num(ds.counts.buildings)}</dd>
         </div>
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="text-xs text-muted">{t('data.network')}</dt>
           <dd className="font-semibold">{f.distance(ds.coverage.networkLengthMeters)}</dd>
         </div>
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="text-xs text-muted">{t('data.heightsKnown')}</dt>
           <dd className="font-semibold">{f.pct(ds.heights.known / total)}</dd>
         </div>
-        <div className="rounded-lg bg-surface-2 p-2">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-2">
           <dt className="text-xs text-muted">{t('data.heightsUnknown')}</dt>
           <dd className="font-semibold">{f.pct(ds.heights.unknown / total)}</dd>
         </div>

@@ -45,7 +45,7 @@ export default function AboutPage() {
         <p className="text-sm text-fg">{t('about.libs')}</p>
         <p className="mt-2 text-sm text-muted">{t('about.brand')}</p>
       </Card>
-      <Card id="disclaimer" className="scroll-mt-24 border-zill-gold">
+      <Card id="disclaimer" className="scroll-mt-24 bg-accent-soft!">
         <CardTitle icon={<TriangleAlert className="size-5" />}>{t('about.disclaimerTitle')}</CardTitle>
         <p className="text-sm text-fg">{t('about.disclaimer')}</p>
       </Card>

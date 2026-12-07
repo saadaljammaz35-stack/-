@@ -467,12 +467,13 @@ export function ZillMap(props: ZillMapProps) {
     else void wrapRef.current?.requestFullscreen?.().catch(() => undefined);
   };
 
-  const ctrlBtn = 'flex size-10 items-center justify-center text-fg hover:bg-surface-2 focus-visible:z-10';
+  const ctrlBtn = 'pressable flex size-10 items-center justify-center text-fg hover:bg-fill focus-visible:z-10';
   return (
     <div ref={wrapRef} className={cx('relative overflow-hidden bg-surface-2', props.className)} data-testid="zill-map">
       <div ref={containerRef} className="h-full w-full" role="region" aria-label={props.ariaLabel} />
+      {/* Zoom in one top corner, map tools in the other: short phone maps keep the attribution clear. */}
       <div className={cx('absolute top-3 z-10 flex flex-col gap-2', isRtl ? 'left-3' : 'right-3')}>
-        <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+        <div className="glass flex flex-col overflow-hidden rounded-[14px]">
           <button type="button" className={ctrlBtn} onClick={() => mapRef.current?.zoomIn()} aria-label={t('map.zoomIn')} title={t('map.zoomIn')}>
             <Plus className="size-4" aria-hidden />
           </button>
@@ -480,7 +481,9 @@ export function ZillMap(props: ZillMapProps) {
             <Minus className="size-4" aria-hidden />
           </button>
         </div>
-        <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      </div>
+      <div className={cx('absolute top-3 z-10 flex flex-col gap-2', isRtl ? 'right-3' : 'left-3')}>
+        <div className="glass flex flex-col overflow-hidden rounded-[14px]">
           <button type="button" className={ctrlBtn} onClick={fitRoute} aria-label={t('map.recenter')} title={t('map.recenter')} data-testid="map-recenter">
             <Crosshair className="size-4" aria-hidden />
           </button>
@@ -498,12 +501,12 @@ export function ZillMap(props: ZillMapProps) {
         </div>
       </div>
       {basemapOk === false ? (
-        <p role="status" className="absolute bottom-8 start-3 z-10 max-w-[80%] rounded-lg bg-surface/95 px-3 py-1.5 text-xs text-muted shadow-sm">
+        <p role="status" className="glass absolute bottom-8 start-3 z-10 max-w-[80%] rounded-full px-3 py-1.5 text-xs text-fg">
           {t('map.basemapUnavailable')}
         </p>
       ) : null}
       {loadError ? (
-        <p role="alert" className="absolute inset-x-3 top-3 z-10 rounded-lg bg-danger px-3 py-2 text-sm text-white">
+        <p role="alert" className="absolute inset-x-3 top-3 z-10 rounded-2xl bg-danger px-3 py-2 text-sm text-white">
           {t('common.error')}: {loadError}
         </p>
       ) : null}

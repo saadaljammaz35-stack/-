@@ -13,13 +13,13 @@ export function Footer() {
     { href: '/about#disclaimer', label: t('about.disclaimerTitle') },
   ];
   return (
-    <footer className="border-t border-line bg-surface/60 pb-20 lg:pb-0">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-muted md:flex-row md:items-center md:justify-between md:px-6">
+    <footer>
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-6 text-center text-[13px] text-muted md:flex-row md:justify-between md:px-6 md:text-start">
         <nav aria-label={t('nav.about')}>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 md:justify-start">
             {links.map((l) => (
               <li key={l.href}>
-                <Link className="hover:text-fg hover:underline" href={l.href}>
+                <Link className="text-tint hover:underline" href={l.href}>
                   {l.label}
                 </Link>
               </li>

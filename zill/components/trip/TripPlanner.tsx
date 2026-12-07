@@ -45,7 +45,7 @@ function PointPicker({ which }: { which: 'origin' | 'destination' }) {
   const selectValue = value?.kind === 'place' ? value.placeId : '';
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium text-fg">
+      <label htmlFor={id} className="flex items-center gap-2 text-[13px] font-medium text-muted">
         {which === 'origin' ? <Navigation2 className="size-4 text-shade" aria-hidden /> : <MapPin className="size-4 text-sun" aria-hidden />}
         {label}
       </label>
@@ -57,7 +57,7 @@ function PointPicker({ which }: { which: 'origin' | 'destination' }) {
           </option>
         ))}
       </select>
-      <div className="flex flex-wrap gap-2">
+      <div className="-mx-2 flex flex-wrap gap-1">
         <Button type="button" variant="ghost" size="sm" onClick={useMine} loading={geo.status === 'requesting'}>
           <Crosshair className="size-4" aria-hidden />
           {t('home.myLocation')}
@@ -96,7 +96,7 @@ export function TripPlanner({ compact = false }: { compact?: boolean }) {
   const localValue = departure.kind === 'at' ? toMakkahLocalInput(departure.iso) : toMakkahLocalInput(new Date().toISOString());
 
   return (
-    <Card className={cx('shadow-sm', compact && 'p-3 md:p-4')} as="section" aria-labelledby="trip-title">
+    <Card className={cx(compact && 'p-3 md:p-4')} as="section" aria-labelledby="trip-title">
       <h2 id="trip-title" className="sr-only">
         {t('home.heroTitle')}
       </h2>
@@ -104,7 +104,7 @@ export function TripPlanner({ compact = false }: { compact?: boolean }) {
         <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-start">
           <PointPicker which="origin" />
           <div className="flex justify-center md:pt-8">
-            <button type="button" onClick={swap} className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface-2 text-fg hover:bg-surface" aria-label={t('home.swap')}>
+            <button type="button" onClick={swap} className="pressable inline-flex size-10 items-center justify-center rounded-full bg-fill text-tint" aria-label={t('home.swap')}>
               <ArrowDownUp className="size-4" aria-hidden />
             </button>
           </div>
@@ -112,7 +112,7 @@ export function TripPlanner({ compact = false }: { compact?: boolean }) {
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="mb-2 flex items-center gap-2 text-sm font-medium text-fg">
+          <legend className="mb-2 flex items-center gap-2 text-[13px] font-medium text-muted">
             <Clock className="size-4 text-accent" aria-hidden />
             {t('home.departure')} <span className="text-xs font-normal text-muted">({t('sun.localTime')})</span>
           </legend>

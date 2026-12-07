@@ -201,7 +201,7 @@ function RestrictionsPanel({ state, bbox, datasetId, canWrite, busy, write, netV
       <CardTitle icon={<Wrench className="size-5" />}>{t('control.restrictions')}</CardTitle>
       <p className="mb-4 text-sm text-muted">{t('control.affectsRouting')}</p>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="overflow-hidden rounded-xl border border-line">
+        <div className="overflow-hidden rounded-2xl border border-line">
           <ZillMap
             datasetId={datasetId}
             bbox={bbox}
@@ -217,7 +217,7 @@ function RestrictionsPanel({ state, bbox, datasetId, canWrite, busy, write, netV
 
         <div className="space-y-5">
           {canWrite ? (
-            <form onSubmit={submit} className="space-y-3 rounded-xl border border-line p-3" noValidate data-testid="restriction-form">
+            <form onSubmit={submit} className="space-y-3 rounded-2xl bg-surface-2 p-3" noValidate data-testid="restriction-form">
               <h3 className="flex items-center gap-2 font-semibold text-fg">
                 <Plus className="size-4" aria-hidden />
                 {t('control.newRestriction')}
@@ -304,7 +304,7 @@ function RestrictionsPanel({ state, bbox, datasetId, canWrite, busy, write, netV
             ) : (
               <ul className="space-y-2" data-testid="restriction-list">
                 {state.restrictions.map((r) => (
-                  <li key={r.id} className="rounded-xl border border-line p-3 text-sm">
+                  <li key={r.id} className="rounded-2xl bg-surface-2 p-3 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone={r.status === 'CLOSED' ? 'danger' : r.status === 'OPEN' ? 'success' : 'warning'}>{t(`control.status.${r.status}` as MessageKey)}</Badge>
                       <span className="font-medium text-fg">{r.reason}</span>

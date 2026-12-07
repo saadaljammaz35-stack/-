@@ -54,89 +54,98 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (path === '/welcome')
     return (
       <>
-        <ModeBanner mode={mode} />
+        <div className="bg-bg px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+          <ModeBanner mode={mode} />
+        </div>
         {children}
       </>
     );
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cx('flex flex-col', fullBleed ? 'h-dvh min-h-[640px]' : 'min-h-dvh')}>
       <a href="#main" className="skip-link">
         {t('app.skipToContent')}
       </a>
-      <div className="flex min-h-dvh flex-1">
-        {/* Desktop sidebar: on the right in Arabic (inline-start), on the left in English. */}
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-e border-line bg-surface lg:flex" aria-label={t('nav.main')}>
-          <Link href="/" className="flex items-center gap-3 px-5 pb-4 pt-5" aria-label={t('nav.home')}>
-            <Logo className="w-28" priority />
-          </Link>
-          <p className="px-5 pb-4 text-xs font-medium text-accent">{t('app.tagline')}</p>
-          <nav className="flex-1 overflow-y-auto px-3" aria-label={t('nav.main')}>
-            <ul className="space-y-1">
-              {NAV.map((n) => {
-                const active = isActive(path, n.href);
-                const Icon = n.icon;
-                return (
-                  <li key={n.href}>
-                    <Link
-                      href={n.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={cx(
-                        'flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition',
-                        active ? 'bg-primary text-primary-fg' : 'text-muted hover:bg-surface-2 hover:text-fg',
-                      )}
-                    >
-                      <Icon className="size-[18px]" aria-hidden />
-                      {t(n.key)}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-          <div className="border-t border-line p-4 text-xs text-muted">{t('footer.rights')}</div>
+      <div className="flex min-h-0 flex-1">
+        {/* Sidebar (iPad landscape / desktop): a floating rounded panel, on the right in Arabic. */}
+        <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 p-3 lg:block" aria-label={t('nav.main')}>
+          <div className="flex h-full flex-col rounded-[26px] bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.06)] contrast-more:border contrast-more:border-line">
+            <Link href="/" className="flex items-center gap-3 px-5 pb-2 pt-5" aria-label={t('nav.home')}>
+              <Logo className="w-24" priority />
+            </Link>
+            <p className="px-5 pb-4 text-[13px] text-muted">{t('app.tagline')}</p>
+            <nav className="flex-1 overflow-y-auto px-3" aria-label={t('nav.main')}>
+              <ul className="space-y-0.5">
+                {NAV.map((n) => {
+                  const active = isActive(path, n.href);
+                  const Icon = n.icon;
+                  return (
+                    <li key={n.href}>
+                      <Link
+                        href={n.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={cx('pressable flex h-11 items-center gap-3 rounded-xl px-3 text-[15px]', active ? 'bg-tint/12 font-semibold text-tint' : 'text-fg hover:bg-fill')}
+                      >
+                        <Icon className="size-[19px] text-tint" aria-hidden />
+                        {t(n.key)}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <p className="px-5 py-4 text-xs text-muted">{t('footer.rights')}</p>
+          </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-bg/75">
-            <div className="flex h-16 items-center gap-3 px-4 md:px-6">
-              <Link href="/" className="flex items-center lg:hidden" aria-label={t('nav.home')}>
-                <Logo className="w-20" priority />
+        <div className={cx('flex min-w-0 flex-1 flex-col', fullBleed ? 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0')}>
+          {/* Navigation bar: translucent, content scrolls under it; no hard divider. */}
+          <header className="glass-bar sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
+            <div className="flex h-14 items-center gap-2 px-4 md:px-6">
+              <Link href="/" className="pressable flex items-center lg:hidden" aria-label={t('nav.home')}>
+                <Logo className="w-16" priority />
               </Link>
               <div className="flex-1" />
               <HeaderControls mode={mode} />
             </div>
-            <ModeBanner mode={mode} />
+            <div className="px-4 pb-3 md:px-6">
+              <ModeBanner mode={mode} />
+            </div>
           </header>
 
-          <main id="main" tabIndex={-1} className={cx('flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0', fullBleed ? '' : 'mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8')}>
+          <main id="main" tabIndex={-1} className={cx('flex-1', fullBleed ? 'flex min-h-0 flex-col' : 'mx-auto w-full max-w-6xl px-4 pb-6 pt-1 md:px-6 md:pb-8')}>
             {children}
           </main>
           {!fullBleed ? <Footer /> : null}
         </div>
       </div>
 
-      {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label={t('nav.main')}>
-        <ul className="mx-auto grid max-w-md grid-cols-4">
-          {NAV.filter((n) => n.mobile).map((n) => {
-            const active = isActive(path, n.href);
-            const Icon = n.icon;
-            return (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={cx('flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium', active ? 'text-primary dark:text-zill-gold' : 'text-muted')}
-                >
-                  <Icon className="size-5" aria-hidden />
-                  {t(n.key)}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      {/* Tab bar (phone, iPad portrait): a floating glass capsule above the home indicator. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(calc(env(safe-area-inset-bottom)-0.625rem),0.75rem)] lg:hidden">
+        <nav className="glass pointer-events-auto w-full max-w-[26rem] rounded-full p-1" aria-label={t('nav.main')}>
+          <ul className="grid grid-cols-4">
+            {NAV.filter((n) => n.mobile).map((n) => {
+              const active = isActive(path, n.href);
+              const Icon = n.icon;
+              return (
+                <li key={n.href}>
+                  <Link
+                    href={n.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cx(
+                      'pressable flex h-[3.375rem] flex-col items-center justify-center gap-0.5 rounded-full text-[11px]',
+                      active ? 'bg-fill font-semibold text-tint' : 'font-medium text-fg/75',
+                    )}
+                  >
+                    <Icon className="size-[22px]" strokeWidth={active ? 2.4 : 2} aria-hidden />
+                    {t(n.key)}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
     </div>
   );
 }

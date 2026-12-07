@@ -1,23 +1,25 @@
 'use client';
-import { Database, FlaskConical } from 'lucide-react';
+import { Check, Database, FlaskConical } from 'lucide-react';
 import { useApp, usePlan } from '@/stores/app-store';
 import { useI18n } from '@/lib/localization/i18n';
 import { useDatasets } from '@/hooks/useData';
 import { cx } from '@/components/ui/primitives';
 
-/** Real Data Mode vs Research Demo Mode. Switching clears the trip so the modes never mix. */
+/** Real Data Mode vs Research Demo Mode (an iOS grouped list with a checkmark). Switching clears the trip so the modes never mix. */
 export function DatasetSwitch() {
   const { t, locale } = useI18n();
   const { data } = useDatasets();
   const datasetId = useApp((s) => s.datasetId);
   const setDataset = useApp((s) => s.setDataset);
   const setPlan = usePlan((s) => s.setPlan);
-  const list = data?.datasets ?? [];
+  // Real data first: it is what the app opens on.
+  const list = [...(data?.datasets ?? [])].sort((a, b) => (a.mode === b.mode ? 0 : a.mode === 'real' ? -1 : 1));
   return (
-    <div role="radiogroup" aria-label={t('mode.switch')} className="grid gap-2 sm:grid-cols-2">
+    <div role="radiogroup" aria-label={t('mode.switch')} className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-surface contrast-more:border contrast-more:border-line">
       {list.map((d) => {
         const active = d.id === datasetId;
-        const Icon = d.mode === 'demo' ? FlaskConical : Database;
+        const demo = d.mode === 'demo';
+        const Icon = demo ? FlaskConical : Database;
         return (
           <button
             key={d.id}
@@ -30,15 +32,18 @@ export function DatasetSwitch() {
               setDataset(d.id);
               setPlan(null, null);
             }}
-            className={cx('flex items-start gap-3 rounded-xl border p-3 text-start transition', active ? 'border-primary bg-primary/5 ring-2 ring-primary/30' : 'border-line bg-surface hover:border-zill-gold')}
+            className="pressable flex w-full items-center gap-3 px-4 py-3 text-start active:bg-fill"
           >
-            <Icon className={cx('mt-0.5 size-5 shrink-0', d.mode === 'demo' ? 'text-accent' : 'text-primary dark:text-zill-success')} aria-hidden />
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-fg">
-                {t(d.mode === 'demo' ? 'mode.demo' : 'mode.real')} — {locale === 'en' ? d.name.en : d.name.ar}
-              </span>
-              <span className="mt-0.5 block text-xs text-muted">{t(d.mode === 'demo' ? 'mode.demoDescription' : 'mode.realDescription')}</span>
+            <span className={cx('flex size-8 shrink-0 items-center justify-center rounded-[9px]', demo ? 'bg-zill-gold text-zill-dark' : 'bg-primary text-primary-fg')} aria-hidden>
+              <Icon className="size-[18px]" />
             </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium text-fg">
+                {t(demo ? 'mode.demo' : 'mode.real')} — {locale === 'en' ? d.name.en : d.name.ar}
+              </span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t(demo ? 'mode.demoDescription' : 'mode.realDescription')}</span>
+            </span>
+            <Check className={cx('size-5 shrink-0 text-tint', active ? 'opacity-100' : 'opacity-0')} strokeWidth={2.6} aria-hidden />
           </button>
         );
       })}
