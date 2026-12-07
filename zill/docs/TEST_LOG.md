@@ -541,3 +541,13 @@ as a warning (only when the SimMetalHost crash report is present and no JavaScri
 Seen in the WebKit screenshots, not caused by the redesign (run 5 shows the same): with the Arabic locale, the
 `/map` date field is drawn as «2106//2026» in Playwright's macOS WebKit. iOS draws date fields with its own control;
 how it looks on a real iPhone is unverified.
+
+**Run 7 — commit `9c30666`** (run 47875266172; places map as the Map tab): **both jobs ✓** (IPA job on attempt 2)
+
+| Job | Result | Details |
+|---|---|---|
+| Build unsigned IPA, attempt 1 | — cancelled | «The job was not acquired by Runner of type hosted even after multiple attempts» (GitHub's macOS arm64 capacity); no step ran |
+| Build unsigned IPA, attempt 2 | ✓ success | Xcode 26.6 (17F113); `ZILL-unsigned.ipa` 7.9 MB, contains `public/places/`; sha256 `df372fa93e3adb47952e32f7d7d70dd122272953876cd60553ff87fe90779955` |
+| Simulator `/`, `/status` (iPhone 17 Pro, iOS 26.5) | ✓ | `[zill] on-device API ready (worker)` seen, no JavaScript error |
+| Simulator `/map` | ⚠ not testable on this runner | SimMetalHost lost again (warning annotation); no JavaScript error logged |
+| WebKit (Playwright) | ✓ 9 passed | D01–D09; D09 opens the Map tab on the real data, chooses a gate pin with the keyboard and sets it as the start |
