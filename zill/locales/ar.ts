@@ -592,6 +592,16 @@ export const ar = {
   'about.privacy2.device': 'يُستخدم موقع الجهاز فقط بعد إذنك ويبقى على جهازك. في تطبيق الجوال تُحسب المسارات والظلال داخل الجهاز نفسه، ولا تُرسل إحداثيات الرحلة إلى أي خادم.',
   'about.src.openmeteo.device': 'Open-Meteo — الحرارة والرطوبة والإشعاع (CC BY 4.0)، يُجلب من الجوال مباشرة دون مفتاح، بإحداثيات منطقة البيانات لا بموقعك، وقد يكون غير متاح.',
   'about.deviceBuild': 'هذه نسخة تطبيق الجوال: المحركات والبيانات مضمّنة في التطبيق وتعمل دون إنترنت؛ الخريطة الأساسية والطقس فقط يحتاجان اتصالًا.',
+  // Places map (the Map tab): only places and services as pins
+  'nav.shadeMap': 'خريطة الظل',
+  'places.title': 'خريطة الأماكن',
+  'places.mapLabel': 'خريطة الأماكن والخدمات. اختر دبوسًا لعرض تفاصيله.',
+  'places.kind.origin': 'نقطة انطلاق',
+  'places.kind.destination': 'وجهة',
+  'places.kind.both': 'نقطة انطلاق أو وجهة',
+  'places.startHere': 'ابدأ من هنا',
+  'places.goHere': 'اذهب إلى هنا',
+  'places.none': 'لا توجد أماكن أو خدمات في البيانات الحالية.',
 } as const;
 
 export type MessageKey = keyof typeof ar;

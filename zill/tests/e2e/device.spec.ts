@@ -166,3 +166,25 @@ test('D08 honest copy for the app build: about, privacy and Control scope', asyn
   await page.goto('/settings');
   await expect(page.getByText('لا تُرسل إحداثيات الرحلة إلى أي خادم', { exact: false })).toBeVisible();
 });
+
+test('D09 places map (the Map tab) on the device: real places and services as pins, chosen by keyboard', async ({ page }, info) => {
+  const api = watchServerApi(page);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'الخريطة', exact: true }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/places$/);
+  await expect(page.getByTestId('real-banner')).toBeVisible();
+  await waitForMap(page);
+  await expect(page.getByTestId('place-pin')).toHaveCount(14);
+  await expect(page.getByTestId('service-pin')).toHaveCount(10);
+  await shot(page, `device-${info.project.name}`, '09-places');
+  // Pins are buttons: reachable and usable without touch.
+  const gate = page.getByRole('button', { name: /^باب الملك ف/ });
+  await gate.focus();
+  await page.keyboard.press('Enter');
+  const card = page.getByTestId('place-card');
+  await expect(card).toContainText('OpenStreetMap node/3210622327');
+  await card.getByTestId('place-start').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('origin-select')).toHaveValue('osm-node-3210622327');
+  expect(api).toEqual([]);
+});

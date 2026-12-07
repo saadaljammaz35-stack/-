@@ -47,10 +47,10 @@ ZILL_CONTROL_LOCAL_MODE=true npm start     # http://localhost:3000 ; omit the va
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm run lint` | ESLint (Next.js + React Compiler rules) |
 | `npm test` | Vitest: unit + integration, incl. server ↔ on-device API parity (151 tests) |
-| `npm run test:e2e` | Playwright: 20 scenarios × 4 viewports (needs `npm run build` first) |
+| `npm run test:e2e` | Playwright: 21 scenarios × 4 viewports (needs `npm run build` first) |
 | `npm run build:device` | iOS app build: static export + on-device API worker in `out/` (run `npm run build` again before `npm start`) |
 | `npm run serve:device` | Serves `out/` on `127.0.0.1:3220` the way the iOS shell does (no server API) |
-| `npm run test:e2e:device` | Playwright: 8 scenarios of the app build × 2 sizes, no server, offline (needs `build:device`) |
+| `npm run test:e2e:device` | Playwright: 9 scenarios of the app build × 2 sizes, no server, offline (needs `build:device`) |
 | `npm run ios:sync` / `ios:open` | `build:device` + copy into the Xcode project / open it in Xcode (macOS) |
 | `npm run data:validate` | Structural validation of every dataset |
 | `npm run data:import -- [studyAreaId]` | Re-import an OSM study area via Overpass (`NODE_USE_ENV_PROXY=1` behind a proxy) |

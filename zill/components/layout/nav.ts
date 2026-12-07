@@ -1,9 +1,11 @@
-import { Activity, FlaskConical, Home, Info, LayoutDashboard, Map as MapIcon, Navigation, Route, Settings, Droplets } from 'lucide-react';
+import { Activity, FlaskConical, Home, Info, LayoutDashboard, Map as MapIcon, Navigation, Route, Settings, Droplets, SunDim } from 'lucide-react';
 import type { MessageKey } from '@/locales/ar';
 
 export const NAV: { href: string; key: MessageKey; icon: typeof Home; mobile?: boolean }[] = [
   { href: '/', key: 'nav.home', icon: Home, mobile: true },
-  { href: '/map', key: 'nav.map', icon: MapIcon, mobile: true },
+  // The Map tab is a plain map of places and services; the shade (sun exposure) map is one level deeper.
+  { href: '/places', key: 'nav.map', icon: MapIcon, mobile: true },
+  { href: '/map', key: 'nav.shadeMap', icon: SunDim },
   { href: '/routes', key: 'nav.routes', icon: Route, mobile: true },
   { href: '/navigate', key: 'nav.navigate', icon: Navigation },
   { href: '/services', key: 'nav.services', icon: Droplets },

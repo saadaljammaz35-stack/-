@@ -9,6 +9,7 @@ export const arNajdi: Partial<Messages> = {
   'welcome.title': 'يا هلا بك في ظِلّ',
   'welcome.start': 'يلا نبدأ',
   'home.heroTitle': 'وين وجهتك؟',
+  'places.goHere': 'ودّني هنا',
   'home.heroSubtitle': 'خلّنا نلقى لك طريق أكثر ظل',
   'home.findRoute': 'دوّر لي طريق مظلل',
   'home.weatherTitle': 'الجو الحين',

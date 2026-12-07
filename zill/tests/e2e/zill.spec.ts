@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, planDemoTrip, shot, waitForMap } from './fixtures';
 
 /**
- * 20 user scenarios. Every scenario runs on each of the four viewport projects in
+ * 21 user scenarios. Every scenario runs on each of the four viewport projects in
  * playwright.config.ts. Assertions use stable test ids, roles and real API responses.
  */
 
@@ -301,7 +301,7 @@ test('S18 security headers on pages and APIs', async ({ request }) => {
 });
 
 test('S19 accessibility basics: skip link, landmarks, names for every control', async ({ page }) => {
-  for (const path of ['/', '/routes', '/settings', '/control']) {
+  for (const path of ['/', '/places', '/routes', '/settings', '/control']) {
     await page.goto(path);
     await expect(page.locator('main#main')).toHaveCount(1);
     const unnamed = await page.evaluate(() => {
@@ -345,4 +345,41 @@ test('S20 status, about, welcome and the web app manifest', async ({ page, reque
   const manifest = await m.json();
   expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(['192x192', '512x512']);
   for (const i of manifest.icons as { src: string }[]) expect((await request.get(i.src)).status()).toBe(200);
+});
+
+test('S21 places map (the Map tab): only place and service pins; a pin opens a card that sets the trip', async ({ page }, info) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'الخريطة', exact: true }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/places$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('خريطة الأماكن');
+  await expect(page.getByTestId('demo-banner')).toBeVisible();
+  await waitForMap(page);
+  // The demo district has 6 places and 9 services — each is a named pin, nothing else is drawn.
+  await expect(page.getByTestId('place-pin')).toHaveCount(6);
+  await expect(page.getByTestId('service-pin')).toHaveCount(9);
+  await expect(page.getByTestId('map-time')).toHaveCount(0);
+  await expect(page.getByTestId('place-card')).toHaveCount(0);
+
+  // A place that is both a start and a destination offers both actions.
+  await page.getByRole('button', { name: /^السوق الجنوبي \(تجريبي\)/ }).click();
+  const card = page.getByTestId('place-card');
+  await expect(card).toContainText('السوق الجنوبي (تجريبي)');
+  await expect(card).toContainText('نقطة انطلاق أو وجهة');
+  await expect(card.getByTestId('place-start')).toBeVisible();
+  await shot(page, info.project.name, '21-places-card');
+  await card.getByTestId('place-go').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('destination-select')).toHaveValue('demo-south-market');
+
+  // A residence is only a starting point; a service card shows its status from the data.
+  await page.goto('/places');
+  await waitForMap(page);
+  await page.getByRole('button', { name: /^سكن غربي أ \(تجريبي\)/ }).click();
+  await expect(card.getByTestId('place-start')).toBeVisible();
+  await expect(card.getByTestId('place-go')).toHaveCount(0);
+  await page.getByTestId('service-pin').first().click();
+  await expect(card.getByText('متاح', { exact: true })).toBeVisible();
+  await expect(card).toContainText('ZILL Research Demo (synthetic)');
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
 });

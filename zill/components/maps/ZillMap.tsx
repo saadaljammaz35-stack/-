@@ -1,5 +1,6 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { FeatureCollection, Feature, LineString } from 'geojson';
 import type { Map as MlMap, GeoJSONSource } from 'maplibre-gl';
 import { Box, Compass, Crosshair, Expand, Minimize, Minus, Plus, Square } from 'lucide-react';
@@ -24,6 +25,17 @@ export interface MapFeatureInfo {
   lngLat: LngLat;
 }
 
+/**
+ * A DOM pin on the map. `content` is rendered (through a portal) inside the marker element; mark the
+ * name label inside it with `data-pin-label` so overlapping labels can be hidden. Markers earlier in
+ * the list win label collisions and are drawn on top.
+ */
+export interface ZillMarker {
+  id: string;
+  lngLat: LngLat;
+  content: ReactNode;
+}
+
 export interface ZillMapProps {
   datasetId: string;
   bbox: [number, number, number, number];
@@ -44,6 +56,9 @@ export interface ZillMapProps {
   onMapClick?: (lngLat: LngLat) => void;
   onFeatureClick?: (f: MapFeatureInfo) => void;
   onRouteClick?: (routeId: string) => void;
+  /** A click on the map that hit no marker (with no `onMapClick` set). */
+  onBackgroundClick?: () => void;
+  markers?: ZillMarker[];
   className?: string;
   /** Called when the remote basemap failed and the offline background is shown. */
   onBasemapStatus?: (ok: boolean) => void;
@@ -105,6 +120,10 @@ export function ZillMap(props: ZillMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
+  const mlRef = useRef<typeof import('maplibre-gl') | null>(null);
+  const frameRef = useRef(0);
+  /** Lays pin labels out on the next frame (set below, once the marker elements exist). */
+  const scheduleLabelsRef = useRef<() => void>(() => undefined);
   const dataRef = useRef<Partial<Record<DataLayer, FC>>>({});
   const propsRef = useRef(props);
   const [ready, setReady] = useState(0); // increments every time ZILL layers are (re)installed
@@ -197,6 +216,7 @@ export function ZillMap(props: ZillMapProps) {
       try {
         const ml = await import('maplibre-gl');
         if (cancelled || !containerRef.current) return;
+        mlRef.current = ml;
         // The iOS shell types files by extension and may not know `.mjs`; a module worker served
         // with a non-JavaScript type would not start, so the app build ships a `.js` copy.
         ml.setWorkerUrl(DEVICE_BUILD ? '/vendor/maplibre/maplibre-gl-worker.js' : '/vendor/maplibre/maplibre-gl-worker.mjs');
@@ -228,6 +248,7 @@ export function ZillMap(props: ZillMapProps) {
         });
         // One line for the app log (the iOS Simulator check in CI looks for it).
         if (DEVICE_BUILD) map.once('idle', () => console.info('[zill] map ready (layers rendered)'));
+        map.on('move', () => scheduleLabelsRef.current());
         map.on('style.load', () => {
           styleLoaded = true;
           if (fallbackTimer) clearTimeout(fallbackTimer);
@@ -238,6 +259,10 @@ export function ZillMap(props: ZillMapProps) {
         map.on('click', (ev) => {
           const pr = propsRef.current;
           const ll: LngLat = [Math.round(ev.lngLat.lng * 1e6) / 1e6, Math.round(ev.lngLat.lat * 1e6) / 1e6];
+          // Pins handle their own clicks (they sit inside the map's DOM, so the click reaches here too).
+          const target = ev.originalEvent?.target;
+          if (target instanceof Element && target.closest('[data-zill-marker]')) return;
+          if (!pr.onMapClick) pr.onBackgroundClick?.();
           if (pr.onMapClick) {
             pr.onMapClick(ll);
             return;
@@ -411,6 +436,80 @@ export function ZillMap(props: ZillMapProps) {
     map.getCanvas().style.cursor = props.onMapClick ? 'crosshair' : '';
   }, [props.onMapClick, ready]);
 
+  // ---- Pins (DOM markers) ----------------------------------------------------------------------
+  // One element per marker id, created on the client only; React renders each pin's content into
+  // its element through a portal, and MapLibre positions the element.
+  const markerIdsKey = (props.markers ?? [])
+    .map((m) => m.id)
+    .sort()
+    .join('\n');
+  const markerEls = useMemo(() => {
+    const els = new Map<string, HTMLDivElement>();
+    if (typeof document === 'undefined' || !markerIdsKey) return els;
+    for (const id of markerIdsKey.split('\n')) {
+      const el = document.createElement('div');
+      el.dataset.zillMarker = id;
+      els.set(id, el);
+    }
+    return els;
+  }, [markerIdsKey]);
+  const markerPosKey = (props.markers ?? []).map((m) => `${m.id}@${m.lngLat.join(',')}`).join('\n');
+  const mapReady = ready > 0;
+
+  /** Hide pin labels that would overlap a higher-priority pin or label (greedy, in list order). */
+  const layoutLabels = useCallback(() => {
+    const list = propsRef.current.markers ?? [];
+    const taken: DOMRect[] = [];
+    const overlaps = (r: DOMRect) => taken.some((o) => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
+    const pins: { el: HTMLDivElement; label: HTMLElement | null }[] = [];
+    list.forEach((m, i) => {
+      const el = markerEls.get(m.id);
+      if (!el || !el.isConnected) return;
+      el.style.zIndex = String(list.length - i);
+      pins.push({ el, label: el.querySelector<HTMLElement>('[data-pin-label]') });
+    });
+    // Every pin body is an obstacle; labels are placed in priority order around them.
+    for (const p of pins) {
+      const body = p.el.firstElementChild;
+      if (body) taken.push(body.getBoundingClientRect());
+    }
+    // A label cut off by the map's edge reads as broken: treat the edge as an obstacle too.
+    const box = wrapRef.current?.getBoundingClientRect();
+    const inside = (r: DOMRect) => !box || (r.left >= box.left + 2 && r.right <= box.right - 2 && r.top >= box.top && r.bottom <= box.bottom);
+    for (const p of pins) {
+      if (!p.label) continue;
+      const r = p.label.getBoundingClientRect();
+      const free = r.width > 0 && inside(r) && !overlaps(r);
+      if (free) taken.push(r);
+      p.el.toggleAttribute('data-label-hidden', !free);
+    }
+  }, [markerEls]);
+  useLayoutEffect(() => {
+    scheduleLabelsRef.current = () => {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = requestAnimationFrame(layoutLabels);
+    };
+  }, [layoutLabels]);
+  useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const ml = mlRef.current;
+    if (!map || !ml || !mapReady) return;
+    const added: InstanceType<typeof ml.Marker>[] = [];
+    for (const m of propsRef.current.markers ?? []) {
+      const el = markerEls.get(m.id);
+      if (el) added.push(new ml.Marker({ element: el, anchor: 'center' }).setLngLat(m.lngLat).addTo(map));
+    }
+    scheduleLabelsRef.current();
+    return () => added.forEach((mk) => mk.remove());
+  }, [mapReady, markerEls, markerPosKey]);
+
+  // Selection or label text changed → lay the labels out again after React has painted.
+  useEffect(() => {
+    if (mapReady) scheduleLabelsRef.current();
+  }, [props.markers, mapReady]);
+
   // ---- Fit ----------------------------------------------------------------------------------
   const fitRoute = useCallback(() => {
     const map = mapRef.current;
@@ -500,8 +599,14 @@ export function ZillMap(props: ZillMapProps) {
           </button>
         </div>
       </div>
+      {mapReady
+        ? props.markers?.map((m) => {
+            const el = markerEls.get(m.id);
+            return el ? createPortal(m.content, el, m.id) : null;
+          })
+        : null}
       {basemapOk === false ? (
-        <p role="status" className="glass absolute bottom-8 start-3 z-10 max-w-[80%] rounded-full px-3 py-1.5 text-xs text-fg">
+        <p role="status" className="glass absolute bottom-[calc(var(--map-bottom,0px)+2rem)] start-3 z-10 max-w-[80%] rounded-full px-3 py-1.5 text-xs text-fg">
           {t('map.basemapUnavailable')}
         </p>
       ) : null}

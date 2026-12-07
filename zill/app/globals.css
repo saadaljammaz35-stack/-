@@ -293,3 +293,13 @@ body {
   box-shadow: var(--glass-shadow);
   font-family: var(--font-sans);
 }
+
+/* Map pins: a label that would overlap a higher-priority pin stays in layout (for measuring) but hidden. */
+[data-zill-marker][data-label-hidden] [data-pin-label] {
+  visibility: hidden;
+}
+/* Pages whose map runs under the floating tab bar set --map-bottom: keep MapLibre's attribution above it. */
+[data-testid='zill-map'] .maplibregl-ctrl-bottom-left,
+[data-testid='zill-map'] .maplibregl-ctrl-bottom-right {
+  bottom: var(--map-bottom, 0px);
+}

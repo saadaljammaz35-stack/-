@@ -7,9 +7,9 @@ Labels:
 - **BLOCKED**: implemented, but could not run in this environment for an external reason.
 - **NOT IMPLEMENTED**: absent.
 
-Test references: `U` = Vitest unit, `I` = Vitest integration (API), `S01…S20` = Playwright scenario (each on 390×844,
+Test references: `U` = Vitest unit, `I` = Vitest integration (API), `S01…S21` = Playwright scenario (each on 390×844,
 768×1024, 1440×900 and 1920×1080), `P` = server ↔ on-device API parity test (`tests/integration/device-api.test.ts`),
-`D01…D08` = Playwright scenario of the iOS app build (no server; 390×844 and 768×1024), `CI` = GitHub Actions macOS
+`D01…D09` = Playwright scenario of the iOS app build (no server; 390×844 and 768×1024), `CI` = GitHub Actions macOS
 job (`.github/workflows/zill-ios.yml`).
 
 ## Engines
@@ -46,7 +46,8 @@ job (`.github/workflows/zill-ios.yml`).
 | Feature | Status | Evidence / notes |
 |---|---|---|
 | Home: trip planner, data mode switch, info cards | TESTED | S01, S02 |
-| Exposure map `/map`: 13 layers, colour + pattern encoding, legend, feature details | TESTED | S06, S07 (layer toggles, 3D) |
+| Places map `/places` (the Map tab): only the dataset's places and service points as named pins; overlapping labels hidden; tap → card (name, type, service status and source from the data, start / go actions allowed by the place kind) | TESTED | S21 (four viewports, demo), D09 (app build, real data, keyboard), S19 (control names) |
+| Exposure map `/map` («خريطة الظل» in the menu): 13 layers, colour + pattern encoding, legend, feature details | TESTED | S06, S07 (layer toggles, 3D) |
 | Time slider with real shadow recomputation | TESTED | S06 (sun position and shadows change), S07 (night) |
 | Pick origin/destination on the map | TESTED | S08 |
 | Route comparison: cards, exposure bars, table, explanations, warnings, constraints | TESTED | S03, S04 |

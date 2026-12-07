@@ -12,7 +12,9 @@ import { ModeBanner } from './ModeBanner';
 import { Footer } from './Footer';
 import { NAV, isActive } from './nav';
 
-const FULL_BLEED = ['/map', '/welcome'];
+const FULL_BLEED = ['/map', '/places', '/welcome'];
+/** Full-bleed pages whose map also runs under the floating tab bar. */
+const UNDER_TAB_BAR = ['/places'];
 
 export function Logo({ className, priority }: { className?: string; priority?: boolean }) {
   return (
@@ -50,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [locale, theme, hydrated]);
 
   const fullBleed = FULL_BLEED.some((p) => isActive(path, p));
+  const underTabBar = UNDER_TAB_BAR.some((p) => isActive(path, p));
   const mode = summary?.mode ?? (datasetId.startsWith('demo') ? 'demo' : 'real');
   if (path === '/welcome')
     return (
@@ -98,7 +101,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <div className={cx('flex min-w-0 flex-1 flex-col', fullBleed ? 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0')}>
+        <div
+          className={cx(
+            'flex min-w-0 flex-1 flex-col',
+            underTabBar ? '' : fullBleed ? 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0',
+          )}
+        >
           {/* Navigation bar: translucent, content scrolls under it; no hard divider. */}
           <header className="glass-bar sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
             <div className="flex h-14 items-center gap-2 px-4 md:px-6">

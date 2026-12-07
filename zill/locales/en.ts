@@ -565,4 +565,14 @@ export const en: Messages = {
   'about.privacy2.device': 'Device location is used only after your permission and stays on your device. In the mobile app, routes and shadows are computed on the device itself; trip coordinates are not sent to any server.',
   'about.src.openmeteo.device': 'Open-Meteo — temperature, humidity and radiation (CC BY 4.0), fetched directly from the phone without a key, using the study-area coordinates (not your location); may be unavailable.',
   'about.deviceBuild': 'This is the mobile app build: engines and data are bundled in the app and work offline; only the basemap and weather need a connection.',
+  // Places map (the Map tab): only places and services as pins
+  'nav.shadeMap': 'Shade map',
+  'places.title': 'Places map',
+  'places.mapLabel': 'Map of places and services. Choose a pin to see its details.',
+  'places.kind.origin': 'Starting point',
+  'places.kind.destination': 'Destination',
+  'places.kind.both': 'Starting point or destination',
+  'places.startHere': 'Start here',
+  'places.goHere': 'Go here',
+  'places.none': 'No places or services in the current data.',
 };

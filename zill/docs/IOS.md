@@ -17,6 +17,10 @@
 - **التصميم:** بأسلوب iOS الحالي: خط النظام (San Francisco)، وعنوان كبير لكل صفحة، وبطاقات مجمّعة، وشريط تبويب
   زجاجي عائم، وأزرار كبسولية ومفاتيح iOS. هو محاكاة بتقنيات الويب (تمويه CSS) وليس مادة Liquid Glass الأصلية في
   iOS، ويتبع إعدادات «تقليل الشفافية» و«زيادة التباين» و«تقليل الحركة».
+- **تبويب «الخريطة»:** خريطة نظيفة فيها الأماكن (الفنادق والأبواب في البيانات الحقيقية) ونقاط الخدمات فقط، كل منها
+  دبوس باسمه ونوعه. اضغط الدبوس لتظهر بطاقة: الاسم، والنوع، وحالة الخدمة كما في البيانات (غالبًا «غير معروفة»)، والمصدر،
+  وزرّا «ابدأ من هنا» و«اذهب إلى هنا» (حسب ما يسمح به نوع المكان). خريطة التعرض للشمس والظلال صارت «خريطة الظل» في
+  القائمة (•••). بدون إنترنت تظهر الدبابيس فوق مباني منطقة البيانات بدل الخريطة الأساسية.
 - **ZILL Control على الجوال:** ما تُدخله (إغلاقات، حالة خدمات) يُحفظ **على هذا الجوال فقط** ويؤثر في مساراته فقط.
   لا توجد مزامنة مع أجهزة أخرى ولا حسابات مشغّلين؛ هي للعرض والتجربة. حذف التطبيق يحذفها.
 
@@ -82,7 +86,9 @@ iOS لا يثبّت إلا تطبيقًا موقّعًا بشهادة من Apple
   **inside the app** in a Web Worker; both datasets are bundled. There is no server. Works offline except basemap
   tiles (OpenFreeMap) and weather (Open-Meteo, requested from the phone directly; «غير متاح» when offline).
   Location is used on the device only. ZILL Control changes are stored on this phone only and affect only its
-  routes (no sync, no operator accounts). The look follows current iOS conventions (system font, large titles,
+  routes (no sync, no operator accounts). The Map tab is a plain map of the dataset's places and service points as
+  named pins (tap → card with type, status from the data, source, and start/go actions); the sun-exposure map
+  moved to «خريطة الظل» in the menu. The look follows current iOS conventions (system font, large titles,
   grouped cards, a floating translucent tab bar, capsule buttons, iOS switches); it is a web approximation (CSS
   blur), not the native Liquid Glass material, and it honours Reduce Transparency, Increase Contrast and Reduce
   Motion.
@@ -94,7 +100,7 @@ iOS لا يثبّت إلا تطبيقًا موقّعًا بشهادة من Apple
   (Settings → General → VPN & Device Management) and, on iOS 16+, turn on Developer Mode. A free Apple ID install
   expires after 7 days (re-sign to renew); at most 3 such apps at once. A paid Apple Developer membership is not
   needed and was not used.
-- **Verified:** on-device API parity with the server (Vitest); 16 offline/no-server UI scenarios (Chromium at iPhone
+- **Verified:** on-device API parity with the server (Vitest); 18 offline/no-server UI scenarios (Chromium at iPhone
   and iPad sizes); on GitHub's macOS runners, the IPA build, a launch in the iOS Simulator with the app log checked
   for the on-device API start-up, and the same UI scenarios in WebKit (results in `TEST_LOG.md`).
   **Not verified: installation and use on a real iPhone.**
