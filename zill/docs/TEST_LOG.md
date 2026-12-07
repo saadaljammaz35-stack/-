@@ -525,3 +525,17 @@ as a warning (only when the SimMetalHost crash report is present and no JavaScri
 | Simulator `/`, `/status` (iPhone 17 Pro, iOS 26.5) | ✓ | `[zill] on-device API ready (worker)` seen, no JavaScript error |
 | Simulator `/map` | ⚠ not testable on this runner | SimMetalHost lost again (warning annotation); no JavaScript error logged |
 | WebKit (Playwright) | ✓ 8 passed | D01 now checks that the first launch shows the real data |
+
+**Run 6 — commit `9cc52f1`** (run 47849305933; iOS-style redesign): **both jobs ✓** (Simulator job on attempt 3)
+
+| Job | Result | Details |
+|---|---|---|
+| Build unsigned IPA | ✓ success | Xcode 26.6 (17F113); `ZILL-unsigned.ipa` 7.5 MB, `app.zill.research` v1.0, iOS 15.0+, sha256 `55ee50d7a72928306000565a291ab2166b43a221bd8efebf018f3051365397ae` |
+| Run in iOS Simulator and WebKit, attempts 1–2 | — cancelled | «The job was not acquired by Runner of type hosted even after multiple attempts» (GitHub's macOS arm64 capacity); no step ran |
+| Simulator `/`, `/status` (iPhone 17 Pro, iOS 26.5), attempt 3 | ✓ | `[zill] on-device API ready (worker)` seen, no JavaScript error. The screenshot shows the new interface in the system font (SF Arabic) |
+| Simulator `/map` | ⚠ not testable on this runner | SimMetalHost lost again (warning annotation); no JavaScript error logged |
+| WebKit (Playwright) | ✓ 8 passed | Same scenarios on the redesigned interface |
+
+Seen in the WebKit screenshots, not caused by the redesign (run 5 shows the same): with the Arabic locale, the
+`/map` date field is drawn as «2106//2026» in Playwright's macOS WebKit. iOS draws date fields with its own control;
+how it looks on a real iPhone is unverified.
