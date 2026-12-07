@@ -2,14 +2,14 @@
 
 Sections 1–7 and 9 are the real output of the checks run for this delivery, generated from the terminal logs and
 result files and only formatted into Markdown. Sections 1, 2, 5 and 9 were re-run on 2026-12-07 after the
-iOS-style interface redesign; sections 3, 4, 6 and 7 are from 2026-12-05 (the redesign changed only the
-interface, not the engines or data). Section 8 is a written summary of problems found while verifying. Re-run
+places map (the Map tab, S21 and D09) was added; sections 3, 4, 6 and 7 are from 2026-12-05 (the later changes
+touched only the interface, not the engines or data). Section 8 is a written summary of problems found while verifying. Re-run
 everything with the commands in each heading.
 
 **Run environment**
 
 ```
-date: 2026-12-07T15:03:06Z (re-run of sections 1, 2, 5, 9; sections 3, 4, 6, 7: 2026-12-05T18:37:14Z)
+date: 2026-12-07T17:12:00Z (re-run of sections 1, 2, 5, 9; sections 3, 4, 6, 7: 2026-12-05T18:37:14Z)
 node: v22.23.5 · npm: 10.9.9 · Intel(R) Xeon(R) Processor @ 2.10GHz · 4 vCPU
 ```
 
@@ -35,7 +35,7 @@ found 0 vulnerabilities
 ```
 Test Files  9 passed (9)
 Tests  151 passed (151)
-Duration  3.51s (tests 80%, import 16%, transform 3%)
+Duration  2.73s (tests 83%, import 12%, transform 5%)
 ```
 
 151 tests, all passed (0 failed). Integration tests call the real route handlers in-process with an in-memory Control
@@ -296,28 +296,29 @@ run.
 
 | Scenario | mobile-390 | tablet-768 | desktop-1440 | desktop-1920 |
 |---|---|---|---|---|
-| S01 home: hero, trip planner, live info cards, RTL Arabic by default | ✓ 1.5 s | ✓ 0.9 s | ✓ 0.8 s | ✓ 0.7 s |
-| S02 data modes: demo banner, switch to real OSM dataset and back | ✓ 0.9 s | ✓ 0.9 s | ✓ 0.7 s | ✓ 0.7 s |
-| S03 route comparison: candidates, one recommendation, comparison table, explanations | ✓ 1.6 s | ✓ 2.7 s | ✓ 2.1 s | ✓ 2.1 s |
-| S04 selecting an alternative route updates the selection state | ✓ 2.3 s | ✓ 2.8 s | ✓ 2.1 s | ✓ 2.3 s |
-| S05 navigation view: turn-by-turn steps for the chosen route | ✓ 2.4 s | ✓ 2.7 s | ✓ 1.9 s | ✓ 2.1 s |
-| S06 exposure map: 13 layers and real shadow recomputation from the time slider | ✓ 2.4 s | ✓ 3.0 s | ✓ 2.1 s | ✓ 2.6 s |
-| S07 exposure map at night reports no direct sun; layers and 3D toggle respond | ✓ 2.6 s | ✓ 4.2 s | ✓ 1.6 s | ✓ 3.2 s |
-| S08 pick a trip origin directly on the map | ✓ 1.3 s | ✓ 2.3 s | ✓ 1.8 s | ✓ 1.8 s |
-| S09 services: filter by type, sort by device location, route to a service | ✓ 0.9 s | ✓ 1.1 s | ✓ 0.9 s | ✓ 0.9 s |
-| S10 settings: route mode, tolerance, English UI persisted across reloads | ✓ 1.1 s | ✓ 1.3 s | ✓ 1.1 s | ✓ 1.1 s |
-| S11 dark theme toggles and persists | ✓ 0.8 s | ✓ 1.0 s | ✓ 0.8 s | ✓ 0.8 s |
-| S12 ZILL Control: auth mode stated, KPIs, services, forecast chart, audit log | ✓ 1.7 s | ✓ 1.9 s | ✓ 1.5 s | ✓ 1.6 s |
-| S13 ZILL Control: a closure is saved, shown, applied to routing, then removed | ✓ 3.4 s | ✓ 3.8 s | ✓ 3.2 s | ✓ 3.3 s |
-| S14 ZILL Control: service availability change reaches the public services list | ✓ 2.1 s | ✓ 2.4 s | ✓ 2.1 s | ✓ 2.2 s |
-| S15 Research Lab: batch run with summary, per-case table and CSV export | ✓ 0.8 s | ✓ 1.1 s | ✓ 0.8 s | ✓ 1.0 s |
-| S16 Research Lab: JSON export is self-describing; results never cross datasets | ✓ 1.1 s | ✓ 1.1 s | ✓ 1.0 s | ✓ 1.1 s |
+| S01 home: hero, trip planner, live info cards, RTL Arabic by default | ✓ 1.4 s | ✓ 0.8 s | ✓ 0.8 s | ✓ 0.6 s |
+| S02 data modes: demo banner, switch to real OSM dataset and back | ✓ 0.8 s | ✓ 0.7 s | ✓ 0.7 s | ✓ 0.6 s |
+| S03 route comparison: candidates, one recommendation, comparison table, explanations | ✓ 1.4 s | ✓ 1.3 s | ✓ 1.0 s | ✓ 1.8 s |
+| S04 selecting an alternative route updates the selection state | ✓ 2.2 s | ✓ 2.9 s | ✓ 1.2 s | ✓ 1.9 s |
+| S05 navigation view: turn-by-turn steps for the chosen route | ✓ 2.0 s | ✓ 2.0 s | ✓ 2.0 s | ✓ 2.0 s |
+| S06 exposure map: 13 layers and real shadow recomputation from the time slider | ✓ 1.7 s | ✓ 2.9 s | ✓ 2.0 s | ✓ 1.9 s |
+| S07 exposure map at night reports no direct sun; layers and 3D toggle respond | ✓ 2.5 s | ✓ 4.0 s | ✓ 2.8 s | ✓ 2.8 s |
+| S08 pick a trip origin directly on the map | ✓ 1.7 s | ✓ 2.0 s | ✓ 1.9 s | ✓ 1.7 s |
+| S09 services: filter by type, sort by device location, route to a service | ✓ 0.8 s | ✓ 1.0 s | ✓ 0.9 s | ✓ 0.9 s |
+| S10 settings: route mode, tolerance, English UI persisted across reloads | ✓ 0.9 s | ✓ 1.0 s | ✓ 0.9 s | ✓ 0.9 s |
+| S11 dark theme toggles and persists | ✓ 0.6 s | ✓ 0.8 s | ✓ 0.7 s | ✓ 0.7 s |
+| S12 ZILL Control: auth mode stated, KPIs, services, forecast chart, audit log | ✓ 1.3 s | ✓ 1.3 s | ✓ 1.4 s | ✓ 1.4 s |
+| S13 ZILL Control: a closure is saved, shown, applied to routing, then removed | ✓ 3.2 s | ✓ 3.7 s | ✓ 3.2 s | ✓ 3.4 s |
+| S14 ZILL Control: service availability change reaches the public services list | ✓ 2.2 s | ✓ 2.2 s | ✓ 2.1 s | ✓ 2.7 s |
+| S15 Research Lab: batch run with summary, per-case table and CSV export | ✓ 0.9 s | ✓ 0.8 s | ✓ 0.7 s | ✓ 0.8 s |
+| S16 Research Lab: JSON export is self-describing; results never cross datasets | ✓ 1.1 s | ✓ 1.1 s | ✓ 1.0 s | ✓ 1.0 s |
 | S17 API: validation errors are structured and leak no internals | ✓ 0.2 s | ✓ 0.2 s | ✓ 0.1 s | ✓ 0.1 s |
-| S18 security headers on pages and APIs | ✓ 0.1 s | ✓ 0.2 s | ✓ 0.1 s | ✓ 0.1 s |
-| S19 accessibility basics: skip link, landmarks, names for every control | ✓ 1.1 s | ✓ 1.2 s | ✓ 1.0 s | ✓ 1.2 s |
-| S20 status, about, welcome and the web app manifest | ✓ 1.0 s | ✓ 1.2 s | ✓ 1.0 s | ✓ 1.2 s |
+| S18 security headers on pages and APIs | ✓ 0.1 s | ✓ 0.1 s | ✓ 0.1 s | ✓ 0.1 s |
+| S19 accessibility basics: skip link, landmarks, names for every control | ✓ 1.4 s | ✓ 1.2 s | ✓ 1.2 s | ✓ 1.4 s |
+| S20 status, about, welcome and the web app manifest | ✓ 1.0 s | ✓ 0.9 s | ✓ 0.9 s | ✓ 0.9 s |
+| S21 places map (the Map tab): only place and service pins; a pin opens a card that sets the trip | ✓ 3.1 s | ✓ 3.9 s | ✓ 3.1 s | ✓ 3.6 s |
 
-Totals: expected 80, unexpected 0, flaky 0, skipped 0; wall time 126.3 s; started 2026-12-07T15:00:25.947Z.
+Totals: expected 84, unexpected 0, flaky 0, skipped 0; wall time 129.5 s; started 2026-12-07T17:08:14.763Z.
 
 Screenshots of these runs: `docs/screenshots/<viewport>/` (generated with `ZILL_E2E_SCREENSHOTS=1`).
 
@@ -425,22 +426,23 @@ The script also checks that `out/` has no `api/` folder, that the worker contain
 ### `npm run test:e2e:device` (Playwright, Chromium)
 
 `out/` is served by `scripts/serve-device.mjs`, which answers like Capacitor's iOS asset handler (a path without
-a file extension gets `index.html`). No `/api/…` route exists on the network; D01–D03 assert that the page made
+a file extension gets `index.html`). No `/api/…` route exists on the network; D01–D03 and D09 assert that the page made
 no `/api/` request, and D01 asserts that the engines ran in the Web Worker. Chromium stands in for the iOS
 WebKit view here.
 
 | Scenario | iphone-390 | ipad-768 |
 |---|---|---|
-| D01 starts without a server on the real data: home, data modes and status report on-device engines | ✓ 1.3 s | ✓ 1.5 s |
-| D02 plans and compares routes on the device, then shows turn-by-turn steps | ✓ 3.2 s | ✓ 3.2 s |
-| D03 exposure map: shadows are computed on the device for demo and real data | ✓ 5.3 s | ✓ 6.9 s |
-| D04 ZILL Control on the device: closure kept on this phone across restarts and applied to routing | ✓ 4.0 s | ✓ 4.7 s |
-| D05 service availability set on the device reaches the services list | ✓ 3.3 s | ✓ 3.0 s |
-| D06 Research Lab runs on the device and exports CSV | ✓ 1.3 s | ✓ 1.6 s |
-| D07 works offline: routing and shadows keep working without any network | ✓ 2.6 s | ✓ 2.7 s |
-| D08 honest copy for the app build: about, privacy and Control scope | ✓ 0.9 s | ✓ 0.9 s |
+| D01 starts without a server on the real data: home, data modes and status report on-device engines | ✓ 1.3 s | ✓ 1.4 s |
+| D02 plans and compares routes on the device, then shows turn-by-turn steps | ✓ 2.2 s | ✓ 3.5 s |
+| D03 exposure map: shadows are computed on the device for demo and real data | ✓ 5.4 s | ✓ 6.9 s |
+| D04 ZILL Control on the device: closure kept on this phone across restarts and applied to routing | ✓ 4.6 s | ✓ 5.1 s |
+| D05 service availability set on the device reaches the services list | ✓ 3.4 s | ✓ 3.6 s |
+| D06 Research Lab runs on the device and exports CSV | ✓ 1.2 s | ✓ 1.5 s |
+| D07 works offline: routing and shadows keep working without any network | ✓ 2.9 s | ✓ 2.8 s |
+| D08 honest copy for the app build: about, privacy and Control scope | ✓ 0.8 s | ✓ 0.9 s |
+| D09 places map (the Map tab) on the device: real places and services as pins, chosen by keyboard | ✓ 1.8 s | ✓ 3.1 s |
 
-Totals: expected 16, unexpected 0, flaky 0, skipped 0; wall time 48.0 s; started 2026-12-07T14:59:07.561Z.
+Totals: expected 18, unexpected 0, flaky 0, skipped 0; wall time 53.7 s; started 2026-12-07T17:10:44.471Z.
 
 ### `npx cap sync ios`
 
