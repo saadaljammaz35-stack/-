@@ -6,21 +6,21 @@ import type { Account } from '@/api';
 import { haptic, Icon, PulseLine, Skeleton, Text } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { ltr } from '@/lib/bidi';
-import { formatIban } from '@/lib/iban';
+import { formatAccountNumber } from '@/lib/account-number';
 import { currencySymbol, formatMoney } from '@/lib/money';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 
-export function BalanceCard({ account, demo }: { account: Account | undefined; demo?: boolean }) {
+export function BalanceCard({ account }: { account: Account | undefined }) {
   const { t, lang } = useI18n();
   const { colors, spacing, radius } = useTheme();
   const hideBalance = useSettings((s) => s.hideBalance);
   const [revealed, setRevealed] = useState(!hideBalance);
   const [copied, setCopied] = useState(false);
 
-  const copyIban = async () => {
+  const copyNumber = async () => {
     if (!account) return;
-    await Clipboard.setStringAsync(account.iban);
+    await Clipboard.setStringAsync(account.number);
     haptic('success');
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
@@ -36,13 +36,6 @@ export function BalanceCard({ account, demo }: { account: Account | undefined; d
         <Text variant="label" color="onHeroMuted">
           {t('home.availableBalance')}
         </Text>
-        {demo ? (
-          <View style={[styles.demo, { borderColor: colors.accent, borderRadius: radius.pill }]}>
-            <Text variant="caption" weight="semibold" style={{ color: colors.accent }}>
-              {t('common.demoMode')}
-            </Text>
-          </View>
-        ) : null}
       </View>
 
       <View style={[styles.row, { gap: spacing.md }]}>
@@ -74,17 +67,17 @@ export function BalanceCard({ account, demo }: { account: Account | undefined; d
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${t('account.iban')} ${t('common.copy')}`}
-        onPress={copyIban}
+        accessibilityLabel={`${t('home.accountNumber')} ${t('common.copy')}`}
+        onPress={copyNumber}
         style={[styles.ibanRow, { backgroundColor: colors.heroAlt, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm }]}
       >
         <View style={{ flex: 1 }}>
           <Text variant="caption" color="onHeroMuted">
-            {t('home.accountName')} · {t('account.iban')}
+            {t('home.accountName')} · {t('home.accountNumber')}
           </Text>
           {account ? (
             <Text variant="label" color="onHero" weight="semibold" tabular numberOfLines={1}>
-              {ltr(formatIban(account.iban))}
+              {ltr(formatAccountNumber(account.number))}
             </Text>
           ) : (
             <Skeleton width={200} height={14} />
@@ -102,6 +95,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   amountRow: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 },
   eye: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  demo: { borderWidth: 1, paddingHorizontal: 10, paddingVertical: 1 },
   ibanRow: { flexDirection: 'row', alignItems: 'center' },
 });

@@ -28,6 +28,9 @@ export default function TransferSuccess() {
 
   const amount = formatMoney(transfer.amountMinor, { lang });
   const date = formatDateTime(transfer.createdAt, lang);
+  const pending = transfer.status === 'pending';
+  const failed = transfer.status === 'failed';
+  const statusLabel = t(`tx.statuses.${transfer.status}`);
 
   const share = () =>
     Share.share({
@@ -35,6 +38,7 @@ export default function TransferSuccess() {
         amount,
         name: transfer.beneficiary.name,
         iban: formatIban(transfer.beneficiary.iban),
+        status: statusLabel,
         reference: transfer.reference,
         date,
       }),
@@ -50,19 +54,27 @@ export default function TransferSuccess() {
       }
     >
       <View style={[styles.center, { gap: spacing.xl }]}>
-        <Animated.View style={[styles.check, { backgroundColor: colors.success, transform: [{ scale }] }]}>
-          <Icon name="checkmark" size={48} color="onPrimary" />
+        <Animated.View
+          style={[
+            styles.check,
+            { backgroundColor: failed ? colors.danger : pending ? colors.warning : colors.success, transform: [{ scale }] },
+          ]}
+        >
+          <Icon name={failed ? 'close' : pending ? 'time-outline' : 'checkmark'} size={48} color="onPrimary" />
         </Animated.View>
         <View style={{ gap: spacing.xs }}>
           <Text variant="title" align="center">
-            {t('transfer.successTitle')}
+            {t(failed ? 'transfer.failedTitle' : pending ? 'transfer.pendingTitle' : 'transfer.successTitle')}
           </Text>
           <Text color="textMuted" align="center">
-            {t('transfer.successBody', { amount, name: transfer.beneficiary.name })}
+            {failed
+              ? t('transfer.failedBody', { amount })
+              : t(pending ? 'transfer.pendingBody' : 'transfer.successBody', { amount, name: transfer.beneficiary.name })}
           </Text>
         </View>
         <Card style={{ alignSelf: 'stretch', gap: spacing.md }}>
           {[
+            { label: t('transfer.status'), value: statusLabel },
             { label: t('transfer.iban'), value: ltr(formatIban(transfer.beneficiary.iban)) },
             { label: t('tx.reference'), value: transfer.reference },
             { label: t('tx.dateTime'), value: date },

@@ -6,16 +6,13 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_MODE": "mock" }
+      "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_MODE": "mock" }
+      "distribution": "internal"
     },
     "production": {
-      "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_MODE": "http" }
+      "autoIncrement": true
     }
   },
   "submit": {

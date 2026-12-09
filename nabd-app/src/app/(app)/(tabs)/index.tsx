@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { api, type Transaction } from '@/api';
+import type { Transaction } from '@/api';
 import {
   Avatar,
   Card,
@@ -21,6 +21,7 @@ import { flattenPages, usePrimaryAccount, useTransactions } from '@/features/que
 import { useI18n } from '@/i18n';
 import { dayPart } from '@/lib/date';
 import { formatMoney } from '@/lib/money';
+import { firstName } from '@/lib/name';
 import { useSession } from '@/store/session';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -61,13 +62,13 @@ export default function HomeScreen() {
     { icon: 'document-text-outline', label: t('home.quickStatement'), onPress: () => router.push('/transactions') },
   ];
 
-  const name = user?.firstName[lang] ?? '';
+  const name = firstName(user?.fullName);
 
   return (
     <Screen scroll edges={['top']} onRefresh={refresh} refreshing={refreshing}>
       <View style={{ gap: spacing.xxl }}>
         <View style={[styles.header, { gap: spacing.md }]}>
-          <Avatar name={user?.fullName[lang] ?? 'N'} size={44} />
+          <Avatar name={user?.fullName ?? ''} size={44} />
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="textMuted">
               {t(dayPart() === 'morning' ? 'home.morning' : 'home.evening')}
@@ -79,7 +80,7 @@ export default function HomeScreen() {
         {accountQuery.isError ? (
           <ErrorState error={accountQuery.error} onRetry={refresh} />
         ) : (
-          <BalanceCard account={account} demo={api.mode === 'mock'} />
+          <BalanceCard account={account} />
         )}
 
         <View style={[styles.actions, { gap: spacing.sm }]}>

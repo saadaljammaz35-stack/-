@@ -9,6 +9,7 @@ import type {
   NewBeneficiary,
   OtpChallenge,
   Page,
+  ProfileInput,
   Tokens,
   Transaction,
   TransactionQuery,
@@ -37,7 +38,7 @@ interface RequestOptions {
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 /**
- * HTTP implementation of the NABD API contract (see docs/API.md for the wire format).
+ * HTTP client for the NABD API (nabd-api; its README lists every endpoint).
  * - Bearer auth with one transparent refresh on 401.
  * - Idempotency-Key header on every money-moving POST.
  * - Errors are normalised to ApiError with a stable code the UI can translate.
@@ -51,7 +52,9 @@ export function createHttpApi(baseUrl: string, session: SessionBridge): NabdApi 
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
     if (auth) {
-      const token = session.getAccessToken();
+      // After a cold start only the refresh token is kept: exchange it before the
+      // first call instead of spending a round trip on a guaranteed 401.
+      const token = session.getAccessToken() ?? (retried ? null : await session.refresh());
       if (token) headers.Authorization = `Bearer ${token}`;
     }
 
@@ -88,10 +91,13 @@ export function createHttpApi(baseUrl: string, session: SessionBridge): NabdApi 
     }
 
     if (!response.ok) {
-      const error = (payload as { error?: { code?: unknown; message?: string } } | null)?.error;
-      const code = response.status === 429 ? 'RATE_LIMITED' : toErrorCode(error?.code);
+      const error = (payload as { error?: { code?: unknown; details?: unknown } } | null)?.error;
+      const known = toErrorCode(error?.code);
+      const code = known === 'UNKNOWN' && response.status === 429 ? 'RATE_LIMITED' : known;
       if (code === 'UNAUTHORIZED') session.onUnauthorized();
-      throw new ApiError(code, response.status, error?.message);
+      const details =
+        error?.details && typeof error.details === 'object' ? (error.details as Record<string, unknown>) : undefined;
+      throw new ApiError(code, response.status, undefined, details);
     }
     return payload as T;
   }
@@ -103,7 +109,6 @@ export function createHttpApi(baseUrl: string, session: SessionBridge): NabdApi 
   };
 
   return {
-    mode: 'http',
     auth: {
       requestOtp: (phone) =>
         send<OtpChallenge>('/v1/auth/otp', { method: 'POST', body: { phone }, auth: false }),
@@ -117,7 +122,10 @@ export function createHttpApi(baseUrl: string, session: SessionBridge): NabdApi 
         send<Tokens>('/v1/auth/refresh', { method: 'POST', body: { refreshToken }, auth: false }),
       logout: () => send<void>('/v1/auth/logout', { method: 'POST' }),
     },
-    me: () => send<User>('/v1/me'),
+    me: {
+      get: () => send<User>('/v1/me'),
+      completeProfile: (input: ProfileInput) => send<User>('/v1/me', { method: 'PATCH', body: input }),
+    },
     accounts: {
       list: () => send<Account[]>('/v1/accounts'),
     },
@@ -139,6 +147,7 @@ export function createHttpApi(baseUrl: string, session: SessionBridge): NabdApi 
         send<TransferQuote>('/v1/transfers/quote', { method: 'POST', body: input }),
       create: ({ idempotencyKey, ...input }: TransferRequest) =>
         send<Transfer>('/v1/transfers', { method: 'POST', body: input, idempotencyKey }),
+      get: (id) => send<Transfer>(`/v1/transfers/${encodeURIComponent(id)}`),
     },
     cards: {
       list: () => send<Card[]>('/v1/cards'),

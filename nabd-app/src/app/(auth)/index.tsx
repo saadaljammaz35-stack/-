@@ -13,8 +13,8 @@ export default function WelcomeScreen() {
   const setLanguage = useSettings((s) => s.setLanguage);
 
   const points: { icon: IconName; text: string }[] = [
-    { icon: 'flash-outline', text: t('welcome.pointInstant') },
-    { icon: 'card-outline', text: t('welcome.pointCards') },
+    { icon: 'phone-portrait-outline', text: t('welcome.pointAccount') },
+    { icon: 'receipt-outline', text: t('welcome.pointLedger') },
     { icon: 'shield-checkmark-outline', text: t('welcome.pointSecure') },
   ];
 

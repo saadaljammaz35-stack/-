@@ -13,12 +13,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 const CODE_LENGTH = 6;
 
 export default function OtpScreen() {
-  const params = useLocalSearchParams<{ challengeId: string; phone: string; resendAfter?: string; demoCode?: string }>();
+  const params = useLocalSearchParams<{ challengeId: string; phone: string; resendAfter?: string }>();
   const { t } = useI18n();
-  const { spacing, colors, radius } = useTheme();
+  const { spacing, colors } = useTheme();
   const completeSignIn = useSession((s) => s.completeSignIn);
   const [challengeId, setChallengeId] = useState(params.challengeId);
-  const [demoCode, setDemoCode] = useState(params.demoCode);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -64,7 +63,6 @@ export default function OtpScreen() {
     try {
       const challenge = await api.auth.requestOtp(params.phone);
       setChallengeId(challenge.challengeId);
-      setDemoCode(challenge.demoCode);
       setSecondsLeft(challenge.resendAfter);
       setNotice(t('otp.resent'));
       setCode('');
@@ -84,14 +82,6 @@ export default function OtpScreen() {
             {ltr(formatSaudiMobile(params.phone ?? ''))}
           </Text>
         </View>
-
-        {demoCode ? (
-          <View style={{ backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: spacing.md }}>
-            <Text variant="label" color="warning" align="center">
-              {t('otp.demoHint', { code: ltr(demoCode) })}
-            </Text>
-          </View>
-        ) : null}
 
         <OtpInput
           value={code}

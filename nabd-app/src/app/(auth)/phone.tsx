@@ -33,7 +33,6 @@ export default function PhoneScreen() {
           challengeId: challenge.challengeId,
           phone: challenge.phone,
           resendAfter: String(challenge.resendAfter),
-          ...(challenge.demoCode ? { demoCode: challenge.demoCode } : {}),
         },
       });
     } catch (e) {

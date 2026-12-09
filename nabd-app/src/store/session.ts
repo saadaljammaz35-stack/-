@@ -9,12 +9,13 @@ import { secureStorage } from '@/lib/secure-storage';
 
 /**
  * loading   → reading the keychain at start-up
- * signedOut → no session: phone + OTP
- * needsPin  → OTP verified, PIN not created yet
+ * signedOut    → no session: phone + OTP
+ * needsProfile → OTP verified for a new customer: name and consent open the account
+ * needsPin     → OTP verified, PIN not created yet
  * locked    → session on device, PIN or biometrics required (cold start)
  * unlocked  → in the app. `relocked` overlays the lock screen after time in background
  */
-export type SessionStatus = 'loading' | 'signedOut' | 'needsPin' | 'locked' | 'unlocked';
+export type SessionStatus = 'loading' | 'signedOut' | 'needsProfile' | 'needsPin' | 'locked' | 'unlocked';
 
 export type PinCheck = { ok: true } | { ok: false; remaining: number } | { ok: false; lockedOut: true };
 
@@ -36,6 +37,8 @@ interface SessionState {
   user: User | null;
   bootstrap(): Promise<void>;
   completeSignIn(tokens: Tokens, user: User): Promise<void>;
+  completeProfile(user: User): Promise<void>;
+  setUser(user: User): Promise<void>;
   createPin(pin: string): Promise<void>;
   checkPin(pin: string): Promise<PinCheck>;
   unlock(): void;
@@ -83,13 +86,14 @@ export const useSession = create<SessionState>()((set, get) => ({
         secureStorage.get(KEYS.user),
         readPin(),
       ]);
-      if (!refreshToken || !userJson || !pin) {
-        // A half-finished sign-in (no PIN yet) is not resumable: start again cleanly.
+      const user = userJson ? (JSON.parse(userJson) as User) : null;
+      if (!refreshToken || !user || !pin || typeof user.fullName !== 'string') {
+        // A half-finished sign-in (no profile or PIN yet) is not resumable: start again cleanly.
         if (refreshToken || userJson || pin) await wipe();
         set({ status: 'signedOut', user: null });
         return;
       }
-      set({ status: 'locked', user: JSON.parse(userJson) as User });
+      set({ status: 'locked', user });
     } catch {
       await wipe();
       set({ status: 'signedOut', user: null });
@@ -101,7 +105,17 @@ export const useSession = create<SessionState>()((set, get) => ({
     await secureStorage.set(KEYS.user, JSON.stringify(user));
     await secureStorage.remove(KEYS.pin);
     await secureStorage.remove(KEYS.pinFailures);
+    set({ status: user.fullName ? 'needsPin' : 'needsProfile', user });
+  },
+
+  async completeProfile(user) {
+    await secureStorage.set(KEYS.user, JSON.stringify(user));
     set({ status: 'needsPin', user });
+  },
+
+  async setUser(user) {
+    await secureStorage.set(KEYS.user, JSON.stringify(user));
+    set({ user });
   },
 
   async createPin(pin) {

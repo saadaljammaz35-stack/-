@@ -1,33 +1,35 @@
 import type { CurrencyCode, Minor } from '@/lib/money';
 
 /**
- * The contract between the app and the NABD API. Both the HTTP client and the in-app
- * mock implement `NabdApi`, so screens never know which one they are talking to.
- * Amounts are integer minor units; timestamps are ISO-8601 strings in UTC.
+ * The contract between the app and the NABD API (nabd-api). Amounts are integer minor units
+ * (halalas); timestamps are ISO-8601 strings in UTC.
  */
-
-/** Identity data comes from KYC in both scripts, so it is shown in the UI language. */
-export interface LocalizedText {
-  ar: string;
-  en: string;
-}
 
 export interface User {
   id: string;
-  fullName: LocalizedText;
-  firstName: LocalizedText;
   phone: string;
+  /** Null until the customer completes onboarding, which also opens their account. */
+  fullName: string | null;
   tier: 'basic' | 'verified';
+}
+
+export interface ProfileInput {
+  fullName: string;
+  acceptTerms: true;
 }
 
 export interface Account {
   id: string;
-  name: string;
-  iban: string;
+  /** NABD account number: 12 digits, Luhn check digit. */
+  number: string;
+  /** Assigned by the partner bank; null until one is connected. */
+  iban: string | null;
   currency: CurrencyCode;
   balanceMinor: Minor;
   availableMinor: Minor;
   dailyTransferLimitMinor: Minor;
+  dailyTransferRemainingMinor: Minor;
+  status: 'active' | 'frozen' | 'closed';
 }
 
 export type TxDirection = 'credit' | 'debit';
@@ -42,11 +44,12 @@ export interface Transaction {
   currency: CurrencyCode;
   category: TxCategory;
   status: TxStatus;
-  /** Merchant or counterparty name, already in the user's display language where known. */
+  /** Counterparty name. Empty when there is none: show the category instead. */
   title: string;
   counterpartyIban?: string;
   note?: string;
   reference: string;
+  transferId?: string | null;
   createdAt: string;
 }
 
@@ -98,7 +101,8 @@ export interface TransferRequest extends TransferQuoteRequest {
 
 export interface Transfer {
   id: string;
-  status: 'completed' | 'pending';
+  /** pending: money has left the account and awaits the payout partner. failed: refunded in full. */
+  status: 'completed' | 'pending' | 'failed';
   amountMinor: Minor;
   feeMinor: Minor;
   currency: CurrencyCode;
@@ -154,19 +158,20 @@ export interface OtpChallenge {
   expiresAt: string;
   /** Seconds before another code may be requested. */
   resendAfter: number;
-  /** Only ever present from the demo backend, so the demo can be used without SMS. */
-  demoCode?: string;
 }
 
 export interface NabdApi {
-  readonly mode: 'mock' | 'http';
   auth: {
     requestOtp(phone: string): Promise<OtpChallenge>;
     verifyOtp(challengeId: string, code: string): Promise<{ tokens: Tokens; user: User }>;
     refresh(refreshToken: string): Promise<Tokens>;
     logout(): Promise<void>;
   };
-  me(): Promise<User>;
+  me: {
+    get(): Promise<User>;
+    /** Saves the name and consent, and opens the SAR account the first time. */
+    completeProfile(input: ProfileInput): Promise<User>;
+  };
   accounts: {
     list(): Promise<Account[]>;
   };
@@ -182,6 +187,7 @@ export interface NabdApi {
   transfers: {
     quote(input: TransferQuoteRequest): Promise<TransferQuote>;
     create(input: TransferRequest): Promise<Transfer>;
+    get(id: string): Promise<Transfer>;
   };
   cards: {
     list(): Promise<Card[]>;

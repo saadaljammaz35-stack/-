@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, Text } from '@/components/ui';
 import { useI18n } from '@/i18n';
+import { firstName } from '@/lib/name';
 import { authenticateWithBiometrics } from '@/lib/biometrics';
 import { useSession } from '@/store/session';
 import { useSettings } from '@/store/settings';
@@ -14,7 +15,7 @@ import { useBiometrics } from './useBiometrics';
 
 /** Used both as the cold-start lock route and as the overlay after time in the background. */
 export function LockView() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { colors, spacing } = useTheme();
   const user = useSession((s) => s.user);
   const checkPin = useSession((s) => s.checkPin);
@@ -69,13 +70,13 @@ export function LockView() {
     ]);
   };
 
-  const name = user?.firstName[lang] ?? '';
+  const name = firstName(user?.fullName);
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]}>
       <View style={[styles.flex, styles.center, { padding: spacing.xl, gap: spacing.xl }]}>
         <View style={{ alignItems: 'center', gap: spacing.sm }}>
-          <Avatar name={user?.fullName[lang] ?? 'N'} size={64} />
+          <Avatar name={user?.fullName ?? ''} size={64} />
           <Text variant="heading" align="center">
             {t('lock.greeting', { name })}
           </Text>

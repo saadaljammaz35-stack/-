@@ -56,6 +56,8 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
               // "left" is the start edge under an RTL layout on native; web follows dir="rtl".
               textAlign: Platform.OS === 'web' ? undefined : 'left',
             },
+            // The box border already shows focus; drop the browser's own outline on web.
+            Platform.OS === 'web' ? styles.noOutline : null,
           ]}
         />
         {trailing}
@@ -76,4 +78,5 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, minHeight: 54 },
   input: { flex: 1, fontSize: 16, paddingVertical: 12, minWidth: 0 },
+  noOutline: { outlineWidth: 0, outlineStyle: 'solid' }, // 'auto' would still draw Chrome's ring
 });

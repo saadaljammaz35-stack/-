@@ -78,7 +78,7 @@ export default function CardsScreen() {
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
         ) : !card ? (
-          <EmptyState icon="card-outline" title={t('cards.empty')} />
+          <EmptyState icon="card-outline" title={t('cards.empty')} body={t('cards.emptyBody')} />
         ) : (
           <>
             {cards.length > 1 ? (

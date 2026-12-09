@@ -19,7 +19,9 @@ export default function AmountScreen() {
 
   const beneficiary = beneficiaries.data?.find((b) => b.id === beneficiaryId);
   const amount = parseAmount(text) ?? 0;
-  const tooMuch = account ? amount > account.availableMinor : false;
+  const overBalance = account ? amount > account.availableMinor : false;
+  const overLimit = account ? amount > account.dailyTransferRemainingMinor : false;
+  const tooMuch = overBalance || overLimit;
 
   if (isError) {
     return (
@@ -67,9 +69,11 @@ export default function AmountScreen() {
             </Text>
           </View>
           <Text variant="label" color={tooMuch ? 'danger' : 'textMuted'} tabular>
-            {tooMuch
+            {overBalance
               ? t('transfer.exceedsBalance')
-              : account
+              : overLimit && account
+                ? t('transfer.exceedsLimit', { amount: formatMoney(account.dailyTransferRemainingMinor, { lang }) })
+                : account
                 ? t('transfer.available', { amount: formatMoney(account.availableMinor, { lang }) })
                 : ' '}
           </Text>

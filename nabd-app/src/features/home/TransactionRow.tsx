@@ -22,12 +22,14 @@ export function TransactionRow({ tx, onPress }: { tx: Transaction; onPress?: () 
   const { colors, spacing, radius } = useTheme();
   const credit = tx.direction === 'credit';
   const amount = formatMoney(credit ? tx.amountMinor : -tx.amountMinor, { lang, signed: true });
-  const subtitle = [t(`tx.categories.${tx.category}`), formatTime(tx.createdAt, lang)].join(' · ');
+  const category = t(`tx.categories.${tx.category}`);
+  const title = tx.title || category;
+  const subtitle = [category, formatTime(tx.createdAt, lang)].join(' · ');
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${tx.title}, ${amount}, ${subtitle}`}
+      accessibilityLabel={`${title}, ${amount}, ${subtitle}`}
       onPress={onPress}
       style={({ pressed }) => [styles.row, { paddingVertical: spacing.md, gap: spacing.md, opacity: pressed ? 0.6 : 1 }]}
     >
@@ -41,7 +43,7 @@ export function TransactionRow({ tx, onPress }: { tx: Transaction; onPress?: () 
       </View>
       <View style={styles.body}>
         <Text variant="bodyStrong" numberOfLines={1}>
-          {tx.title}
+          {title}
         </Text>
         <Text variant="caption" color="textMuted" numberOfLines={1}>
           {subtitle}
@@ -51,9 +53,9 @@ export function TransactionRow({ tx, onPress }: { tx: Transaction; onPress?: () 
         <Text variant="bodyStrong" color={credit ? 'success' : 'text'} tabular numberOfLines={1}>
           {amount}
         </Text>
-        {tx.status === 'pending' ? (
-          <Text variant="caption" color="warning">
-            {t('tx.statuses.pending')}
+        {tx.status === 'pending' || tx.status === 'reversed' ? (
+          <Text variant="caption" color={tx.status === 'pending' ? 'warning' : 'textMuted'}>
+            {t(`tx.statuses.${tx.status}`)}
           </Text>
         ) : null}
       </View>

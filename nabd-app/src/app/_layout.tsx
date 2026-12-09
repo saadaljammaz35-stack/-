@@ -80,6 +80,9 @@ function Navigation() {
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        <Stack.Protected guard={status === 'needsProfile'}>
+          <Stack.Screen name="profile" />
+        </Stack.Protected>
         <Stack.Protected guard={status === 'needsPin'}>
           <Stack.Screen name="create-pin" />
         </Stack.Protected>

@@ -1,9 +1,9 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { errorCodeOf, type TransferPurpose } from '@/api';
+import { api, errorCodeOf, type TransferPurpose } from '@/api';
 import { Button, Card, haptic, Icon, Screen, Skeleton, Text, TextField } from '@/components/ui';
 import { useBeneficiaries, useCreateTransfer, usePrimaryAccount } from '@/features/queries';
 import { PinConfirmSheet } from '@/features/security/PinConfirmSheet';
@@ -16,7 +16,6 @@ import { formatMoney } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const PURPOSES: TransferPurpose[] = ['family', 'rent', 'bills', 'gift', 'savings', 'other'];
-const FEE_MINOR = 0; // Shown from the API quote once real pricing exists.
 
 export default function ReviewScreen() {
   const params = useLocalSearchParams<{ beneficiaryId: string; amountMinor: string }>();
@@ -36,10 +35,19 @@ export default function ReviewScreen() {
 
   const beneficiary = beneficiaries.data?.find((b) => b.id === params.beneficiaryId);
   const valid = Number.isSafeInteger(amountMinor) && amountMinor > 0;
+  // Fees come from the server's fee schedule, never from the app.
+  const quote = useQuery({
+    queryKey: ['quote', account?.id, beneficiary?.id, amountMinor],
+    enabled: Boolean(account && beneficiary && valid),
+    queryFn: () =>
+      api.transfers.quote({ accountId: account!.id, beneficiaryId: beneficiary!.id, amountMinor }),
+  });
+  const feeMinor = quote.data?.feeMinor;
+  const totalMinor = quote.data?.totalMinor ?? amountMinor;
 
   const send = () => {
     setConfirming(false);
-    if (!account || !beneficiary || !purpose || !valid) return;
+    if (!account || !beneficiary || !purpose || !valid || !quote.data) return;
     setError(null);
     transfer.mutate(
       {
@@ -68,8 +76,11 @@ export default function ReviewScreen() {
   const rows = [
     { label: t('transfer.iban'), value: beneficiary ? ltr(formatIban(beneficiary.iban)) : '' },
     { label: t('transfer.amount'), value: formatMoney(amountMinor, { lang }) },
-    { label: t('transfer.fee'), value: FEE_MINOR === 0 ? t('common.free') : formatMoney(FEE_MINOR, { lang }) },
-    { label: t('transfer.total'), value: formatMoney(amountMinor + FEE_MINOR, { lang }), strong: true },
+    {
+      label: t('transfer.fee'),
+      value: feeMinor === undefined ? '…' : feeMinor === 0 ? t('common.free') : formatMoney(feeMinor, { lang }),
+    },
+    { label: t('transfer.total'), value: quote.data ? formatMoney(totalMinor, { lang }) : '…', strong: true },
   ] as { label: string; value: string; strong?: boolean }[];
 
   return (
@@ -78,14 +89,14 @@ export default function ReviewScreen() {
       edges={['bottom']}
       footer={
         <>
-          {error ? (
+          {error || quote.isError ? (
             <Text variant="label" color="danger" align="center" accessibilityLiveRegion="assertive">
-              {error}
+              {error ?? t(`errors.${errorCodeOf(quote.error)}`)}
             </Text>
           ) : null}
           <Button
-            label={t('transfer.send', { amount: formatMoney(amountMinor + FEE_MINOR, { lang }) })}
-            disabled={!beneficiary || !account || !purpose || !valid}
+            label={t('transfer.send', { amount: formatMoney(totalMinor, { lang }) })}
+            disabled={!beneficiary || !account || !purpose || !valid || !quote.data}
             loading={transfer.isPending}
             onPress={() => setConfirming(true)}
             testID="transfer-send"
@@ -110,10 +121,10 @@ export default function ReviewScreen() {
               </Text>
             </View>
           ))}
-          <View style={[styles.instant, { gap: spacing.xs }]}>
-            <Icon name="flash" size={14} color="success" />
-            <Text variant="caption" color="success">
-              {t('transfer.instant')}
+          <View style={[styles.notice, { gap: spacing.sm, backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: spacing.md }]}>
+            <Icon name="time-outline" size={16} color="warning" />
+            <Text variant="caption" color="text" style={{ flex: 1 }}>
+              {t('transfer.pendingNote')}
             </Text>
           </View>
         </Card>
@@ -165,7 +176,7 @@ export default function ReviewScreen() {
         visible={confirming}
         subtitle={
           beneficiary
-            ? t('transfer.confirmSubtitle', { amount: formatMoney(amountMinor, { lang }), name: beneficiary.name })
+            ? t('transfer.confirmSubtitle', { amount: formatMoney(totalMinor, { lang }), name: beneficiary.name })
             : undefined
         }
         onCancel={() => setConfirming(false)}
@@ -177,7 +188,7 @@ export default function ReviewScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  instant: { flexDirection: 'row', alignItems: 'center' },
+  notice: { flexDirection: 'row', alignItems: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 8 },
 });

@@ -4,15 +4,15 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, StyleSheet, Switch, View } from 'react-native';
 
-import { api } from '@/api';
 import { Avatar, Badge, Button, Card, haptic, Icon, ListItem, Screen, Segmented, Text } from '@/components/ui';
 import { usePrimaryAccount } from '@/features/queries';
 import { useBiometrics } from '@/features/security/useBiometrics';
 import { useI18n } from '@/i18n';
 import { ltr } from '@/lib/bidi';
 import { authenticateWithBiometrics } from '@/lib/biometrics';
+import { formatAccountNumber } from '@/lib/account-number';
 import { formatIban } from '@/lib/iban';
-import type { Lang } from '@/lib/money';
+import { formatMoney, type Lang } from '@/lib/money';
 import { formatSaudiMobile } from '@/lib/phone';
 import { useSession } from '@/store/session';
 import { useSettings, type ThemePreference } from '@/store/settings';
@@ -58,10 +58,10 @@ export default function AccountScreen() {
         <Text variant="title">{t('account.title')}</Text>
 
         <Card style={[styles.profile, { gap: spacing.md }]}>
-          <Avatar name={user?.fullName[lang] ?? 'N'} size={56} />
+          <Avatar name={user?.fullName ?? ''} size={56} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="heading" numberOfLines={1}>
-              {user?.fullName[lang]}
+              {user?.fullName}
             </Text>
             <Text variant="caption" color="textMuted">
               {user ? ltr(formatSaudiMobile(user.phone)) : ''}
@@ -75,17 +75,33 @@ export default function AccountScreen() {
 
         <Section title={t('account.sectionAccount')}>
           <ListItem
-            icon="business-outline"
-            title={t('account.iban')}
-            subtitle={account ? ltr(formatIban(account.iban)) : '…'}
+            icon="wallet-outline"
+            title={t('account.accountNumber')}
+            subtitle={account ? ltr(formatAccountNumber(account.number)) : '…'}
+            divider
             trailing={<Icon name={copied ? 'checkmark' : 'copy-outline'} size={18} color="primary" />}
             onPress={async () => {
               if (!account) return;
-              await Clipboard.setStringAsync(account.iban);
+              await Clipboard.setStringAsync(account.number);
               haptic('success');
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             }}
+          />
+          <ListItem
+            icon="business-outline"
+            title={t('account.iban')}
+            subtitle={account?.iban ? ltr(formatIban(account.iban)) : t('account.ibanPending')}
+            divider
+          />
+          <ListItem
+            icon="speedometer-outline"
+            title={t('account.dailyLimit')}
+            subtitle={
+              account
+                ? `${formatMoney(account.dailyTransferRemainingMinor, { lang })} / ${formatMoney(account.dailyTransferLimitMinor, { lang })}`
+                : '…'
+            }
           />
         </Section>
 
@@ -155,7 +171,6 @@ export default function AccountScreen() {
           <ListItem
             icon="information-circle-outline"
             title={t('account.version', { version: Constants.expoConfig?.version ?? '—' })}
-            trailing={api.mode === 'mock' ? <Badge label={t('common.demoMode')} tone="warning" /> : undefined}
           />
         </Section>
 

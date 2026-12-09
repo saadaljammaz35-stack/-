@@ -44,7 +44,7 @@ export default function TransactionDetails() {
 
   const credit = tx.direction === 'credit';
   const rows: { label: string; value: string; copy?: boolean }[] = [
-    { label: credit ? t('tx.from') : t('tx.to'), value: tx.title },
+    ...(tx.title ? [{ label: credit ? t('tx.from') : t('tx.to'), value: tx.title }] : []),
     ...(tx.counterpartyIban ? [{ label: t('transfer.iban'), value: ltr(formatIban(tx.counterpartyIban)) }] : []),
     { label: t('tx.type'), value: t(`tx.categories.${tx.category}`) },
     { label: t('tx.dateTime'), value: formatDateTime(tx.createdAt, lang) },
