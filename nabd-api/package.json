@@ -1,0 +1,33 @@
+{
+  "name": "nabd-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NABD API: phone sign-in, double-entry ledger, beneficiaries and transfers. Runs on Neon Functions.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "verify": "npm run typecheck && npm test",
+    "deploy:vercel": "npm run build && node scripts/deploy-vercel.mjs"
+  },
+  "dependencies": {
+    "hono": "4.13.24",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@neondatabase/serverless": "1.2.2",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
