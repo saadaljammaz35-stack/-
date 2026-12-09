@@ -1,0 +1,192 @@
+import type { CurrencyCode, Minor } from '@/lib/money';
+
+/**
+ * The contract between the app and the NABD API. Both the HTTP client and the in-app
+ * mock implement `NabdApi`, so screens never know which one they are talking to.
+ * Amounts are integer minor units; timestamps are ISO-8601 strings in UTC.
+ */
+
+/** Identity data comes from KYC in both scripts, so it is shown in the UI language. */
+export interface LocalizedText {
+  ar: string;
+  en: string;
+}
+
+export interface User {
+  id: string;
+  fullName: LocalizedText;
+  firstName: LocalizedText;
+  phone: string;
+  tier: 'basic' | 'verified';
+}
+
+export interface Account {
+  id: string;
+  name: string;
+  iban: string;
+  currency: CurrencyCode;
+  balanceMinor: Minor;
+  availableMinor: Minor;
+  dailyTransferLimitMinor: Minor;
+}
+
+export type TxDirection = 'credit' | 'debit';
+export type TxCategory = 'transfer' | 'card' | 'topup' | 'salary' | 'bill' | 'refund' | 'fee';
+export type TxStatus = 'completed' | 'pending' | 'failed' | 'reversed';
+
+export interface Transaction {
+  id: string;
+  accountId: string;
+  direction: TxDirection;
+  amountMinor: Minor;
+  currency: CurrencyCode;
+  category: TxCategory;
+  status: TxStatus;
+  /** Merchant or counterparty name, already in the user's display language where known. */
+  title: string;
+  counterpartyIban?: string;
+  note?: string;
+  reference: string;
+  createdAt: string;
+}
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+export interface TransactionQuery {
+  accountId: string;
+  cursor?: string | null;
+  limit?: number;
+  direction?: TxDirection;
+}
+
+export interface Beneficiary {
+  id: string;
+  name: string;
+  iban: string;
+  createdAt: string;
+}
+
+export interface NewBeneficiary {
+  name: string;
+  iban: string;
+}
+
+export type TransferPurpose = 'family' | 'rent' | 'bills' | 'gift' | 'savings' | 'other';
+
+export interface TransferQuoteRequest {
+  accountId: string;
+  beneficiaryId: string;
+  amountMinor: Minor;
+}
+
+export interface TransferQuote {
+  amountMinor: Minor;
+  feeMinor: Minor;
+  totalMinor: Minor;
+  currency: CurrencyCode;
+}
+
+export interface TransferRequest extends TransferQuoteRequest {
+  purpose: TransferPurpose;
+  note?: string;
+  /** Generated once per transfer attempt: retries with the same key never move money twice. */
+  idempotencyKey: string;
+}
+
+export interface Transfer {
+  id: string;
+  status: 'completed' | 'pending';
+  amountMinor: Minor;
+  feeMinor: Minor;
+  currency: CurrencyCode;
+  beneficiary: Beneficiary;
+  purpose: TransferPurpose;
+  note?: string;
+  reference: string;
+  transactionId: string;
+  createdAt: string;
+}
+
+export interface CardSettings {
+  onlinePayments: boolean;
+  contactless: boolean;
+  international: boolean;
+}
+
+export interface Card {
+  id: string;
+  kind: 'virtual' | 'physical';
+  network: 'mada' | 'visa';
+  last4: string;
+  holderName: string;
+  expiryMonth: number;
+  expiryYear: number;
+  status: 'active' | 'frozen';
+  settings: CardSettings;
+  limits: {
+    dailyMinor: Minor;
+    monthlyMinor: Minor;
+    spentTodayMinor: Minor;
+    spentMonthMinor: Minor;
+  };
+}
+
+/** Full card data. Fetched on demand, never cached, never logged. */
+export interface CardSecrets {
+  pan: string;
+  cvv: string;
+  expiry: string;
+}
+
+export interface Tokens {
+  accessToken: string;
+  refreshToken: string;
+  /** Epoch milliseconds. */
+  expiresAt: number;
+}
+
+export interface OtpChallenge {
+  challengeId: string;
+  phone: string;
+  expiresAt: string;
+  /** Seconds before another code may be requested. */
+  resendAfter: number;
+  /** Only ever present from the demo backend, so the demo can be used without SMS. */
+  demoCode?: string;
+}
+
+export interface NabdApi {
+  readonly mode: 'mock' | 'http';
+  auth: {
+    requestOtp(phone: string): Promise<OtpChallenge>;
+    verifyOtp(challengeId: string, code: string): Promise<{ tokens: Tokens; user: User }>;
+    refresh(refreshToken: string): Promise<Tokens>;
+    logout(): Promise<void>;
+  };
+  me(): Promise<User>;
+  accounts: {
+    list(): Promise<Account[]>;
+  };
+  transactions: {
+    list(query: TransactionQuery): Promise<Page<Transaction>>;
+    get(id: string): Promise<Transaction>;
+  };
+  beneficiaries: {
+    list(): Promise<Beneficiary[]>;
+    create(input: NewBeneficiary): Promise<Beneficiary>;
+    remove(id: string): Promise<void>;
+  };
+  transfers: {
+    quote(input: TransferQuoteRequest): Promise<TransferQuote>;
+    create(input: TransferRequest): Promise<Transfer>;
+  };
+  cards: {
+    list(): Promise<Card[]>;
+    setStatus(id: string, status: Card['status']): Promise<Card>;
+    updateSettings(id: string, settings: Partial<CardSettings>): Promise<Card>;
+    revealSecrets(id: string): Promise<CardSecrets>;
+  };
+}

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Nabd",
+    "NSFaceIDUsageDescription": "Nabd uses Face ID to unlock the app and confirm transfers."
+  },
+  "android": {
+    "app_name": "Nabd"
+  }
+}

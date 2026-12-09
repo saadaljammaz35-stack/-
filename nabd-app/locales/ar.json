@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "نبض",
+    "NSFaceIDUsageDescription": "يستخدم نبض بصمة الوجه لفتح التطبيق وتأكيد التحويلات."
+  },
+  "android": {
+    "app_name": "نبض"
+  }
+}
