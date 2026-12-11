@@ -18,8 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kufam:wght@700..900&family=Martian+Mono:wdth,wght@75..112.5,400..500&family=Readex+Pro:wght@400..600&family=Tektur:wdth,wght@75..100,600..900&display=swap">
+<link rel="stylesheet" href="assets/rail/rail.css">
 <style>
-/* Layout: one pinned film hero that settles on the real kit, then stages that never repeat a skeleton.
+/* Layout: a clothing-rail hero that holds the real kit, then stages that never repeat a skeleton.
    The raven's red eye is the only red on the page. */
 :root{
   color-scheme:dark;
@@ -103,57 +104,26 @@ h2{font:800 clamp(2rem,4.4vw,3.6rem)/1.08 var(--f-display);font-stretch:85%;marg
 @media (max-width:900px){.top nav{display:none}}
 @media (max-width:420px){.brand span{display:none}}
 
-/* hero: the film */
-.hero{position:relative;height:460vh}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate;background:var(--canvas)}
-.poster,.film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.poster{background:var(--canvas) center/cover no-repeat}
-.film{opacity:0;transform:translateZ(0);will-change:transform;transition:opacity .9s var(--ease)}
-.stage.video-ready .film{opacity:1}
-.stage.video-failed .film{display:none}
-@media (min-aspect-ratio:19/10){.film{object-fit:contain}.poster{background-size:contain}}
-.scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(11,10,15,0) 38%,rgba(11,10,15,.86) 100%),linear-gradient(to bottom,rgba(11,10,15,.6),rgba(11,10,15,0) 20%,rgba(11,10,15,0) 78%,rgba(11,10,15,.75))}
-.band{position:absolute;top:31%;inline-size:min(25vw,30ch);opacity:0;visibility:hidden;text-shadow:var(--tshadow);isolation:isolate;--k:0}
-.band[data-a="0"]{opacity:1;visibility:visible}
-.lane-s{inset-inline-start:5vw}
-.lane-e{inset-inline-end:5vw}
-.band::before{content:"";position:absolute;inset:-45% -40%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(8,7,12,.74),rgba(8,7,12,.46) 55%,rgba(8,7,12,0));opacity:calc(.3 + .7 * var(--k,1))}
-.band .btn{text-shadow:none}
-.b1 .kicker{margin-bottom:16px;text-shadow:none}
-.b1h{display:grid;margin:0;font:900 clamp(2.2rem,3.9vw,4.4rem)/1.04 var(--f-display);font-stretch:75%}
-:lang(ar) .b1h{line-height:1.38;font-size:clamp(2.3rem,4vw,4.5rem)}
-.b1h>span{grid-area:1/1}
-.b1h .soft{filter:blur(10px);opacity:calc(1 - var(--k,0))}
-.b1h .sharp{opacity:var(--k,0)}
-.b1 .eyemark{margin-top:18px}
-.w{display:inline-block;overflow:hidden;vertical-align:top;padding-block:.14em .3em;margin-block:-.14em -.3em;padding-inline:.04em;margin-inline:-.04em}
-.wi{display:inline-block;--kc:clamp(0,(var(--k,0) - var(--th,0)) * 3,1);opacity:var(--kc);transform:translateY(calc((1 - var(--kc)) * 105%))}
-.b2h{margin:0;font:900 clamp(2.8rem,5.4vw,6.2rem)/1.25 var(--f-ar)}
-.b2sub{margin:10px 0 0;font-size:1.08rem;line-height:1.55;color:rgba(237,236,241,.9);--ks:clamp(0,(var(--k,0) - .55) * 3,1);opacity:var(--ks);transform:translateY(calc((1 - var(--ks)) * 10px))}
-.b3h{margin:0 0 14px;font:900 clamp(2rem,3.3vw,3.8rem)/1.06 var(--f-display);font-stretch:75%}
-:lang(ar) .b3h{line-height:1.4}
-.b3 .sub{margin:0 0 22px;font-size:1.06rem;line-height:1.6;--ks:clamp(0,(var(--k,0) - .62) * 4,1);opacity:var(--ks);transform:translateY(calc((1 - var(--ks)) * 12px))}
-.b3 .ctarow{--kb:clamp(0,(var(--k,0) - .8) * 5,1);opacity:var(--kb);transform:translateY(calc((1 - var(--kb)) * 12px))}
-.ring{position:absolute;bottom:30px;left:50%;width:40px;height:40px;margin-left:-20px;color:var(--accent-text);transition:opacity .6s var(--ease)}
-.ring .ld{stroke-dashoffset:var(--ld,126);transform:rotate(-90deg);transform-origin:center;transform-box:fill-box}
-.ring.done{opacity:0}
-.cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;font:500 .7rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
-:lang(ar) .cue{font-family:var(--f-body);letter-spacing:0;font-size:.85rem}
-.ring.done~.cue{opacity:1}
-.stage.scrolled .cue{opacity:0}
-.cue svg{width:18px;height:18px;animation:bob 2.4s ease-in-out -1s infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-@media (max-height:560px){.cue,.ring{display:none}}
-
-/* static hero: phones, portrait tablets, reduced motion, square windows */
-.hero-static{display:none;justify-items:center;text-align:center;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 88px) var(--gut) 56px}
-.hero-static h1{margin:0;font:900 clamp(2.3rem,9vw,3.6rem)/1.08 var(--f-display);font-stretch:75%}
-:lang(ar) .hero-static h1{line-height:1.4}
-.hero-static img{display:block;width:min(100%,440px);height:auto}
-.hero-static .sub{margin:0;max-width:34ch;color:var(--text-2);font-size:1.06rem}
-@media (max-width:720px),(orientation:portrait) and (max-width:1024px),(orientation:portrait) and (pointer:coarse),(orientation:landscape) and (pointer:coarse) and (max-height:560px),(prefers-reduced-motion:reduce),(max-aspect-ratio:4/3){
-  .hero{display:none}
-  .hero-static{display:grid}
+/* hero: the rail. The React island (ravenx-rail/) mounts into #rx-rail; the page reads complete without it. */
+.rh{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:clamp(24px,4vw,64px);max-width:1280px;margin-inline:auto;min-height:100svh;padding-top:calc(env(safe-area-inset-top,0px) + 96px);padding-bottom:clamp(40px,6vh,72px)}
+.rh-copy{min-width:0;display:grid;gap:18px;justify-items:start}
+.rh-h{margin:0;font:900 clamp(2.6rem,5vw,5rem)/1.04 var(--f-display);font-stretch:75%}
+:lang(ar) .rh-h{line-height:1.35;font-size:clamp(2.6rem,5.2vw,5.2rem)}
+.rh-copy .lede{max-width:40ch}
+.rh-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:6px}
+.rx-rail{position:relative;width:100%;max-width:760px;justify-self:center;min-height:600px}
+.rx-rail.is-ready{min-height:0}
+.rx-rail>section{padding:0;background:transparent}
+.rx-rail>section>div[aria-hidden="true"]:first-of-type{display:none}
+.rail-fallback{display:grid;justify-items:center;gap:14px;padding-top:40px;margin:0}
+.rail-fallback img{display:block;width:min(258px,70vw);height:auto}
+.rail-fallback figcaption{color:var(--text-2);font-size:.95rem}
+@media (max-width:900px){
+  .rh{grid-template-columns:minmax(0,1fr);min-height:0;text-align:center}
+  .rh-copy{justify-items:center}
+  .rh-copy .kicker{justify-content:center}
+  .rh-copy .lede{margin-inline:auto}
+  .rh-cta{justify-content:center}
 }
 
 /* sections */
@@ -175,7 +145,7 @@ section{position:relative;padding-block:clamp(72px,12vh,144px);padding-inline:va
 .kit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px);align-items:center;max-width:1200px;margin-inline:auto}
 .kit-media{position:relative;margin:0;justify-self:center;width:min(100%,400px)}
 .kit-media .clip{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--panel);clip-path:var(--cut)}
-.kit-media .cuff{position:absolute;inline-size:46%;inset-inline-end:-20%;bottom:12%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border:1px solid rgba(107,105,117,.6);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.kit-media .cuff{position:absolute;inline-size:46%;block-size:auto;inset-inline-end:-20%;bottom:12%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border:1px solid rgba(107,105,117,.6);box-shadow:0 30px 60px rgba(0,0,0,.6)}
 .kit-copy{min-width:0}
 .details{list-style:none;padding:0;margin:28px 0;display:grid}
 .details li{display:flex;align-items:baseline;gap:14px;padding-block:13px;border-bottom:1px solid rgba(107,105,117,.35);font-weight:500}
@@ -184,21 +154,8 @@ section{position:relative;padding-block:clamp(72px,12vh,144px);padding-inline:va
 @media (max-width:900px){
   .kit{grid-template-columns:minmax(0,1fr)}
   .kit-media{width:min(100%,340px)}
-  .kit-media .cuff{inset-inline-end:-10%}
+  .kit-media .cuff{inset-inline-end:-6%}
 }
-
-/* the rail: a React island (ravenx-rail/) lazy-loaded from assets/rail */
-.rail{max-width:1100px;margin-inline:auto}
-.rail-head{max-width:62ch;margin-inline:auto;text-align:center}
-.rail-head .kicker{justify-content:center}
-.rail-head .lede{margin-inline:auto}
-.rx-rail{position:relative;max-width:760px;margin:clamp(8px,2vw,24px) auto 0;min-height:620px}
-.rx-rail.is-ready{min-height:0}
-.rx-rail>section{padding:0;background:transparent}
-.rx-rail>section>div[aria-hidden="true"]:first-of-type{display:none}
-.rail-fallback{display:grid;justify-items:center;gap:14px;padding-top:24px;margin:0}
-.rail-fallback img{display:block;width:min(258px,70vw);height:auto}
-.rail-fallback figcaption{color:var(--text-2);font-size:.95rem}
 
 /* open the eye */
 .eye{max-width:1280px;margin-inline:auto;--p:0}
@@ -370,36 +327,19 @@ section{position:relative;padding-block:clamp(72px,12vh,144px);padding-inline:va
 </header>
 
 <main id="main" tabindex="-1">
-<section id="hero" class="hero" aria-labelledby="b1h" style="padding:0">
-  <div class="stage">
-    <div class="poster"></div>
-    <video id="film" class="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-    <div class="scrim"></div>
-    <div class="band lane-s b1" data-a="0" data-b="0.30">
-      <p class="kicker"><svg class="xg" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="3.4"/></svg><span data-t="b1_kicker"></span></p>
-      <h1 id="b1h" class="b1h"><span class="sharp" data-t="b1_h"></span><span class="soft" aria-hidden="true" data-t="b1_h"></span></h1>
-      <svg class="eyemark" viewBox="0 0 28 28" aria-hidden="true"><g class="lid"><ellipse cx="14" cy="14" rx="11" ry="7" fill="none" stroke="#CC0A18" stroke-width="2.4"/><circle cx="15.5" cy="13" r="3" fill="#CC0A18"/></g></svg>
-    </div>
-    <div class="band lane-e b2" data-a="0.36" data-b="0.64" data-ramp="0.05">
-      <p class="b2h split" lang="ar" dir="rtl" data-t="b2_h" data-spread="0.3"></p>
-      <p class="b2sub" data-t="b2_sub"></p>
-    </div>
-    <div class="band lane-s b3" data-a="0.70" data-b="1" data-ramp="0.08">
-      <h2 class="b3h split" data-t="b3_h" data-spread="0.4"></h2>
-      <p class="sub" data-t="b3_sub"></p>
-      <div class="ctarow"><a class="btn" href="#waitlist" data-t="cta"></a></div>
-    </div>
-    <svg class="ring" viewBox="0 0 48 48" role="img" data-t-attr="aria-label:loading"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="3"/><circle class="ld" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="126"/></svg>
-    <div class="cue" aria-hidden="true"><span data-t="scroll_cue"></span><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+<section id="hero" class="rh" aria-labelledby="rh-h">
+  <div class="rh-copy">
+    <p class="kicker"><svg class="xg" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="3.4"/></svg><span data-t="rh_kicker"></span></p>
+    <h1 id="rh-h" class="rh-h" data-t="rh_h"></h1>
+    <p class="lede" data-t="rh_p"></p>
+    <div class="rh-cta"><a class="btn" href="#waitlist" data-t="cta"></a><a class="tlink" href="#kit"><span data-t="rh_more"></span><svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
   </div>
-</section>
-
-<section class="hero-static" aria-labelledby="sh1">
-  <p class="kicker"><svg class="xg" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="3.4"/></svg><span data-t="b1_kicker"></span></p>
-  <h1 id="sh1" data-t="b3_h"></h1>
-  <img src="assets/jersey-portrait.jpg" width="1080" height="1500" loading="lazy" alt="" data-t-attr="alt:jersey_alt">
-  <p class="sub" data-t="b3_sub"></p>
-  <a class="btn" href="#waitlist" data-t="cta"></a>
+  <div id="rx-rail" class="rx-rail">
+    <figure class="rail-fallback">
+      <img src="assets/kit/jersey-rail.webp" width="800" height="1141" alt="" data-t-attr="alt:jersey_alt">
+      <figcaption data-t="rail_fallback"></figcaption>
+    </figure>
+  </div>
 </section>
 
 <section id="kit" class="kit rv" aria-labelledby="kit-h">
@@ -419,20 +359,6 @@ section{position:relative;padding-block:clamp(72px,12vh,144px);padding-inline:va
       <li><svg class="xg" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="3.4"/></svg><span data-t="kit_d4"></span></li>
     </ul>
     <a class="tlink" href="#waitlist"><span data-t="kit_link"></span><svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-  </div>
-</section>
-
-<section id="rail" class="rail" aria-labelledby="rail-h">
-  <div class="rail-head rv">
-    <p class="kicker"><svg class="xg" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="3.4"/></svg><span data-t="rail_kicker"></span></p>
-    <h2 id="rail-h" data-t="rail_h"></h2>
-    <p class="lede" data-t="rail_p"></p>
-  </div>
-  <div id="rx-rail" class="rx-rail">
-    <figure class="rail-fallback">
-      <img src="assets/kit/jersey-rail.webp" width="800" height="1141" loading="lazy" alt="" data-t-attr="alt:jersey_alt">
-      <figcaption data-t="rail_fallback"></figcaption>
-    </figure>
   </div>
 </section>
 
@@ -578,17 +504,15 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const root = document.documentElement;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const smooth = (p, e0, e1) => { const t = clamp((p - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 
 const T = {
   ar: {
     doc_title: "رافينكس RAVENX ESPORTS · الجيرسي الجديد",
     skip: "روح للمحتوى", nav_label: "التنقل", nav_kit: "الجيرسي", nav_team: "الفريق", nav_faq: "أسئلة",
-    cta: "خلك أول من يلبسه", lang_btn: "EN", lang_label: "English", loading: "يحمّل الفيديو", scroll_cue: "انزل",
-    b1_kicker: "RAVENX ESPORTS · الجيرسي الجديد", b1_h: "الغراب يشوف بالظلمة.",
-    b2_h: "جودتنا غيير", b2_sub: "قرّب وشف الفرق.",
-    b3_h: "جيرسي RAVENX الجديد", b3_sub: "قريّب. سجّل بقائمة الانتظار، وإلى نزل نعلمك قبل الكل.",
+    cta: "خلك أول من يلبسه", lang_btn: "EN", lang_label: "English",
+    rh_kicker: "RAVENX ESPORTS · الطقم الجديد", rh_h: "صمم للأداء. صنع للفوز.",
+    rh_p: "الجيرسي قريّب. سجّل بقائمة الانتظار، وإلى نزل نعلمك قبل الكل.", rh_more: "شف التفاصيل",
     jersey_alt: "جيرسي RAVENX الجديد: شبك أسود وأكتافه بنفسجي، وشعار الغراب على الصدر.",
     cuff_alt: "طرف كم الجيرسي البنفسجي من قريب.",
     kit_fig: "الجيرسي معلّق على الشبك، والكم من قريب.",
@@ -596,7 +520,7 @@ const T = {
     kit_p: "شبك أسود عليه خدوش رمادية، وأكتافه بنفسجي، وعلى الكمّين علامة X. كل شي فيه جايبينه من عالم الغراب.",
     kit_d1: "الياقة والأكمام بنفسجي", kit_d2: "علامة X على الكمّين", kit_d3: "خدوش مخلب بنفسجية وبيضا", kit_d4: "شعار الغراب على الصدر",
     kit_link: "سجّل بقائمة الانتظار",
-    rail_kicker: "على الشماعة", rail_h: "قطعة وحدة. وللحين أول وحدة.", rail_p: "مرّر على الشماعة وشف الجيرسي يلف لك. واضغط عليه تشوفه من قريب.", rail_fallback: "جيرسي RAVENX الجديد",
+    rail_fallback: "جيرسي RAVENX الجديد",
     eye_kicker: "افتح العين", eye_h: "الغراب ما يستعجل. اضغط على العين ولا تفكّها.",
     eye_hint: "اضغط ولا تفك", eye_btn_label: "اضغط ولا تفك عشان تفتح العين",
     eye_c1: "الياقة البنفسجية", eye_c2: "عين الغراب", eye_c3: "علامة X", eye_c4: "خدوش المخلب",
@@ -631,10 +555,9 @@ const T = {
   en: {
     doc_title: "RAVENX ESPORTS · The new kit",
     skip: "Skip to content", nav_label: "Main", nav_kit: "The kit", nav_team: "The team", nav_faq: "FAQ",
-    cta: "Be first to wear it", lang_btn: "ع", lang_label: "العربية", loading: "Loading the film", scroll_cue: "Scroll",
-    b1_kicker: "RAVENX ESPORTS · NEW KIT", b1_h: "The raven sees in the dark.",
-    b2_h: "جودتنا غيير", b2_sub: "Our quality is different. Look closer.",
-    b3_h: "The new RAVENX kit", b3_sub: "Coming soon. Join the waitlist and hear first when it drops.",
+    cta: "Be first to wear it", lang_btn: "ع", lang_label: "العربية",
+    rh_kicker: "RAVENX ESPORTS · THE NEW KIT", rh_h: "Designed to perform. Made to win.",
+    rh_p: "The jersey is coming soon. Join the waitlist and hear first when it drops.", rh_more: "See the details",
     jersey_alt: "The new RAVENX kit: black mesh with violet shoulders and the raven crest on the chest.",
     cuff_alt: "The violet cuff of the kit, up close.",
     kit_fig: "The kit on the fence, and the cuff up close.",
@@ -642,7 +565,7 @@ const T = {
     kit_p: "Black mesh with grey brush strokes, violet shoulders and an X on both sleeves. Every detail comes from the raven's world.",
     kit_d1: "Violet collar and cuffs", kit_d2: "An X on both sleeves", kit_d3: "Violet and white claw slashes", kit_d4: "The raven crest on the chest",
     kit_link: "Join the waitlist",
-    rail_kicker: "On the rail", rail_h: "One piece. The first one.", rail_p: "Brush the rail and the kit turns to face you. Tap it to see it up close.", rail_fallback: "The new RAVENX kit",
+    rail_fallback: "The new RAVENX kit",
     eye_kicker: "Open the eye", eye_h: "The raven takes its time. Press the eye and hold.",
     eye_hint: "Press and hold", eye_btn_label: "Press and hold to open the eye",
     eye_c1: "Violet collar", eye_c2: "The raven's eye", eye_c3: "Sleeve X", eye_c4: "Claw slashes",
@@ -681,30 +604,6 @@ let lang = 'ar';
 const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-/* hero state, declared first so a language switch can reset the caches */
-const hero = $('#hero'), stage = $('.stage'), video = $('#film'), posterLayer = $('.poster'), ring = $('.ring');
-const VIDEO_URL = 'assets/hero-scrub.mp4', VIDEO_BYTES = 5306511, POSTER_URL = 'assets/hero-poster.jpg';
-const bands = $$('.band').map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b, ramp: +(el.dataset.ramp || 0), op: -1, k: -1 }));
-let target = 0, shown = 0, rafId = null, lastTick = 0, heroOnScreen = true, scrubOn = false, heroInit = false;
-let loadK = 0, loadRan = false, scrolledState = null;
-
-function splitWords(el) {
-  const text = el.textContent.trim();
-  const words = text.split(/\s+/);
-  const spread = parseFloat(el.dataset.spread || '0.45');
-  el.textContent = '';
-  const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text;
-  const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
-  words.forEach((w, i) => {
-    const o = document.createElement('span'); o.className = 'w';
-    o.style.setProperty('--th', (words.length > 1 ? (i / (words.length - 1)) * spread : 0).toFixed(3));
-    const inner = document.createElement('span'); inner.className = 'wi'; inner.textContent = w;
-    o.appendChild(inner); vis.appendChild(o);
-    if (i < words.length - 1) vis.appendChild(document.createTextNode(' '));
-  });
-  el.append(sr, vis);
-}
-
 function applyLang(l) {
   lang = l; const d = T[l];
   root.lang = l; root.dir = DIR[l];
@@ -713,12 +612,9 @@ function applyLang(l) {
     const [a, k] = pair.split(':'); if (d[k] !== undefined) el.setAttribute(a, d[k]);
   }));
   $$('[data-hide-lang]').forEach(el => { el.hidden = el.dataset.hideLang === l; });
-  $$('.split').forEach(splitWords);
   document.title = d.doc_title;
   write('rx-lang', l);
   document.dispatchEvent(new CustomEvent('rx:lang', { detail: l }));
-  bands.forEach(b => { b.op = -1; b.k = -1; });
-  if (scrubOn) updateCaptions(shown);
 }
 
 function initialLang() {
@@ -727,150 +623,6 @@ function initialLang() {
   const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'ar';
   return /^ar\b/i.test(nav) ? 'ar' : 'en';
 }
-
-/* ---------- hero scrub ---------- */
-function heroProgress() {
-  const r = hero.getBoundingClientRect();
-  const range = hero.offsetHeight - innerHeight;
-  return range > 0 ? clamp(-r.top / range, 0, 1) : 0;
-}
-
-function updateCaptions(p) {
-  for (const B of bands) {
-    const f = Math.min(0.02, (B.b - B.a) / 3);
-    const fadeIn = B.a === 0 ? 1 : smooth(p, B.a, B.a + f);
-    const fadeOut = B.b === 1 ? 1 : 1 - smooth(p, B.b - f, B.b);
-    const op = Math.round(fadeIn * fadeOut * 1000) / 1000;
-    let k = clamp((p - B.a) / (B.ramp || Math.min(0.025, (B.b - B.a) * 0.35)), 0, 1);
-    if (B.a === 0) k = Math.max(k, loadK);
-    if (op !== B.op) { B.op = op; B.el.style.opacity = op; B.el.style.visibility = op < 0.01 ? 'hidden' : 'visible'; }
-    if (Math.abs(k - B.k) > 0.008 || (k !== B.k && (k === 0 || k === 1))) { B.k = k; B.el.style.setProperty('--k', k.toFixed(3)); }
-  }
-  const sc = p > 0.02;
-  if (sc !== scrolledState) { scrolledState = sc; stage.classList.toggle('scrolled', sc); }
-}
-
-let seekBusy = false, pendingTime = null;
-function requestSeek(t) {
-  if (!video.duration || !isFinite(video.duration)) return;
-  if (seekBusy) { pendingTime = t; return; }
-  if (Math.abs(video.currentTime - t) < 0.001) return;
-  seekBusy = true;
-  video.currentTime = t;
-}
-video.addEventListener('seeked', () => {
-  seekBusy = false;
-  if (pendingTime !== null) { const t = pendingTime; pendingTime = null; requestSeek(t); }
-});
-
-const seekTime = p => p * Math.max(0, (video.duration || 0) - 0.05);
-
-function tick(now) {
-  const dt = Math.min(100, now - (lastTick || now));
-  lastTick = now;
-  shown += (target - shown) * (1 - Math.pow(1 - 0.16, dt / 16.667));
-  if (Math.abs(target - shown) < 0.0005) { shown = target; rafId = null; lastTick = 0; }
-  else rafId = requestAnimationFrame(tick);
-  requestSeek(seekTime(shown));
-  updateCaptions(shown);
-}
-function onScroll() {
-  target = heroProgress();
-  if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
-}
-new IntersectionObserver(es => { heroOnScreen = es[0].isIntersecting; if (heroOnScreen && scrubOn) onScroll(); }).observe(hero);
-
-function runLoadRamp() {
-  if (loadRan) return; loadRan = true;
-  const t0 = performance.now(), D = 1400;
-  const step = now => {
-    const t = clamp((now - t0) / D, 0, 1);
-    loadK = 1 - Math.pow(1 - t, 3);
-    if (scrubOn) updateCaptions(shown);
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-let triedDirect = false;
-function attachVideo(src) {
-  video.src = src;
-  video.load();
-  video.addEventListener('loadeddata', () => {
-    stage.classList.add('video-ready');
-    ring.classList.add('done');
-    requestSeek(seekTime(heroProgress()));
-  }, { once: true });
-}
-function failVideo() { stage.classList.add('video-failed'); ring.classList.add('done'); }
-video.addEventListener('error', () => {
-  seekBusy = false; pendingTime = null;
-  if (!triedDirect && video.src.startsWith('blob:')) { triedDirect = true; attachVideo(VIDEO_URL); }
-  else failVideo();
-});
-
-async function loadHeroBlob() {
-  const ctrl = new AbortController();
-  let watchdog = setTimeout(() => ctrl.abort(), 20000);
-  const res = await fetch(VIDEO_URL, { signal: ctrl.signal });
-  if (!res.ok || !res.body) throw new Error('video fetch failed');
-  const total = Number(res.headers.get('Content-Length')) || VIDEO_BYTES;
-  const reader = res.body.getReader();
-  const chunks = []; let got = 0, lastRing = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    clearTimeout(watchdog);
-    watchdog = setTimeout(() => ctrl.abort(), 20000);
-    chunks.push(value); got += value.length;
-    const frac = Math.min(1, got / total), now = performance.now();
-    if (now - lastRing > 100 || frac === 1) { lastRing = now; ring.style.setProperty('--ld', Math.round(126 * (1 - frac))); }
-  }
-  clearTimeout(watchdog);
-  ring.style.setProperty('--ld', 0);
-  attachVideo(URL.createObjectURL(new Blob(chunks, { type: res.headers.get('Content-Type') || 'video/mp4' })));
-}
-
-function initHeroOnce() {
-  if (heroInit) return; heroInit = true;
-  posterLayer.style.backgroundImage = "url('" + POSTER_URL + "')";
-  let started = false;
-  const start = () => {
-    if (started) return; started = true;
-    loadHeroBlob().catch(() => { if (!stage.classList.contains('video-ready')) { triedDirect = true; attachVideo(VIDEO_URL); } });
-  };
-  const img = new Image();
-  img.onload = start; img.onerror = start; img.src = POSTER_URL;
-  setTimeout(start, 4000);
-}
-
-const GATES = [
-  '(max-width: 720px)',
-  '(orientation: portrait) and (max-width: 1024px)',
-  '(orientation: portrait) and (pointer: coarse)',
-  '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)',
-  '(prefers-reduced-motion: reduce)',
-  '(max-aspect-ratio: 4/3)'
-];
-const MQLS = GATES.map(q => matchMedia(q));
-function enableScrub() {
-  if (scrubOn) return; scrubOn = true;
-  initHeroOnce();
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  bands.forEach(b => { b.op = -1; b.k = -1; });
-  target = shown = heroProgress();
-  updateCaptions(shown);
-  onScroll();
-}
-function disableScrub() {
-  if (!scrubOn) return; scrubOn = false;
-  removeEventListener('scroll', onScroll);
-  removeEventListener('resize', onScroll);
-  if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; lastTick = 0; }
-}
-function applyHeroMode() { if (MQLS.some(m => m.matches)) disableScrub(); else enableScrub(); }
-MQLS.forEach(m => m.addEventListener ? m.addEventListener('change', applyHeroMode) : m.addListener(applyHeroMode));
 
 /* ---------- header ---------- */
 const topBar = $('#top'); let solid = null;
@@ -970,7 +722,7 @@ function unpinFinalStates() {
   if (hPinned) hReset();
   loops.forEach(v => { const r = v.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const p = v.play(); if (p) p.catch(() => {}); } });
 }
-RM.addEventListener ? RM.addEventListener('change', e => { if (e.matches) pinToFinalStates(); else { unpinFinalStates(); applyHeroMode(); } }) : 0;
+RM.addEventListener ? RM.addEventListener('change', e => { if (e.matches) pinToFinalStates(); else unpinFinalStates(); }) : 0;
 
 /* ---------- waitlist ---------- */
 /* Google Apps Script web app that saves sign-ups and sends the branded emails.
@@ -1024,31 +776,13 @@ $('#copyMail').addEventListener('click', async () => {
 /* ---------- language ---------- */
 $$('[data-lang-toggle]').forEach(b => b.addEventListener('click', () => applyLang(lang === 'ar' ? 'en' : 'ar')));
 
-/* ---------- the rail: load the React island only when it gets close ---------- */
-(() => {
-  const host = $('#rx-rail');
-  if (!host) return;
-  let loaded = false;
-  const load = () => {
-    if (loaded) return; loaded = true;
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'assets/rail/rail.css';
-    const js = document.createElement('script'); js.type = 'module'; js.src = 'assets/rail/rail.js';
-    document.head.append(css, js);
-  };
-  if (!('IntersectionObserver' in window)) { load(); return; }
-  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '900px 0px' });
-  io.observe(host);
-})();
-
 /* ---------- boot ---------- */
 applyLang(initialLang());
 armReveals();
-applyHeroMode();
 onTop();
 if (RM.matches) pinToFinalStates();
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(runLoadRamp);
-setTimeout(runLoadRamp, 1500);
 })();
 </script>
+<script type="module" src="assets/rail/rail.js"></script>
 </body>
 </html>
