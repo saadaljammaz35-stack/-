@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رقمك في الانتظار</title>
+<meta name="theme-color" content="#3a281e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800&family=Reem+Kufi:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="ticket-page">
+  <div class="ticket-bg" id="bg" aria-hidden="true"></div>
+  <div class="ticket">
+    <a class="brand" href="index.html" style="justify-content:center;color:var(--ink)"><span class="logo" data-cfg="name"></span><b data-cfg="name"></b></a>
+    <div id="card" aria-live="polite"><div class="tk"><p class="say">جاري التحميل…</p></div></div>
+    <div class="card" id="actions" hidden>
+      <div class="row" style="align-items:center">
+        <button class="btn ghost block" id="alertBtn" type="button">فعّل تنبيه الصوت</button>
+        <button class="btn ghost block" id="cancelBtn" type="button">إلغاء دوري</button>
+      </div>
+      <p class="muted" style="margin:12px 0 0;font-size:14px">خلّ الصفحة مفتوحة، تتحدث تلقائيًا. إذا قفلتها ترجع لها من «استرجاع بطاقتي» برقم جوالك.</p>
+    </div>
+    <div class="card" id="cancelConfirm" hidden>
+      <p style="margin-top:0"><b>متأكد تبي تلغي دورك؟</b> بيروح رقمك وتحتاج تاخذ رقم جديد.</p>
+      <div class="row"><button class="btn clay" id="cancelYes" type="button">نعم، ألغِ</button><button class="btn ghost" id="cancelNo" type="button">لا، خلّه</button></div>
+    </div>
+    <div class="card">
+      <form class="form" id="findForm" novalidate>
+        <label>لديك حجز مسبق؟ استرجع بطاقتك برقم الجوال<input id="findPhone" type="tel" inputmode="tel" placeholder="05XXXXXXXX"></label>
+        <p class="err" id="findErr" role="alert"></p>
+        <button class="btn ghost block">استرجاع بطاقتي</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script type="module" src="assets/js/ticket.js"></script>
+</body>
+</html>

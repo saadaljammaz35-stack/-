@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الإدارة</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a281e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800&family=Reem+Kufi:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="logo" data-cfg="name"></span><span><b>لوحة الإدارة</b><small data-cfg="name"></small></span></a>
+  <span id="mode"></span>
+  <div style="margin-inline-start:auto;display:flex;gap:8px;align-items:center">
+    <a class="cart-btn" href="staff.html">لوحة الموظف</a>
+    <button class="cart-btn" id="logout" type="button" hidden>خروج</button>
+  </div>
+</header>
+<main class="dash">
+  <section class="login card" id="login" hidden>
+    <h2 style="font-size:28px">دخول الإدارة</h2>
+    <form class="form" id="loginForm" novalidate>
+      <label id="emailWrap" hidden>البريد<input id="email" type="email" autocomplete="username" dir="ltr"></label>
+      <label><span id="pwLabel">كلمة المرور</span><input id="password" type="password" autocomplete="current-password" dir="ltr"></label>
+      <p class="muted" id="demoHint" hidden style="font-size:14px;margin:0">وضع تجريبي: رمز الإدارة <b>0000</b>. اربط Supabase قبل التشغيل الفعلي.</p>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn primary block" id="loginBtn">دخول</button>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="toolbar">
+      <div class="tabs scroll" id="tabs" role="tablist" style="margin:0">
+        <button type="button" class="chip" data-tab="overview">نظرة عامة</button>
+        <button type="button" class="chip" data-tab="menu">المنيو</button>
+        <button type="button" class="chip" data-tab="reviews">التقييمات</button>
+        <button type="button" class="chip" data-tab="customers">العملاء</button>
+        <button type="button" class="chip" data-tab="settings">الإعدادات</button>
+      </div>
+      <label style="flex-direction:row;display:flex;align-items:center;gap:8px" id="dayWrap">اليوم<input type="date" id="day" style="width:auto"></label>
+    </div>
+    <div id="view"></div>
+  </section>
+</main>
+<script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>

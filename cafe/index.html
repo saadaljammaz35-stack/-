@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقهى نديم</title>
+<meta name="claude:search" content="موقع مقهى قهوة مختصة باللغة العربية مع منيو وسلة للطلب المسبق، حجز طاولات، قائمة انتظار برقم دور يتحدث تلقائيًا، بطاقة أختام ولاء، وآراء العملاء. تصميم بألوان البن والرمل والأخضر الزيتي مع رسم لواجهة المقهى داخل قوس. يشبه مواقع الكوفيهات السعودية مع نظام اللاين ولوحة للموظف والإدارة.">
+<meta name="description" content="قهوة مختصة وحلا — اطلب مسبقًا، احجز طاولتك، أو خذ رقمك في الانتظار من جوالك.">
+<meta name="theme-color" content="#3a281e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><span class="logo" data-cfg="name"></span><span><b data-cfg="name"></b><small data-cfg="place"></small></span></a>
+  <nav class="nav scroll" aria-label="أقسام الموقع">
+    <a href="#menu">المنيو</a>
+    <a href="#book">حجز طاولة</a>
+    <a href="#queue">الانتظار</a>
+    <a href="#points">نقاطي</a>
+    <a href="#reviews">آراء العملاء</a>
+    <a href="#visit">موقعنا</a>
+  </nav>
+  <button class="cart-btn" id="cartBtn" type="button" aria-controls="cart">السلة <span id="cartCount">٠</span></button>
+</header>
+<div class="notice" id="notice" hidden></div>
+
+<main>
+  <section class="band" id="top">
+    <div class="hero">
+      <div>
+        <p class="where"><span class="open-dot" id="openDot"></span><span id="openText">…</span><span aria-hidden="true">·</span><span data-cfg="place"></span></p>
+        <h1>قهوة مختصة وحلا،<br>وطاولتك جاهزة قبل توصل</h1>
+        <p class="lead">اطلب مسبقًا واستلم طلبك جاهز، احجز طاولتك، أو خذ رقمك في الانتظار من جوالك بدل الوقوف عند الباب.</p>
+        <div class="cta">
+          <a class="btn primary" href="#menu">اطلب الآن</a>
+          <a class="btn" href="#book">احجز طاولة</a>
+          <a class="btn ghost" href="#queue">خذ رقم انتظار</a>
+        </div>
+        <dl class="facts">
+          <div><dt>بالانتظار الآن</dt><dd id="factWaiting">—</dd></div>
+          <div><dt>وقت التحضير</dt><dd id="factPrep">—</dd></div>
+          <div><dt>دوام اليوم</dt><dd id="factHours">—</dd></div>
+        </dl>
+      </div>
+      <figure class="arch" id="heroArt"></figure>
+    </div>
+  </section>
+
+  <section class="band services" aria-label="خدماتنا">
+    <div class="grid3">
+      <a class="svc" href="#menu"><b>الطلب المسبق</b><span>اختر وادفع عند الاستلام، طلبك يتجهز قبل توصل.</span><i>تصفح المنيو</i></a>
+      <a class="svc" href="#book"><b>حجز طاولة</b><span>اختر اليوم والوقت وعدد الأشخاص، ونجهز لك المكان.</span><i>احجز موعدك</i></a>
+      <a class="svc" href="#queue"><b>قائمة الانتظار</b><span>خذ رقمك وتابع دورك من جوالك، ونناديك إذا جاء دورك.</span><i>خذ رقمك</i></a>
+    </div>
+  </section>
+
+  <section class="band" id="menu">
+    <div class="wrap">
+      <div class="head">
+        <h2>المنيو</h2>
+        <p class="muted">الأسعار شاملة الضريبة. أضف للسلة واستلم من الكاشير بدون انتظار.<br><small>منيو تجريبي، يتعدّل من لوحة الإدارة.</small></p>
+      </div>
+      <div class="tabs scroll" id="cats" role="tablist" aria-label="أقسام المنيو"></div>
+      <div class="items" id="items"><p class="muted">جاري تحميل المنيو…</p></div>
+    </div>
+  </section>
+
+  <section class="band book" id="book">
+    <div class="split">
+      <div>
+        <h2>احجز طاولتك</h2>
+        <p class="muted">الحجز مجاني ويتأكد فورًا. نمسك الطاولة ١٥ دقيقة من وقت الحجز، وإذا تأخرت كلّمنا.</p>
+        <ol class="steps">
+          <li><span><b>اختر اليوم والوقت</b><br><small>المواعيد المكتملة تظهر مشطوبة</small></span></li>
+          <li><span><b>حدد عدد الأشخاص والجلسة</b><br><small>داخلية أو خارجية</small></span></li>
+          <li><span><b>احفظ رقم الحجز</b><br><small>وأظهره للموظف عند وصولك</small></span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <form class="form" id="bookForm" novalidate>
+          <div><p class="field-title">اليوم</p><div class="chips days scroll" id="bookDays"></div></div>
+          <div><p class="field-title">الوقت</p><div class="chips" id="bookTimes"></div></div>
+          <div class="row">
+            <div><p class="field-title">عدد الأشخاص</p>
+              <div class="stepper"><button type="button" data-step="-1" aria-label="أقل">−</button><output id="bookParty">٢</output><button type="button" data-step="1" aria-label="أكثر">+</button></div>
+            </div>
+            <div><p class="field-title">الجلسة</p>
+              <div class="chips" id="bookArea">
+                <button type="button" class="chip" data-v="indoor" aria-pressed="true">داخلية</button>
+                <button type="button" class="chip" data-v="outdoor" aria-pressed="false">خارجية</button>
+                <button type="button" class="chip" data-v="any" aria-pressed="false">أي مكان</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <label>الاسم<input id="bookName" autocomplete="name" required maxlength="40"></label>
+            <label>رقم الجوال<input id="bookPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required></label>
+          </div>
+          <label>ملاحظة (اختياري)<input id="bookNote" maxlength="200" placeholder="مثال: مناسبة عيد ميلاد"></label>
+          <p class="err" id="bookErr" role="alert"></p>
+          <button class="btn primary block" id="bookBtn">تأكيد الحجز</button>
+        </form>
+        <div class="done-card" id="bookDone" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band queue" id="queue">
+    <div class="split">
+      <div>
+        <h2>قائمة الانتظار</h2>
+        <p class="muted">المكان زحمة؟ خذ رقمك من جوالك وروح تمشّى. الصفحة تتحدث لحالها، وإذا جاء دورك تنبهك وعندك <b id="graceText">٥ دقائق</b> للحضور.</p>
+        <div class="qstats">
+          <div><span>بالانتظار الآن</span><b class="big" id="qWaiting">—</b></div>
+          <div><span>الانتظار المتوقع</span><b id="qEst">—</b></div>
+        </div>
+        <p id="qClosed" hidden><span class="badge bad">قائمة الانتظار مقفلة حاليًا</span></p>
+      </div>
+      <div class="card">
+        <form class="form" id="queueForm" novalidate>
+          <h3>خذ رقمك</h3>
+          <div class="row">
+            <label>الاسم<input id="qName" autocomplete="name" maxlength="40" required></label>
+            <label>رقم الجوال<input id="qPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required></label>
+          </div>
+          <div><p class="field-title">عدد الأشخاص</p>
+            <div class="stepper"><button type="button" data-step="-1" aria-label="أقل">−</button><output id="qParty">٢</output><button type="button" data-step="1" aria-label="أكثر">+</button></div>
+          </div>
+          <p class="err" id="qErr" role="alert"></p>
+          <button class="btn clay block" id="qBtn">احجز دوري</button>
+        </form>
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+        <form class="form" id="findForm" novalidate>
+          <label>عندك رقم من قبل؟ استرجع بطاقتك برقم الجوال
+            <input id="findPhone" type="tel" inputmode="tel" placeholder="05XXXXXXXX"></label>
+          <p class="err" id="findErr" role="alert"></p>
+          <button class="btn ghost block">استرجاع بطاقتي</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="points">
+    <div class="split">
+      <div>
+        <h2>نقاط <span data-cfg="name"></span></h2>
+        <p class="muted">كل طلب مكتمل يعطيك ختم. كمّل <b id="goalText">٨</b> أختام ومشروبك الجاي علينا. ما تحتاج تطبيق، رقم جوالك يكفي.</p>
+      </div>
+      <div class="card">
+        <form class="form" id="pointsForm" novalidate>
+          <label>رقم الجوال<input id="pPhone" type="tel" inputmode="tel" placeholder="05XXXXXXXX"></label>
+          <p class="err" id="pErr" role="alert"></p>
+          <button class="btn primary">اعرض نقاطي</button>
+        </form>
+        <div id="pOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band reviews" id="reviews">
+    <div class="rv-grid">
+      <div>
+        <h2>آراء العملاء</h2>
+        <div id="rvScore"></div>
+        <form class="form" id="rvForm" novalidate style="margin-top:20px">
+          <h3>شاركنا رأيك</h3>
+          <div class="star-input" role="radiogroup" aria-label="التقييم">
+            <input type="radio" name="rate" id="r5" value="5"><label for="r5" title="ممتاز">★</label>
+            <input type="radio" name="rate" id="r4" value="4"><label for="r4" title="جيد جدًا">★</label>
+            <input type="radio" name="rate" id="r3" value="3"><label for="r3" title="جيد">★</label>
+            <input type="radio" name="rate" id="r2" value="2"><label for="r2" title="مقبول">★</label>
+            <input type="radio" name="rate" id="r1" value="1"><label for="r1" title="ضعيف">★</label>
+          </div>
+          <label>الاسم<input id="rvName" maxlength="40"></label>
+          <label>تعليقك<textarea id="rvText" maxlength="400"></textarea></label>
+          <p class="err" id="rvErr" role="alert"></p>
+          <button class="btn dark">إرسال التقييم</button>
+        </form>
+      </div>
+      <div class="rv-list" id="rvList"></div>
+    </div>
+  </section>
+
+  <section class="band" id="visit">
+    <div class="visit-grid">
+      <div>
+        <h2>زورنا</h2>
+        <p data-cfg="address"></p>
+        <div class="contact">
+          <a class="btn primary" data-cfg-href="mapsUrl" target="_blank" rel="noopener">افتح في الخرائط</a>
+          <a class="btn" id="callBtn">اتصل <span data-cfg="phone" dir="ltr"></span></a>
+          <a class="btn ghost" id="waBtn" target="_blank" rel="noopener">واتساب</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>أوقات الدوام</h3>
+        <table class="hours"><tbody id="hoursTable"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="brand"><span class="logo" data-cfg="name"></span><span><b data-cfg="name" style="color:#f6eadb"></b><small data-cfg="kind"></small></span></div>
+    <nav aria-label="روابط">
+      <a data-cfg-href="instagram" target="_blank" rel="noopener">إنستقرام</a>
+      <a data-cfg-href="tiktok" target="_blank" rel="noopener">تيك توك</a>
+      <a href="staff.html">دخول الموظفين</a>
+      <a href="admin.html">الإدارة</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="cart" aria-label="السلة" aria-hidden="true">
+  <header><h3 style="margin:0">سلتك</h3><button class="x" id="cartClose" type="button" aria-label="إغلاق">×</button></header>
+  <div class="body" id="cartBody"></div>
+  <footer id="cartFoot"></footer>
+</aside>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

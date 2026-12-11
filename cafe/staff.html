@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الموظف</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a281e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800&family=Reem+Kufi:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="logo" data-cfg="name"></span><span><b>لوحة الموظف</b><small data-cfg="name"></small></span></a>
+  <span id="mode"></span>
+  <div style="margin-inline-start:auto;display:flex;gap:8px;align-items:center">
+    <a class="cart-btn" href="admin.html" id="toAdmin" hidden>الإدارة</a>
+    <button class="cart-btn" id="logout" type="button" hidden>خروج</button>
+  </div>
+</header>
+<main class="dash">
+  <section class="login card" id="login" hidden>
+    <h2 style="font-size:28px">دخول الموظفين</h2>
+    <form class="form" id="loginForm" novalidate>
+      <label id="emailWrap" hidden>البريد<input id="email" type="email" autocomplete="username" dir="ltr"></label>
+      <label><span id="pwLabel">كلمة المرور</span><input id="password" type="password" autocomplete="current-password" dir="ltr"></label>
+      <p class="muted" id="demoHint" hidden style="font-size:14px;margin:0">وضع تجريبي: رمز الموظف <b>1234</b> ورمز الإدارة <b>0000</b>. اربط Supabase قبل التشغيل الفعلي.</p>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn primary block" id="loginBtn">دخول</button>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs scroll" id="tabs" role="tablist">
+      <button type="button" class="chip" data-tab="queue">اللاين</button>
+      <button type="button" class="chip" data-tab="orders">الطلبات</button>
+      <button type="button" class="chip" data-tab="bookings">الحجوزات</button>
+      <button type="button" class="chip" data-tab="points">النقاط</button>
+    </div>
+    <div id="view"></div>
+  </section>
+</main>
+<script type="module" src="assets/js/staff.js"></script>
+</body>
+</html>
