@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -186,6 +186,19 @@ section{position:relative;padding-block:clamp(72px,12vh,144px);padding-inline:va
   .kit-media{width:min(100%,340px)}
   .kit-media .cuff{inset-inline-end:-10%}
 }
+
+/* the rail: a React island (ravenx-rail/) lazy-loaded from assets/rail */
+.rail{max-width:1100px;margin-inline:auto}
+.rail-head{max-width:62ch;margin-inline:auto;text-align:center}
+.rail-head .kicker{justify-content:center}
+.rail-head .lede{margin-inline:auto}
+.rx-rail{position:relative;max-width:760px;margin:clamp(8px,2vw,24px) auto 0;min-height:620px}
+.rx-rail.is-ready{min-height:0}
+.rx-rail>section{padding:0;background:transparent}
+.rx-rail>section>div[aria-hidden="true"]:first-of-type{display:none}
+.rail-fallback{display:grid;justify-items:center;gap:14px;padding-top:24px;margin:0}
+.rail-fallback img{display:block;width:min(258px,70vw);height:auto}
+.rail-fallback figcaption{color:var(--text-2);font-size:.95rem}
 
 /* open the eye */
 .eye{max-width:1280px;margin-inline:auto;--p:0}
@@ -409,6 +422,20 @@ section{position:relative;padding-block:clamp(72px,12vh,144px);padding-inline:va
   </div>
 </section>
 
+<section id="rail" class="rail" aria-labelledby="rail-h">
+  <div class="rail-head rv">
+    <p class="kicker"><svg class="xg" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="3.4"/></svg><span data-t="rail_kicker"></span></p>
+    <h2 id="rail-h" data-t="rail_h"></h2>
+    <p class="lede" data-t="rail_p"></p>
+  </div>
+  <div id="rx-rail" class="rx-rail">
+    <figure class="rail-fallback">
+      <img src="assets/kit/jersey-rail.webp" width="800" height="1141" loading="lazy" alt="" data-t-attr="alt:jersey_alt">
+      <figcaption data-t="rail_fallback"></figcaption>
+    </figure>
+  </div>
+</section>
+
 <svg class="divider rv" viewBox="0 0 560 48" preserveAspectRatio="none" aria-hidden="true"><path d="M60 44 220 6" stroke="currentColor"/><path d="M180 46 350 4"/><path d="M320 44 470 8" stroke="currentColor"/></svg>
 
 <section id="eye" class="eye" aria-labelledby="eye-h">
@@ -569,6 +596,7 @@ const T = {
     kit_p: "شبك أسود عليه خدوش رمادية، وأكتافه بنفسجي، وعلى الكمّين علامة X. كل شي فيه جايبينه من عالم الغراب.",
     kit_d1: "الياقة والأكمام بنفسجي", kit_d2: "علامة X على الكمّين", kit_d3: "خدوش مخلب بنفسجية وبيضا", kit_d4: "شعار الغراب على الصدر",
     kit_link: "سجّل بقائمة الانتظار",
+    rail_kicker: "على الشماعة", rail_h: "قطعة وحدة. وللحين أول وحدة.", rail_p: "مرّر على الشماعة وشف الجيرسي يلف لك. واضغط عليه تشوفه من قريب.", rail_fallback: "جيرسي RAVENX الجديد",
     eye_kicker: "افتح العين", eye_h: "الغراب ما يستعجل. اضغط على العين ولا تفكّها.",
     eye_hint: "اضغط ولا تفك", eye_btn_label: "اضغط ولا تفك عشان تفتح العين",
     eye_c1: "الياقة البنفسجية", eye_c2: "عين الغراب", eye_c3: "علامة X", eye_c4: "خدوش المخلب",
@@ -614,6 +642,7 @@ const T = {
     kit_p: "Black mesh with grey brush strokes, violet shoulders and an X on both sleeves. Every detail comes from the raven's world.",
     kit_d1: "Violet collar and cuffs", kit_d2: "An X on both sleeves", kit_d3: "Violet and white claw slashes", kit_d4: "The raven crest on the chest",
     kit_link: "Join the waitlist",
+    rail_kicker: "On the rail", rail_h: "One piece. The first one.", rail_p: "Brush the rail and the kit turns to face you. Tap it to see it up close.", rail_fallback: "The new RAVENX kit",
     eye_kicker: "Open the eye", eye_h: "The raven takes its time. Press the eye and hold.",
     eye_hint: "Press and hold", eye_btn_label: "Press and hold to open the eye",
     eye_c1: "Violet collar", eye_c2: "The raven's eye", eye_c3: "Sleeve X", eye_c4: "Claw slashes",
@@ -687,6 +716,7 @@ function applyLang(l) {
   $$('.split').forEach(splitWords);
   document.title = d.doc_title;
   write('rx-lang', l);
+  document.dispatchEvent(new CustomEvent('rx:lang', { detail: l }));
   bands.forEach(b => { b.op = -1; b.k = -1; });
   if (scrubOn) updateCaptions(shown);
 }
@@ -993,6 +1023,22 @@ $('#copyMail').addEventListener('click', async () => {
 
 /* ---------- language ---------- */
 $$('[data-lang-toggle]').forEach(b => b.addEventListener('click', () => applyLang(lang === 'ar' ? 'en' : 'ar')));
+
+/* ---------- the rail: load the React island only when it gets close ---------- */
+(() => {
+  const host = $('#rx-rail');
+  if (!host) return;
+  let loaded = false;
+  const load = () => {
+    if (loaded) return; loaded = true;
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'assets/rail/rail.css';
+    const js = document.createElement('script'); js.type = 'module'; js.src = 'assets/rail/rail.js';
+    document.head.append(css, js);
+  };
+  if (!('IntersectionObserver' in window)) { load(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '900px 0px' });
+  io.observe(host);
+})();
 
 /* ---------- boot ---------- */
 applyLang(initialLang());

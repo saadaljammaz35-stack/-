@@ -1,0 +1,80 @@
+/* Tailwind for the rail island only. No global preflight: the host page keeps its own styles,
+   and a small reset below covers just the rail and its detail dialog. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "tw-animate-css";
+
+@source not "./demo.tsx";
+
+/* The site is dark only, so the component's dark: styles always apply under <html class="dark">. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* shadcn tokens, sampled from the RAVENX palette (canvas, panel, text, line, violet focus). */
+:root {
+  --background: #0b0a0f;
+  --foreground: #edecf1;
+  --card: #15141b;
+  --card-foreground: #edecf1;
+  --muted-foreground: #9f9fa7;
+  --border: #3a3944;
+  --ring: #8f6fd3;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-mono: "Martian Mono", ui-monospace, monospace;
+}
+
+/* The component reads these raw in inline styles, so they must exist even when no utility uses them. */
+:root {
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+}
+
+@layer base {
+  :where(.rx-rail, body > [role="dialog"][aria-modal="true"]),
+  :where(.rx-rail, body > [role="dialog"][aria-modal="true"]) *,
+  :where(.rx-rail, body > [role="dialog"][aria-modal="true"]) ::before,
+  :where(.rx-rail, body > [role="dialog"][aria-modal="true"]) ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+  :where(.rx-rail, body > [role="dialog"][aria-modal="true"]) button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(.rx-rail, body > [role="dialog"][aria-modal="true"]) :where(ul, ol) {
+    list-style: none;
+  }
+  body > [role="dialog"][aria-modal="true"] {
+    font-family: "Readex Pro", system-ui, sans-serif;
+  }
+  body > [role="dialog"][aria-modal="true"] h3 {
+    font-family: "Tektur", "Kufam", system-ui, sans-serif;
+    font-weight: 800;
+    font-stretch: 85%;
+  }
+}
+
+/* Unlayered on purpose: these must beat the layered utilities. */
+@media (min-width: 48rem) {
+  [dir="rtl"] body > [role="dialog"][aria-modal="true"] .md\:text-left {
+    text-align: right;
+  }
+}
+/* Until the owner sends a photo of the back, the detail view hides the front/back switch
+   instead of passing the front off as the back. */
+[data-rail-no-back] body > [role="dialog"][aria-modal="true"] [role="group"] {
+  display: none;
+}
