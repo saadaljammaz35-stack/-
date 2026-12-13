@@ -133,6 +133,11 @@ test('الحماية من CSRF وطلبات بدون تسجيل دخول', async
   assert.equal(noHeader.status, 403, 'طلب معدِّل بالكوكي بدون ترويسة الحماية مرفوض');
   const anon = await new Client(ctx.base).get('/orders');
   assert.equal(anon.status, 401);
+  const h = await fetch(`${ctx.base}/health`);
+  assert.equal(h.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(h.headers.get('x-frame-options'), 'DENY');
+  assert.equal(h.headers.get('cache-control'), 'no-store');
+  assert.equal(h.headers.get('x-powered-by'), null);
   const forged = await new Client(ctx.base, { cookie: 'tsn_session=forged-token-value' }).get('/orders');
   assert.equal(forged.status, 401);
 });

@@ -1,0 +1,80 @@
+# قاعدة البيانات
+
+PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا). الترحيلات في `migrations/` وتُطبق بالترتيب عبر `node infrastructure/scripts/migrate.mjs [--test]` مع بصمة لكل ملف تمنع تعديل ترحيل مطبق.
+
+| الملف | المحتوى |
+|---|---|
+| `0001_platform.sql` | المستخدمون، الجلسات، رموز التحقق، المنشآت، العضويات، الباقات ونسخ الأسعار، عروض الأسعار، الاشتراكات، فواتير ومدفوعات المنصة، إشعارات الدفع، التجهيز، الإعدادات، التكاليف، سجل التدقيق |
+| `0002_operations.sql` | الفروع، المنتجات، الإضافات، الوصفات، المخزون، الأجهزة، الورديات، الطلبات، المدفوعات، المرتجعات، الفواتير، دليل الحسابات، القيود، المطبخ، العملاء، العمولات، المزامنة، أحداث البث |
+| `0003_security.sql` | الأدوار والصلاحيات، سياسات العزل (RLS)، المشغلات، العدادات |
+| `0004_refund_shift.sql` | ربط المرتجع بالوردية وبالإشعار الدائن، فهارس الأداء |
+
+## الأدوار
+
+| الدور | الاستخدام | العزل |
+|---|---|---|
+| `tasanad_owner` | الترحيلات فقط | مالك الجداول؛ العزل مفروض عليه أيضًا (FORCE) |
+| `tasanad_app` | كل مسارات التاجر | `NOBYPASSRLS` — لا يرى إلا منشأة `app.tenant_id` المحددة داخل المعاملة |
+| `tasanad_platform` | المصادقة، لوحة المؤسس، إشعارات الدفع، المهام الخلفية | `BYPASSRLS`، وبدون صلاحية تعديل أو حذف على السجلات المالية |
+
+كل معاملة تاجر تبدأ بـ `SELECT set_config('app.tenant_id', $1, true)` (صالحة لنهاية المعاملة فقط). بدون هذا لا يرجع أي صف.
+
+## ضمانات على مستوى القاعدة
+
+- **العزل:** ٤٨ جدولًا عليها `tenant_id = app_tenant()` مع `FORCE ROW LEVEL SECURITY`.
+- **مفاتيح مركبة:** `(tenant_id, x_id)` تمنع ربط سجل منشأة بسجل منشأة أخرى.
+- **غير قابلة للتعديل:** `audit_logs`، `journal_entries`، `journal_lines`، `stock_movements`، `plan_versions` — مشغلات ترفض UPDATE/DELETE حتى للمالك.
+- **القيد المتوازن:** مشغل مؤجل يرفض أي قيد مجموع مدينه ≠ دائنه أو بدون سطور، عند إقفال المعاملة.
+- **أرصدة المخزون:** `stock_levels` يتحدث تلقائيًا من `stock_movements`، وكل حركة لها مفتاح منع تكرار.
+- **العدادات:** `next_tenant_counter(tenant, key)` تسلسل بدون فجوات لكل منشأة (الفواتير، القيود، أرقام الطلبات اليومية لكل فرع).
+- **الفواتير:** تسلسل بدون فجوات + `previous_hash` + `hash` (SHA-256).
+- **البث:** `outbox_events` يطلق `pg_notify('tsn_events')`.
+- **الاشتراكات:** اشتراك نشط واحد لكل منشأة؛ طلب تجهيز واحد لكل اشتراك.
+
+## الجداول
+
+العمود الثالث: هل عليه عزل منشآت (RLS).
+
+| المجال | الجداول | RLS |
+|---|---|---|
+| الهوية | `users`, `sessions`, `otp_codes` | لا (دور المنصة فقط) |
+| المنشأة | `tenants`, `memberships`, `branches`, `branch_hours`, `warehouses`, `tenant_counters` | نعم |
+| الاشتراك | `plans`, `plan_versions`, `pricing_quotes` | لا (قراءة عامة) |
+| | `subscriptions`, `subscription_items`, `platform_invoices`, `platform_payments` | نعم |
+| | `payment_events`, `api_idempotency` | لا |
+| التجهيز | `onboarding_requests`, `onboarding_tasks`, `onboarding_history`, `stored_files`, `product_import_batches` | نعم |
+| الكتالوج | `categories`, `products`, `product_variants`, `branch_products`, `modifier_groups`, `modifier_options`, `product_modifier_groups`, `recipes`, `recipe_lines` | نعم |
+| المخزون | `inventory_items`, `stock_movements`, `stock_levels` | نعم |
+| التشغيل | `devices`, `device_pairings`, `cashier_shifts`, `cash_movements`, `kitchen_tickets`, `customers` | نعم |
+| الطلبات | `orders`, `order_items`, `order_item_modifiers`, `order_payments`, `order_refunds`, `order_events`, `sync_operations` | نعم |
+| المالية | `invoices`, `accounts`, `journal_entries`, `journal_lines`, `merchant_commissions` | نعم |
+| النظام | `audit_logs`, `notification_outbox`, `outbox_events` | نعم |
+| | `system_settings`, `system_settings_history`, `business_types`, `platform_costs`, `schema_migrations` | لا |
+
+## دليل الحسابات الافتراضي (لكل منشأة عند التسليم)
+
+| الرمز | الحساب |
+|---|---|
+| 1000 | الصندوق النقدي |
+| 1010 | مستحقات أجهزة الشبكة (مدى/بطاقات) |
+| 1020 | مستحقات بوابة الدفع الإلكتروني |
+| 1200 | المخزون |
+| 2100 | ضريبة القيمة المضافة — مخرجات |
+| 2200 | التزامات بطاقات الهدايا |
+| 2300 | مستحقات منصة تسنّد (العمولات) |
+| 3000 | رأس المال وجاري المالك (الأرصدة الافتتاحية) |
+| 4000 | إيرادات المبيعات |
+| 4200 | مردودات المبيعات |
+| 5000 | تكلفة البضاعة المباعة |
+| 5100 | التالف والهدر |
+
+هذه أبرز الحسابات؛ القائمة الكاملة (أصول، التزامات، حقوق ملكية، إيرادات، مصروفات) في `packages/domain/src/accounting.ts` (`DEFAULT_CHART`).
+
+## النسخ الاحتياطي
+
+```bash
+pnpm db:backup                                   # backups/tasanad-tasanad-<UTC>.dump + .sha256
+pnpm db:restore-verify backups/<file>.dump --compare tasanad
+```
+
+الاستعادة تتم دائمًا في قاعدة جديدة منفصلة (`tasanad_restore_<time>`) وتُحذف بعد التحقق إلا مع `--keep`. انظر `DEPLOYMENT.md` لجدولة النسخ.

@@ -1,0 +1,163 @@
+# واجهة البرمجة — API
+
+- الأساس: `/api` · الصيغة: JSON · الترميز: UTF-8
+- المبالغ دائمًا **أعداد صحيحة بالهللة** (١ ريال = ١٠٠).
+- التواريخ: ISO 8601. تاريخ العمل (`businessDate`) بتوقيت الرياض.
+- اللغة: ترويسة `Accept-Language: ar|en` تحدد لغة رسالة الخطأ.
+
+## المصادقة
+
+| الطريقة | الاستخدام |
+|---|---|
+| كوكي `tsn_session` (HttpOnly, SameSite=Lax, Secure في الإنتاج) | التاجر وفريق تسنّد من المتصفح. أي طلب معدِّل يحتاج ترويسة `x-requested-with: tasanad` (حماية CSRF) |
+| `Authorization: Device <token>` | أجهزة العرض والكاشير بعد الربط. الرمز يُعرض مرة واحدة عند الربط ولا يُخزن إلا بصمته |
+
+الحارس العام يرفض افتراضيًا: كل مسار يحتاج تصريحًا صريحًا (عام / مستخدم مسجل / صلاحية / صلاحية منصة / نوع جهاز). الصلاحيات تُحسب في الخادم من العضوية، ولا يُقبل أي دور مرسل من الواجهة.
+
+حالة المنشأة: المسارات التشغيلية تعمل فقط والمنشأة `ACTIVE` أو `GRACE`. التجهيز يعمل في `ONBOARDING`. عرض الاشتراك والتجديد يعملان حتى في `SUSPENDED`.
+
+## شكل الخطأ
+
+```json
+{ "error": { "code": "REFUND_QTY", "message": "…", "messageAr": "الكمية أكبر من المتبقي", "messageEn": "Quantity exceeds refundable quantity", "details": {}, "requestId": "…" } }
+```
+
+| الحالة | المعنى |
+|---|---|
+| 400 | مدخلات غير صحيحة (`VALIDATION_FAILED` مع تفاصيل الحقول) |
+| 401 | غير مسجل / جهاز ملغى / توقيع إشعار غير صالح |
+| 403 | لا صلاحية، أو `TENANT_NOT_ACTIVE` |
+| 404 | غير موجود — **ويُستخدم أيضًا لبيانات منشأة أخرى** حتى لا يُكشف وجودها |
+| 409 | تعارض: تكرار بمحتوى مختلف، وردية مطلوبة، حالة لا تسمح |
+| 429 | تجاوز حد الطلبات |
+
+## منع التكرار
+
+| العملية | المفتاح |
+|---|---|
+| إنشاء طلب الاشتراك والتجديد | ترويسة `Idempotency-Key` |
+| بيع نقطة البيع والطلب الإلكتروني | `id` الطلب (UUID من الجهاز) + بصمة المحتوى. نفس المعرف ونفس المحتوى يرجع نفس النتيجة؛ محتوى مختلف ← 409 `IDEMPOTENCY_MISMATCH` |
+| المرتجع، الوردية، حركة النقد، تسوية المخزون | `id` من الجهاز |
+| إشعارات الدفع | `(provider, event_id)` + حالة الدفعة نفسها |
+
+## المزامنة دون إنترنت
+
+`POST /api/pos/sync` يستقبل حتى ١٠٠ عملية `{ opId, kind: "order.create", payload }`. لكل عملية نتيجة:
+- `APPLIED`: طُبقت (أو كانت مطبقة سابقًا بنفس المحتوى).
+- `REJECTED`: خطأ دائم (مثل منتج محذوف) — تُحفظ للمراجعة في `GET /api/pos/sync/rejected` ولا تُعاد.
+- `RETRY`: خطأ مؤقت — يعيد الجهاز المحاولة لاحقًا.
+
+البيع دون إنترنت يُقبل حتى لو أُقفلت الوردية بعده، ويُعلَّم `createdOffline`.
+
+## إشعارات الدفع
+
+`POST /api/webhooks/payments/mock` — ترويسة `x-mock-signature: t=<unix>,v1=<hmac-sha256(secret, t.body)>`. يُرفض التوقيع الخاطئ أو الأقدم من ٥ دقائق. المبلغ والعملة يجب أن يطابقا الدفعة المسجلة. محاكي البوابة `POST /api/payments/mock/:ref/simulate` معطل في الإنتاج.
+
+## المسارات
+
+> مولّدة من مصدر وحدات التحكم (`*.controller.ts`).
+
+| الوحدة | الطريقة | المسار | الوصول |
+|---|---|---|---|
+| core | GET | `/api/health` | عام |
+| auth | POST | `/api/auth/register` | عام |
+| auth | POST | `/api/auth/verify-otp` | عام |
+| auth | POST | `/api/auth/resend-otp` | عام |
+| auth | POST | `/api/auth/login` | عام |
+| auth | POST | `/api/auth/logout` | مستخدم مسجل |
+| auth | GET | `/api/auth/me` | مستخدم مسجل |
+| auth | POST | `/api/auth/switch-tenant` | مستخدم مسجل |
+| billing | GET | `/api/plans` | عام |
+| billing | GET | `/api/public/config` | عام |
+| billing | POST | `/api/quotes` | عام |
+| billing | POST | `/api/checkouts` | مستخدم مسجل |
+| billing | GET | `/api/billing/subscription` | صلاحية: settings.manage، حالة المنشأة: ACTIVE, GRACE, SUSPENDED |
+| billing | POST | `/api/billing/renewals` | صلاحية: settings.manage، حالة المنشأة: ACTIVE, GRACE, SUSPENDED |
+| billing | GET | `/api/checkouts/:id` | مستخدم مسجل |
+| billing | POST | `/api/webhooks/payments/mock` | عام |
+| billing | POST | `/api/payments/mock/:ref/simulate` | عام |
+| billing | GET | `/api/payments/mock/:ref` | عام |
+| catalog | GET | `/api/catalog/categories` | صلاحية: catalog.view |
+| catalog | POST | `/api/catalog/categories` | صلاحية: catalog.manage |
+| catalog | PUT | `/api/catalog/categories/:id` | صلاحية: catalog.manage |
+| catalog | GET | `/api/catalog/products` | صلاحية: catalog.view |
+| catalog | GET | `/api/catalog/products/:id` | صلاحية: catalog.view |
+| catalog | POST | `/api/catalog/products` | صلاحية: catalog.manage |
+| catalog | PUT | `/api/catalog/products/:id` | صلاحية: catalog.manage |
+| catalog | PUT | `/api/catalog/products/:id/branches/:branchId` | صلاحية: catalog.manage |
+| catalog | PUT | `/api/catalog/products/:id/recipe` | صلاحية: catalog.manage |
+| catalog | GET | `/api/catalog/modifier-groups` | صلاحية: catalog.view |
+| catalog | POST | `/api/catalog/modifier-groups` | صلاحية: catalog.manage |
+| catalog | PUT | `/api/catalog/modifier-groups/:id` | صلاحية: catalog.manage |
+| catalog | GET | `/api/catalog/inventory` | صلاحية: inventory.view |
+| catalog | POST | `/api/catalog/inventory` | صلاحية: inventory.manage |
+| catalog | PUT | `/api/catalog/inventory/:id` | صلاحية: inventory.manage |
+| catalog | GET | `/api/catalog/inventory/:id/movements` | صلاحية: inventory.view |
+| catalog | POST | `/api/catalog/inventory/adjustments` | صلاحية: inventory.manage |
+| catalog | GET | `/api/catalog/capacity` | صلاحية: inventory.view |
+| dev | GET | `/api/dev/outbox` | عام |
+| devices | GET | `/api/devices` | صلاحية: devices.manage |
+| devices | POST | `/api/devices/pairings` | صلاحية: devices.manage |
+| devices | POST | `/api/devices/pair` | عام |
+| devices | GET | `/api/devices/me` | جهاز: POS, KDS, PICKUP_DISPLAY, CUSTOMER_DISPLAY, MENU_SCREEN, KIOSK |
+| devices | DELETE | `/api/devices/:id` | صلاحية: devices.manage |
+| kitchen | GET | `/api/kitchen/board` | صلاحية: kitchen.operate، جهاز: KDS |
+| kitchen | POST | `/api/kitchen/tickets/:id` | صلاحية: kitchen.operate، جهاز: KDS |
+| kitchen | GET | `/api/pickup/board` | صلاحية: orders.view، جهاز: PICKUP_DISPLAY, KDS, POS, CUSTOMER_DISPLAY |
+| onboarding | GET | `/api/onboarding` | صلاحية: settings.manage، حالة المنشأة: ONBOARDING, ACTIVE, GRACE |
+| onboarding | PUT | `/api/onboarding/business` | صلاحية: settings.manage، حالة المنشأة: ONBOARDING |
+| onboarding | PUT | `/api/onboarding/branches` | صلاحية: settings.manage، حالة المنشأة: ONBOARDING |
+| onboarding | POST | `/api/onboarding/files` | صلاحية: settings.manage، حالة المنشأة: ONBOARDING |
+| onboarding | POST | `/api/onboarding/submit` | صلاحية: settings.manage، حالة المنشأة: ONBOARDING |
+| orders | POST | `/api/orders` | صلاحية: pos.sell |
+| orders | GET | `/api/orders` | صلاحية: orders.view |
+| orders | GET | `/api/orders/:id` | صلاحية: orders.view |
+| orders | POST | `/api/orders/:id/refunds` | صلاحية: pos.refund |
+| orders | POST | `/api/orders/:id/status` | صلاحية: orders.manage |
+| orders | POST | `/api/orders/:id/handover` | صلاحية: pos.sell |
+| orders | POST | `/api/orders/:id/cancel` | صلاحية: pos.cancel_order |
+| orders | POST | `/api/orders/:id/collect` | صلاحية: pos.sell |
+| orders | GET | `/api/store/:slug` | عام |
+| orders | GET | `/api/store/:slug/menu` | عام |
+| orders | POST | `/api/store/:slug/orders` | عام |
+| orders | GET | `/api/track/:token` | عام |
+| orders | POST | `/api/track/:token/arrived` | عام |
+| os | GET | `/api/os/overview` | فريق تسنّد: os.overview |
+| os | GET | `/api/os/merchants` | فريق تسنّد: os.merchants.view |
+| os | GET | `/api/os/merchants/:id` | فريق تسنّد: os.merchants.view |
+| os | POST | `/api/os/merchants/:id/status` | فريق تسنّد: os.merchants.manage |
+| os | GET | `/api/os/onboarding` | فريق تسنّد: os.onboarding.manage |
+| os | GET | `/api/os/onboarding/:id` | فريق تسنّد: os.onboarding.manage |
+| os | POST | `/api/os/onboarding/:id/transition` | فريق تسنّد: os.onboarding.manage |
+| os | POST | `/api/os/onboarding/:id/tasks/:key` | فريق تسنّد: os.onboarding.manage |
+| os | PUT | `/api/os/onboarding/:id/notes` | فريق تسنّد: os.onboarding.manage |
+| os | POST | `/api/os/onboarding/:id/import/:batchId` | فريق تسنّد: os.onboarding.manage |
+| os | POST | `/api/os/onboarding/:id/deliver` | فريق تسنّد: os.onboarding.deliver |
+| os | GET | `/api/os/settings` | فريق تسنّد: os.settings.manage |
+| os | PUT | `/api/os/settings/:key` | فريق تسنّد: os.settings.manage |
+| os | GET | `/api/os/pricing` | فريق تسنّد: os.finance.view |
+| os | POST | `/api/os/pricing` | فريق تسنّد: os.pricing.manage |
+| os | GET | `/api/os/profitability` | فريق تسنّد: os.finance.view |
+| os | POST | `/api/os/costs` | فريق تسنّد: os.finance.manage |
+| os | GET | `/api/os/notifications` | فريق تسنّد: os.system.view |
+| os | GET | `/api/os/audit` | فريق تسنّد: os.system.view |
+| os | POST | `/api/os/lifecycle/run` | فريق تسنّد: os.system.view |
+| pos | GET | `/api/pos/menu` | صلاحية: pos.sell |
+| pos | GET | `/api/pos/shifts/current` | صلاحية: pos.shift_manage |
+| pos | GET | `/api/pos/shifts` | صلاحية: pos.shift_approve |
+| pos | GET | `/api/pos/shifts/:id` | صلاحية: pos.shift_manage |
+| pos | POST | `/api/pos/shifts` | صلاحية: pos.shift_manage |
+| pos | POST | `/api/pos/shifts/:id/cash` | صلاحية: pos.shift_manage |
+| pos | POST | `/api/pos/shifts/:id/close` | صلاحية: pos.shift_manage |
+| pos | POST | `/api/pos/shifts/:id/approve` | صلاحية: pos.shift_approve |
+| pos | POST | `/api/pos/sync` | صلاحية: pos.sell |
+| pos | GET | `/api/pos/sync/rejected` | صلاحية: orders.manage |
+| realtime | SSE | `/api/realtime/stream` | صلاحية: orders.view، جهاز: POS, KDS, PICKUP_DISPLAY, CUSTOMER_DISPLAY, MENU_SCREEN, KIOSK |
+| reports | GET | `/api/dashboard` | صلاحية: عضوية |
+| reports | GET | `/api/reports/overview` | صلاحية: reports.sales |
+| reports | GET | `/api/reports/inventory` | صلاحية: inventory.view |
+| reports | GET | `/api/accounting/trial-balance` | صلاحية: accounting.view |
+| reports | GET | `/api/accounting/income-statement` | صلاحية: accounting.view |
+| reports | GET | `/api/accounting/journal` | صلاحية: accounting.view |
+
+**عدد المسارات: 100**

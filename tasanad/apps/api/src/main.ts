@@ -24,6 +24,7 @@ export async function createApp(opts: { logger?: ('error' | 'warn' | 'log')[] } 
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
     res.setHeader('cache-control', 'no-store');
+    res.setHeader('x-frame-options', 'DENY');
     next();
   });
   app.enableShutdownHooks();

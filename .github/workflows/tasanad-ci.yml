@@ -1,0 +1,60 @@
+# تسنّد | TASANAD — منفصل تمامًا عن مشروع NABD، ويعمل فقط عند تغيّر مجلد tasanad
+name: tasanad-ci
+
+on:
+  push:
+    paths: ['tasanad/**', '.github/workflows/tasanad-ci.yml']
+  pull_request:
+    paths: ['tasanad/**', '.github/workflows/tasanad-ci.yml']
+
+concurrency:
+  group: tasanad-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tasanad
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # اتصال المشرف لقاعدة الاختبار المؤقتة في CI فقط (ليست أسرارًا حقيقية)
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci-only-postgres
+      PSQL_ADMIN: psql
+      PG_ADMIN_URL: postgres://postgres:ci-only-postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: tasanad/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Database roles, databases and .env
+        run: bash infrastructure/scripts/db-setup.sh
+      - name: Migrations
+        run: node infrastructure/scripts/migrate.mjs && node infrastructure/scripts/migrate.mjs --test
+      - run: pnpm build:packages
+      - run: pnpm --filter @tasanad/api run typecheck
+      - run: pnpm test:domain
+      - run: pnpm test:api
