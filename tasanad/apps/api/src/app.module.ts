@@ -7,6 +7,7 @@ import { AllExceptionsFilter } from './common/exception.filter.js';
 import { SessionsService } from './common/sessions.service.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import { OtpService } from './modules/auth/otp.service.js';
 import { BillingController } from './modules/billing/billing.controller.js';
 import { BillingService } from './modules/billing/billing.service.js';
 import { PlansService } from './modules/billing/plans.service.js';
@@ -37,6 +38,8 @@ import { ReportsService } from './modules/reports/reports.service.js';
 import { SettingsService } from './modules/settings/settings.service.js';
 import { StorageService } from './modules/storage/storage.service.js';
 import { SyncService } from './modules/sync/sync.service.js';
+import { InvitationsController, StaffController } from './modules/staff/staff.controller.js';
+import { StaffService } from './modules/staff/staff.service.js';
 import { HealthController } from './health.controller.js';
 
 /**
@@ -57,6 +60,8 @@ import { HealthController } from './health.controller.js';
     RealtimeController,
     ReportsController,
     OsController,
+    StaffController,
+    InvitationsController,
     DevController,
   ],
   providers: [
@@ -68,6 +73,7 @@ import { HealthController } from './health.controller.js';
     SettingsService,
     NotificationsService,
     StorageService,
+    OtpService,
     AuthService,
     PlansService,
     BillingService,
@@ -85,6 +91,7 @@ import { HealthController } from './health.controller.js';
     ReportsService,
     LifecycleService,
     OsService,
+    StaffService,
   ],
 })
 export class AppModule {}

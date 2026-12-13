@@ -250,3 +250,31 @@ test('رموز التحقق ما تُخزن نصًا واضحًا وما تظه�
   const audit = await ctx.admin.query(`SELECT count(*)::int AS n FROM audit_logs WHERE coalesce(after::text,'') ~ '"code":"[0-9]{6}"'`);
   assert.equal(audit.rows[0].n, 0);
 });
+
+test('كل جدول فيه tenant_id معزول بـ RLS (مفعّل ومفروض وله سياسة)', async () => {
+  const appRole = new URL(process.env.TEST_DATABASE_URL_APP!).username;
+  // جداول المنصة فقط (تكاليف التشغيل): ما لصلاحية التطبيق أي وصول لها أصلًا
+  const PLATFORM_ONLY = new Set(['platform_costs']);
+  const r = await ctx.admin.query<{ name: string; rls: boolean; force: boolean; policies: number; app_access: boolean }>(
+    `SELECT c.relname AS name, c.relrowsecurity AS rls, c.relforcerowsecurity AS force,
+            (SELECT count(*)::int FROM pg_policy p WHERE p.polrelid = c.oid) AS policies,
+            has_table_privilege($1, c.oid, 'SELECT,INSERT,UPDATE,DELETE') AS app_access
+     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'public' AND c.relkind IN ('r','p')
+       AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'tenant_id' AND NOT a.attisdropped)
+     ORDER BY 1`,
+    [appRole],
+  );
+  assert.ok(r.rows.length >= 30, `عدد الجداول غير متوقع: ${r.rows.length}`);
+  assert.ok(r.rows.some((t) => t.name === 'staff_invitations'));
+  for (const t of r.rows) {
+    if (PLATFORM_ONLY.has(t.name)) {
+      assert.equal(t.app_access, false, `${t.name}: جدول منصة وصلاحية التطبيق تصل له`);
+      continue;
+    }
+    assert.ok(t.rls && t.force && t.policies > 0, `${t.name}: العزل ناقص (rls=${t.rls} force=${t.force} policies=${t.policies})`);
+  }
+  // ولا يوجد عرض (view) يتجاوز العزل
+  const views = await ctx.admin.query(`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('v','m') AND has_table_privilege($1, c.oid, 'SELECT')`, [appRole]);
+  assert.deepEqual(views.rows, []);
+});

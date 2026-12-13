@@ -6,7 +6,7 @@ import { apiLogin, expectNoHorizontalOverflow, requireEnv } from './helpers';
  * يمر على الصفحات العامة وصفحات التاجر بكل تركيبة (عربي/إنجليزي × فاتح/داكن) وعلى عرض جوال وسطح مكتب.
  */
 const PUBLIC = ['/', '/pricing', '/login', '/signup'];
-const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/billing'];
+const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/staff', '/app/billing'];
 
 // دخول واحد للملف كله (بدل دخول لكل تركيبة) ثم يُعاد استخدام كوكي الجلسة
 let session: Awaited<ReturnType<BrowserContext['cookies']>> = [];

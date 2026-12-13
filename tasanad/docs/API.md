@@ -28,7 +28,8 @@
 }
 ```
 
-- `active` يكون `null` إذا ما اختار المستخدم منشأة بعد (`POST /api/auth/switch-tenant`).
+- `active` يكون `null` إذا ما اختار المستخدم منشأة بعد (`POST /api/auth/switch-tenant`)، أو إذا أُوقفت عضويته في المنشأة النشطة.
+- `user.email` قد يكون `null` لموظف انضم بدعوة (الجوال هو المعرّف، والبريد اختياري).
 - `branchIds: null` = كل الفروع. `maxDiscountBp` بنقاط الأساس (١٠٠٠٠ = ١٠٠٪).
 - `permissions` و`platformPermissions` **للعرض فقط** في الواجهة (إخفاء الأزرار)؛ الخادم يتحقق من كل طلب بشكل مستقل ولا يثق بها.
 
@@ -72,6 +73,40 @@
 ## إشعارات الدفع
 
 `POST /api/webhooks/payments/mock` — ترويسة `x-mock-signature: t=<unix>,v1=<hmac-sha256(secret, t.body)>`. يُرفض التوقيع الخاطئ أو الأقدم من ٥ دقائق. المبلغ والعملة يجب أن يطابقا الدفعة المسجلة. محاكي البوابة `POST /api/payments/mock/:ref/simulate` معطل في الإنتاج.
+
+## الموظفون والدعوات
+
+الموظفون بلا حد وبدون رسوم في كل الباقات. كل التحقق في الخادم؛ الواجهة تخفي ما لا يخص المستخدم فقط.
+
+### إدارة الفريق (`staff.view` للعرض، `staff.manage` للتعديل)
+
+`POST /api/staff/invitations`
+
+```json
+{ "phone": "05XXXXXXXX", "fullName": "…", "role": "CASHIER", "jobTitle": "…", "branchIds": ["…"], "maxDiscountBp": 500, "granted": ["pos.refund"], "revoked": ["customers.view"] }
+```
+
+- `role` أي دور ما عدا `OWNER`. `branchIds: null` أو `[]` = كل الفروع (والفروع الجديدة). `maxDiscountBp: null` = حد الدور الافتراضي. `granted`/`revoked` فرق عن صلاحيات الدور.
+- يرجع `{ id, expiresAt, link }`. **الرابط يظهر مرة وحدة**: القاعدة تحفظ بصمته فقط (HMAC)، صالح ٧ أيام ولمرة واحدة. تُكتب رسالة `STAFF_INVITE` في صندوق الإرسال (الإرسال الفعلي عبر SMS: BLOCKED_EXTERNAL)، والمدير يرسل الرابط بنفسه من الواجهة (نسخ أو واتساب).
+- الأخطاء: `PERMISSION_ESCALATION` (403، `details.permissions` = الصلاحيات الزائدة)، `DISCOUNT_ABOVE_YOURS` (403)، `BRANCH_SCOPE` (403)، `UNKNOWN_BRANCH` (400)، `INVALID_PHONE` (400)، `ALREADY_MEMBER` و`MEMBER_DISABLED` و`INVITE_PENDING` (409)، `RATE_LIMITED` (429؛ ٥٠ دعوة يوميًا لكل منشأة).
+
+| المسار | الوصف |
+|---|---|
+| `GET /api/staff` | `{ members, invitations }`. العضو: الدور، المسمى، الفروع، حد الخصم الفعلي و`customDiscount`، `granted`/`revoked`، الصلاحيات الفعلية، الحالة، `isSelf`. مدير الفرع يرى موظفي فروعه ومن له كل الفروع فقط |
+| `POST /api/staff/invitations/:id/resend` | رابط جديد (القديم يتوقف فورًا) وصلاحية ٧ أيام جديدة. مرة كل دقيقة، وحد ٥ إرسالات للدعوة (`RESEND_LIMIT`) |
+| `DELETE /api/staff/invitations/:id` | إلغاء الدعوة |
+| `PUT /api/staff/:id` | جسم جزئي بنفس حقول الدعوة (بدون الجوال والاسم). إرسال `granted` أو `revoked` يستبدل الاثنين معًا؛ تغيير `role` بدونهما يبدأ من صلاحيات الدور الجديد ويرجع حد الخصم للافتراضي |
+| `POST /api/staff/:id/disable` · `POST /api/staff/:id/enable` | الإيقاف يقطع الوصول من الطلب التالي (الجلسة تتحقق من العضوية في كل طلب) ويمنع الدخول للمنشأة؛ السجلات تبقى |
+
+لا يعدّل المستخدم عضويته هو (`CANNOT_EDIT_SELF`)، ولا عضوية صاحب المنشأة (`OWNER_PROTECTED`)، ولا عضوًا صلاحياته أوسع منه (`MEMBER_ABOVE_YOU`)، ولا موظفًا خارج فروعه (`BRANCH_SCOPE`). كل تغيير يُسجل في سجل التدقيق (قبل/بعد).
+
+### صفحة الدعوة (عامة، بحد طلبات لكل عنوان)
+
+| المسار | الوصف |
+|---|---|
+| `GET /api/invitations/:token` | `{ tenantName, fullName, role, roleLabel, jobTitle, phoneMasked: "05•••••678", expiresAt, accountExists, signedInAsInvitee }`. الرقم الكامل لا يظهر. رابط غير صالح أو منتهي أو مستخدم أو ملغى ← 400 `INVITE_INVALID` |
+| `POST /api/invitations/:token/otp` | رمز تحقق على جوال الدعوة، للرقم الجديد فقط (رقم له حساب ← 409 `LOGIN_REQUIRED`) |
+| `POST /api/invitations/:token/accept` | رقم جديد: `{ code, fullName, password, email? }` ← حساب موثق الجوال + عضوية + جلسة (كوكي). رمز خطأ ← 400 `INVALID_CODE` مع `details.attemptsLeft`. رقم له حساب: `{}` **بجلسة صاحب الرقم نفسه فقط** ← عضوية وتحويل الجلسة للمنشأة؛ بدون جلسة ← 409 `LOGIN_REQUIRED`؛ جلسة حساب آخر ← 403 `INVITE_OTHER_ACCOUNT`. رمز الدعوة وحده لا يفتح دخولًا لحساب موجود |
 
 ## المسارات
 
@@ -179,5 +214,15 @@
 | reports | GET | `/api/accounting/trial-balance` | صلاحية: accounting.view |
 | reports | GET | `/api/accounting/income-statement` | صلاحية: accounting.view |
 | reports | GET | `/api/accounting/journal` | صلاحية: accounting.view |
+| staff | GET | `/api/staff` | صلاحية: staff.view |
+| staff | POST | `/api/staff/invitations` | صلاحية: staff.manage |
+| staff | POST | `/api/staff/invitations/:id/resend` | صلاحية: staff.manage |
+| staff | DELETE | `/api/staff/invitations/:id` | صلاحية: staff.manage |
+| staff | PUT | `/api/staff/:id` | صلاحية: staff.manage |
+| staff | POST | `/api/staff/:id/disable` | صلاحية: staff.manage |
+| staff | POST | `/api/staff/:id/enable` | صلاحية: staff.manage |
+| staff | GET | `/api/invitations/:token` | عام |
+| staff | POST | `/api/invitations/:token/otp` | عام |
+| staff | POST | `/api/invitations/:token/accept` | عام (حساب موجود: جلسة صاحب الرقم) |
 
-**عدد المسارات: 100**
+**عدد المسارات: 110**

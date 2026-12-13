@@ -15,7 +15,8 @@ export interface Membership {
 }
 
 export interface Me {
-  user: { id: string; fullName: string; email: string; phone: string; locale: string; platformRole: string | null; phoneVerified: boolean };
+  /** البريد اختياري لمن انضم بدعوة موظف (الجوال هو المعرّف). */
+  user: { id: string; fullName: string; email: string | null; phone: string; locale: string; platformRole: string | null; phoneVerified: boolean };
   memberships: Membership[];
   activeTenantId: string | null;
   /** صلاحيات العضوية النشطة كما يحسبها الخادم. للعرض فقط؛ الخادم يتحقق من كل طلب. */

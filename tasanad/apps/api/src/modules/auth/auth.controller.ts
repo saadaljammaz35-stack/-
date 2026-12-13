@@ -6,7 +6,7 @@ import { Authenticated, Ctx, Public, Req, type AuthContext, type TasanadRequest,
 import { parse } from '../../common/validation.js';
 import { rateLimit } from '../../common/rate-limit.js';
 import { AppError, Errors } from '../../common/errors.js';
-import { SESSION_COOKIE, SESSION_TTL_DAYS, SessionsService } from '../../common/sessions.service.js';
+import { SESSION_COOKIE, SessionsService, setSessionCookie } from '../../common/sessions.service.js';
 import { AuthService } from './auth.service.js';
 
 const RegisterSchema = z.object({
@@ -29,13 +29,7 @@ export class AuthController {
   ) {}
 
   private setCookie(res: Response, token: string): void {
-    res.cookie(SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: this.cfg.secureCookies,
-      path: '/',
-      maxAge: SESSION_TTL_DAYS * 86_400_000,
-    });
+    setSessionCookie(res, token, this.cfg.secureCookies);
   }
 
   @Public()

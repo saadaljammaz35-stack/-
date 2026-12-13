@@ -60,8 +60,11 @@ test('devices: pair KDS + pickup screens, ticket flows from POS to ready', async
   await openPos(page);
   await sell(page, productName, 'CASH');
   const seq = (await page.getByTestId('receipt').locator('p.num.text-4xl').innerText()).trim();
+  // رقم الطلب اليومي يتكرر بين الأيام (وبعد منتصف الليل يبدأ من ١)، فالتذكرة تُطابق بمعرف الطلب
+  const orderId = (await page.getByTestId('receipt-order-link').getAttribute('href'))!.split('/').pop()!;
 
-  const ticket = kds.screen.getByTestId('kds-ticket').filter({ hasText: `#${seq}` });
+  const ticket = kds.screen.locator(`[data-testid="kds-ticket"][data-order-id="${orderId}"]`);
+  await expect(ticket).toContainText(`#${seq}`, { timeout: 20_000 });
   await expect(ticket).toBeVisible({ timeout: 20_000 });
   await ticket.getByTestId('kds-advance').click(); // ابدأ التحضير
   await expect(ticket.getByTestId('kds-advance')).toHaveText('جاهز');

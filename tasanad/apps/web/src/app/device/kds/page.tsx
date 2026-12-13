@@ -117,7 +117,7 @@ export default function KdsPage() {
                   {list.map((tk) => {
                     const mins = Math.max(0, Math.floor((now - Date.parse(tk.createdAt)) / 60_000));
                     return (
-                      <article key={tk.id} className={cx('rounded-xl border bg-surface p-3', mins >= 15 && tk.status !== 'READY' ? 'border-danger' : 'border-border')} data-testid="kds-ticket">
+                      <article key={tk.id} className={cx('rounded-xl border bg-surface p-3', mins >= 15 && tk.status !== 'READY' ? 'border-danger' : 'border-border')} data-testid="kds-ticket" data-order-id={tk.orderId}>
                         <div className="flex items-start justify-between gap-2">
                           <p className="num text-3xl font-bold">#{tk.dailySeq}</p>
                           <div className="text-end text-xs">

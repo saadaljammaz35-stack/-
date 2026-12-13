@@ -60,6 +60,10 @@ export const TEMPLATES: Record<string, (p: Record<string, unknown>) => { ar: str
     ar: `نظامك جاهز! حيّاك في تسنّد، تجارتك لها سند. اشتراكك يبدأ اليوم وينتهي ${p.endsAt}.`,
     en: `Your system is ready! Your subscription starts today and ends ${p.endsAt}.`,
   }),
+  STAFF_INVITE: (p) => ({
+    ar: `حيّاك! ${p.tenant} يدعوك تنضم لفريقه في تسنّد بدور «${p.role}». افتح الرابط خلال ٧ أيام: ${p.link}`,
+    en: `${p.tenant} invited you to join their team on Tasanad as ${p.roleEn}. Open within 7 days: ${p.link}`,
+  }),
   ORDER_READY: (p) => ({
     ar: `طلبك ${p.orderNo} جاهز، حيّاك`,
     en: `Your order ${p.orderNo} is ready`,

@@ -220,7 +220,7 @@ function BusinessForm({ state }: { state: OnboardingState }) {
       nameAr: p.nameAr || membership?.nameAr || '',
       businessTypeCode: p.businessTypeCode || membership?.businessType || '',
       contactPhone: p.contactPhone || me.data!.user.phone,
-      contactEmail: p.contactEmail || me.data!.user.email,
+      contactEmail: p.contactEmail || me.data!.user.email || '',
     }));
   }, [me.data, membership?.nameAr, membership?.businessType]);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));

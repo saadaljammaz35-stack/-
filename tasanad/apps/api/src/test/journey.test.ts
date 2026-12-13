@@ -275,8 +275,10 @@ test('سيناريو ١٢ و١١: الوصفة تُخصم مرة وحدة وال
   assert.equal(n.rows[0].n, 3, 'ثلاث طلبات بدون فقد أو تكرار');
   assert.equal(await level(), 10_000 - 3 * 2 * 200, 'الخصم مرة وحدة لكل طلب');
 
-  const tbDay = riyadhDate(new Date());
-  const tb = await m.get(`/accounting/trial-balance?from=${tbDay}&to=${tbDay}`);
+  // البيع بدون انترنت يُقيَّد بتاريخ حدوثه (قبل ساعة)، وقد يكون أمس بتوقيت الرياض بعد منتصف الليل
+  const tbFrom = riyadhDate(new Date(Date.now() - 3600_000));
+  const tbTo = riyadhDate(new Date());
+  const tb = await m.get(`/accounting/trial-balance?from=${tbFrom}&to=${tbTo}`);
   assert.equal(tb.body.balanced, true);
   const cogs = (tb.body.accounts as { code: string; debit: number }[]).find((x) => x.code === '5000');
   assert.ok(cogs && cogs.debit >= 3 * 2 * 200 * 0.6, 'تكلفة المبيعات مسجلة');
@@ -286,7 +288,7 @@ test('سيناريو ١٢ و١١: الوصفة تُخصم مرة وحدة وال
   const refund = await m.post(`/orders/${ops[0]!.opId}/refunds`, { id: uuid(), items: [{ orderItemId: det.body.items[0].id, quantity: 1 }], reason: 'طلب خاطئ', restock: true, method: 'CASH' });
   assert.equal(refund.status, 200, JSON.stringify(refund.body));
   assert.equal(await level(), 10_000 - 3 * 2 * 200, 'المشروب المحضّر ما يرجع للمخزون');
-  const tb2 = await m.get(`/accounting/trial-balance?from=${tbDay}&to=${tbDay}`);
+  const tb2 = await m.get(`/accounting/trial-balance?from=${tbFrom}&to=${tbTo}`);
   assert.equal(tb2.body.balanced, true);
 });
 

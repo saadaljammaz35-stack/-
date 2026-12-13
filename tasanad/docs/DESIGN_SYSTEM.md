@@ -42,7 +42,7 @@
 
 | الملف | المكونات |
 |---|---|
-| `ui.tsx` | Button/ButtonLink، Field، Input/Select/Textarea (عرض افتراضي كامل يُلغى تلقائيًا إذا مرّرت عرضًا أو ارتفاعًا خاصًا عبر `sized()`)، Stepper، Card، PageHeader، Badge، TestBadge «تجريبي»، Alert، ErrorState، Loading، Empty، Spinner، Progress، Stat، Money، Num، Table/Td، `EndHead` لعناوين الأعمدة الرقمية، Modal |
+| `ui.tsx` | Button/ButtonLink، Field، Input/Select/Textarea (عرض افتراضي كامل يُلغى تلقائيًا إذا مرّرت عرضًا أو ارتفاعًا خاصًا عبر `sized()`)، Stepper، Card، PageHeader، Badge، TestBadge «تجريبي»، Alert، ErrorState، Loading، Empty، Spinner، Progress، Stat، Money، Num، Table/Td، `EndHead` لعناوين الأعمدة الرقمية، Modal (`wide` للنماذج الطويلة مثل محرر صلاحيات الموظف) |
 | `shell.tsx` | الهيكل: شريط جانبي على المكتب ودرج على الجوال، ترويسة تنكمش على الجوال (المجموعة اليسرى `min-w-0 flex-1`، وأزرار اللغة والوضع لا تنكمش) |
 | `filters.tsx` | BranchFilter، DateRange، Pager — صف واحد فوق المحتوى |
 | `charts.tsx` | ChartCard (مع «عرض كجدول»)، ColumnChart، BarList |

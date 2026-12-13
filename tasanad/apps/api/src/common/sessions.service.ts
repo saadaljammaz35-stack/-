@@ -8,6 +8,11 @@ import type { AuthContext, DeviceKind } from './auth-context.js';
 export const SESSION_COOKIE = 'tsn_session';
 export const SESSION_TTL_DAYS = 30;
 
+/** كوكي الجلسة: HttpOnly + SameSite=Lax (+ Secure في الإنتاج). */
+export function setSessionCookie(res: { cookie: (name: string, value: string, opts: Record<string, unknown>) => unknown }, token: string, secure: boolean): void {
+  res.cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: 'lax', secure, path: '/', maxAge: SESSION_TTL_DAYS * 86_400_000 });
+}
+
 interface SessionRow {
   session_id: string;
   user_id: string;

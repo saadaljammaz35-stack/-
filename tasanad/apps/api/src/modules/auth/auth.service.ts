@@ -1,17 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CONFIG, type AppConfig } from '../../config.js';
+import { Injectable } from '@nestjs/common';
 import { DbService, maybe, one, isUniqueViolation, type Db } from '../../db/db.service.js';
-import { Errors, AppError } from '../../common/errors.js';
-import { hashPassword, hmac, normalizeSaudiPhone, otpCode, passwordPolicy, verifyPassword } from '../../common/crypto.js';
+import { Errors } from '../../common/errors.js';
+import { hashPassword, normalizeSaudiPhone, passwordPolicy, verifyPassword } from '../../common/crypto.js';
 import { SessionsService } from '../../common/sessions.service.js';
-import { NotificationsService } from '../notifications/notifications.service.js';
-import { timingSafeEqual } from 'node:crypto';
+import { OtpService, OTP_RESEND_MS, OTP_TTL_MS } from './otp.service.js';
 import { PLATFORM_PERMISSIONS, platformCan, type PlatformPermission } from '@tasanad/domain';
 import type { AuthContext } from '../../common/auth-context.js';
 
-export const OTP_TTL_MS = 5 * 60_000;
-export const OTP_RESEND_MS = 45_000;
-export const OTP_MAX_ATTEMPTS = 5;
+export { OTP_TTL_MS, OTP_RESEND_MS, OTP_MAX_ATTEMPTS } from './otp.service.js';
 export const MAX_FAILED_LOGINS = 5;
 export const LOCK_MINUTES = 15;
 
@@ -22,13 +18,8 @@ export class AuthService {
   constructor(
     private readonly db: DbService,
     private readonly sessions: SessionsService,
-    private readonly notifications: NotificationsService,
-    @Inject(CONFIG) private readonly cfg: AppConfig,
+    private readonly otp: OtpService,
   ) {}
-
-  private otpHash(phone: string, purpose: string, code: string): Buffer {
-    return hmac(this.cfg.otpPepper, `${phone}:${purpose}:${code}`);
-  }
 
   async register(input: { fullName: string; email: string; phone: string; password: string; acceptTerms: boolean; locale?: 'ar' | 'en' }) {
     const phone = normalizeSaudiPhone(input.phone);
@@ -39,7 +30,7 @@ export class AuthService {
     const email = input.email.trim().toLowerCase();
     const passwordHash = await hashPassword(input.password);
     return this.db.platform(async (db) => {
-      const existing = await maybe<{ id: string; phone_verified_at: Date | null; phone: string; email: string }>(
+      const existing = await maybe<{ id: string; phone_verified_at: Date | null; phone: string; email: string | null }>(
         db,
         `SELECT id, phone_verified_at, phone, email FROM users WHERE phone = $1 OR lower(email) = $2`,
         [phone, email],
@@ -47,7 +38,7 @@ export class AuthService {
       let userId: string;
       if (existing) {
         // حساب غير مُفعّل بنفس الرقم والبريد: نسمح بإعادة التسجيل وتحديث البيانات
-        if (existing.phone_verified_at || existing.phone !== phone || existing.email.toLowerCase() !== email) {
+        if (existing.phone_verified_at || existing.phone !== phone || (existing.email ?? '').toLowerCase() !== email) {
           throw Errors.conflict('ACCOUNT_EXISTS', 'الرقم أو البريد مسجّل عندنا، سجّل دخولك', 'Phone or email already registered');
         }
         userId = existing.id;
@@ -70,44 +61,9 @@ export class AuthService {
           throw e;
         }
       }
-      const otp = await this.issueOtp(db, phone, 'VERIFY_PHONE', userId, true);
+      const otp = await this.otp.issue(db, phone, 'VERIFY_PHONE', userId, { force: true });
       return { userId, phone, ...otp };
     });
-  }
-
-  /** يصدر رمزًا جديدًا ويلغي الرموز السابقة لنفس الغرض. */
-  private async issueOtp(db: Db, phone: string, purpose: OtpPurpose, userId: string | null, force = false) {
-    const last = await maybe<{ resend_available_at: Date }>(
-      db,
-      `SELECT resend_available_at FROM otp_codes WHERE phone=$1 AND purpose=$2 AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
-      [phone, purpose],
-    );
-    if (!force && last && new Date(last.resend_available_at).getTime() > Date.now()) {
-      const wait = Math.ceil((new Date(last.resend_available_at).getTime() - Date.now()) / 1000);
-      throw new AppError(429, 'OTP_RESEND_TOO_SOON', `تقدر تطلب رمز جديد بعد ${wait} ثانية`, `You can request a new code in ${wait}s`, { retryAfterSec: wait });
-    }
-    // حد يومي لمنع إساءة الاستخدام
-    const daily = await one<{ n: number }>(db, `SELECT count(*)::int AS n FROM otp_codes WHERE phone=$1 AND created_at > now() - interval '1 day'`, [phone]);
-    if (daily.n >= 10) throw Errors.tooMany(3600);
-    await db.query(`UPDATE otp_codes SET consumed_at = now() WHERE phone=$1 AND purpose=$2 AND consumed_at IS NULL`, [phone, purpose]);
-    const code = otpCode();
-    const now = Date.now();
-    const expiresAt = new Date(now + OTP_TTL_MS);
-    const resendAvailableAt = new Date(now + OTP_RESEND_MS);
-    await db.query(
-      `INSERT INTO otp_codes (user_id, phone, purpose, code_hash, expires_at, resend_available_at, max_attempts) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      [userId, phone, purpose, this.otpHash(phone, purpose, code), expiresAt, resendAvailableAt, OTP_MAX_ATTEMPTS],
-    );
-    // الرمز يُرسل عبر SMS فقط ولا يُسجل في السجلات. في التطوير يُلتقط في صندوق /dev/outbox.
-    await this.notifications.enqueue(db, {
-      channel: 'SMS',
-      recipient: phone,
-      template: 'OTP',
-      payload: { code },
-      containsSecret: true,
-      expiresAt,
-    });
-    return { expiresAt: expiresAt.toISOString(), resendAvailableAt: resendAvailableAt.toISOString() };
   }
 
   async resendOtp(phoneInput: string, purpose: OtpPurpose) {
@@ -119,42 +75,22 @@ export class AuthService {
       if (!user) {
         return { expiresAt: new Date(Date.now() + OTP_TTL_MS).toISOString(), resendAvailableAt: new Date(Date.now() + OTP_RESEND_MS).toISOString() };
       }
-      return this.issueOtp(db, phone, purpose, user.id);
+      return this.otp.issue(db, phone, purpose, user.id);
     });
   }
 
-  async verifyOtp(input: { phone: string; code: string; purpose: OtpPurpose }, meta: { ip?: string | null; userAgent?: string | null }) {
+  async verifyOtp(input: { phone: string; code: string; purpose: 'VERIFY_PHONE' | 'LOGIN' | 'RESET_PASSWORD' }, meta: { ip?: string | null; userAgent?: string | null }) {
     const phone = normalizeSaudiPhone(input.phone);
     if (!phone || !/^\d{6}$/.test(input.code)) throw Errors.badRequest('INVALID_CODE', 'الرمز غير صحيح', 'Invalid code');
     return this.db.platform(async (db) => {
-      const otp = await maybe<{ id: string; code_hash: Buffer; attempts: number; max_attempts: number; expires_at: Date; user_id: string | null }>(
-        db,
-        `SELECT id, code_hash, attempts, max_attempts, expires_at, user_id FROM otp_codes
-         WHERE phone=$1 AND purpose=$2 AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
-        [phone, input.purpose],
-      );
-      if (!otp || !otp.user_id) throw Errors.badRequest('OTP_NOT_FOUND', 'ما فيه رمز فعّال، اطلب رمز جديد', 'No active code, request a new one');
-      if (new Date(otp.expires_at).getTime() < Date.now()) {
-        await db.query(`UPDATE otp_codes SET consumed_at = now() WHERE id=$1`, [otp.id]);
-        throw Errors.badRequest('OTP_EXPIRED', 'انتهت صلاحية الرمز، اطلب رمز جديد', 'Code expired');
-      }
-      if (otp.attempts >= otp.max_attempts) {
-        await db.query(`UPDATE otp_codes SET consumed_at = now() WHERE id=$1`, [otp.id]);
-        throw Errors.badRequest('OTP_LOCKED', 'تجاوزت عدد المحاولات، اطلب رمز جديد', 'Too many attempts, request a new code');
-      }
-      const ok = timingSafeEqual(Buffer.from(otp.code_hash), this.otpHash(phone, input.purpose, input.code));
-      if (!ok) {
-        await db.query(`UPDATE otp_codes SET attempts = attempts + 1 WHERE id=$1`, [otp.id]);
-        // نرجع الخطأ بعد حفظ عدد المحاولات (لا نرمي داخل المعاملة حتى لا يُلغى التحديث)
-        return { ok: false as const, attemptsLeft: otp.max_attempts - otp.attempts - 1 };
-      }
-      // رمز يُستخدم مرة واحدة فقط
-      await db.query(`UPDATE otp_codes SET consumed_at = now() WHERE id=$1`, [otp.id]);
+      const r = await this.otp.check(db, phone, input.purpose, input.code, { requireUser: true });
+      if (!r.ok) return r;
+      const userId = r.userId as string;
       if (input.purpose === 'VERIFY_PHONE' || input.purpose === 'LOGIN') {
-        await db.query(`UPDATE users SET phone_verified_at = coalesce(phone_verified_at, now()), failed_logins = 0 WHERE id=$1`, [otp.user_id]);
+        await db.query(`UPDATE users SET phone_verified_at = coalesce(phone_verified_at, now()), failed_logins = 0 WHERE id=$1`, [userId]);
       }
-      const session = await this.sessions.create(db, otp.user_id, meta);
-      return { ok: true as const, userId: otp.user_id, session };
+      const session = await this.sessions.create(db, userId, meta);
+      return { ok: true as const, userId, session };
     });
   }
 
@@ -185,7 +121,7 @@ export class AuthService {
       }
       await db.query(`UPDATE users SET failed_logins=0, locked_until=NULL WHERE id=$1`, [u.id]);
       if (!u.phone_verified_at) {
-        const otp = await this.issueOtp(db, u.phone, 'VERIFY_PHONE', u.id, true);
+        const otp = await this.otp.issue(db, u.phone, 'VERIFY_PHONE', u.id, { force: true });
         return { kind: 'OTP_REQUIRED' as const, phone: u.phone, ...otp };
       }
       const session = await this.sessions.create(db, u.id, meta);

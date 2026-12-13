@@ -41,10 +41,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
   },
 );
 
-export function ButtonLink({ href, variant = 'primary', className, children, size = 'md' }: { href: string; variant?: Variant; className?: string; children: ReactNode; size?: 'sm' | 'md' | 'lg' }) {
+export function ButtonLink({ href, variant = 'primary', className, children, size = 'md', 'data-testid': testId }: { href: string; variant?: Variant; className?: string; children: ReactNode; size?: 'sm' | 'md' | 'lg'; 'data-testid'?: string }) {
   return (
     <Link
       href={href}
+      data-testid={testId}
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition',
         size === 'sm' ? 'h-9 px-3 text-sm' : size === 'lg' ? 'h-13 px-6 text-base' : 'h-11 px-4 text-sm',
@@ -259,12 +260,12 @@ export function Progress({ value, label }: { value: number; label?: string }) {
   );
 }
 
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
   const { t } = useI18n();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-surface p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className={cx('max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-surface p-5 shadow-xl', wide ? 'max-w-2xl' : 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-lg font-bold">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-muted hover:bg-surface-2" aria-label={t('إغلاق', 'Close')}>

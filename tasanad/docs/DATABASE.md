@@ -8,6 +8,7 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | `0002_operations.sql` | الفروع، المنتجات، الإضافات، الوصفات، المخزون، الأجهزة، الورديات، الطلبات، المدفوعات، المرتجعات، الفواتير، دليل الحسابات، القيود، المطبخ، العملاء، العمولات، المزامنة، أحداث البث |
 | `0003_security.sql` | الأدوار والصلاحيات، سياسات العزل (RLS)، المشغلات، العدادات |
 | `0004_refund_shift.sql` | ربط المرتجع بالوردية وبالإشعار الدائن، فهارس الأداء |
+| `0005_staff.sql` | دعوات الموظفين (`staff_invitations`)، البريد اختياري للمستخدم (الموظف يُعرَّف بجواله)، غرض تحقق `ACCEPT_INVITE` |
 
 ## الأدوار
 
@@ -21,7 +22,8 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 
 ## ضمانات على مستوى القاعدة
 
-- **العزل:** ٤٨ جدولًا عليها `tenant_id = app_tenant()` مع `FORCE ROW LEVEL SECURITY`.
+- **العزل:** ٤٩ جدولًا عليها `tenant_id = app_tenant()` مع `FORCE ROW LEVEL SECURITY`. اختبار آلي يمر على **كل** جدول فيه عمود `tenant_id` ويتأكد أن العزل مفعّل ومفروض وله سياسة، فأي جدول جديد بدون عزل يُفشل الاختبارات. الاستثناء الوحيد `platform_costs` (تكاليف تشغيل المنصة): ليس لدور التطبيق أي صلاحية عليه، والاختبار يتحقق من ذلك.
+- **الدعوات:** دعوة معلّقة واحدة لكل رقم في المنشأة (فهرس فريد جزئي)، والرمز يُحفظ بصمة HMAC فقط (`token_hash`)، والدعوة المقبولة لازم فيها `accepted_by` و`accepted_at`.
 - **مفاتيح مركبة:** `(tenant_id, x_id)` تمنع ربط سجل منشأة بسجل منشأة أخرى.
 - **غير قابلة للتعديل:** `audit_logs`، `journal_entries`، `journal_lines`، `stock_movements`، `plan_versions` — مشغلات ترفض UPDATE/DELETE حتى للمالك.
 - **القيد المتوازن:** مشغل مؤجل يرفض أي قيد مجموع مدينه ≠ دائنه أو بدون سطور، عند إقفال المعاملة.
@@ -38,7 +40,7 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | المجال | الجداول | RLS |
 |---|---|---|
 | الهوية | `users`, `sessions`, `otp_codes` | لا (دور المنصة فقط) |
-| المنشأة | `tenants`, `memberships`, `branches`, `branch_hours`, `warehouses`, `tenant_counters` | نعم |
+| المنشأة | `tenants`, `memberships`, `staff_invitations`, `branches`, `branch_hours`, `warehouses`, `tenant_counters` | نعم |
 | الاشتراك | `plans`, `plan_versions`, `pricing_quotes` | لا (قراءة عامة) |
 | | `subscriptions`, `subscription_items`, `platform_invoices`, `platform_payments` | نعم |
 | | `payment_events`, `api_idempotency` | لا |
