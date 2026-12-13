@@ -16,6 +16,26 @@
 
 حالة المنشأة: المسارات التشغيلية تعمل فقط والمنشأة `ACTIVE` أو `GRACE`. التجهيز يعمل في `ONBOARDING`. عرض الاشتراك والتجديد يعملان حتى في `SUSPENDED`.
 
+### `GET /api/auth/me`
+
+```json
+{
+  "user": { "id": "…", "fullName": "…", "email": "…", "phone": "+9665…", "locale": "ar", "platformRole": null, "phoneVerified": true },
+  "memberships": [{ "tenantId": "…", "role": "OWNER", "nameAr": "…", "nameEn": "…", "slug": "sahm", "status": "ACTIVE", "businessType": "CAFE", "isDemo": true }],
+  "activeTenantId": "…",
+  "active": { "tenantId": "…", "tenantStatus": "ACTIVE", "role": "OWNER", "permissions": ["orders.view", "pos.sell", "…"], "maxDiscountBp": 10000, "branchIds": null },
+  "platformPermissions": []
+}
+```
+
+- `active` يكون `null` إذا ما اختار المستخدم منشأة بعد (`POST /api/auth/switch-tenant`).
+- `branchIds: null` = كل الفروع. `maxDiscountBp` بنقاط الأساس (١٠٠٠٠ = ١٠٠٪).
+- `permissions` و`platformPermissions` **للعرض فقط** في الواجهة (إخفاء الأزرار)؛ الخادم يتحقق من كل طلب بشكل مستقل ولا يثق بها.
+
+### صندوق الرسائل التجريبي
+
+`GET /api/dev/outbox` يرجع آخر ٥٠ رسالة ملتقطة (رموز التحقق وغيرها) فقط إذا `DEV_OUTBOX_ENABLED=true` وخارج الإنتاج؛ غير ذلك ٤٠٤. الخادم يرفض البدء في الإنتاج إذا كان مفعّلًا. صفحة `/dev/outbox` في الواجهة تعرضه للتطوير فقط، و`GET /api/public/config` يرجع `devOutbox: true|false` حتى تعرض الواجهة الرابط عند التفعيل فقط.
+
 ## شكل الخطأ
 
 ```json
