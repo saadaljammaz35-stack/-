@@ -56,18 +56,50 @@ export default function ReportsPage() {
   const money = (h: number) => sar(h);
   const ordersText = (n: number) => `${number(n)} ${t('طلب', n === 1 ? 'order' : 'orders')}`;
 
+  // حتى 92 يومًا نعرض كل يوم (رقم اليوم على المحور والشهر في العنوان الفرعي)، وما زاد يُجمع شهريًا
+  const byMonth = !!q.data && daysBetween(q.data.range.from, q.data.range.to) > 92;
   const days = useMemo<Datum[]>(() => {
     if (!q.data) return [];
+    const utc = (day: string) => new Date(`${day}T00:00:00Z`);
+    if (byMonth) {
+      const sums = new Map<string, { sales: number; orders: number }>();
+      for (const d of q.data.byDay) {
+        const m = d.day.slice(0, 7);
+        const cur = sums.get(m) ?? { sales: 0, orders: 0 };
+        sums.set(m, { sales: cur.sales + d.sales, orders: cur.orders + d.orders });
+      }
+      const label = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const short = new Intl.DateTimeFormat(intl, { month: 'short', timeZone: 'UTC' });
+      const months: string[] = [];
+      for (let m = q.data.range.from.slice(0, 7); m <= q.data.range.to.slice(0, 7); ) {
+        months.push(m);
+        const [y, mo] = m.split('-').map(Number) as [number, number];
+        m = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`;
+      }
+      // الشهر بلا طلبات قيمته صفر فعلًا (وليس بيانات مختلقة)
+      return months.map((m) => {
+        const d = sums.get(m);
+        return { key: m, label: label.format(utc(`${m}-01`)), axisLabel: short.format(utc(`${m}-01`)), value: d?.sales ?? 0, detail: ordersText(d?.orders ?? 0) };
+      });
+    }
     const map = new Map(q.data.byDay.map((d) => [d.day.slice(0, 10), d]));
     const n = daysBetween(q.data.range.from, q.data.range.to);
-    const fmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const fmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+    const dayNum = new Intl.DateTimeFormat(intl, { day: 'numeric', timeZone: 'UTC' });
     // نعرض كل أيام الفترة؛ اليوم بلا طلبات قيمته صفر فعلًا (وليس بيانات مختلقة)
-    const list = n <= 92 ? Array.from({ length: n }, (_, i) => addDays(q.data!.range.from, i)) : [...map.keys()].sort();
-    return list.map((day) => {
+    return Array.from({ length: n }, (_, i) => addDays(q.data!.range.from, i)).map((day) => {
       const d = map.get(day);
-      return { key: day, label: fmt.format(new Date(`${day}T00:00:00Z`)), value: d?.sales ?? 0, detail: ordersText(d?.orders ?? 0) };
+      return { key: day, label: fmt.format(utc(day)), axisLabel: dayNum.format(utc(day)), value: d?.sales ?? 0, detail: ordersText(d?.orders ?? 0) };
     });
-  }, [q.data, intl, locale]);
+  }, [q.data, intl, locale, byMonth]);
+
+  const periodCaption = useMemo(() => {
+    if (!q.data) return '';
+    const f = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const a = f.format(new Date(`${q.data.range.from}T00:00:00Z`));
+    const b = f.format(new Date(`${q.data.range.to}T00:00:00Z`));
+    return a === b ? a : `${a} – ${b}`;
+  }, [q.data, intl]);
 
   const hours = useMemo<Datum[]>(() => {
     if (!q.data || q.data.byHour.length === 0) return [];
@@ -158,12 +190,16 @@ export default function ReportsPage() {
               <div className={cx('grid gap-5', days.length > 1 && 'lg:grid-cols-2')}>
                 {days.length > 1 && (
                 <ChartCard
-                  title={t('المبيعات حسب اليوم', 'Sales by day')}
+                  title={byMonth ? t('المبيعات حسب الشهر', 'Sales by month') : t('المبيعات حسب اليوم', 'Sales by day')}
+                  subtitle={periodCaption}
                   fetching={q.isFetching}
-                  table={{ head: [t('اليوم', 'Day'), t('المبيعات', 'Sales'), t('الطلبات', 'Orders')], rows: days.map((d) => [d.label, <Money key="m" value={d.value} />, d.detail]) }}
+                  table={{
+                    head: [byMonth ? t('الشهر', 'Month') : t('اليوم', 'Day'), t('المبيعات', 'Sales'), t('الطلبات', 'Orders')],
+                    rows: days.map((d) => [d.label, <Money key="m" value={d.value} />, d.detail]),
+                  }}
                   testId="chart-days"
                 >
-                  <ColumnChart data={days} format={money} axisFormat={axis} ariaLabel={t('المبيعات حسب اليوم', 'Sales by day')} />
+                  <ColumnChart data={days} format={money} axisFormat={axis} ariaLabel={byMonth ? t('المبيعات حسب الشهر', 'Sales by month') : t('المبيعات حسب اليوم', 'Sales by day')} />
                 </ChartCard>
                 )}
                 <ChartCard

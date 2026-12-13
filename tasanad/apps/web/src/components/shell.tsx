@@ -69,16 +69,18 @@ export function Shell({ nav, title, headerExtra, banner, children }: { nav: NavI
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-bg/90 px-4 backdrop-blur">
-          <div className="flex items-center gap-3">
-            <button type="button" className="rounded-lg px-2 py-1 text-xl lg:hidden" onClick={() => setOpen(true)} aria-label={t('فتح القائمة', 'Open menu')}>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <button type="button" className="shrink-0 rounded-lg px-2 py-1 text-xl lg:hidden" onClick={() => setOpen(true)} aria-label={t('فتح القائمة', 'Open menu')}>
               ☰
             </button>
-            <div className="lg:hidden">
+            <div className="shrink-0 lg:hidden">
               <Logo height={24} href={nav[0]?.href ?? '/'} />
             </div>
             {headerExtra}
           </div>
-          <Prefs compact />
+          <div className="shrink-0">
+            <Prefs compact />
+          </div>
         </header>
         {banner}
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">{children}</main>

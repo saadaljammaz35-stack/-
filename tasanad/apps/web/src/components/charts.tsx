@@ -6,13 +6,15 @@
  * - كل علامة هدف تمرير/تركيز يعرض القيمة، والجدول متاح دائمًا كبديل (التلميح لا يحجب أي قيمة).
  * - النصوص بألوان النص، لا بلون البيانات.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { cx, Table, Td } from './ui';
 
 export interface Datum {
   key: string;
   label: string;
+  /** تسمية مختصرة للمحور الأفقي (مثل رقم اليوم)؛ التسمية الكاملة تبقى للتلميح والجدول وقارئ الشاشة */
+  axisLabel?: string;
   value: number;
   /** معلومة ثانوية تظهر في التلميح والجدول فقط (مثل عدد الطلبات) */
   detail?: string;
@@ -48,7 +50,7 @@ export function ChartCard({
   const { t } = useI18n();
   const [asTable, setAsTable] = useState(false);
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5" data-testid={testId}>
+    <section className="min-w-0 rounded-2xl border border-border bg-surface p-5" data-testid={testId}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-bold">{title}</h2>
@@ -115,7 +117,12 @@ export function ColumnChart({
   const ticks = niceTicks(max);
   const top = ticks[ticks.length - 1] || 1;
   const maxIdx = data.findIndex((d) => d.value === max && max > 0);
-  const labelEvery = Math.max(1, Math.ceil(data.length / 8));
+  const [plotRef, plotWidth] = useWidth<HTMLDivElement>();
+  // عدد تسميات المحور حسب العرض المتاح فعلًا، حتى لا تتراكب على الجوال
+  const longest = Math.max(1, ...data.map((d) => (d.axisLabel ?? d.label).length));
+  const slot = longest * 6.5 + 14;
+  const fit = plotWidth > 0 ? Math.max(2, Math.floor(plotWidth / slot)) : 8;
+  const labelEvery = Math.max(1, Math.ceil(data.length / fit));
 
   return (
     <div className="flex gap-2" style={{ minWidth: 0 }}>
@@ -128,7 +135,7 @@ export function ColumnChart({
           </span>
         ))}
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1" ref={plotRef}>
         <div className="relative" style={{ height }}>
           {/* خطوط الشبكة: شعيرة 1px متصلة وهادئة */}
           {ticks.map((v) => (
@@ -164,17 +171,30 @@ export function ColumnChart({
             })}
           </div>
         </div>
-        {/* المحور الأفقي داخل ارتفاع الحاوية */}
-        <div className="mt-1.5 flex text-[11px] text-muted" aria-hidden>
+        {/* المحور الأفقي: التسميات مطلقة الموضع فلا تفرض عرضًا أدنى على البطاقة */}
+        <div className="mt-1.5 flex h-4 text-[11px] text-muted" aria-hidden>
           {data.map((d, i) => (
-            <div key={d.key} className="min-w-0 flex-1 text-center whitespace-nowrap">
-              {i % labelEvery === 0 ? <bdi>{d.label}</bdi> : null}
+            <div key={d.key} className="relative min-w-0 flex-1">
+              {i % labelEvery === 0 ? <bdi className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">{d.axisLabel ?? d.label}</bdi> : null}
             </div>
           ))}
         </div>
       </div>
     </div>
   );
+}
+
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => setWidth(entries[0]?.contentRect.width ?? 0));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width] as const;
 }
 
 /** أشرطة أفقية مرتّبة من الأكبر، قيمة واحدة عند طرف كل شريط. */

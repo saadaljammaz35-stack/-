@@ -11,7 +11,8 @@ export async function createApp(opts: { logger?: ('error' | 'warn' | 'log')[] } 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true, bodyParser: true, logger: opts.logger ?? ['error', 'warn', 'log'] });
   const cfg = app.get<AppConfig>(CONFIG);
   app.disable('x-powered-by');
-  app.set('trust proxy', cfg.env === 'production' ? 1 : false);
+  // عدد القفزات الموثوقة فقط (لا «true»): وإلا يقدر أي عميل يزوّر X-Forwarded-For ويتجاوز حدود المعدل
+  app.set('trust proxy', cfg.trustProxyHops > 0 ? cfg.trustProxyHops : false);
   // رفع الملفات (base64) يحتاج حجمًا أكبر قليلًا من الافتراضي
   app.useBodyParser('json', { limit: '12mb' });
   app.setGlobalPrefix('api');

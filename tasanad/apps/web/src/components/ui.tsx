@@ -295,7 +295,7 @@ export function Stepper({ value, onChange, min, max, id, testId, label }: { valu
         id={id}
         data-testid={testId}
         inputMode="numeric"
-        className={cx(inputBase, 'num h-11 text-center')}
+        className={cx(inputBase, 'num h-11 w-20 min-w-0 text-center')}
         value={draft}
         onChange={(e) => {
           setDraft(e.target.value);

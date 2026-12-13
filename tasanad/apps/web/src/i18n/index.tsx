@@ -96,7 +96,7 @@ export const LABELS = {
   },
   channel: {
     POS: ['نقطة البيع', 'POS'],
-    ONLINE: ['المتجر الإلكتروني', 'Online store'],
+    ONLINE_STORE: ['المتجر الإلكتروني', 'Online store'],
     KIOSK: ['الكشك', 'Kiosk'],
     TABLE_QR: ['طاولة', 'Table QR'],
     APP: ['التطبيق', 'App'],

@@ -22,6 +22,13 @@ function req(name: string): string {
   return v;
 }
 
+function parseHops(raw: string | undefined, fallback: number): number {
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0 || n > 5) throw new Error('TRUST_PROXY_HOPS must be an integer between 0 and 5');
+  return n;
+}
+
 export interface AppConfig {
   env: 'development' | 'test' | 'production';
   port: number;
@@ -36,6 +43,8 @@ export interface AppConfig {
   devOutboxEnabled: boolean;
   storageDir: string;
   secureCookies: boolean;
+  /** عدد الوكلاء العكسيين الموثوقين أمام الخادم (لمعرفة عنوان العميل الحقيقي في حدود المعدل) */
+  trustProxyHops: number;
 }
 
 export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
@@ -55,6 +64,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     devOutboxEnabled: env !== 'production' && process.env.DEV_OUTBOX_ENABLED === 'true',
     storageDir: resolve(REPO_ROOT, process.env.STORAGE_LOCAL_DIR || './storage', isTest ? 'test' : ''),
     secureCookies: env === 'production',
+    trustProxyHops: parseHops(process.env.TRUST_PROXY_HOPS, env === 'production' ? 1 : 0),
     ...overrides,
   };
   if (cfg.env === 'production' && cfg.devOutboxEnabled) {

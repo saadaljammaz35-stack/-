@@ -130,10 +130,15 @@ export default function MerchantLayout({ children }: { children: React.ReactNode
       ) : (
         <span className="truncate font-bold">{current ? t(current.nameAr, current.nameEn ?? current.nameAr) : ''}</span>
       )}
-      {current?.isDemo && <TestBadge>{t('تجريبي', 'Demo')}</TestBadge>}
-      <Badge tone={status === 'ACTIVE' ? 'success' : status === 'GRACE' || status === 'ONBOARDING' ? 'warning' : 'danger'} className="hidden sm:inline-flex">
-        {label('tenantStatus', status)}
-      </Badge>
+      {current?.isDemo && (
+        <span className="shrink-0">
+          <TestBadge>{t('تجريبي', 'Demo')}</TestBadge>
+        </span>
+      )}
+      {/* الإخفاء على غلاف خارجي: صنف «hidden» على الشارة نفسها يتعارض مع «inline-flex» */}
+      <span className="hidden shrink-0 sm:inline-flex">
+        <Badge tone={status === 'ACTIVE' ? 'success' : status === 'GRACE' || status === 'ONBOARDING' ? 'warning' : 'danger'}>{label('tenantStatus', status)}</Badge>
+      </span>
     </div>
   );
 
