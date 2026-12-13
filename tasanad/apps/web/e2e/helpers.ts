@@ -39,3 +39,53 @@ export function requireEnv(name: string): string {
   if (!v) throw new Error(`${name} is required for this e2e test`);
   return v;
 }
+
+export const CSRF = { 'x-requested-with': 'tasanad' };
+
+/** دخول عبر الواجهة البرمجية في سياق المتصفح نفسه، واختيار أول منشأة إذا لم تكن هناك منشأة نشطة. */
+export async function apiLogin(request: APIRequestContext, identifier: string, password: string) {
+  const r = await request.post('/api/auth/login', { headers: CSRF, data: { identifier, password } });
+  expect(r.ok(), await r.text()).toBeTruthy();
+  let me = (await (await request.get('/api/auth/me', { headers: CSRF })).json()) as {
+    memberships: { tenantId: string }[];
+    active: { tenantId: string; branchIds: string[] | null; permissions: string[] } | null;
+  };
+  if (!me.active) {
+    const tenantId = me.memberships[0]?.tenantId;
+    expect(tenantId, 'user has no tenant').toBeTruthy();
+    expect((await request.post('/api/auth/switch-tenant', { headers: CSRF, data: { tenantId } })).ok()).toBeTruthy();
+    me = await (await request.get('/api/auth/me', { headers: CSRF })).json();
+  }
+  return me.active!;
+}
+
+/** أول فرع مسموح + منتج بسيط (بلا أحجام ولا إضافات) من منيو نقطة البيع. */
+export async function simpleProduct(request: APIRequestContext, branchIds: string[] | null) {
+  const dash = (await (await request.get('/api/dashboard', { headers: CSRF })).json()) as { branches: { id: string }[] };
+  const branchId = dash.branches.find((b) => !branchIds || branchIds.includes(b.id))!.id;
+  const menu = (await (await request.get(`/api/pos/menu?branchId=${branchId}`, { headers: CSRF })).json()) as {
+    products: { nameAr: string; variants: unknown[]; modifierGroupIds: string[] }[];
+  };
+  const p = menu.products.find((x) => x.variants.length === 0 && x.modifierGroupIds.length === 0);
+  expect(p, 'need a product without variants/modifiers').toBeTruthy();
+  return { branchId, productName: p!.nameAr };
+}
+
+/** يفتح نقطة البيع ويفتح وردية إذا ما فيه وردية مفتوحة. */
+export async function openPos(page: Page) {
+  await page.goto('/app/pos');
+  await expect(page.getByTestId('pos')).toBeVisible();
+  const openShift = page.getByTestId('open-shift');
+  const product = page.getByTestId('pos-product').first();
+  await expect(openShift.or(product)).toBeVisible();
+  if (await openShift.isVisible()) await openShift.click();
+  await expect(product).toBeVisible();
+}
+
+export async function sell(page: Page, productName: string, method: 'CASH' | 'CARD_TERMINAL') {
+  await page.getByTestId('pos-product').filter({ hasText: productName }).first().click();
+  await page.getByTestId('pay-open').click();
+  await page.getByTestId(`method-${method}`).click();
+  await page.getByTestId('pay-confirm').click();
+  await expect(page.getByTestId('receipt')).toBeVisible();
+}

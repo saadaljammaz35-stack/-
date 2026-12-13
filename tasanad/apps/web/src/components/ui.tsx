@@ -105,22 +105,30 @@ export function Field({ label, hint, error, children, htmlFor }: { label: ReactN
 }
 
 const inputBase =
-  'w-full rounded-xl border border-border bg-surface px-3 text-sm text-text placeholder:text-muted/70 focus:border-primary focus:outline-none aria-[invalid=true]:border-danger disabled:opacity-60';
+  'rounded-xl border border-border bg-surface px-3 text-sm text-text placeholder:text-muted/70 focus:border-primary focus:outline-none aria-[invalid=true]:border-danger disabled:opacity-60';
+
+/** العرض والارتفاع الافتراضيان يُستبدلان إذا مرّر المستدعي عرضًا أو ارتفاعًا خاصًا (Tailwind لا يحسم التعارض بترتيب الأصناف). */
+function sized(className: string | undefined, w: string, h: string) {
+  const own = (className ?? '').split(/\s+/);
+  const hasW = own.some((c) => /^(sm:|md:|lg:)?w-/.test(c));
+  const hasH = own.some((c) => /^(sm:|md:|lg:)?(h-|min-h-)/.test(c));
+  return cx(inputBase, !hasW && w, !hasH && h, className);
+}
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
-  return <input ref={ref} className={cx(inputBase, 'h-11', className)} {...rest} />;
+  return <input ref={ref} className={sized(className, 'w-full', 'h-11')} {...rest} />;
 });
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...rest }, ref) {
   return (
-    <select ref={ref} className={cx(inputBase, 'h-11', className)} {...rest}>
+    <select ref={ref} className={sized(className, 'w-full', 'h-11')} {...rest}>
       {children}
     </select>
   );
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...rest }, ref) {
-  return <textarea ref={ref} className={cx(inputBase, 'min-h-24 py-2', className)} {...rest} />;
+  return <textarea ref={ref} className={cx(sized(className, 'w-full', 'min-h-24'), 'py-2')} {...rest} />;
 });
 
 type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'brand';
@@ -206,7 +214,7 @@ export function Stat({ label, value, hint }: { label: ReactNode; value: ReactNod
   return (
     <div className="rounded-2xl border border-border bg-surface p-4">
       <p className="text-xs font-semibold text-muted">{label}</p>
-      <p className="mt-2 text-2xl font-bold">{value}</p>
+      <p className="stat-figure mt-2 text-2xl font-bold">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
@@ -229,6 +237,11 @@ export function Table({ head, children, className }: { head: ReactNode[]; childr
       </table>
     </div>
   );
+}
+
+/** رأس عمود رقمي يُحاذى مع قيمه (نهاية السطر). */
+export function EndHead({ children }: { children: ReactNode }) {
+  return <span className="block text-end">{children}</span>;
 }
 
 export function Td({ children, className }: { children?: ReactNode; className?: string }) {

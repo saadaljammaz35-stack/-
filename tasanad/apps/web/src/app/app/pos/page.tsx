@@ -1,13 +1,14 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { computeOrderTotals, normalizeDigits, parseSarToHalalas, uuidv7, type MerchantTaxProfile } from '@tasanad/domain';
 import { useI18n, useLabel } from '@/i18n';
 import { api, ApiError } from '@/lib/api';
 import { useDashboard } from '@/lib/merchant';
 import { dismissRejected, enqueue, loadMenu, pendingOps, rejectedOps, saveMenu, syncQueue, type RejectedOp } from '@/lib/pos-store';
-import { useMe } from '@/lib/session';
+import { useCan, useMe } from '@/lib/session';
 import { Alert, Badge, Button, Card, cx, Empty, ErrorState, Field, Input, Loading, Modal, Money, Num, Select } from '@/components/ui';
 
 interface Option {
@@ -485,6 +486,7 @@ function PosTerminal({ tenantId, branchId, branchSelect }: { tenantId: string; b
 
 function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () => void }) {
   const { t } = useI18n();
+  const can = useCan();
   return (
     <div className="space-y-3 text-center" data-testid="receipt">
       {receipt.kind === 'server' ? (
@@ -505,6 +507,11 @@ function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () => void }
               {t('الباقي للعميل: ', 'Change: ')}
               <Money value={receipt.r.change} />
             </p>
+          )}
+          {can('orders.view') && (
+            <Link href={`/app/orders/${receipt.r.orderId}`} className="block text-sm font-semibold underline" data-testid="receipt-order-link">
+              {t('عرض الطلب', 'View order')}
+            </Link>
           )}
         </>
       ) : (

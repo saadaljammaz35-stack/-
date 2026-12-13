@@ -43,6 +43,8 @@
   --info: #1d5d8c;
   --info-bg: #e7f0f8;
   --ring: #ff692e;
+  /* لون بيانات الرسوم (سلسلة واحدة) — مُتحقق منه: نطاق الإضاءة، حد التشبّع، تباين ≥ 3:1 مع السطح */
+  --chart-1: #8e3a52;
   color-scheme: light;
 
   /* الخط: Thmanyah عند توفر ملفات مرخصة (BLOCKED_EXTERNAL). البديل الحالي IBM Plex Sans Arabic (SIL OFL). */
@@ -69,6 +71,7 @@
   --danger-bg: #44231f;
   --info: #8ec2ea;
   --info-bg: #1f3242;
+  --chart-1: #cc6f87;
   color-scheme: dark;
 }
 
@@ -93,6 +96,7 @@
     --danger-bg: #44231f;
     --info: #8ec2ea;
     --info-bg: #1f3242;
+    --chart-1: #cc6f87;
     color-scheme: dark;
   }
 }
@@ -105,6 +109,7 @@
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
+  --color-chart-1: var(--chart-1);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
@@ -147,6 +152,11 @@ body {
   direction: ltr;
   unicode-bidi: isolate;
   font-variant-numeric: tabular-nums;
+}
+
+/* الأرقام الكبيرة المنفردة (بطاقات الإحصاء) بأرقام متناسبة؛ المحاذاة الجدولية للأعمدة فقط */
+.stat-figure .num {
+  font-variant-numeric: proportional-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
