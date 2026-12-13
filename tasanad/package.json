@@ -5,7 +5,9 @@
   "description": "تسنّد | TASANAD — منصة سعودية سحابية متكاملة لإدارة الأنشطة التجارية",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.33.0",
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "build:packages": "pnpm --filter \"./packages/*\" run build",
     "build": "pnpm build:packages && pnpm --filter @tasanad/api run build && pnpm --filter @tasanad/web run build",
@@ -19,7 +21,9 @@
     "db:reset": "bash infrastructure/scripts/db-setup.sh --reset && node infrastructure/scripts/migrate.mjs && pnpm db:seed",
     "dev:api": "pnpm --filter @tasanad/api run dev",
     "dev:web": "pnpm --filter @tasanad/web run dev",
-    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\""
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "db:backup": "bash infrastructure/scripts/backup.sh",
+    "db:restore-verify": "node infrastructure/scripts/restore-verify.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

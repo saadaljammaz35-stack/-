@@ -175,8 +175,8 @@ export class AuthService {
         if (u) {
           const failed = u.failed_logins + 1;
           await db.query(
-            `UPDATE users SET failed_logins=$2, locked_until = CASE WHEN $2 >= $3 THEN now() + ($4 || ' minutes')::interval ELSE locked_until END WHERE id=$1`,
-            [u.id, failed, MAX_FAILED_LOGINS, String(LOCK_MINUTES)],
+            `UPDATE users SET failed_logins=$2::int, locked_until = CASE WHEN $2::int >= $3::int THEN now() + make_interval(mins => $4::int) ELSE locked_until END WHERE id=$1`,
+            [u.id, failed, MAX_FAILED_LOGINS, LOCK_MINUTES],
           );
         }
         return { kind: 'INVALID' as const };

@@ -60,6 +60,12 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   if (cfg.env === 'production' && cfg.devOutboxEnabled) {
     throw new Error('DEV_OUTBOX_ENABLED must never be true in production');
   }
+  if (cfg.env === 'production') {
+    // لا أسرار افتراضية أو قصيرة في الإنتاج
+    for (const [name, value] of Object.entries({ SESSION_SECRET: cfg.sessionSecret, OTP_PEPPER: cfg.otpPepper, DEVICE_TOKEN_PEPPER: cfg.deviceTokenPepper })) {
+      if (value.length < 32 || /change-me/i.test(value)) throw new Error(`${name} must be a random value of at least 32 characters in production`);
+    }
+  }
   if (cfg.env === 'production' && cfg.paymentsProvider === 'MOCK') {
     // المحاكي ممنوع في الإنتاج: لا يُدّعى نجاح دفع لم يحدث
     throw new Error('Mock payments provider is not allowed in production. Configure a real provider first.');
