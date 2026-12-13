@@ -1,0 +1,328 @@
+/**
+ * بذر البيانات:
+ *   node dist/scripts/seed.js           → البيانات المرجعية فقط (أنواع الأنشطة، الباقات والأسعار الرسمية)
+ *   node dist/scripts/seed.js --demo    → + منشآت تجريبية (مقهى سهم، صالون، متجر) — ممنوع في الإنتاج
+ *   أضف --test لاستخدام قاعدة الاختبار
+ *
+ * كلمات المرور التجريبية عشوائية وتُطبع مرة واحدة فقط. لا توجد كلمات مرور ثابتة.
+ */
+import pg from 'pg';
+import { randomBytes } from 'node:crypto';
+import { BUSINESS_TYPES, DEFAULT_CHART, OFFICIAL_PLANS, businessType, type BusinessTypeTemplate } from '@tasanad/domain';
+import '../config.js';
+import { hashPassword } from '../common/crypto.js';
+
+const args = new Set(process.argv.slice(2));
+const isTest = args.has('--test');
+const withDemo = args.has('--demo');
+
+if (withDemo && process.env.NODE_ENV === 'production') {
+  console.error('ممنوع: البيانات التجريبية لا تُنقل للإنتاج.');
+  process.exit(1);
+}
+
+const url = isTest ? process.env.TEST_DATABASE_URL_PLATFORM : process.env.DATABASE_URL_PLATFORM;
+if (!url) throw new Error('DATABASE_URL_PLATFORM is not set (run pnpm db:setup)');
+
+type Db = pg.PoolClient;
+
+async function one<T>(db: Db, sql: string, params: unknown[] = []): Promise<T> {
+  const r = await db.query(sql, params);
+  if (!r.rows[0]) throw new Error(`no row: ${sql.slice(0, 60)}`);
+  return r.rows[0] as T;
+}
+
+export async function seedReference(db: Db): Promise<void> {
+  for (let i = 0; i < BUSINESS_TYPES.length; i++) {
+    const t = BUSINESS_TYPES[i]!;
+    await db.query(
+      `INSERT INTO business_types (code, group_code, name_ar, name_en, template, sort) VALUES ($1,$2,$3,$4,$5,$6)
+       ON CONFLICT (code) DO UPDATE SET group_code=EXCLUDED.group_code, name_ar=EXCLUDED.name_ar, name_en=EXCLUDED.name_en, template=EXCLUDED.template, sort=EXCLUDED.sort`,
+      [t.code, t.group, t.nameAr, t.nameEn, JSON.stringify(t), i],
+    );
+  }
+  for (let i = 0; i < OFFICIAL_PLANS.length; i++) {
+    const p = OFFICIAL_PLANS[i]!;
+    await db.query(`INSERT INTO plans (code, name_ar, name_en, sort) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO UPDATE SET name_ar=EXCLUDED.name_ar, name_en=EXCLUDED.name_en, sort=EXCLUDED.sort`, [
+      p.planCode,
+      p.nameAr,
+      p.nameEn,
+      i,
+    ]);
+    // النسخة الأولى من الأسعار الرسمية. الأسعار التاريخية لا تُعدّل؛ أي تغيير = نسخة جديدة من لوحة المؤسس.
+    await db.query(
+      `INSERT INTO plan_versions (plan_code, version, annual_price, additional_branch_discount_bp, additional_branch_price, application_fee, camera_annual_price, is_highlighted, effective_from, change_note)
+       VALUES ($1,1,$2,$3,$4,$5,$6,$7,'2026-01-01T00:00:00Z','الأسعار الرسمية عند الإطلاق') ON CONFLICT (plan_code, version) DO NOTHING`,
+      [p.planCode, p.annualPrice, p.additionalBranchDiscountBp, Math.round((p.annualPrice * (10000 - p.additionalBranchDiscountBp)) / 10000), p.applicationFee, p.cameraAnnualPrice, p.isHighlighted ?? false],
+    );
+  }
+}
+
+// ─────────────── البيانات التجريبية ───────────────
+
+interface DemoUser {
+  fullName: string;
+  email: string;
+  phone: string;
+}
+
+const credentials: { tenant: string; role: string; email: string; phone: string; password: string }[] = [];
+
+async function demoUser(db: Db, u: DemoUser): Promise<string> {
+  const existing = await db.query(`SELECT id FROM users WHERE email=$1`, [u.email]);
+  if (existing.rows[0]) return existing.rows[0].id as string;
+  const password = `Demo-${randomBytes(9).toString('base64url')}9`;
+  const row = await one<{ id: string }>(
+    db,
+    `INSERT INTO users (full_name, email, phone, password_hash, phone_verified_at, terms_accepted_at) VALUES ($1,$2,$3,$4,now(),now()) RETURNING id`,
+    [u.fullName, u.email, u.phone, await hashPassword(password)],
+  );
+  credentials.push({ tenant: '', role: '', email: u.email, phone: u.phone, password });
+  return row.id;
+}
+
+async function demoTenant(
+  db: Db,
+  input: { slug: string; nameAr: string; nameEn: string; type: string; owner: DemoUser; vatNumber: string | null; plan: 'LAUNCH' | 'GROWTH' | 'PIONEER'; branches: { code: string; nameAr: string; district: string; lat: number; lng: number }[] },
+): Promise<{ tenantId: string; ownerId: string; branchIds: string[] } | null> {
+  const exists = await db.query(`SELECT id FROM tenants WHERE slug=$1`, [input.slug]);
+  if (exists.rows[0]) {
+    console.log(`• ${input.nameAr} موجود مسبقًا — تخطّي`);
+    return null;
+  }
+  const ownerId = await demoUser(db, input.owner);
+  const last = credentials.at(-1);
+  if (last && last.email === input.owner.email) Object.assign(last, { tenant: input.nameAr, role: 'OWNER' });
+  const t = await one<{ id: string }>(
+    db,
+    `INSERT INTO tenants (slug, name_ar, name_en, business_type_code, status, is_demo, owner_user_id, vat_registered, vat_number, prices_include_vat, contact, brand)
+     VALUES ($1,$2,$3,$4,'ACTIVE',true,$5,$6,$7,true,$8,$9) RETURNING id`,
+    [input.slug, input.nameAr, input.nameEn, input.type, ownerId, !!input.vatNumber, input.vatNumber, JSON.stringify({ city: 'الرياض' }), JSON.stringify({ primary: '#501D2D', secondary: '#FF692E' })],
+  );
+  await db.query(`INSERT INTO memberships (tenant_id, user_id, role) VALUES ($1,$2,'OWNER')`, [t.id, ownerId]);
+  const pv = await one<{ id: string }>(db, `SELECT id FROM plan_versions WHERE plan_code=$1 ORDER BY version DESC LIMIT 1`, [input.plan]);
+  const now = new Date();
+  const ends = new Date(now);
+  ends.setUTCFullYear(ends.getUTCFullYear() + 1);
+  await db.query(
+    `INSERT INTO subscriptions (tenant_id, plan_version_id, status, branch_count, camera_count, paid_at, starts_at, ends_at, grace_ends_at, retention_ends_at)
+     VALUES ($1,$2,'ACTIVE',$3,0,now(),$4,$5,$5::timestamptz + interval '15 days',$5::timestamptz + interval '105 days')`,
+    [t.id, pv.id, input.branches.length, now, ends],
+  );
+  for (const a of DEFAULT_CHART) {
+    await db.query(`INSERT INTO accounts (tenant_id, code, name_ar, name_en, type, system) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING`, [t.id, a.code, a.nameAr, a.nameEn, a.type, a.system]);
+  }
+  const branchIds: string[] = [];
+  for (let i = 0; i < input.branches.length; i++) {
+    const b = input.branches[i]!;
+    const row = await one<{ id: string }>(
+      db,
+      `INSERT INTO branches (tenant_id, code, name_ar, city, district, lat, lng, is_main) VALUES ($1,$2,$3,'الرياض',$4,$5,$6,$7) RETURNING id`,
+      [t.id, b.code, b.nameAr, b.district, b.lat, b.lng, i === 0],
+    );
+    branchIds.push(row.id);
+    for (let d = 0; d < 7; d++) {
+      await db.query(`INSERT INTO branch_hours (tenant_id, branch_id, weekday, opens_at, closes_at, closed) VALUES ($1,$2,$3,'07:00','23:00',false)`, [t.id, row.id, d]);
+    }
+    await db.query(`INSERT INTO warehouses (tenant_id, branch_id, name_ar, is_default) VALUES ($1,$2,$3,true)`, [t.id, row.id, `مستودع ${b.nameAr}`]);
+  }
+  return { tenantId: t.id, ownerId, branchIds };
+}
+
+async function categoriesFor(db: Db, tenantId: string, tpl: BusinessTypeTemplate): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  for (let i = 0; i < tpl.defaultCategoriesAr.length; i++) {
+    const c = await one<{ id: string }>(db, `INSERT INTO categories (tenant_id, name_ar, sort) VALUES ($1,$2,$3) RETURNING id`, [tenantId, tpl.defaultCategoriesAr[i], i]);
+    map.set(tpl.defaultCategoriesAr[i]!, c.id);
+  }
+  return map;
+}
+
+/** حركة افتتاحية للمخزون مع قيدها (مدين المخزون، دائن رأس المال). */
+async function openingStock(db: Db, tenantId: string, branchId: string, itemId: string, qty: number, unitCost: number, createdBy: string) {
+  const wh = await one<{ id: string }>(db, `SELECT id FROM warehouses WHERE branch_id=$1 AND is_default`, [branchId]);
+  const mv = await one<{ id: string }>(
+    db,
+    `INSERT INTO stock_movements (tenant_id, warehouse_id, item_id, quantity, kind, unit_cost, source_type, idempotency_key, note, created_by)
+     VALUES ($1,$2,$3,$4,'OPENING',$5,'SEED',$6,'رصيد افتتاحي تجريبي',$7) RETURNING id`,
+    [tenantId, wh.id, itemId, qty, unitCost, `seed-opening:${branchId}:${itemId}`, createdBy],
+  );
+  const value = Math.round(qty * unitCost);
+  if (value <= 0) return;
+  const e = await one<{ id: string }>(
+    db,
+    `INSERT INTO journal_entries (tenant_id, entry_no, entry_date, branch_id, source_type, source_id, purpose, memo, created_by)
+     VALUES ($1, next_tenant_counter($1,'journal'), current_date, $2, 'STOCK_ADJUSTMENT', $3, 'OPENING', 'رصيد افتتاحي تجريبي', $4) RETURNING id`,
+    [tenantId, branchId, mv.id, createdBy],
+  );
+  const acc = async (code: string) => (await one<{ id: string }>(db, `SELECT id FROM accounts WHERE tenant_id=$1 AND code=$2`, [tenantId, code])).id;
+  await db.query(`INSERT INTO journal_lines (tenant_id, entry_id, account_id, branch_id, debit, credit) VALUES ($1,$2,$3,$4,$5,0)`, [tenantId, e.id, await acc('1200'), branchId, value]);
+  await db.query(`INSERT INTO journal_lines (tenant_id, entry_id, account_id, branch_id, debit, credit) VALUES ($1,$2,$3,$4,0,$5)`, [tenantId, e.id, await acc('3000'), branchId, value]);
+}
+
+async function seedSahm(db: Db) {
+  const r = await demoTenant(db, {
+    slug: 'sahm',
+    nameAr: 'مقهى سهم',
+    nameEn: 'SAHM',
+    type: 'CAFE',
+    plan: 'GROWTH',
+    // رقم ضريبي تجريبي بصيغة صحيحة — ليس رقمًا حقيقيًا (المنشأة معلّمة تجريبية)
+    vatNumber: '399999999900003',
+    owner: { fullName: 'مالك سهم (تجريبي)', email: 'owner@sahm.demo.tasanad.local', phone: '+966500000101' },
+    branches: [
+      { code: 'HZM', nameAr: 'سهم الحزم', district: 'الحزم', lat: 24.5781, lng: 46.6772 },
+      { code: 'AQQ', nameAr: 'سهم العقيق', district: 'العقيق', lat: 24.7685, lng: 46.6264 },
+    ],
+  });
+  if (!r) return;
+  const { tenantId, ownerId, branchIds } = r;
+  const tpl = businessType('CAFE');
+  const cats = await categoriesFor(db, tenantId, tpl);
+
+  // الموظفون: كاشير لفرع الحزم وموظف مطبخ
+  const cashierId = await demoUser(db, { fullName: 'كاشير الحزم (تجريبي)', email: 'cashier@sahm.demo.tasanad.local', phone: '+966500000102' });
+  Object.assign(credentials.at(-1)!, { tenant: 'مقهى سهم', role: 'CASHIER' });
+  await db.query(`INSERT INTO memberships (tenant_id, user_id, role, branch_ids) VALUES ($1,$2,'CASHIER',$3)`, [tenantId, cashierId, [branchIds[0]]]);
+  const kitchenId = await demoUser(db, { fullName: 'باريستا العقيق (تجريبي)', email: 'barista@sahm.demo.tasanad.local', phone: '+966500000103' });
+  Object.assign(credentials.at(-1)!, { tenant: 'مقهى سهم', role: 'KITCHEN' });
+  await db.query(`INSERT INTO memberships (tenant_id, user_id, role, branch_ids) VALUES ($1,$2,'KITCHEN',$3)`, [tenantId, kitchenId, [branchIds[1]]]);
+
+  // المكونات — التكلفة بالهللة لكل وحدة أساسية
+  const items: Record<string, { nameAr: string; unit: 'g' | 'ml' | 'pcs'; cost: number; min: number; stock: [number, number] }> = {
+    coffee: { nameAr: 'بن مختص', unit: 'g', cost: 10, min: 1000, stock: [3000, 1620] },
+    milk: { nameAr: 'حليب كامل الدسم', unit: 'ml', cost: 0.6, min: 5000, stock: [20000, 2400] },
+    oat: { nameAr: 'حليب شوفان', unit: 'ml', cost: 1.5, min: 2000, stock: [5000, 3000] },
+    condensed: { nameAr: 'حليب مكثف محلى', unit: 'ml', cost: 1.2, min: 500, stock: [3000, 2000] },
+    choco: { nameAr: 'صوص شوكولاتة', unit: 'ml', cost: 2, min: 300, stock: [2000, 1500] },
+    matcha: { nameAr: 'ماتشا بودرة', unit: 'g', cost: 40, min: 100, stock: [500, 300] },
+    ice: { nameAr: 'ثلج', unit: 'g', cost: 0.05, min: 5000, stock: [30000, 30000] },
+    hotCup: { nameAr: 'كوب ورقي حار', unit: 'pcs', cost: 35, min: 100, stock: [300, 110] },
+    coldCup: { nameAr: 'كوب بلاستيك بارد', unit: 'pcs', cost: 45, min: 100, stock: [300, 200] },
+    lid: { nameAr: 'غطاء كوب', unit: 'pcs', cost: 10, min: 200, stock: [600, 110] },
+    croissant: { nameAr: 'كرواسون', unit: 'pcs', cost: 450, min: 10, stock: [30, 20] },
+    cookies: { nameAr: 'كوكيز', unit: 'pcs', cost: 250, min: 10, stock: [40, 25] },
+    muffin: { nameAr: 'مافن شوكولاتة', unit: 'pcs', cost: 500, min: 10, stock: [30, 15] },
+    dateCake: { nameAr: 'كيك التمر (شريحة)', unit: 'pcs', cost: 550, min: 8, stock: [20, 12] },
+  };
+  const itemIds: Record<string, string> = {};
+  for (const [key, it] of Object.entries(items)) {
+    const row = await one<{ id: string }>(db, `INSERT INTO inventory_items (tenant_id, name_ar, unit, cost_per_unit, min_level) VALUES ($1,$2,$3,$4,$5) RETURNING id`, [tenantId, it.nameAr, it.unit, it.cost, it.min]);
+    itemIds[key] = row.id;
+    await openingStock(db, tenantId, branchIds[0]!, row.id, it.stock[0], it.cost, ownerId);
+    await openingStock(db, tenantId, branchIds[1]!, row.id, it.stock[1], it.cost, ownerId);
+  }
+
+  // مجموعات الإضافات
+  const milkGroup = await one<{ id: string }>(db, `INSERT INTO modifier_groups (tenant_id, name_ar, name_en, min_select, max_select) VALUES ($1,'نوع الحليب','Milk',0,1) RETURNING id`, [tenantId]);
+  await db.query(`INSERT INTO modifier_options (tenant_id, group_id, name_ar, name_en, price_delta, consumption, sort) VALUES ($1,$2,'حليب شوفان','Oat milk',300,$3,0)`, [
+    tenantId,
+    milkGroup.id,
+    JSON.stringify({ replaces: [{ fromItemId: itemIds.milk, toItemId: itemIds.oat }] }),
+  ]);
+  const extrasGroup = await one<{ id: string }>(db, `INSERT INTO modifier_groups (tenant_id, name_ar, name_en, min_select, max_select) VALUES ($1,'إضافات','Extras',0,2) RETURNING id`, [tenantId]);
+  await db.query(`INSERT INTO modifier_options (tenant_id, group_id, name_ar, name_en, price_delta, consumption, sort) VALUES ($1,$2,'شوت إضافي','Extra shot',400,$3,0)`, [
+    tenantId,
+    extrasGroup.id,
+    JSON.stringify({ adds: [{ itemId: itemIds.coffee, quantity: 18 }] }),
+  ]);
+
+  const recipes: Record<string, { lines: [string, number][]; large?: [string, number][]; milk?: boolean; shot?: boolean }> = {
+    'آيس لاتيه': { lines: [['coffee', 18], ['milk', 200], ['ice', 150], ['coldCup', 1], ['lid', 1]], large: [['coffee', 27], ['milk', 280], ['ice', 200], ['coldCup', 1], ['lid', 1]], milk: true, shot: true },
+    'لاتيه ساخن': { lines: [['coffee', 18], ['milk', 220], ['hotCup', 1], ['lid', 1]], milk: true, shot: true },
+    'أمريكانو': { lines: [['coffee', 18], ['hotCup', 1], ['lid', 1]], shot: true },
+    'موكا': { lines: [['coffee', 18], ['milk', 180], ['choco', 30], ['hotCup', 1], ['lid', 1]], milk: true, shot: true },
+    'سبانيش لاتيه': { lines: [['coffee', 18], ['milk', 160], ['condensed', 40], ['ice', 150], ['coldCup', 1], ['lid', 1]], milk: true, shot: true },
+    'ماتشا': { lines: [['matcha', 4], ['milk', 220], ['hotCup', 1], ['lid', 1]], milk: true },
+    'كابتشينو': { lines: [['coffee', 18], ['milk', 150], ['hotCup', 1], ['lid', 1]], milk: true, shot: true },
+  };
+  const stocked: Record<string, string> = { 'كرواسون': 'croissant', 'كوكيز': 'cookies', 'مافن شوكولاتة': 'muffin', 'كيك التمر': 'dateCake' };
+
+  for (let i = 0; i < tpl.demoProducts.length; i++) {
+    const p = tpl.demoProducts[i]!;
+    const rec = recipes[p.nameAr];
+    const stockKey = stocked[p.nameAr];
+    const kind = rec ? 'RECIPE' : stockKey ? 'STOCKED' : 'SIMPLE';
+    const prod = await one<{ id: string }>(
+      db,
+      `INSERT INTO products (tenant_id, category_id, name_ar, name_en, kind, price, cost, inventory_item_id, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      [tenantId, cats.get(p.categoryAr) ?? null, p.nameAr, p.nameEn, kind, p.price, kind === 'SIMPLE' ? (p.cost ?? null) : null, stockKey ? itemIds[stockKey] : null, i],
+    );
+    let largeId: string | null = null;
+    for (let s = 0; s < (p.sizes ?? []).length; s++) {
+      const size = p.sizes![s]!;
+      const v = await one<{ id: string }>(db, `INSERT INTO product_variants (tenant_id, product_id, name_ar, name_en, price_delta, sort) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`, [tenantId, prod.id, size.nameAr, size.nameEn, size.priceDelta, s]);
+      if (size.nameEn === 'Large') largeId = v.id;
+    }
+    if (rec) {
+      const base = await one<{ id: string }>(db, `INSERT INTO recipes (tenant_id, product_id) VALUES ($1,$2) RETURNING id`, [tenantId, prod.id]);
+      for (const [k, q] of rec.lines) await db.query(`INSERT INTO recipe_lines (tenant_id, recipe_id, item_id, quantity) VALUES ($1,$2,$3,$4)`, [tenantId, base.id, itemIds[k], q]);
+      if (rec.large && largeId) {
+        const lg = await one<{ id: string }>(db, `INSERT INTO recipes (tenant_id, product_id, variant_id) VALUES ($1,$2,$3) RETURNING id`, [tenantId, prod.id, largeId]);
+        for (const [k, q] of rec.large) await db.query(`INSERT INTO recipe_lines (tenant_id, recipe_id, item_id, quantity) VALUES ($1,$2,$3,$4)`, [tenantId, lg.id, itemIds[k], q]);
+      }
+      if (rec.milk) await db.query(`INSERT INTO product_modifier_groups (tenant_id, product_id, group_id, sort) VALUES ($1,$2,$3,0)`, [tenantId, prod.id, milkGroup.id]);
+      if (rec.shot) await db.query(`INSERT INTO product_modifier_groups (tenant_id, product_id, group_id, sort) VALUES ($1,$2,$3,1)`, [tenantId, prod.id, extrasGroup.id]);
+    }
+  }
+  console.log(`✓ مقهى سهم: فرعين، ${tpl.demoProducts.length} صنف، ${Object.keys(items).length} مكون، وصفات وإضافات`);
+}
+
+async function seedSimpleTenant(db: Db, input: { slug: string; nameAr: string; nameEn: string; type: string; email: string; phone: string; branch: { code: string; nameAr: string; district: string; lat: number; lng: number } }) {
+  const r = await demoTenant(db, {
+    slug: input.slug,
+    nameAr: input.nameAr,
+    nameEn: input.nameEn,
+    type: input.type,
+    plan: 'LAUNCH',
+    vatNumber: null,
+    owner: { fullName: `مالك ${input.nameAr} (تجريبي)`, email: input.email, phone: input.phone },
+    branches: [input.branch],
+  });
+  if (!r) return;
+  const tpl = businessType(input.type);
+  const cats = await categoriesFor(db, r.tenantId, tpl);
+  for (let i = 0; i < tpl.demoProducts.length; i++) {
+    const p = tpl.demoProducts[i]!;
+    const service = tpl.group === 'SERVICES';
+    await db.query(
+      `INSERT INTO products (tenant_id, category_id, name_ar, name_en, kind, price, cost, duration_minutes, sku, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [r.tenantId, cats.get(p.categoryAr) ?? null, p.nameAr, p.nameEn, service ? 'SERVICE' : 'SIMPLE', p.price, p.cost ?? null, p.durationMinutes ?? null, service ? null : `${input.slug.toUpperCase()}-${String(i + 1).padStart(3, '0')}`, i],
+    );
+  }
+  console.log(`✓ ${input.nameAr}: ${tpl.demoProducts.length} ${tpl.terms.itemsAr}`);
+}
+
+async function main() {
+  const pool = new pg.Pool({ connectionString: url, max: 2 });
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    await seedReference(db);
+    console.log(`✓ البيانات المرجعية: ${BUSINESS_TYPES.length} نوع نشاط، ${OFFICIAL_PLANS.length} باقات (الأسعار الرسمية)`);
+    if (withDemo) {
+      await seedSahm(db);
+      await seedSimpleTenant(db, { slug: 'lamsa', nameAr: 'صالون لمسة', nameEn: 'Lamsa Salon', type: 'SALON', email: 'owner@lamsa.demo.tasanad.local', phone: '+966500000201', branch: { code: 'MLQ', nameAr: 'لمسة الملقا', district: 'الملقا', lat: 24.8102, lng: 46.6105 } });
+      await seedSimpleTenant(db, { slug: 'rukn', nameAr: 'متجر ركن', nameEn: 'Rukn Store', type: 'RETAIL', email: 'owner@rukn.demo.tasanad.local', phone: '+966500000301', branch: { code: 'NRJ', nameAr: 'ركن النرجس', district: 'النرجس', lat: 24.8441, lng: 46.6627 } });
+    }
+    await db.query('COMMIT');
+  } catch (e) {
+    await db.query('ROLLBACK');
+    throw e;
+  } finally {
+    db.release();
+    await pool.end();
+  }
+  if (credentials.length) {
+    console.log('\nحسابات تجريبية (تظهر مرة واحدة فقط — احفظها الآن):');
+    for (const c of credentials) console.log(`  ${c.tenant.padEnd(12)} ${c.role.padEnd(8)} ${c.email}  ${c.password}`);
+    console.log('الأرقام والبريد أعلاه وهمية للتجربة المحلية فقط، ولا تُرسل لها رسائل.');
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

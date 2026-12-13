@@ -1,0 +1,32 @@
+{
+  "name": "@tasanad/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsc -p tsconfig.json && node --enable-source-maps dist/main.js",
+    "start": "node --enable-source-maps dist/main.js",
+    "seed": "tsc -p tsconfig.json && node dist/scripts/seed.js",
+    "create-founder": "tsc -p tsconfig.json && node dist/scripts/create-founder.js",
+    "worker": "node --enable-source-maps dist/worker.js",
+    "test": "tsc -p tsconfig.json && node ../../infrastructure/scripts/migrate.mjs --test && node --test --test-concurrency=1 \"dist/**/*.test.js\""
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@tasanad/domain": "workspace:*",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "typescript": "5.9.3"
+  }
+}
