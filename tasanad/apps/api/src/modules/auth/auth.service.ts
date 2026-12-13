@@ -6,6 +6,8 @@ import { hashPassword, hmac, normalizeSaudiPhone, otpCode, passwordPolicy, verif
 import { SessionsService } from '../../common/sessions.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { timingSafeEqual } from 'node:crypto';
+import { PLATFORM_PERMISSIONS, platformCan, type PlatformPermission } from '@tasanad/domain';
+import type { AuthContext } from '../../common/auth-context.js';
 
 export const OTP_TTL_MS = 5 * 60_000;
 export const OTP_RESEND_MS = 45_000;
@@ -191,7 +193,9 @@ export class AuthService {
     });
   }
 
-  async me(userId: string, activeTenantId: string | null) {
+  async me(ctx: AuthContext) {
+    const userId = ctx.userId as string;
+    const activeTenantId = ctx.tenantId;
     return this.db.platform(async (db) => {
       const user = await one<Record<string, unknown>>(
         db,
@@ -209,7 +213,19 @@ export class AuthService {
           [userId],
         )
       ).rows;
-      return { user, memberships, activeTenantId };
+      // ما تعرضه الواجهة فقط؛ الخادم يتحقق من كل طلب بشكل مستقل.
+      const active = ctx.membership
+        ? {
+            tenantId: activeTenantId,
+            tenantStatus: ctx.tenantStatus,
+            role: ctx.membership.role,
+            permissions: [...ctx.membership.permissions].sort(),
+            maxDiscountBp: ctx.membership.maxDiscountBp,
+            branchIds: ctx.membership.branchIds,
+          }
+        : null;
+      const platformPermissions = (Object.keys(PLATFORM_PERMISSIONS) as PlatformPermission[]).filter((p) => platformCan(ctx.platformRole, p));
+      return { user, memberships, activeTenantId, active, platformPermissions };
     });
   }
 

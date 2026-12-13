@@ -100,7 +100,8 @@ export class AuthController {
   @Authenticated()
   @Get('me')
   async me(@Ctx() ctx: AuthContext) {
-    return this.auth.me(userOf(ctx), ctx.tenantId);
+    userOf(ctx);
+    return this.auth.me(ctx);
   }
 
   @Authenticated()

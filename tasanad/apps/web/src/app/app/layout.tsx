@@ -1,0 +1,174 @@
+'use client';
+
+import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useI18n, useLabel } from '@/i18n';
+import { api } from '@/lib/api';
+import { useMe, type Me } from '@/lib/session';
+import { Shell, useLogout, type NavItem } from '@/components/shell';
+import { Logo } from '@/components/brand';
+import { Alert, Badge, ButtonLink, Card, ErrorState, Loading, Select, TestBadge } from '@/components/ui';
+
+/** القائمة حسب الصلاحية. الخادم يتحقق من كل طلب؛ هذا فقط لإخفاء ما لا يخص المستخدم. */
+const NAV: (NavItem & { perm?: string; statuses?: string[] })[] = [
+  { href: '/app', ar: 'الرئيسية', en: 'Home', exact: true, statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/onboarding', ar: 'تجهيز النظام', en: 'Setup', perm: 'settings.manage', statuses: ['ONBOARDING'] },
+  { href: '/app/pos', ar: 'نقطة البيع', en: 'Point of sale', perm: 'pos.sell', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/orders', ar: 'الطلبات', en: 'Orders', perm: 'orders.view', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/catalog', ar: 'المنتجات', en: 'Products', perm: 'catalog.view', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/inventory', ar: 'المخزون', en: 'Inventory', perm: 'inventory.view', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/reports', ar: 'التقارير', en: 'Reports', perm: 'reports.sales', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/accounting', ar: 'المحاسبة', en: 'Accounting', perm: 'accounting.view', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/shifts', ar: 'الورديات', en: 'Shifts', perm: 'pos.shift_approve', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/devices', ar: 'الأجهزة والشاشات', en: 'Devices & screens', perm: 'devices.manage', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/billing', ar: 'الاشتراك', en: 'Subscription', perm: 'settings.manage', statuses: ['ACTIVE', 'GRACE', 'SUSPENDED'] },
+];
+
+function TenantPicker({ me }: { me: Me }) {
+  const { t } = useI18n();
+  const label = useLabel();
+  const qc = useQueryClient();
+  const logout = useLogout();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  async function pick(tenantId: string) {
+    setBusy(tenantId);
+    setError(null);
+    try {
+      await api('/auth/switch-tenant', { body: { tenantId } });
+      await qc.invalidateQueries();
+    } catch (e) {
+      setError(e);
+      setBusy(null);
+    }
+  }
+  return (
+    <div className="mx-auto max-w-lg px-4 py-16">
+      <Logo />
+      <h1 className="mt-8 text-2xl font-bold">{t('اختر المنشأة', 'Choose a business')}</h1>
+      {me.memberships.length === 0 ? (
+        <Card className="mt-6">
+          <p className="text-sm">{t('ما عندك منشأة مرتبطة بحسابك للحين.', 'No business is linked to your account yet.')}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <ButtonLink href="/pricing">{t('اشترك الحين', 'Subscribe now')}</ButtonLink>
+            {me.user.platformRole && <ButtonLink href="/os" variant="secondary">TASANAD OS</ButtonLink>}
+          </div>
+        </Card>
+      ) : (
+        <div className="mt-6 space-y-3">
+          {!!error && <ErrorState error={error} />}
+          {me.memberships.map((m) => (
+            <button
+              key={m.tenantId}
+              type="button"
+              onClick={() => pick(m.tenantId)}
+              disabled={!!busy}
+              data-testid={`tenant-${m.slug}`}
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-start hover:border-primary disabled:opacity-60"
+            >
+              <span>
+                <span className="block font-bold">{t(m.nameAr, m.nameEn ?? m.nameAr)}</span>
+                <span className="text-xs text-muted">{label('tenantStatus', m.status)}</span>
+              </span>
+              {m.isDemo && <TestBadge>{t('بيانات تجريبية', 'Demo data')}</TestBadge>}
+            </button>
+          ))}
+        </div>
+      )}
+      <button type="button" onClick={logout} className="mt-8 text-sm font-semibold underline">
+        {t('تسجيل الخروج', 'Log out')}
+      </button>
+    </div>
+  );
+}
+
+export default function MerchantLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+  const label = useLabel();
+  const me = useMe();
+  const router = useRouter();
+  const path = usePathname();
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    if (me.data === null) router.replace(`/login?next=${encodeURIComponent(path)}`);
+  }, [me.data, path, router]);
+
+  const status = me.data?.active?.tenantStatus;
+  useEffect(() => {
+    if (status === 'ONBOARDING' && !path.startsWith('/app/onboarding')) router.replace('/app/onboarding');
+    if (status === 'SUSPENDED' && !path.startsWith('/app/billing')) router.replace('/app/billing');
+  }, [status, path, router]);
+
+  if (me.isPending || me.data === null) return <div className="p-8"><Loading /></div>;
+  if (me.isError) return <div className="p-8"><ErrorState error={me.error} onRetry={() => me.refetch()} /></div>;
+  const data = me.data;
+  if (!data.active) return <TenantPicker me={data} />;
+
+  const perms = new Set(data.active.permissions);
+  const nav = NAV.filter((n) => (!n.perm || perms.has(n.perm)) && (!n.statuses || n.statuses.includes(data.active!.tenantStatus)));
+  const current = data.memberships.find((m) => m.tenantId === data.activeTenantId);
+
+  async function switchTo(tenantId: string) {
+    await api('/auth/switch-tenant', { body: { tenantId } });
+    await qc.invalidateQueries();
+    router.push('/app');
+  }
+
+  const headerExtra = (
+    <div className="flex min-w-0 items-center gap-2">
+      {data.memberships.length > 1 ? (
+        <Select aria-label={t('المنشأة', 'Business')} className="h-9 max-w-56" value={data.activeTenantId ?? ''} onChange={(e) => switchTo(e.target.value)}>
+          {data.memberships.map((m) => (
+            <option key={m.tenantId} value={m.tenantId}>
+              {t(m.nameAr, m.nameEn ?? m.nameAr)}
+            </option>
+          ))}
+        </Select>
+      ) : (
+        <span className="truncate font-bold">{current ? t(current.nameAr, current.nameEn ?? current.nameAr) : ''}</span>
+      )}
+      {current?.isDemo && <TestBadge>{t('تجريبي', 'Demo')}</TestBadge>}
+      <Badge tone={status === 'ACTIVE' ? 'success' : status === 'GRACE' || status === 'ONBOARDING' ? 'warning' : 'danger'} className="hidden sm:inline-flex">
+        {label('tenantStatus', status)}
+      </Badge>
+    </div>
+  );
+
+  const banner =
+    status === 'GRACE' ? (
+      <div className="px-4 pt-4 sm:px-6">
+        <Alert tone="warning" title={t('اشتراكك انتهى وأنت في مهلة السماح', 'Your subscription ended — you are in the grace period')}>
+          {t('جدد قبل نهاية المهلة عشان ما يتوقف النظام. ', 'Renew before the grace period ends to avoid suspension. ')}
+          {perms.has('settings.manage') && (
+            <Link href="/app/billing" className="font-bold underline">
+              {t('جدد الحين', 'Renew now')}
+            </Link>
+          )}
+        </Alert>
+      </div>
+    ) : status === 'SUSPENDED' ? (
+      <div className="px-4 pt-4 sm:px-6">
+        <Alert tone="danger" title={t('النظام موقوف لانتهاء الاشتراك', 'The system is suspended because the subscription ended')}>
+          {t('بياناتك محفوظة. جدد اشتراكك ويرجع كل شي مثل ما كان.', 'Your data is safe. Renew and everything comes back as it was.')}
+        </Alert>
+      </div>
+    ) : null;
+
+  if ((status === 'SUSPENDED' || status === 'RETENTION_EXPIRED') && !perms.has('settings.manage')) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-24 text-center">
+        <h1 className="text-xl font-bold">{t('النظام موقوف حاليًا', 'The system is currently suspended')}</h1>
+        <p className="mt-3 text-sm text-muted">{t('تواصل مع صاحب المنشأة لتجديد الاشتراك.', 'Please contact the business owner to renew.')}</p>
+      </div>
+    );
+  }
+
+  return (
+    <Shell nav={nav} title={t('لوحة التاجر', 'Merchant')} headerExtra={headerExtra} banner={banner}>
+      {children}
+    </Shell>
+  );
+}

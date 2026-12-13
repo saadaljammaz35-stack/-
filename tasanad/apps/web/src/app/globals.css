@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+
+/* dark: يتبع اختيار المستخدم (data-theme) أو إعداد الجهاز عند «حسب الجهاز» */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * ألوان تسنّد المعتمدة (لا تُغيّر): #501D2D  #FF692E  #EADCC8  #FAF8F4  #211D1B
+ * كل لون في الواجهة يمر عبر متغير دلالي حتى يعمل الوضعان الفاتح والليلي من مصدر واحد.
+ */
+:root {
+  --brand-wine: #501d2d;
+  --brand-orange: #ff692e;
+  --brand-sand: #eadcc8;
+  --brand-cream: #faf8f4;
+  --brand-ink: #211d1b;
+
+  --bg: var(--brand-cream);
+  --surface: #ffffff;
+  --surface-2: #f3ece1;
+  --border: #e2d4bf;
+  --text: var(--brand-ink);
+  --muted: #6b605a;
+  --primary: var(--brand-wine);
+  --primary-hover: #3f1623;
+  --on-primary: var(--brand-cream);
+  --accent: var(--brand-orange);
+  --accent-text: #b1441a;
+  --success: #1f7a4d;
+  --success-bg: #e6f4ec;
+  --warning: #8a5a00;
+  --warning-bg: #fdf3dc;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --info: #1d5d8c;
+  --info-bg: #e7f0f8;
+  --ring: #ff692e;
+  color-scheme: light;
+
+  /* الخط: Thmanyah عند توفر ملفات مرخصة (BLOCKED_EXTERNAL). البديل الحالي IBM Plex Sans Arabic (SIL OFL). */
+  --font-brand: 'IBM Plex Sans Arabic';
+}
+
+:root[data-theme='dark'] {
+  --bg: var(--brand-ink);
+  --surface: #2a2522;
+  --surface-2: #342d29;
+  --border: #4a403a;
+  --text: var(--brand-cream);
+  --muted: #cbbda9;
+  --primary: #8e3a52;
+  --primary-hover: #a3475f;
+  --on-primary: var(--brand-cream);
+  --accent: var(--brand-orange);
+  --accent-text: #ff8a5c;
+  --success: #6fd3a0;
+  --success-bg: #1f3a2c;
+  --warning: #f2c46d;
+  --warning-bg: #3d3020;
+  --danger: #ff9b8f;
+  --danger-bg: #44231f;
+  --info: #8ec2ea;
+  --info-bg: #1f3242;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: var(--brand-ink);
+    --surface: #2a2522;
+    --surface-2: #342d29;
+    --border: #4a403a;
+    --text: var(--brand-cream);
+    --muted: #cbbda9;
+    --primary: #8e3a52;
+    --primary-hover: #a3475f;
+    --on-primary: var(--brand-cream);
+    --accent: var(--brand-orange);
+    --accent-text: #ff8a5c;
+    --success: #6fd3a0;
+    --success-bg: #1f3a2c;
+    --warning: #f2c46d;
+    --warning-bg: #3d3020;
+    --danger: #ff9b8f;
+    --danger-bg: #44231f;
+    --info: #8ec2ea;
+    --info-bg: #1f3242;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-wine: var(--brand-wine);
+  --color-sand: var(--brand-sand);
+  --color-cream: var(--brand-cream);
+  --color-ink: var(--brand-ink);
+  --color-orange: var(--brand-orange);
+  --font-sans: var(--font-brand), system-ui, 'Segoe UI', Tahoma, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* الأرقام والمبالغ وأرقام الجوال: اتجاه ثابت وعزل حتى لا تنعكس داخل النص العربي */
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
