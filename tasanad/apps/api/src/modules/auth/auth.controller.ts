@@ -77,7 +77,10 @@ export class AuthController {
   @HttpCode(200)
   async login(@Body() body: unknown, @Req() req: TasanadRequest, @Res({ passthrough: true }) res: Response) {
     const input = parse(z.object({ identifier: z.string().min(3).max(200), password: z.string().min(1).max(200) }), body);
-    rateLimit(`login:${req.ip}`, 20, 600_000);
+    // حدّان: لكل عنوان (60 كل 10 دقائق — يكفي فرعًا كاملًا خلف عنوان إنترنت واحد وقت تبديل الورديات)
+    // ولكل عنوان+حساب (20 كل 10 دقائق). قفل الحساب بعد المحاولات الخاطئة يتم في الخدمة.
+    rateLimit(`login:${req.ip}`, 60, 600_000);
+    rateLimit(`login:${req.ip}:${input.identifier.trim().toLowerCase()}`, 20, 600_000);
     const r = await this.auth.login(input, { ip: req.ip, userAgent: req.headers['user-agent'] });
     if (r.kind === 'LOCKED') {
       throw Errors.badRequest('ACCOUNT_LOCKED', `الحساب مقفل مؤقتًا بسبب محاولات خاطئة، جرّب بعد ${r.minutes} دقيقة`, `Account temporarily locked (${r.minutes} min)`);

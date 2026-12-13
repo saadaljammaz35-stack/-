@@ -5,6 +5,7 @@ import pg from 'pg';
 import { boot, Client, createStaff, login, onboard, openShift, provider, refOf, sendPaymentEvent, uuid, type Ctx, type Onboarded } from './helpers.js';
 import { loadConfig } from '../config.js';
 import { BillingService } from '../modules/billing/billing.service.js';
+import { resetRateLimits } from '../common/rate-limit.js';
 
 let ctx: Ctx;
 let founder: Client;
@@ -150,6 +151,23 @@ test('تسجيل الدخول: نفس الرسالة للمستخدم غير ا�
   assert.equal(unknown.status, wrong.status);
   assert.equal(unknown.body.error.code, wrong.body.error.code);
   assert.equal(unknown.body.error.messageAr, wrong.body.error.messageAr);
+});
+
+test('حد محاولات الدخول لكل حساب لا يقفل بقية الحسابات خلف نفس العنوان', async () => {
+  resetRateLimits();
+  const c = new Client(ctx.base);
+  const target = 'spray-target@test.tasanad.local';
+  for (let i = 0; i < 20; i++) {
+    const r = await c.post('/auth/login', { identifier: target, password: `Wrong-${i}-Password` });
+    assert.equal(r.status, 401, `attempt ${i + 1}`);
+  }
+  const blocked = await c.post('/auth/login', { identifier: target.toUpperCase(), password: 'Wrong-x-Password' });
+  assert.equal(blocked.status, 429, 'الحد يُحسب على الحساب بغض النظر عن حالة الأحرف');
+  assert.equal(blocked.body.error.code, 'RATE_LIMITED');
+  // زميل في نفس الفرع (نفس العنوان) يقدر يدخل
+  const other = await c.post('/auth/login', { identifier: 'colleague@test.tasanad.local', password: 'Wrong-y-Password' });
+  assert.equal(other.status, 401);
+  resetRateLimits();
 });
 
 test('إشعارات الدفع: التوقيع إلزامي، والتلاعب بالمبلغ ما يدفع الطلب', async () => {

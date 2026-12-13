@@ -58,3 +58,94 @@ jobs:
       - run: pnpm --filter @tasanad/api run typecheck
       - run: pnpm test:domain
       - run: pnpm test:api
+
+  # الواجهة: فحص الأنواع، بناء الإنتاج، واختبارات المتصفح الكاملة على خادمي API و Web حقيقيين
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tasanad
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci-only-postgres
+      PSQL_ADMIN: psql
+      PG_ADMIN_URL: postgres://postgres:ci-only-postgres@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: tasanad/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Database roles, databases and .env
+        run: bash infrastructure/scripts/db-setup.sh
+      - name: Migrations
+        run: node infrastructure/scripts/migrate.mjs
+      - name: Build (packages, API, web)
+        run: pnpm build
+      - name: Web typecheck
+        run: pnpm --filter @tasanad/web run typecheck
+      - name: Demo data and CI-only accounts (passwords masked, never printed)
+        run: |
+          set -euo pipefail
+          node apps/api/dist/scripts/seed.js > "$RUNNER_TEMP/seed.out"
+          grep -v '@' "$RUNNER_TEMP/seed.out" || true
+          node apps/api/dist/scripts/create-founder.js --email founder@ci.tasanad.local --phone 0500000099 --name "CI" > "$RUNNER_TEMP/founder.out"
+          cred() { awk -v who="$1" '{ for (i = 1; i < NF; i++) if ($i == who) { print $(i + 1); exit } }' "$RUNNER_TEMP/seed.out"; }
+          OWNER_PW="$(cred owner@sahm.demo.tasanad.local)"
+          CASHIER_PW="$(cred cashier@sahm.demo.tasanad.local)"
+          FOUNDER_PW="$(awk '/كلمة المرور/ { print $NF; exit }' "$RUNNER_TEMP/founder.out")"
+          for v in "$OWNER_PW" "$CASHIER_PW" "$FOUNDER_PW"; do test -n "$v"; echo "::add-mask::$v"; done
+          rm -f "$RUNNER_TEMP/seed.out" "$RUNNER_TEMP/founder.out"
+          {
+            echo "E2E_OWNER_IDENTIFIER=owner@sahm.demo.tasanad.local"
+            echo "E2E_OWNER_PASSWORD=$OWNER_PW"
+            echo "E2E_POS_IDENTIFIER=cashier@sahm.demo.tasanad.local"
+            echo "E2E_POS_PASSWORD=$CASHIER_PW"
+            echo "E2E_FOUNDER_EMAIL=founder@ci.tasanad.local"
+            echo "E2E_FOUNDER_PASSWORD=$FOUNDER_PW"
+            echo "E2E_STORE_SLUG=sahm"
+          } >> "$GITHUB_ENV"
+      - name: Start API and web (production build)
+        run: |
+          set -euo pipefail
+          (cd apps/api && WEB_ORIGIN=http://127.0.0.1:3000 nohup node dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
+          (cd apps/web && nohup pnpm exec next start --port 3000 --hostname 127.0.0.1 > "$RUNNER_TEMP/web.log" 2>&1 &)
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://127.0.0.1:4000/api/health && curl -fsS -o /dev/null http://127.0.0.1:3000/; then exit 0; fi
+            sleep 1
+          done
+          echo "servers did not start"
+          tail -n 80 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log"
+          exit 1
+      - name: Chromium for Playwright
+        run: pnpm --filter @tasanad/web exec playwright install --with-deps chromium
+      - name: Browser tests (scenarios 1, 8, 9, 11, 13, 19, 20 + devices)
+        run: pnpm --filter @tasanad/web exec playwright test --trace off --reporter=line
+      - name: Server logs
+        if: failure()
+        run: tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: tasanad/apps/web/test-results
+          retention-days: 7

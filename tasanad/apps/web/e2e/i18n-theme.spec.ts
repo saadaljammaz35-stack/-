@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { apiLogin, expectNoHorizontalOverflow, requireEnv } from './helpers';
 
 /**
@@ -7,6 +7,16 @@ import { apiLogin, expectNoHorizontalOverflow, requireEnv } from './helpers';
  */
 const PUBLIC = ['/', '/pricing', '/login', '/signup'];
 const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/billing'];
+
+// دخول واحد للملف كله (بدل دخول لكل تركيبة) ثم يُعاد استخدام كوكي الجلسة
+let session: Awaited<ReturnType<BrowserContext['cookies']>> = [];
+test.beforeAll(async ({ browser }, info) => {
+  const ctx = await browser.newContext({ baseURL: info.project.use.baseURL });
+  await apiLogin(ctx.request, requireEnv('E2E_OWNER_IDENTIFIER'), requireEnv('E2E_OWNER_PASSWORD'));
+  session = (await ctx.cookies()).filter((c) => c.name === 'tsn_session');
+  expect(session, 'session cookie').toHaveLength(1);
+  await ctx.close();
+});
 
 async function checkPage(page: Page, path: string, locale: 'ar' | 'en', theme: 'light' | 'dark') {
   await page.goto(path);
@@ -61,7 +71,7 @@ for (const viewport of [
           ]);
           for (const p of PUBLIC) await checkPage(page, p, locale, theme);
 
-          await apiLogin(page.request, requireEnv('E2E_OWNER_IDENTIFIER'), requireEnv('E2E_OWNER_PASSWORD'));
+          await context.addCookies(session);
           for (const p of MERCHANT) await checkPage(page, p, locale, theme);
         });
       }
