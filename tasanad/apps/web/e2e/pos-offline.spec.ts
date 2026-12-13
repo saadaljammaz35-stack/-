@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { requireEnv } from './helpers';
+import { openPos, requireEnv } from './helpers';
 
 /**
  * سيناريو 11: بيع بدون اتصال ← إغلاق الصفحة (إعادة تشغيل) ← رجوع الاتصال ← مزامنة مرة واحدة بلا فقد ولا تكرار.
@@ -49,12 +49,8 @@ test('scenario 11: offline sale survives a restart and syncs exactly once', asyn
   const simple = menu.products.find((p) => p.variants.length === 0 && p.modifierGroupIds.length === 0);
   expect(simple, 'need a product without variants/modifiers').toBeTruthy();
 
-  await page.goto('/app/pos');
-  await expect(page.getByTestId('pos')).toBeVisible();
-  if (await page.getByTestId('open-shift').isVisible().catch(() => false)) {
-    await page.getByTestId('open-shift').click();
-  }
-  await expect(page.getByTestId('pos-product').first()).toBeVisible();
+  // على بيانات جديدة (مثل CI) ما فيه وردية مفتوحة: ننتظر أحد الشاشتين ثم نفتح الوردية إن لزم
+  await openPos(page);
   await expect(page.getByTestId('pending-count')).toHaveText('0', { timeout: 15_000 });
   const before = await shiftOrders(req, branchId!);
   expect(before).not.toBeNull();
