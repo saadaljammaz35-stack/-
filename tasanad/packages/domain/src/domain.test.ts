@@ -1,0 +1,394 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  OFFICIAL_PLANS,
+  computeQuote,
+  additionalBranchPrice,
+  type PlanVersion,
+  PricingError,
+  commissionForOrder,
+  DEFAULT_COMMISSION_POLICY,
+  computeOrderTotals,
+  consumptionForLine,
+  capacityFor,
+  salePosting,
+  validateJournal,
+  refundPosting,
+  UnbalancedJournalError,
+  termFromDelivery,
+  phaseAt,
+  renewalTerm,
+  addDays,
+  partnerCommission,
+  isSelfReferral,
+  canRequestPayout,
+  zatcaQrBase64,
+  decodeZatcaQr,
+  parseSarToHalalas,
+  allocateProportionally,
+  validateProductCsv,
+  uuidv7,
+  isUuid,
+  effectivePermissions,
+  platformCan,
+  canTransitionOnboarding,
+  onboardingProgress,
+  stampsAfterPurchase,
+  applyVat,
+  formatSar,
+  vatOf,
+  dueLifecycleNotices,
+  BUSINESS_TYPES,
+  isValidSaudiVatNumber,
+} from './index.js';
+
+const plan = (code: 'LAUNCH' | 'GROWTH' | 'PIONEER'): PlanVersion => ({
+  id: `pv-${code}`,
+  ...OFFICIAL_PLANS.find((p) => p.planCode === code)!,
+});
+
+// ───────────── التسعير ─────────────
+test('الأسعار الرسمية المعتمدة', () => {
+  assert.equal(plan('LAUNCH').annualPrice, 82_800);
+  assert.equal(plan('GROWTH').annualPrice, 168_000);
+  assert.equal(plan('PIONEER').annualPrice, 1_198_800);
+  assert.equal(additionalBranchPrice(plan('LAUNCH')), 41_400);
+  assert.equal(additionalBranchPrice(plan('GROWTH')), 84_000);
+  assert.equal(additionalBranchPrice(plan('PIONEER')), 599_400);
+  assert.equal(plan('LAUNCH').applicationFee, 100_000);
+  assert.equal(plan('GROWTH').applicationFee, 0);
+  for (const p of OFFICIAL_PLANS) assert.equal(p.cameraAnnualPrice, 19_900);
+});
+
+test('الاختبار ٢: نمو + فرعين + كاميرتين = ٢٬٩١٨ ريال', () => {
+  const q = computeQuote(plan('GROWTH'), { branchCount: 2, cameraCount: 2, withApplication: false });
+  assert.equal(q.total, 291_800);
+  assert.equal(q.vat, 0);
+  assert.deepEqual(
+    q.lines.map((l) => [l.kind, l.quantity, l.total]),
+    [
+      ['PLAN', 1, 168_000],
+      ['ADDITIONAL_BRANCH', 1, 84_000],
+      ['CAMERA', 2, 39_800],
+    ],
+  );
+});
+
+test('التطبيق: انطلاقة ١٠٠٠ ريال لمرة واحدة، نمو وريادة مجانًا، ولا يُحتسب في التجديد', () => {
+  const launch = computeQuote(plan('LAUNCH'), { branchCount: 1, cameraCount: 0, withApplication: true });
+  assert.equal(launch.total, 182_800);
+  assert.equal(launch.oneTimeSubtotal, 100_000);
+  assert.equal(launch.recurringSubtotal, 82_800);
+  const growth = computeQuote(plan('GROWTH'), { branchCount: 1, cameraCount: 0, withApplication: true });
+  assert.equal(growth.total, 168_000);
+  const renewal = computeQuote(plan('LAUNCH'), { branchCount: 1, cameraCount: 0, withApplication: true }, undefined, { renewal: true });
+  assert.equal(renewal.total, 82_800);
+});
+
+test('رفض المدخلات غير الصحيحة في التسعير', () => {
+  assert.throws(() => computeQuote(plan('GROWTH'), { branchCount: 0, cameraCount: 0, withApplication: false }), PricingError);
+  assert.throws(() => computeQuote(plan('GROWTH'), { branchCount: 1.5, cameraCount: 0, withApplication: false }), PricingError);
+  assert.throws(() => computeQuote(plan('GROWTH'), { branchCount: 1, cameraCount: -1, withApplication: false }), PricingError);
+});
+
+test('الضريبة قابلة للتهيئة: بدون / مضافة / شاملة', () => {
+  assert.deepEqual(applyVat(291_800, { mode: 'NONE', rateBp: 1500 }), { vat: 0, total: 291_800 });
+  assert.deepEqual(applyVat(291_800, { mode: 'EXCLUSIVE', rateBp: 1500 }), { vat: 43_770, total: 335_570 });
+  const inc = applyVat(291_800, { mode: 'INCLUSIVE', rateBp: 1500 });
+  assert.equal(inc.total, 291_800);
+  assert.equal(inc.vat, 291_800 - 253_739);
+});
+
+// ───────────── العمولات ─────────────
+test('الاختبار ٨: طلب إلكتروني مدفوع إلكترونيًا بقيمة ٣٢ ريال → عمولة ريال واحد', () => {
+  const d = commissionForOrder('ONLINE_STORE', [{ method: 'ONLINE_GATEWAY', amount: 3200, captured: true }]);
+  assert.equal(d.amount, 100);
+});
+
+test('الاختبار ٩: طلب إلكتروني والدفع عند الاستلام → صفر', () => {
+  assert.equal(commissionForOrder('APP', [{ method: 'PAY_AT_PICKUP', amount: 3200, captured: true }]).amount, 0);
+  assert.equal(commissionForOrder('APP', [{ method: 'CASH', amount: 3200, captured: true }]).amount, 0);
+});
+
+test('الاختبار ١٠: طلب كاشير مدفوع بالبطاقة → صفر', () => {
+  assert.equal(commissionForOrder('POS', [{ method: 'CARD_TERMINAL', amount: 3200, captured: true }]).amount, 0);
+  assert.equal(commissionForOrder('POS', [{ method: 'ONLINE_GATEWAY', amount: 3200, captured: true }]).amount, 0);
+});
+
+test('العمولة: دفع غير مؤكد لا يُحتسب، والسياسات غير المحسومة قابلة للتحكم', () => {
+  assert.equal(commissionForOrder('ONLINE_STORE', [{ method: 'ONLINE_GATEWAY', amount: 3200, captured: false }]).amount, 0);
+  assert.equal(commissionForOrder('KIOSK', [{ method: 'ONLINE_GATEWAY', amount: 3200, captured: true }]).amount, 0);
+  assert.equal(
+    commissionForOrder('KIOSK', [{ method: 'ONLINE_GATEWAY', amount: 3200, captured: true }], { ...DEFAULT_COMMISSION_POLICY, kioskElectronic: true }).amount,
+    100,
+  );
+  const mixed = [
+    { method: 'ONLINE_GATEWAY' as const, amount: 2000, captured: true },
+    { method: 'GIFT_CARD' as const, amount: 1200, captured: true },
+  ];
+  assert.equal(commissionForOrder('APP', mixed).amount, 0);
+  assert.equal(commissionForOrder('APP', mixed, { ...DEFAULT_COMMISSION_POLICY, mixedPayment: 'IF_ANY_ONLINE' }).amount, 100);
+  // لا تتجاوز العمولة المبلغ المدفوع إلكترونيًا
+  assert.equal(commissionForOrder('APP', [{ method: 'ONLINE_GATEWAY', amount: 50, captured: true }]).amount, 50);
+});
+
+// ───────────── إجماليات الطلب ─────────────
+test('الاختبار ٧: آيس لاتيه ١٨ + كرواسون ١٤ = ٣٢ ريال (شامل الضريبة)', () => {
+  const t = computeOrderTotals(
+    [
+      { lineId: 'a', productId: 'p1', nameAr: 'آيس لاتيه', unitPrice: 1800, quantity: 1 },
+      { lineId: 'b', productId: 'p2', nameAr: 'كرواسون', unitPrice: 1400, quantity: 1 },
+    ],
+    { vatRegistered: true, pricesIncludeVat: true, rateBp: 1500 },
+  );
+  assert.equal(t.total, 3200);
+  assert.equal(t.vat + t.revenue, 3200);
+  assert.equal(t.vat, 417);
+});
+
+test('الخصم يوزع على الأسطر بدقة والمجموع يطابق', () => {
+  const t = computeOrderTotals(
+    [
+      { lineId: 'a', productId: 'p1', nameAr: 'أ', unitPrice: 1800, quantity: 1 },
+      { lineId: 'b', productId: 'p2', nameAr: 'ب', unitPrice: 1400, quantity: 3 },
+    ],
+    { vatRegistered: false, pricesIncludeVat: true, rateBp: 0 },
+    { kind: 'PERCENT', value: 1000 },
+  );
+  assert.equal(t.gross, 6000);
+  assert.equal(t.discount, 600);
+  assert.equal(t.total, 5400);
+  assert.equal(t.lines.reduce((s, l) => s + l.total, 0), t.total);
+});
+
+test('البيع بالوزن: ١٫٢٥٠ كجم × ٤٥ ريال', () => {
+  const t = computeOrderTotals([{ lineId: 'a', productId: 'p', nameAr: 'بسبوسة', unitPrice: 4500, quantity: 1.25 }], vatNone());
+  assert.equal(t.total, 5625);
+});
+
+function vatNone() {
+  return { vatRegistered: false, pricesIncludeVat: true, rateBp: 0 };
+}
+
+test('الضريبة المضافة على السعر', () => {
+  assert.deepEqual(vatOf(10000, { vatRegistered: true, pricesIncludeVat: false, rateBp: 1500 }), { vat: 1500, total: 11500, revenue: 10000 });
+});
+
+// ───────────── الوصفات والقدرة ─────────────
+test('الاختبار ١٢: خصم مكونات اللاتيه مرة واحدة والقدرة على البيع', () => {
+  const latte = { base: [
+    { itemId: 'coffee', quantity: 18 },
+    { itemId: 'milk', quantity: 200 },
+    { itemId: 'cup', quantity: 1 },
+    { itemId: 'lid', quantity: 1 },
+  ] };
+  const stock = new Map([
+    ['coffee', 1620],
+    ['milk', 2400],
+    ['cup', 110],
+    ['lid', 110],
+  ]);
+  const before = capacityFor(latte.base, stock);
+  assert.equal(before.capacity, 12);
+  assert.equal(before.limitingItemId, 'milk');
+
+  const used = consumptionForLine({ recipe: latte, quantity: 1 });
+  for (const [k, v] of used) stock.set(k, stock.get(k)! - v);
+  assert.equal(stock.get('coffee'), 1602);
+  assert.equal(stock.get('milk'), 2200);
+  assert.equal(stock.get('cup'), 109);
+  assert.equal(stock.get('lid'), 109);
+  assert.equal(capacityFor(latte.base, stock).capacity, 11);
+});
+
+test('الحجم الأكبر والإضافات تعدّل الكميات', () => {
+  const recipe = {
+    base: [{ itemId: 'coffee', quantity: 18 }, { itemId: 'milk', quantity: 200 }],
+    variants: { large: [{ itemId: 'coffee', quantity: 27 }, { itemId: 'milk', quantity: 300 }] },
+  };
+  const c = consumptionForLine({
+    recipe,
+    variantId: 'large',
+    quantity: 2,
+    modifiers: [
+      { optionId: 'oat', replaces: [{ fromItemId: 'milk', toItemId: 'oat_milk' }] },
+      { optionId: 'shot', adds: [{ itemId: 'coffee', quantity: 18 }] },
+    ],
+  });
+  assert.equal(c.get('coffee'), 90);
+  assert.equal(c.get('oat_milk'), 600);
+  assert.equal(c.has('milk'), false);
+});
+
+// ───────────── المحاسبة ─────────────
+test('قيد البيع متوازن', () => {
+  const lines = salePosting({ total: 3200, vat: 417, payments: [{ method: 'CASH', amount: 3200 }] });
+  const { totalDebit, totalCredit } = validateJournal(lines);
+  assert.equal(totalDebit, 3200);
+  assert.equal(totalCredit, 3200);
+  assert.deepEqual(lines.find((l) => l.accountCode === '4000'), { accountCode: '4000', debit: 0, credit: 2783 });
+});
+
+test('رفض القيد غير المتوازن ورفض الدفع الذي لا يطابق الإجمالي', () => {
+  assert.throws(() => validateJournal([{ accountCode: '1000', debit: 100, credit: 0 }, { accountCode: '4000', debit: 0, credit: 99 }]), UnbalancedJournalError);
+  assert.throws(() => salePosting({ total: 3200, vat: 0, payments: [{ method: 'CASH', amount: 3000 }] }), UnbalancedJournalError);
+});
+
+test('قيد المرتجع متوازن', () => {
+  validateJournal(refundPosting({ amount: 1800, vat: 235, method: 'CASH' }));
+});
+
+test('الدفع ببطاقة هدية وبالنقاط', () => {
+  const lines = salePosting({
+    total: 3200,
+    vat: 0,
+    payments: [
+      { method: 'GIFT_CARD', amount: 2000 },
+      { method: 'CASH', amount: 1200 },
+    ],
+  });
+  validateJournal(lines);
+  assert.ok(lines.some((l) => l.accountCode === '2200' && l.debit === 2000));
+});
+
+// ───────────── الاشتراك ─────────────
+test('الاختبار ٥: السنة تبدأ من تاريخ التسليم لا الدفع', () => {
+  const delivered = new Date('2026-03-10T09:00:00Z');
+  const { startsAt, endsAt } = termFromDelivery(delivered);
+  assert.equal(startsAt.toISOString(), '2026-03-10T09:00:00.000Z');
+  assert.equal(endsAt.toISOString(), '2027-03-10T09:00:00.000Z');
+  const leap = termFromDelivery(new Date('2028-02-29T00:00:00Z'));
+  assert.equal(leap.endsAt.toISOString(), '2029-02-28T00:00:00.000Z');
+});
+
+test('الاختبار ١٦ و١٧: المهلة ١٥ يومًا ثم الإيقاف ثم الاستعادة خلال الاحتفاظ', () => {
+  const paidAt = new Date('2025-01-01T00:00:00Z');
+  const startsAt = new Date('2025-01-05T00:00:00Z');
+  const endsAt = new Date('2026-01-05T00:00:00Z');
+  const t = { paidAt, startsAt, endsAt };
+  assert.equal(phaseAt({ paidAt, startsAt: null, endsAt: null }, startsAt), 'AWAITING_DELIVERY');
+  assert.equal(phaseAt(t, addDays(endsAt, -1)), 'ACTIVE');
+  assert.equal(phaseAt(t, addDays(endsAt, 1)), 'GRACE');
+  assert.equal(phaseAt(t, addDays(endsAt, 14)), 'GRACE');
+  assert.equal(phaseAt(t, addDays(endsAt, 15)), 'SUSPENDED');
+  assert.equal(phaseAt(t, addDays(endsAt, 104)), 'SUSPENDED');
+  assert.equal(phaseAt(t, addDays(endsAt, 105)), 'RETENTION_EXPIRED');
+  // التجديد خلال المهلة: بدون فجوة
+  const r1 = renewalTerm({ endsAt }, addDays(endsAt, 3));
+  assert.equal(r1.startsAt.toISOString(), endsAt.toISOString());
+  // التجديد بعد الإيقاف: من تاريخ إعادة التفعيل
+  const renewedAt = addDays(endsAt, 40);
+  const r2 = renewalTerm({ endsAt }, renewedAt);
+  assert.equal(r2.startsAt.toISOString(), renewedAt.toISOString());
+  assert.throws(() => renewalTerm({ endsAt }, addDays(endsAt, 200)));
+});
+
+test('تنبيهات التجديد في أيامها فقط', () => {
+  const endsAt = new Date('2026-06-01T00:00:00Z');
+  const t = { paidAt: new Date('2025-05-01'), startsAt: new Date('2025-06-01T00:00:00Z'), endsAt };
+  assert.deepEqual(dueLifecycleNotices(t, addDays(endsAt, -30)), ['RENEWAL_REMINDER_30']);
+  assert.deepEqual(dueLifecycleNotices(t, addDays(endsAt, -29)), []);
+});
+
+// ───────────── الشركاء ─────────────
+test('الاختبار ١٨: إحالة مؤهلة لاشتراك ٨٢٨ ريال → ٨٢٫٨٠ ريال', () => {
+  const qualifiedAt = new Date('2026-01-01T00:00:00Z');
+  const c = partnerCommission({ paidAt: new Date('2026-01-02T00:00:00Z'), recurringNet: 82_800, oneTimeNet: 0, refundedNet: 0 }, qualifiedAt);
+  assert.equal(c, 8_280);
+  assert.equal(partnerCommission({ paidAt: new Date('2027-01-02T00:00:00Z'), recurringNet: 82_800, oneTimeNet: 0, refundedNet: 0 }, qualifiedAt), 0);
+  assert.equal(partnerCommission({ paidAt: new Date('2026-02-01T00:00:00Z'), recurringNet: 82_800, oneTimeNet: 100_000, refundedNet: 82_800 }, qualifiedAt), 0);
+  assert.equal(isSelfReferral({ userId: 'u1' }, { userId: 'u1' }), true);
+  assert.equal(isSelfReferral({ userId: 'u1', phone: '+966500000000' }, { userId: 'u2', phone: '+966500000000' }), true);
+  assert.equal(canRequestPayout(9_999), false);
+  assert.equal(canRequestPayout(10_000), true);
+});
+
+// ───────────── الفوترة ─────────────
+test('رمز QR بصيغة TLV قابل للفك ويطابق القيم', () => {
+  const b64 = zatcaQrBase64({ sellerName: 'مقهى سهم', vatNumber: '300000000000003', timestamp: new Date('2026-12-13T10:00:00Z'), total: 3200, vat: 417 });
+  const d = decodeZatcaQr(b64);
+  assert.equal(d[1], 'مقهى سهم');
+  assert.equal(d[2], '300000000000003');
+  assert.equal(d[3], '2026-12-13T10:00:00Z');
+  assert.equal(d[4], '32.00');
+  assert.equal(d[5], '4.17');
+  assert.equal(Buffer.from(b64, 'base64').toString('base64'), b64);
+  assert.equal(isValidSaudiVatNumber('300000000000003'), true);
+  assert.equal(isValidSaudiVatNumber('123'), false);
+});
+
+// ───────────── أدوات ─────────────
+test('تحليل المبالغ بالأرقام العربية والإنجليزية', () => {
+  assert.equal(parseSarToHalalas('18'), 1800);
+  assert.equal(parseSarToHalalas('18.5'), 1850);
+  assert.equal(parseSarToHalalas('١٨٫٥٠'), 1850);
+  assert.equal(parseSarToHalalas('1,680'), 168_000);
+  assert.throws(() => parseSarToHalalas('18.555'));
+  assert.throws(() => parseSarToHalalas('abc'));
+});
+
+test('التوزيع النسبي يحفظ المجموع', () => {
+  const a = allocateProportionally(100, [1, 1, 1]);
+  assert.equal(a.reduce((s, x) => s + x, 0), 100);
+  assert.deepEqual(a, [34, 33, 33]);
+});
+
+test('الاختبار ٤: ملف منتجات فيه أخطاء يعرض الأخطاء ولا يمرر الصفوف التالفة', () => {
+  const csv = 'name_ar,price,sku\nآيس لاتيه,18,L1\nكرواسون,abc,C1\n,10,X\nموكا,22,L1\nكوكيز,9,K1\n';
+  const r = validateProductCsv(csv);
+  assert.equal(r.totalRows, 5);
+  assert.deepEqual(r.valid.map((v) => v.nameAr), ['آيس لاتيه', 'كوكيز']);
+  assert.deepEqual(r.errors.map((e) => [e.rowNumber, e.field]), [[3, 'price'], [4, 'nameAr'], [5, 'sku']]);
+  const noHeader = validateProductCsv('foo,bar\n1,2');
+  assert.equal(noHeader.valid.length, 0);
+  assert.equal(noHeader.errors[0]!.field, 'header');
+});
+
+test('UUID v7 مرتب زمنيًا وصالح', () => {
+  const a = uuidv7(1_700_000_000_000);
+  const b = uuidv7(1_700_000_000_001);
+  assert.ok(isUuid(a) && isUuid(b));
+  assert.ok(a < b);
+  assert.equal(a[14], '7');
+});
+
+test('الصلاحيات: الكاشير لا يرى الأرباح، والتخصيص يعمل، والتاجر لا يصل للوحة المؤسس', () => {
+  const cashier = effectivePermissions({ role: 'CASHIER' });
+  assert.equal(cashier.has('pos.sell'), true);
+  assert.equal(cashier.has('reports.profit'), false);
+  const custom = effectivePermissions({ role: 'CASHIER', granted: ['pos.refund'], revoked: ['pos.discount'] });
+  assert.equal(custom.has('pos.refund'), true);
+  assert.equal(custom.has('pos.discount'), false);
+  assert.equal(platformCan(null, 'os.overview'), false);
+  assert.equal(platformCan('FOUNDER', 'os.pricing.manage'), true);
+  assert.equal(platformCan('SUPPORT_AGENT', 'os.pricing.manage'), false);
+});
+
+test('مراحل التجهيز ونسبة الإنجاز الحقيقية', () => {
+  assert.equal(canTransitionOnboarding('PAID_WAITING_DATA', 'DATA_SUBMITTED'), true);
+  assert.equal(canTransitionOnboarding('PAID_WAITING_DATA', 'DELIVERED'), false);
+  assert.equal(canTransitionOnboarding('READY_FOR_DELIVERY', 'DELIVERED'), true);
+  assert.equal(onboardingProgress([{ done: true }, { done: false }, { done: false }, { done: true }]), 50);
+  assert.equal(onboardingProgress([]), 0);
+});
+
+test('الأختام: اشترِ ٩ واحصل على العاشر', () => {
+  assert.deepEqual(stampsAfterPurchase(8, 1, { stampsRequired: 9, eligibleProductIds: null }), { stamps: 0, rewardsEarned: 1 });
+  assert.deepEqual(stampsAfterPurchase(3, 2, { stampsRequired: 9, eligibleProductIds: null }), { stamps: 5, rewardsEarned: 0 });
+});
+
+test('تنسيق الريال بأرقام واضحة', () => {
+  assert.equal(formatSar(291_800, 'ar'), '2,918.00 ر.س');
+  assert.equal(formatSar(3200, 'en'), 'SAR 32.00');
+});
+
+test('قوالب الأنشطة: أكواد فريدة ومنتجات تجربة صالحة', () => {
+  const codes = new Set(BUSINESS_TYPES.map((b) => b.code));
+  assert.equal(codes.size, BUSINESS_TYPES.length);
+  for (const b of BUSINESS_TYPES) {
+    assert.ok(b.demoProducts.length > 0, b.code);
+    for (const p of b.demoProducts) assert.ok(Number.isSafeInteger(p.price) && p.price > 0);
+  }
+  const cafe = BUSINESS_TYPES.find((b) => b.code === 'CAFE')!;
+  assert.equal(cafe.demoProducts.find((p) => p.nameAr === 'آيس لاتيه')!.price, 1800);
+});

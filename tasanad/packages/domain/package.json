@@ -1,0 +1,18 @@
+{
+  "name": "@tasanad/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "منطق الأعمال الأساسي لتسنّد: التسعير، العمولات، الوصفات، المحاسبة، الاشتراكات. بدون أي اعتماديات خارجية.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\""
+  }
+}
