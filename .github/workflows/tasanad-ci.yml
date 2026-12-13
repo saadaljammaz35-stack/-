@@ -106,14 +106,14 @@ jobs:
       - name: Demo data and CI-only accounts (passwords masked, never printed)
         run: |
           set -euo pipefail
-          node apps/api/dist/scripts/seed.js > "$RUNNER_TEMP/seed.out"
+          node apps/api/dist/scripts/seed.js --demo > "$RUNNER_TEMP/seed.out"
           grep -v '@' "$RUNNER_TEMP/seed.out" || true
           node apps/api/dist/scripts/create-founder.js --email founder@ci.tasanad.local --phone 0500000099 --name "CI" > "$RUNNER_TEMP/founder.out"
           cred() { awk -v who="$1" '{ for (i = 1; i < NF; i++) if ($i == who) { print $(i + 1); exit } }' "$RUNNER_TEMP/seed.out"; }
           OWNER_PW="$(cred owner@sahm.demo.tasanad.local)"
           CASHIER_PW="$(cred cashier@sahm.demo.tasanad.local)"
           FOUNDER_PW="$(awk '/كلمة المرور/ { print $NF; exit }' "$RUNNER_TEMP/founder.out")"
-          for v in "$OWNER_PW" "$CASHIER_PW" "$FOUNDER_PW"; do test -n "$v"; echo "::add-mask::$v"; done
+          for n in OWNER_PW CASHIER_PW FOUNDER_PW; do v="${!n}"; if [ -z "$v" ]; then echo "::error::$n not found in seed/founder output"; exit 1; fi; echo "::add-mask::$v"; done
           rm -f "$RUNNER_TEMP/seed.out" "$RUNNER_TEMP/founder.out"
           {
             echo "E2E_OWNER_IDENTIFIER=owner@sahm.demo.tasanad.local"
@@ -142,7 +142,7 @@ jobs:
         run: pnpm --filter @tasanad/web exec playwright test --trace off --reporter=line
       - name: Server logs
         if: failure()
-        run: tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log"
+        run: tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log" || true
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
