@@ -42,6 +42,8 @@ import { InvitationsController, StaffController } from './modules/staff/staff.co
 import { StaffService } from './modules/staff/staff.service.js';
 import { GiftCardsController, GiftCardsPublicController } from './modules/gift-cards/gift-cards.controller.js';
 import { GiftCardsService } from './modules/gift-cards/gift-cards.service.js';
+import { BookingsController, BookingsPublicController } from './modules/bookings/bookings.controller.js';
+import { BookingsService } from './modules/bookings/bookings.service.js';
 import { HealthController } from './health.controller.js';
 
 /**
@@ -66,6 +68,8 @@ import { HealthController } from './health.controller.js';
     InvitationsController,
     GiftCardsController,
     GiftCardsPublicController,
+    BookingsController,
+    BookingsPublicController,
     DevController,
   ],
   providers: [
@@ -97,6 +101,7 @@ import { HealthController } from './health.controller.js';
     OsService,
     StaffService,
     GiftCardsService,
+    BookingsService,
   ],
 })
 export class AppModule {}

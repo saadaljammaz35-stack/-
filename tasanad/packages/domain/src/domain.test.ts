@@ -482,3 +482,113 @@ test('توزيع المرتجع: رصيد البطاقة لا يتحول نقد�
   assert.equal(lines.find((l) => l.accountCode === g.ACCOUNTS.GIFT_CARD_LIABILITY)!.credit, 700);
   assert.throws(() => g.refundPosting({ amount: 100, vat: 0, method: 'CASH', giftCardAmount: 200 }));
 });
+
+// ─────────────── الحجوزات ───────────────
+
+const at = (date: string, clock: string) => Date.parse(`${date}T${clock}:00+03:00`);
+const hhmm = (ms: number) => new Date(ms + 3 * 3600_000).toISOString().slice(11, 16);
+
+test('الحجوزات: التاريخ والوقت بتوقيت الرياض ويوم الأسبوع', () => {
+  const d = domain;
+  assert.equal(d.riyadhMidnight('2026-12-20'), Date.parse('2026-12-19T21:00:00Z'));
+  assert.equal(d.riyadhDateOf(Date.parse('2026-12-19T21:00:00Z')), '2026-12-20');
+  assert.equal(d.riyadhDateOf(Date.parse('2026-12-19T20:59:59Z')), '2026-12-19');
+  assert.equal(d.weekdayOf('2026-12-20'), 0); // الأحد
+  assert.equal(d.weekdayOf('2026-12-25'), 5); // الجمعة
+  assert.equal(d.addDaysToDate('2026-12-31', 1), '2027-01-01');
+  assert.ok(d.isIsoDate('2028-02-29'));
+  assert.ok(!d.isIsoDate('2026-02-30'));
+  assert.ok(!d.isIsoDate('20-12-2026'));
+  assert.equal(d.parseClock('24:00'), 1440);
+  assert.equal(d.parseClock('09:30:00'), 570);
+  assert.equal(d.parseClock('24:30'), null);
+  assert.equal(d.parseClock('9:30'), null);
+  assert.equal(d.formatClock(570), '09:30');
+});
+
+test('الحجوزات: أوقات الفرع بعد منتصف الليل تُقسم على يومين، والمغلق لا يظهر', () => {
+  const d = domain;
+  const iv = d.branchHoursToIntervals([
+    { weekday: 4, opensAt: '16:00', closesAt: '02:00', closed: false }, // الخميس ٤م – ٢ص
+    { weekday: 5, opensAt: null, closesAt: null, closed: true },
+    { weekday: 6, opensAt: '07:00', closesAt: '07:00', closed: false }, // ٢٤ ساعة
+  ]);
+  assert.deepEqual(iv, [
+    { weekday: 4, startMin: 960, endMin: 1440 },
+    { weekday: 5, startMin: 0, endMin: 120 },
+    { weekday: 6, startMin: 420, endMin: 1440 },
+    { weekday: 0, startMin: 0, endMin: 420 },
+  ]);
+  // الجمعة مغلقة، لكن سهرة الخميس تمتد لها حتى ٢ص
+  const fri = d.dayWindows('2026-12-25', iv);
+  assert.equal(fri.length, 1);
+  assert.equal(hhmm(fri[0]!.start), '00:00');
+  assert.equal(hhmm(fri[0]!.end), '02:00');
+});
+
+test('الحجوزات: الأوقات المتاحة تتجنب المحجوز والاستراحة وتقبل الموعد الملاصق', () => {
+  const d = domain;
+  const date = '2026-12-20';
+  // صباحًا ١٠–١٣:٣٠ واستراحة، ومساءً ١٦–١٨
+  const windows = d.dayWindows(date, [
+    { weekday: 0, startMin: 600, endMin: 810 },
+    { weekday: 0, startMin: 960, endMin: 1080 },
+  ]);
+  const busy = [{ start: at(date, '10:00'), end: at(date, '10:45') }];
+  const slots = d.computeSlots({ windows, busy, durationMin: 45, stepMin: 15, notBefore: 0, origin: d.riyadhMidnight(date) }).map(hhmm);
+  // يبدأ ١٠:٤٥ مباشرة بعد الحجز (ملاصق)، وآخر وقت صباحي ١٢:٤٥ (ينتهي ١٣:٣٠)
+  assert.equal(slots[0], '10:45');
+  assert.ok(slots.includes('12:45'));
+  assert.ok(!slots.includes('13:00'));
+  assert.ok(!slots.includes('10:30'));
+  // لا شي في الاستراحة، والمساء حتى ١٧:١٥
+  assert.ok(!slots.some((s) => s >= '13:00' && s < '16:00'));
+  assert.equal(slots[slots.length - 1], '17:15');
+  // أقل مدة قبل الموعد: لا أوقات قبل ١٢:٠٥ والمحاذاة تبقى على ربع الساعة
+  const later = d.computeSlots({ windows, busy, durationMin: 45, stepMin: 15, notBefore: at(date, '12:05'), origin: d.riyadhMidnight(date) }).map(hhmm);
+  assert.deepEqual(later.slice(0, 3), ['12:15', '12:30', '12:45']);
+  // خدمة أطول من أي فترة فاضية
+  assert.deepEqual(d.computeSlots({ windows, busy, durationMin: 240, stepMin: 15, notBefore: 0, origin: d.riyadhMidnight(date) }), []);
+  assert.ok(d.fitsWindows(at(date, '12:45'), at(date, '13:30'), windows));
+  assert.ok(!d.fitsWindows(at(date, '13:00'), at(date, '13:45'), windows));
+  assert.ok(d.isAlignedSlot(at(date, '10:45'), d.riyadhMidnight(date), 15));
+  assert.ok(!d.isAlignedSlot(at(date, '10:50'), d.riyadhMidnight(date), 15));
+  assert.deepEqual(d.unionSlots([[3, 1], [2, 3]]), [1, 2, 3]);
+});
+
+test('الحجوزات: الحالات والإجراءات وسياسة إلغاء العميل', () => {
+  const d = domain;
+  const start = at('2026-12-20', '16:00');
+  const b = { status: 'CONFIRMED' as const, startsAt: start };
+  const policy = { cancelCutoffMin: 120 };
+  assert.deepEqual(d.checkBookingAction('CUSTOMER_CANCEL', b, at('2026-12-20', '14:00'), policy), { ok: true });
+  assert.deepEqual(d.checkBookingAction('CUSTOMER_CANCEL', b, at('2026-12-20', '14:01'), policy), { ok: false, code: 'CANCEL_WINDOW_CLOSED' });
+  // الموظف يلغي في أي وقت قبل الإنهاء
+  assert.deepEqual(d.checkBookingAction('CANCEL', b, at('2026-12-20', '15:59'), policy), { ok: true });
+  // عدم الحضور بعد بداية الموعد فقط
+  assert.deepEqual(d.checkBookingAction('NO_SHOW', b, at('2026-12-20', '15:59'), policy), { ok: false, code: 'NOT_STARTED' });
+  assert.deepEqual(d.checkBookingAction('NO_SHOW', b, start, policy), { ok: true });
+  // الحضور مسموح قبل الموعد بساعتين كحد أقصى
+  assert.deepEqual(d.checkBookingAction('CHECK_IN', b, at('2026-12-20', '13:59'), policy), { ok: false, code: 'TOO_EARLY' });
+  assert.deepEqual(d.checkBookingAction('CHECK_IN', b, at('2026-12-20', '14:00'), policy), { ok: true });
+  const inside = { status: 'CHECKED_IN' as const, startsAt: start };
+  assert.deepEqual(d.checkBookingAction('RESCHEDULE', inside, start, policy), { ok: false, code: 'ALREADY_CHECKED_IN' });
+  assert.deepEqual(d.checkBookingAction('CUSTOMER_CANCEL', inside, at('2026-12-19', '10:00'), policy), { ok: false, code: 'ALREADY_CHECKED_IN' });
+  assert.deepEqual(d.checkBookingAction('COMPLETE', inside, start, policy), { ok: true });
+  for (const status of ['COMPLETED', 'CANCELLED', 'NO_SHOW'] as const) {
+    for (const action of ['CHECK_IN', 'COMPLETE', 'NO_SHOW', 'CANCEL', 'CUSTOMER_CANCEL', 'RESCHEDULE'] as const) {
+      assert.deepEqual(d.checkBookingAction(action, { status, startsAt: start }, start, policy), { ok: false, code: 'BOOKING_CLOSED' });
+    }
+  }
+  // التذكير: قبل الموعد بيوم، ولا تذكير إذا فات وقته أو معطل
+  assert.equal(d.reminderAt(start, 1440, at('2026-12-18', '10:00')), start - 1440 * 60_000);
+  assert.equal(d.reminderAt(start, 1440, at('2026-12-19', '16:00')), null);
+  assert.equal(d.reminderAt(start, null, 0), null);
+  // «أي موظف»: الأقل حجوزات أولًا
+  const order = d.orderResourceCandidates([
+    { id: 'b', sort: 0, dayLoad: 3 },
+    { id: 'a', sort: 1, dayLoad: 1 },
+    { id: 'c', sort: 2, dayLoad: 1 },
+  ]);
+  assert.deepEqual(order.map((x) => x.id), ['a', 'c', 'b']);
+});

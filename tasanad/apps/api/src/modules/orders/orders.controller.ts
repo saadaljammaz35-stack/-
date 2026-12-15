@@ -4,6 +4,7 @@ import { Ctx, Perm, Public, Req, type AuthContext, type TasanadRequest } from '.
 import { parse, zPage, zUuid } from '../../common/validation.js';
 import { rateLimit } from '../../common/rate-limit.js';
 import { OrdersService } from './orders.service.js';
+import { BookingsService } from '../bookings/bookings.service.js';
 import { OnlineOrdersService } from './online-orders.service.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { DbService, many, maybe } from '../../db/db.service.js';
@@ -90,6 +91,7 @@ export class StoreController {
     private readonly online: OnlineOrdersService,
     private readonly catalog: CatalogService,
     private readonly db: DbService,
+    private readonly bookings: BookingsService,
   ) {}
 
   @Public()
@@ -106,7 +108,9 @@ export class StoreController {
          FROM branches b WHERE b.tenant_id=$1 AND b.status='ACTIVE' ORDER BY b.is_main DESC, b.code`,
         [tenantId],
       );
-      return { ...t, slug, branches };
+      // زر «احجز موعد» يظهر فقط إذا فيه موظف ظاهر للعملاء يقدّم خدمة قابلة للحجز
+      const bookingEnabled = await this.bookings.storeEnabled(db, tenantId);
+      return { ...t, slug, branches, bookingEnabled };
     });
   }
 

@@ -83,6 +83,22 @@ export const TEMPLATES: Record<string, (p: Record<string, unknown>) => { ar: str
     ar: `${p.sender ? `${p.sender} أهداك` : 'وصلتك'} بطاقة هدية من ${p.store} بقيمة ${p.amount}.${p.message ? `\n«${p.message}»` : ''}\nافتح بطاقتك: ${p.link}`,
     en: `${p.sender ? `${p.sender} sent you` : 'You received'} a ${p.storeEn ?? p.store} gift card worth ${p.amountEn ?? p.amount}. Open it: ${p.link}`,
   }),
+  BOOKING_CONFIRMED: (p) => ({
+    ar: `تم تأكيد حجزك في ${p.store}: ${p.service} مع ${p.staff}، ${p.when}.\nلعرض الحجز أو إلغائه: ${p.link}`,
+    en: `Your booking at ${p.storeEn} is confirmed: ${p.serviceEn} with ${p.staffEn}, ${p.whenEn}. View or cancel: ${p.link}`,
+  }),
+  BOOKING_RESCHEDULED: (p) => ({
+    ar: `تم تعديل موعدك في ${p.store}: ${p.service} مع ${p.staff}، ${p.when}.\nلعرض الحجز: ${p.link}`,
+    en: `Your booking at ${p.storeEn} was moved: ${p.serviceEn} with ${p.staffEn}, ${p.whenEn}. View: ${p.link}`,
+  }),
+  BOOKING_REMINDER: (p) => ({
+    ar: `تذكير: موعدك في ${p.store} ${p.when} (${p.service} مع ${p.staff}). حيّاك!\nللإلغاء: ${p.link}`,
+    en: `Reminder: your appointment at ${p.storeEn} is ${p.whenEn} (${p.serviceEn} with ${p.staffEn}). Cancel: ${p.link}`,
+  }),
+  BOOKING_CANCELLED: (p) => ({
+    ar: `تم إلغاء حجزك في ${p.store} (${p.service}، ${p.when}). نتشرف فيك بموعد ثاني.`,
+    en: `Your booking at ${p.storeEn} (${p.serviceEn}, ${p.whenEn}) was cancelled.`,
+  }),
   ORDER_READY: (p) => ({
     ar: `طلبك ${p.orderNo} جاهز، حيّاك`,
     en: `Your order ${p.orderNo} is ready`,

@@ -268,7 +268,19 @@ async function seedSahm(db: Db) {
   console.log(`✓ مقهى سهم: فرعين، ${tpl.demoProducts.length} صنف، ${Object.keys(items).length} مكون، وصفات وإضافات`);
 }
 
-async function seedSimpleTenant(db: Db, input: { slug: string; nameAr: string; nameEn: string; type: string; email: string; phone: string; branch: { code: string; nameAr: string; district: string; lat: number; lng: number } }) {
+async function seedSimpleTenant(
+  db: Db,
+  input: {
+    slug: string;
+    nameAr: string;
+    nameEn: string;
+    type: string;
+    email: string;
+    phone: string;
+    branch: { code: string; nameAr: string; district: string; lat: number; lng: number };
+    staff?: { nameAr: string; nameEn: string; services: string[]; hours: [number, number, number][] | null }[];
+  },
+) {
   const r = await demoTenant(db, {
     slug: input.slug,
     nameAr: input.nameAr,
@@ -282,16 +294,72 @@ async function seedSimpleTenant(db: Db, input: { slug: string; nameAr: string; n
   if (!r) return;
   const tpl = businessType(input.type);
   const cats = await categoriesFor(db, r.tenantId, tpl);
+  const productIds = new Map<string, string>();
   for (let i = 0; i < tpl.demoProducts.length; i++) {
     const p = tpl.demoProducts[i]!;
     const service = tpl.group === 'SERVICES';
-    await db.query(
-      `INSERT INTO products (tenant_id, category_id, name_ar, name_en, kind, price, cost, duration_minutes, sku, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+    const row = await one<{ id: string }>(
+      db,
+      `INSERT INTO products (tenant_id, category_id, name_ar, name_en, kind, price, cost, duration_minutes, sku, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
       [r.tenantId, cats.get(p.categoryAr) ?? null, p.nameAr, p.nameEn, service ? 'SERVICE' : 'SIMPLE', p.price, p.cost ?? null, p.durationMinutes ?? null, service ? null : `${input.slug.toUpperCase()}-${String(i + 1).padStart(3, '0')}`, i],
     );
+    productIds.set(p.nameEn, row.id);
   }
   console.log(`✓ ${input.nameAr}: ${tpl.demoProducts.length} ${tpl.terms.itemsAr}`);
+  if (input.staff) await seedBookingStaff(db, r.tenantId, r.branchIds[0]!, productIds, input.staff);
 }
+
+/**
+ * موظفات الحجز في الصالون التجريبي: أوقات خاصة (فترتين بينهما استراحة) أو أوقات الفرع.
+ * الأيام: ٠ الأحد … ٥ الجمعة، ٦ السبت. الأوقات بالدقائق من منتصف الليل بتوقيت الرياض.
+ */
+async function seedBookingStaff(
+  db: Db,
+  tenantId: string,
+  branchId: string,
+  productIds: Map<string, string>,
+  staff: { nameAr: string; nameEn: string; services: string[]; hours: [number, number, number][] | null }[],
+) {
+  // الصالون يفتح ١٠ص–١٠م بدل أوقات المحلات التجريبية الافتراضية
+  await db.query(`UPDATE branch_hours SET opens_at='10:00', closes_at='22:00' WHERE branch_id=$1`, [branchId]);
+  for (let i = 0; i < staff.length; i++) {
+    const s = staff[i]!;
+    const r = await one<{ id: string }>(
+      db,
+      `INSERT INTO booking_resources (tenant_id, branch_id, name_ar, name_en, custom_hours, sort) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [tenantId, branchId, s.nameAr, s.nameEn, s.hours !== null, i],
+    );
+    for (const svc of s.services) {
+      const productId = productIds.get(svc);
+      if (!productId) throw new Error(`demo service not found: ${svc}`);
+      await db.query(`INSERT INTO booking_resource_services (tenant_id, resource_id, product_id) VALUES ($1,$2,$3)`, [tenantId, r.id, productId]);
+    }
+    for (const [weekday, startMin, endMin] of s.hours ?? []) {
+      await db.query(`INSERT INTO booking_resource_hours (tenant_id, resource_id, weekday, start_min, end_min) VALUES ($1,$2,$3,$4,$5)`, [tenantId, r.id, weekday, startMin, endMin]);
+    }
+  }
+  console.log(`✓ الحجوزات: ${staff.length} موظفات بأوقات عمل وخدمات`);
+}
+
+const SAT_TO_THU = [6, 0, 1, 2, 3, 4];
+const LAMSA_STAFF = [
+  {
+    nameAr: 'نورة',
+    nameEn: 'Noura',
+    services: ['Haircut', 'Hair color'],
+    // فترتين: ١٠:٠٠–١٣:٣٠ و ١٦:٠٠–٢٢:٠٠ (السبت–الخميس)، والجمعة مساءً فقط
+    hours: [...SAT_TO_THU.flatMap((d): [number, number, number][] => [[d, 600, 810], [d, 960, 1320]]), [5, 960, 1320] as [number, number, number]],
+  },
+  {
+    nameAr: 'ريم',
+    nameEn: 'Reem',
+    services: ['Mani & pedi', 'Facial'],
+    // ١٢:٠٠–٢١:٠٠ (السبت–الخميس)، الجمعة إجازة
+    hours: SAT_TO_THU.map((d): [number, number, number] => [d, 720, 1260]),
+  },
+  // أوقات الفرع (١٠ص–١٠م كل الأيام)
+  { nameAr: 'سارة', nameEn: 'Sara', services: ['Haircut', 'Hair color', 'Mani & pedi', 'Facial'], hours: null },
+];
 
 async function main() {
   const pool = new pg.Pool({ connectionString: url, max: 2 });
@@ -302,7 +370,7 @@ async function main() {
     console.log(`✓ البيانات المرجعية: ${BUSINESS_TYPES.length} نوع نشاط، ${OFFICIAL_PLANS.length} باقات (الأسعار الرسمية)`);
     if (withDemo) {
       await seedSahm(db);
-      await seedSimpleTenant(db, { slug: 'lamsa', nameAr: 'صالون لمسة', nameEn: 'Lamsa Salon', type: 'SALON', email: 'owner@lamsa.demo.tasanad.local', phone: '+966500000201', branch: { code: 'MLQ', nameAr: 'لمسة الملقا', district: 'الملقا', lat: 24.8102, lng: 46.6105 } });
+      await seedSimpleTenant(db, { slug: 'lamsa', nameAr: 'صالون لمسة', nameEn: 'Lamsa Salon', type: 'SALON', email: 'owner@lamsa.demo.tasanad.local', phone: '+966500000201', branch: { code: 'MLQ', nameAr: 'لمسة الملقا', district: 'الملقا', lat: 24.8102, lng: 46.6105 }, staff: LAMSA_STAFF });
       await seedSimpleTenant(db, { slug: 'rukn', nameAr: 'متجر ركن', nameEn: 'Rukn Store', type: 'RETAIL', email: 'owner@rukn.demo.tasanad.local', phone: '+966500000301', branch: { code: 'NRJ', nameAr: 'ركن النرجس', district: 'النرجس', lat: 24.8441, lng: 46.6627 } });
     }
     await db.query('COMMIT');
