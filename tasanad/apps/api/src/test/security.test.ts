@@ -253,8 +253,8 @@ test('رموز التحقق ما تُخزن نصًا واضحًا وما تظه�
 
 test('كل جدول فيه tenant_id معزول بـ RLS (مفعّل ومفروض وله سياسة)', async () => {
   const appRole = new URL(process.env.TEST_DATABASE_URL_APP!).username;
-  // جداول المنصة فقط (تكاليف التشغيل): ما لصلاحية التطبيق أي وصول لها أصلًا
-  const PLATFORM_ONLY = new Set(['platform_costs']);
+  // جداول المنصة فقط (التكاليف والاسترداد ودفتر الشركاء): ما لصلاحية التطبيق أي وصول لها أصلًا
+  const PLATFORM_ONLY = new Set(['platform_costs', 'platform_refunds', 'partner_referrals', 'partner_commissions']);
   const r = await ctx.admin.query<{ name: string; rls: boolean; force: boolean; policies: number; app_access: boolean }>(
     `SELECT c.relname AS name, c.relrowsecurity AS rls, c.relforcerowsecurity AS force,
             (SELECT count(*)::int FROM pg_policy p WHERE p.polrelid = c.oid) AS policies,

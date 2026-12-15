@@ -12,6 +12,7 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | `0006_gift_cards.sql` | بطاقات الهدايا (`gift_cards`) وسجل حركاتها (`gift_card_transactions`)، ربط الدفعة بالبطاقة (`order_payments.gift_card_id`)، الجزء الراجع للبطاقة في المرتجع (`order_refunds.gift_card_amount`)، الإرسال المجدول في صندوق الرسائل (`send_after` وحالة `SCHEDULED`) |
 | `0007_gift_card_ledger_append_only.sql` | مشغل يمنع تعديل حركات بطاقات الهدايا أو حذفها حتى من مالك الجداول |
 | `0008_bookings.sql` | الحجوزات: إعدادات الحجز لكل منشأة، الموظفون القابلون للحجز وخدماتهم وأوقاتهم الخاصة، الإجازات، الحجوزات، وجدول الإشغال `booking_allocations` بقيد استبعاد يمنع التداخل. امتداد `btree_gist` |
+| `0009_partners.sql` | برنامج الشركاء: الشركاء وحساب استلامهم، عداد الزيارات اليومي، الإحالات، سجل العمولات، طلبات السحب، واسترداد مدفوعات الاشتراك (`platform_refunds`) مع قيد أن المسترد لا يتجاوز المدفوع |
 
 ## الأدوار
 
@@ -25,14 +26,15 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 
 ## ضمانات على مستوى القاعدة
 
-- **العزل:** ٥٧ جدولًا عليها `tenant_id = app_tenant()` مع `FORCE ROW LEVEL SECURITY`، وجدول `tenants` نفسه بسياسة `id = app_tenant()` (المجموع ٥٨). اختبار آلي يمر على **كل** جدول فيه عمود `tenant_id` ويتأكد أن العزل مفعّل ومفروض وله سياسة، فأي جدول جديد بدون عزل يُفشل الاختبارات. الاستثناء الوحيد `platform_costs` (تكاليف تشغيل المنصة): ليس لدور التطبيق أي صلاحية عليه، والاختبار يتحقق من ذلك.
+- **العزل:** ٥٧ جدولًا عليها `tenant_id = app_tenant()` مع `FORCE ROW LEVEL SECURITY`، وجدول `tenants` نفسه بسياسة `id = app_tenant()` (المجموع ٥٨). اختبار آلي يمر على **كل** جدول فيه عمود `tenant_id` ويتأكد أن العزل مفعّل ومفروض وله سياسة، فأي جدول جديد بدون عزل يُفشل الاختبارات. الاستثناءات جداول للمنصة فقط ليس لدور التطبيق أي صلاحية عليها، والاختبار يتحقق من ذلك: `platform_costs` (تكاليف التشغيل)، و`platform_refunds` و`partner_referrals` و`partner_commissions` (فيها `tenant_id` للربط فقط، ويقرؤها دور المنصة).
 - **الدعوات:** دعوة معلّقة واحدة لكل رقم في المنشأة (فهرس فريد جزئي)، والرمز يُحفظ بصمة HMAC فقط (`token_hash`)، والدعوة المقبولة لازم فيها `accepted_by` و`accepted_at`.
 - **مفاتيح مركبة:** `(tenant_id, x_id)` تمنع ربط سجل منشأة بسجل منشأة أخرى.
-- **غير قابلة للتعديل:** `audit_logs`، `journal_entries`، `journal_lines`، `stock_movements`، `gift_card_transactions`، `plan_versions` — مشغلات ترفض UPDATE/DELETE حتى للمالك.
+- **غير قابلة للتعديل:** `audit_logs`، `journal_entries`، `journal_lines`، `stock_movements`، `gift_card_transactions`، `plan_versions`، `partner_commissions`، `platform_refunds` — مشغلات ترفض UPDATE/DELETE حتى للمالك.
 - **القيد المتوازن:** مشغل مؤجل يرفض أي قيد مجموع مدينه ≠ دائنه أو بدون سطور، عند إقفال المعاملة.
 - **أرصدة المخزون:** `stock_levels` يتحدث تلقائيًا من `stock_movements`، وكل حركة لها مفتاح منع تكرار.
 - **بطاقات الهدايا:** `CHECK (balance >= 0)` و`balance <= initial_amount`، والبطاقة الملغاة رصيدها صفر ولها وقت إلغاء. الرمز لا يُحفظ: `code_hash` (٣٢ بايت، فريد) و`code_last4` فقط. كل حركة على الرصيد سطر في `gift_card_transactions` بإشارة صحيحة حسب النوع (`ISSUE`/`REFUND`/`RELEASE` موجبة، `REDEEM`/`CANCEL` سالبة أو صفر)، والاستخدام والرد وفك الحجز مربوطة بطلب، ومفتاح منع تكرار فريد لكل منشأة. `order_payments`: طريقة `GIFT_CARD` ⟺ `gift_card_id` موجود. `order_refunds.gift_card_amount` بين صفر ومبلغ المرتجع.
 - **الحجوزات — لا حجز مزدوج:** كل حجز وكل إجازة يشغلان الموظف بسطر في `booking_allocations`، وعليه قيد `booking_allocations_no_overlap`: `EXCLUDE USING gist (tenant_id WITH =, resource_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE (released_at IS NULL)`. حجزان متزامنان لنفس الموظف ووقت متداخل: واحد ينجح والثاني يُرفض (`23P01` ← 409 `BOOKING_CONFLICT`) مهما كان مصدره (المتجر أو اللوحة). الفترة لا تشمل نهايتها، فالحجز الملاصق (ينتهي ١٠:٠٠ والتالي يبدأ ١٠:٠٠) مقبول. الإلغاء وعدم الحضور وإلغاء الإجازة تضع `released_at` فيرجع الوقت متاحًا والسجل يبقى (لا صلاحية حذف على الحجوزات والإجازات والإشغال). سطر إشغال نشط واحد لكل حجز أو إجازة (فهارس فريدة جزئية)، والسطر لحجز أو لإجازة لا للاثنين. أوقات الموظف الخاصة لا تتداخل في نفس اليوم (`EXCLUDE` على `int4range`). حجز المتجر لازم فيه جوال ولا يكون خارج أوقات العمل (`CHECK`)، وكل حالة نهائية لها وقتها (`cancelled_at` مع `cancelled_by_type`، `completed_at`، `no_show_at`).
+- **الشركاء:** كود فريد لكل شريك وشريك واحد لكل مستخدم. إحالة واحدة لكل مستخدم (فهرس فريد)، والمرفوضة لازم فيها سبب، والمؤهلة لازم فيها منشأة ووقت تأهل ونهاية نافذة بعده ونسبة مثبّتة (`CHECK`). عمولة مكتسبة واحدة لكل دفعة (`partner_commissions_one_per_payment`) فحدث الدفع المكرر ما يكررها، والعكس قيد سالب مستقل لا تعديل. إشارة المبلغ حسب النوع (`EARNED` موجب، `REVERSED` سالب). طلب سحب مفتوح واحد لكل شريك (`partner_payouts_one_open`)، والطلب المحوّل لازم فيه مرجع التحويل ووقته ومن حوّله، والمرفوض لازم فيه سبب. الزيارات عداد يومي فقط (`partner_id`, `day`, `visits`) بلا عنوان ولا بصمة. كل الجداول لدور المنصة فقط (لا صلاحية لدور التطبيق)، ولا صلاحية حذف لأحد.
 - **العدادات:** `next_tenant_counter(tenant, key)` تسلسل بدون فجوات لكل منشأة (الفواتير، القيود، أرقام الطلبات اليومية لكل فرع).
 - **الفواتير:** تسلسل بدون فجوات + `previous_hash` + `hash` (SHA-256).
 - **البث:** `outbox_events` يطلق `pg_notify('tsn_events')`.
@@ -57,6 +59,7 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | المالية | `invoices`, `accounts`, `journal_entries`, `journal_lines`, `merchant_commissions` | نعم |
 | بطاقات الهدايا | `gift_cards`, `gift_card_transactions` | نعم |
 | الحجوزات | `booking_settings`, `booking_resources`, `booking_resource_services`, `booking_resource_hours`, `booking_blocks`, `bookings`, `booking_allocations` | نعم |
+| الشركاء | `partners`, `partner_visit_days`, `partner_referrals`, `partner_commissions`, `partner_payouts`, `platform_refunds` | لا (دور المنصة فقط، بلا صلاحية لدور التطبيق) |
 | النظام | `audit_logs`, `notification_outbox`, `outbox_events` | نعم |
 | | `system_settings`, `system_settings_history`, `business_types`, `platform_costs`, `schema_migrations` | لا |
 

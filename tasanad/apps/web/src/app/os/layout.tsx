@@ -13,6 +13,7 @@ const NAV: (NavItem & { perm: string })[] = [
   { href: '/os/merchants', ar: 'التجار', en: 'Merchants', perm: 'os.merchants.view' },
   { href: '/os/pricing', ar: 'الأسعار', en: 'Pricing', perm: 'os.finance.view' },
   { href: '/os/finance', ar: 'الربحية والتكاليف', en: 'Profitability & costs', perm: 'os.finance.view' },
+  { href: '/os/partners', ar: 'الشركاء', en: 'Partners', perm: 'os.partners.view' },
   { href: '/os/settings', ar: 'الإعدادات', en: 'Settings', perm: 'os.settings.manage' },
   { href: '/os/system', ar: 'الرسائل والسجل', en: 'Messages & audit', perm: 'os.system.view' },
 ];

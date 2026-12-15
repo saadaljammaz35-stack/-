@@ -24,6 +24,9 @@ export function SiteHeader() {
             <Link href="/#how" className="rounded-lg px-3 py-2 hover:bg-surface-2">
               {t('كيف نشتغل', 'How it works')}
             </Link>
+            <Link href="/partners" className="rounded-lg px-3 py-2 hover:bg-surface-2">
+              {t('شركاء تسنّد', 'Partners')}
+            </Link>
             <Link href="/policies" className="rounded-lg px-3 py-2 hover:bg-surface-2">
               {t('السياسات', 'Policies')}
             </Link>
@@ -63,6 +66,7 @@ export function SiteFooter() {
         <SupportContacts />
         <nav className="flex flex-col gap-2 text-sm" aria-label={t('روابط', 'Links')}>
           <Link href="/pricing" className="hover:underline">{t('الأسعار', 'Pricing')}</Link>
+          <Link href="/partners" className="hover:underline">{t('شركاء تسنّد', 'Tasanad Partners')}</Link>
           <Link href="/policies" className="hover:underline">{t('ملخص السياسات', 'Policy summary')}</Link>
           <Link href="/login" className="hover:underline">{t('دخول', 'Log in')}</Link>
         </nav>

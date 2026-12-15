@@ -10,8 +10,9 @@ interface Overview {
   tenants: { status: string; n: number }[];
   onboarding: { stage: string; n: number }[];
   lateOnboarding: number;
-  revenue: { total: number; test: number; live: number };
+  revenue: { total: number; test: number; live: number; refunded: number };
   commissions: { accrued: number; orders: number };
+  partnerCommissions: { net: number; openPayouts: number; openAmount: number };
   renewalsNext30Days: number;
   costsLast12Months: number;
   paymentsMode: string;
@@ -45,9 +46,28 @@ export default function OsOverview() {
         />
         <Stat label={t('تجديدات خلال ٣٠ يوم', 'Renewals in 30 days')} value={<Num>{d.renewalsNext30Days}</Num>} />
         <Stat label={t('عمولات مستحقة', 'Accrued commissions')} value={<Money value={d.commissions.accrued} />} hint={<><Num>{d.commissions.orders}</Num> {t('طلب', 'orders')}</>} />
-        <Stat label={t('إيراد الاشتراكات (حقيقي)', 'Subscription revenue (live)')} value={<Money value={d.revenue.live} />} />
-        <Stat label={t('إيراد تجريبي', 'Test revenue')} value={<Money value={d.revenue.test} />} />
+        <Stat label={t('إيراد الاشتراكات (حقيقي)', 'Subscription revenue (live)')} value={<Money value={d.revenue.live} />} hint={t('صافي بعد الاسترداد', 'Net of refunds')} />
+        <Stat label={t('إيراد تجريبي', 'Test revenue')} value={<Money value={d.revenue.test} />} hint={t('صافي بعد الاسترداد', 'Net of refunds')} />
+        <Stat label={t('المسترد من الاشتراكات', 'Subscription refunds')} value={<Money value={d.revenue.refunded} />} />
         <Stat label={t('التكاليف آخر ١٢ شهر', 'Costs, last 12 months')} value={<Money value={d.costsLast12Months} />} />
+        <Stat
+          label={t('عمولات الشركاء', 'Partner commissions')}
+          value={
+            <Link href="/os/partners" className="underline">
+              <Money value={d.partnerCommissions.net} />
+            </Link>
+          }
+          hint={t('صافي بعد عكس الاسترداد', 'Net of refund reversals')}
+        />
+        <Stat
+          label={t('طلبات سحب الشركاء', 'Partner payout requests')}
+          value={
+            <Link href="/os/partners/payouts" className={d.partnerCommissions.openPayouts > 0 ? 'text-warning underline' : 'underline'}>
+              <Num>{d.partnerCommissions.openPayouts}</Num>
+            </Link>
+          }
+          hint={<Money value={d.partnerCommissions.openAmount} />}
+        />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={t('التجار حسب الحالة', 'Merchants by status')}>

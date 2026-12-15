@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { computeQuote, type PlanCode, type PlanVersion, type Quote } from '@tasanad/domain';
+import { computeQuote, normalizePartnerCode, type PlanCode, type PlanVersion, type Quote } from '@tasanad/domain';
 import { DbService, maybe, many, one, type Db } from '../../db/db.service.js';
 import { Errors } from '../../common/errors.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -92,6 +92,13 @@ export class PlansService {
       if (!row) throw Errors.notFound('plan');
       const vat = await this.settings.get('platform.vat', db);
       const q = computeQuote(toPlanVersion(row), input, vat);
+      // كود شريك مكتوب: يُتحقق منه الآن (لا يُحفظ كود غير صالح ويضيع على التاجر بصمت)
+      let referralCode: string | null = null;
+      if (input.referralCode) {
+        referralCode = normalizePartnerCode(input.referralCode);
+        const ok = referralCode && (await maybe(db, `SELECT 1 FROM partners WHERE code=$1 AND status='ACTIVE'`, [referralCode]));
+        if (!ok) throw Errors.badRequest('INVALID_REFERRAL_CODE', 'كود الإحالة غير صحيح أو غير فعّال', 'This referral code is not valid');
+      }
       const saved = await one<{ id: string; expires_at: Date }>(
         db,
         `INSERT INTO pricing_quotes (user_id, plan_version_id, branch_count, camera_count, with_application, lines, subtotal,
@@ -111,7 +118,7 @@ export class PlansService {
           q.vatRateBp,
           q.vat,
           q.total,
-          input.referralCode ?? null,
+          referralCode,
         ],
       );
       return { quoteId: saved.id, expiresAt: saved.expires_at, planNameAr: row.name_ar, planNameEn: row.name_en, ...q };

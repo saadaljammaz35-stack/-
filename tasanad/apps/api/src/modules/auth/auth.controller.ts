@@ -6,7 +6,9 @@ import { Authenticated, Ctx, Public, Req, type AuthContext, type TasanadRequest,
 import { parse } from '../../common/validation.js';
 import { rateLimit } from '../../common/rate-limit.js';
 import { AppError, Errors } from '../../common/errors.js';
-import { SESSION_COOKIE, SessionsService, setSessionCookie } from '../../common/sessions.service.js';
+import { SESSION_COOKIE, SessionsService, readCookie, setSessionCookie } from '../../common/sessions.service.js';
+import { normalizePartnerCode } from '@tasanad/domain';
+import { PartnersService, REFERRAL_COOKIE } from '../partners/partners.service.js';
 import { AuthService } from './auth.service.js';
 
 const RegisterSchema = z.object({
@@ -16,6 +18,7 @@ const RegisterSchema = z.object({
   password: z.string().min(10).max(200),
   acceptTerms: z.literal(true),
   locale: z.enum(['ar', 'en']).optional(),
+  referralCode: z.string().trim().max(40).optional(),
 });
 
 const PurposeSchema = z.enum(['VERIFY_PHONE', 'LOGIN', 'RESET_PASSWORD']).default('VERIFY_PHONE');
@@ -36,8 +39,11 @@ export class AuthController {
   @Post('register')
   async register(@Body() body: unknown, @Req() req: TasanadRequest) {
     rateLimit(`register:${req.ip}`, 10, 3600_000);
-    const input = parse(RegisterSchema, body);
-    const r = await this.auth.register(input);
+    const { referralCode, ...input } = parse(RegisterSchema, body);
+    if (referralCode && !normalizePartnerCode(referralCode)) {
+      throw Errors.badRequest('INVALID_REFERRAL_CODE', 'كود الإحالة غير صحيح أو غير فعّال', 'This referral code is not valid');
+    }
+    const r = await this.auth.register(input, PartnersService.hint(referralCode, readCookie(req.headers.cookie, REFERRAL_COOKIE)));
     return { userId: r.userId, phone: r.phone, otp: { expiresAt: r.expiresAt, resendAvailableAt: r.resendAvailableAt } };
   }
 

@@ -11,6 +11,8 @@ import { WebhooksService } from '../payments/webhooks.service.js';
 import { MockPaymentProvider, MOCK_SIGNATURE_HEADER } from '../payments/mock-provider.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { BUSINESS_TYPES } from '@tasanad/domain';
+import { readCookie } from '../../common/sessions.service.js';
+import { REFERRAL_COOKIE } from '../partners/partners.service.js';
 
 const QuoteSchema = z.object({
   planCode: z.enum(['LAUNCH', 'GROWTH', 'PIONEER']),
@@ -64,7 +66,7 @@ export class BillingController {
 
   @Authenticated()
   @Post('checkouts')
-  async checkout(@Ctx() ctx: AuthContext, @Body() body: unknown, @Headers('idempotency-key') idem?: string) {
+  async checkout(@Ctx() ctx: AuthContext, @Body() body: unknown, @Req() req: TasanadRequest, @Headers('idempotency-key') idem?: string) {
     const input = parse(
       z.object({
         quoteId: z.string().uuid(),
@@ -76,7 +78,7 @@ export class BillingController {
     if (!idem || idem.length < 8 || idem.length > 100) {
       throw Errors.badRequest('IDEMPOTENCY_KEY_REQUIRED', 'طلب الدفع يحتاج مفتاح منع التكرار', 'Idempotency-Key header is required');
     }
-    return this.billing.checkout(ctx, { ...input, idempotencyKey: idem });
+    return this.billing.checkout(ctx, { ...input, idempotencyKey: idem, referralCookie: readCookie(req.headers.cookie, REFERRAL_COOKIE) });
   }
 
   @Get('billing/subscription')

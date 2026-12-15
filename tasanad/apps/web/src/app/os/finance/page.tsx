@@ -10,7 +10,7 @@ import { useMe } from '@/lib/session';
 import { Alert, Button, Card, Empty, ErrorState, Field, Input, Loading, Money, PageHeader, Select, Table, Td } from '@/components/ui';
 
 interface Profitability {
-  merchants: { id: string; nameAr: string; revenue: number; commissions: number; costs: number; profit: number }[];
+  merchants: { id: string; nameAr: string; revenue: number; commissions: number; costs: number; partnerCommissions: number; profit: number }[];
   sharedCosts: number;
 }
 
@@ -23,7 +23,6 @@ const CATEGORIES: [string, string, string][] = [
   ['PAYMENT_FEES', 'رسوم الدفع', 'Payment fees'],
   ['APP_PUBLISHING', 'نشر التطبيقات', 'App publishing'],
   ['CAMERAS', 'الكاميرات', 'Cameras'],
-  ['PARTNER_COMMISSIONS', 'عمولات الشركاء', 'Partner commissions'],
   ['OTHER', 'أخرى', 'Other'],
 ];
 
@@ -60,13 +59,23 @@ export default function OsFinance() {
           {q.data.merchants.length === 0 ? (
             <Empty title={t('ما فيه تجار حقيقيين للحين', 'No real merchants yet')} />
           ) : (
-            <Table head={[t('التاجر', 'Merchant'), t('الاشتراكات', 'Subscriptions'), t('العمولات', 'Commissions'), t('التكاليف المباشرة', 'Direct costs'), t('الربح', 'Profit')]}>
+            <Table
+              head={[
+                t('التاجر', 'Merchant'),
+                t('الاشتراكات (صافي الاسترداد)', 'Subscriptions (net of refunds)'),
+                t('العمولات', 'Commissions'),
+                t('التكاليف المباشرة', 'Direct costs'),
+                t('عمولة الشريك', 'Partner commission'),
+                t('الربح', 'Profit'),
+              ]}
+            >
               {q.data.merchants.map((r) => (
                 <tr key={r.id}>
                   <Td>{r.nameAr}</Td>
                   <Td><Money value={r.revenue} /></Td>
                   <Td><Money value={r.commissions} /></Td>
                   <Td><Money value={r.costs} /></Td>
+                  <Td><Money value={r.partnerCommissions} /></Td>
                   <Td><Money value={r.profit} className={r.profit < 0 ? 'text-danger' : ''} /></Td>
                 </tr>
               ))}
@@ -76,6 +85,9 @@ export default function OsFinance() {
       )}
       {canManage && (
         <Card title={t('تسجيل تكلفة تشغيل', 'Record an operating cost')}>
+          <p className="mb-4 text-sm text-muted">
+            {t('عمولات الشركاء تُحسب تلقائيًا من دفتر العمولات، فما تُسجَّل هنا.', 'Partner commissions come from the commission ledger automatically, so they are not recorded here.')}
+          </p>
           <div className="grid gap-4 sm:grid-cols-4">
             <Field label={t('البند', 'Category')} htmlFor="c-cat">
               <Select id="c-cat" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>

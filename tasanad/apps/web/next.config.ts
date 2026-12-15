@@ -30,6 +30,8 @@ const config: NextConfig = {
       { source: '/invite/:path*', headers: secretLink },
       { source: '/gift/:path*', headers: secretLink },
       { source: '/booking/:path*', headers: secretLink },
+      // رابط الشريك: ما نسرّب الكود لطرف ثالث، وما تُفهرس صفحة التحويل
+      { source: '/r/:path*', headers: secretLink },
     ];
   },
 };

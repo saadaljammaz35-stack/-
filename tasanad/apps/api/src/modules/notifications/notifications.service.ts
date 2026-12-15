@@ -111,4 +111,16 @@ export const TEMPLATES: Record<string, (p: Record<string, unknown>) => { ar: str
     ar: `تنبيه اشتراك تسنّد: ${p.kind}`,
     en: `Tasanad subscription notice: ${p.kind}`,
   }),
+  PARTNER_PAYOUT_PAID: (p) => ({
+    ar: `شركاء تسنّد: حوّلنا لك ${p.amount} على حسابك المنتهي بـ ${p.ibanLast4}. رقم الحوالة: ${p.transferRef}. شكرًا لك!`,
+    en: `Tasanad Partners: we transferred ${p.amountEn} to your account ending ${p.ibanLast4}. Transfer ref: ${p.transferRef}.`,
+  }),
+  PARTNER_PAYOUT_ACCOUNT_CHANGED: (p) => ({
+    ar: `شركاء تسنّد: تحدّث حساب استلام عمولاتك إلى الحساب المنتهي بـ ${p.ibanLast4}. إذا ما كنت أنت، غيّر كلمة المرور فورًا.`,
+    en: `Tasanad Partners: your payout account was changed to the account ending ${p.ibanLast4}. If this was not you, change your password now.`,
+  }),
+  PARTNER_PAYOUT_REJECTED: (p) => ({
+    ar: `شركاء تسنّد: ما قدرنا نعتمد طلب السحب (${p.amount}). السبب: ${p.reason}. المبلغ رجع لرصيدك المتاح.`,
+    en: `Tasanad Partners: your payout request (${p.amountEn}) was not approved. Reason: ${p.reason}. The amount is back in your balance.`,
+  }),
 };

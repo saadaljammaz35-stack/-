@@ -10,7 +10,7 @@ import { Alert, Button, Card, ErrorState, Field, Input, Loading, Num, PageHeader
 interface Settings {
   'platform.vat': { mode: 'NONE' | 'EXCLUSIVE' | 'INCLUSIVE'; rateBp: number };
   'commission.policy': { feePerOrder: number; kioskElectronic: boolean; tableQrElectronic: boolean; mixedPayment: 'NONE' | 'IF_ANY_ONLINE' };
-  'partners.program': { rateBp: number; durationMonths: number; minPayout: number; includeOneTimeFees: boolean };
+  'partners.program': { rateBp: number; durationMonths: number; minPayout: number; includeOneTimeFees: boolean; holdDays: number };
   'support.contacts': { whatsapp: string | null; email: string | null };
   'onboarding.sla': { minBusinessDays: number; maxBusinessDays: number };
   'subscription.policy': { graceDays: number; retentionDays: number };
@@ -198,10 +198,12 @@ function PartnersForm({ value }: { value: Settings['partners.program'] }) {
   const [months, setMonths] = useState(String(value.durationMonths));
   const [minPayout, setMinPayout] = useState(sarInput(value.minPayout));
   const [oneTime, setOneTime] = useState(value.includeOneTimeFees);
+  const [hold, setHold] = useState(String(value.holdDays));
   const mp = toHalalas(minPayout);
+  const holdDays = /^\d{1,3}$/.test(hold.trim()) && Number(hold) <= 120 ? Number(hold) : null;
   return (
     <Card title={t('برنامج الشركاء', 'Partners programme')}>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t('النسبة ٪', 'Rate %')} htmlFor="p-rate">
           <Input id="p-rate" dir="ltr" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />
         </Field>
@@ -211,6 +213,14 @@ function PartnersForm({ value }: { value: Settings['partners.program'] }) {
         <Field label={t('الحد الأدنى للصرف (ر.س)', 'Minimum payout (SAR)')} htmlFor="p-min" error={mp === null ? t('مبلغ غير صحيح', 'Invalid amount') : undefined}>
           <Input id="p-min" dir="ltr" inputMode="decimal" value={minPayout} onChange={(e) => setMinPayout(e.target.value)} />
         </Field>
+        <Field
+          label={t('فترة الانتظار (أيام)', 'Holding period (days)')}
+          htmlFor="p-hold"
+          hint={t('بعدها تصير العمولة متاحة للسحب، لتغطية الاسترداد', 'Before a commission becomes withdrawable, to cover refunds')}
+          error={holdDays === null ? t('من ٠ إلى ١٢٠ يوم', '0 to 120 days') : undefined}
+        >
+          <Input id="p-hold" dir="ltr" inputMode="numeric" value={hold} onChange={(e) => setHold(e.target.value)} />
+        </Field>
       </div>
       <div className="mt-4">
         <Toggle checked={oneTime} onChange={setOneTime}>
@@ -219,10 +229,19 @@ function PartnersForm({ value }: { value: Settings['partners.program'] }) {
       </div>
       <SaveRow
         m={m as never}
-        onSave={() => mp !== null && m.mutate({ rateBp: Math.round(Number(rate) * 100), durationMonths: parseInt(months, 10), minPayout: mp, includeOneTimeFees: oneTime })}
+        onSave={() =>
+          mp !== null &&
+          holdDays !== null &&
+          m.mutate({ rateBp: Math.round(Number(rate) * 100), durationMonths: parseInt(months, 10), minPayout: mp, includeOneTimeFees: oneTime, holdDays })
+        }
       />
       <div className="mt-3">
-        <Alert tone="info">{t('لوحة الشركاء نفسها (التسجيل والإحالات والصرف) لم تُبنَ بعد.', 'The partner portal itself (sign-up, referrals, payouts) is not built yet.')}</Alert>
+        <Alert tone="info">
+          {t(
+            'التغيير يسري على الإحالات اللي تتأهل من الآن. كل إحالة مؤهلة تحتفظ بنسبتها ومدتها وقت تأهلها.',
+            'Changes apply to referrals that qualify from now on. Each qualified referral keeps the rate and duration it qualified with.',
+          )}
+        </Alert>
       </div>
     </Card>
   );

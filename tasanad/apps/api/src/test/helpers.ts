@@ -56,7 +56,12 @@ export async function resetDatabase(admin: pg.Pool): Promise<void> {
 
 /** عميل HTTP بسيط يحفظ الكوكي ويرسل ترويسة الحماية من CSRF. */
 export class Client {
+  /** كوكي الجلسة (tsn_session=...) */
   cookie: string | null = null;
+  /** بقية الكوكيز (مثل كوكي الإحالة tsn_ref) */
+  jar = new Map<string, string>();
+  /** ترويسات Set-Cookie لآخر طلب (للتحقق من خصائص الكوكي) */
+  lastSetCookies: string[] = [];
   constructor(
     private readonly base: string,
     private readonly extraHeaders: Record<string, string> = {},
@@ -68,16 +73,20 @@ export class Client {
       headers: {
         'content-type': 'application/json',
         'x-requested-with': 'tasanad',
-        ...(this.cookie ? { cookie: this.cookie } : {}),
+        ...(this.cookieHeader() ? { cookie: this.cookieHeader() } : {}),
         ...this.extraHeaders,
         ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const set = res.headers.get('set-cookie');
-    if (set) {
-      const m = /tsn_session=([^;]*)/.exec(set);
-      if (m) this.cookie = m[1] ? `tsn_session=${m[1]}` : null;
+    this.lastSetCookies = res.headers.getSetCookie();
+    for (const sc of this.lastSetCookies) {
+      const m = /^([^=;\s]+)=([^;]*)/.exec(sc);
+      if (!m) continue;
+      const [, name = '', value = ''] = m;
+      if (name === 'tsn_session') this.cookie = value ? `tsn_session=${value}` : null;
+      else if (value) this.jar.set(name, value);
+      else this.jar.delete(name);
     }
     const text = await res.text();
     let parsed: unknown = text;
@@ -87,6 +96,9 @@ export class Client {
       /* نص */
     }
     return { status: res.status, body: parsed as T };
+  }
+  private cookieHeader(): string {
+    return [this.cookie, ...[...this.jar].map(([k, v]) => `${k}=${v}`)].filter(Boolean).join('; ');
   }
   get<T = any>(p: string) {
     return this.req<T>('GET', p);
@@ -114,12 +126,16 @@ export function newPhone(): string {
 }
 
 /** تسجيل تاجر جديد وتوثيق جواله عبر المسار الحقيقي. */
-export async function registerMerchant(base: string, name = 'تاجر تجريبي'): Promise<{ client: Client; phone: string; email: string; password: string }> {
-  const client = new Client(base);
+export async function registerMerchant(
+  base: string,
+  name = 'تاجر تجريبي',
+  opts: { client?: Client; referralCode?: string } = {},
+): Promise<{ client: Client; phone: string; email: string; password: string }> {
+  const client = opts.client ?? new Client(base);
   const phone = newPhone();
   const email = `m${phone.slice(-8)}@test.tasanad.local`;
   const password = `Pass${randomUUID().slice(0, 8)}12`;
-  const reg = await client.post('/auth/register', { fullName: name, email, phone, password, acceptTerms: true });
+  const reg = await client.post('/auth/register', { fullName: name, email, phone, password, acceptTerms: true, ...(opts.referralCode ? { referralCode: opts.referralCode } : {}) });
   if (reg.status >= 300) throw new Error(`register failed ${reg.status} ${JSON.stringify(reg.body)}`);
   const code = await latestOtp(base, phone);
   const v = await client.post('/auth/verify-otp', { phone, code, purpose: 'VERIFY_PHONE' });
@@ -186,9 +202,14 @@ export interface Onboarded {
 }
 
 /** ينفذ مسار التاجر كاملًا. يرجع كل المعرفات اللازمة لبقية الاختبارات. */
-export async function onboard(ctx: Ctx, founder: Client, label: string, opts: { branches: number; cameras: number; products: string[][]; checkpoints?: (step: string, data: any) => Promise<void> | void }): Promise<Onboarded> {
+export async function onboard(
+  ctx: Ctx,
+  founder: Client,
+  label: string,
+  opts: { branches: number; cameras: number; products: string[][]; referralCode?: string; checkpoints?: (step: string, data: any) => Promise<void> | void },
+): Promise<Onboarded> {
   const check = opts.checkpoints ?? (() => undefined);
-  const { client: merchant } = await registerMerchant(ctx.base, `مالك ${label}`);
+  const { client: merchant } = await registerMerchant(ctx.base, `مالك ${label}`, { referralCode: opts.referralCode });
 
   const quote = await merchant.post('/quotes', { planCode: 'GROWTH', branchCount: opts.branches, cameraCount: opts.cameras, withApplication: false });
   assert.equal(quote.status, 201, JSON.stringify(quote.body));

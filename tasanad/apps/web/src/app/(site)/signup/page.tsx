@@ -7,7 +7,7 @@ import { Suspense, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useI18n } from '@/i18n';
-import { api, safeReturnPath } from '@/lib/api';
+import { api, isApiError, safeReturnPath } from '@/lib/api';
 import { applyServerErrors } from '@/lib/forms';
 import { Alert, Button, Card, Field, Input } from '@/components/ui';
 
@@ -17,6 +17,8 @@ const schema = z.object({
   phone: z.string().trim().regex(/^(?:\+?966|0)?5\d{8}$/),
   password: z.string().min(10).regex(/[A-Za-z]/).regex(/\d/),
   acceptTerms: z.boolean().refine((v) => v),
+  /** اختياري: كود شريك تسنّد. إذا جاء من رابط شريك فالخادم يعرف الإحالة من الكوكي بدون هذا الحقل. */
+  referralCode: z.string().trim().max(40).optional(),
 });
 type Form = z.infer<typeof schema>;
 
@@ -32,10 +34,15 @@ function SignupForm() {
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null);
     try {
-      const r = await api<{ phone: string }>('/auth/register', { body: { ...v, acceptTerms: true, locale } });
+      const { referralCode, ...rest } = v;
+      const r = await api<{ phone: string }>('/auth/register', { body: { ...rest, ...(referralCode ? { referralCode } : {}), acceptTerms: true, locale } });
       router.push(`/verify?phone=${encodeURIComponent(r.phone)}&next=${encodeURIComponent(next)}`);
     } catch (e) {
-      setFormError(applyServerErrors(e, setError, locale, ['fullName', 'email', 'phone', 'password']));
+      if (isApiError(e, 'INVALID_REFERRAL_CODE')) {
+        setError('referralCode', { type: 'server', message: e.text(locale) });
+        return;
+      }
+      setFormError(applyServerErrors(e, setError, locale, ['fullName', 'email', 'phone', 'password', 'referralCode']));
     }
   });
 
@@ -57,6 +64,14 @@ function SignupForm() {
           </Field>
           <Field label={t('كلمة المرور', 'Password')} htmlFor="password" hint={t('١٠ خانات على الأقل، حروف وأرقام', 'At least 10 characters with letters and digits')} error={err.password && t('١٠ خانات على الأقل، حروف وأرقام', 'At least 10 characters with letters and digits')}>
             <Input id="password" dir="ltr" type="password" autoComplete="new-password" aria-invalid={!!err.password} {...register('password')} />
+          </Field>
+          <Field
+            label={t('كود الإحالة (اختياري)', 'Referral code (optional)')}
+            htmlFor="referralCode"
+            hint={t('إذا عرّفك أحد شركاء تسنّد علينا، اكتب كوده', 'If a Tasanad partner referred you, enter their code')}
+            error={err.referralCode && (err.referralCode.message || t('الكود غير صحيح', 'Invalid code'))}
+          >
+            <Input id="referralCode" dir="ltr" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} aria-invalid={!!err.referralCode} {...register('referralCode')} data-testid="signup-referral" />
           </Field>
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-0.5 size-5 accent-[var(--primary)]" {...register('acceptTerms')} />

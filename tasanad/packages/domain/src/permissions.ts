@@ -140,6 +140,11 @@ export const PLATFORM_PERMISSIONS = {
   'os.settings.manage': ['FOUNDER', 'SUPER_ADMIN'],
   'os.system.view': ['FOUNDER', 'SUPER_ADMIN', 'TECHNICAL_ADMIN'],
   'os.staff.manage': ['FOUNDER'],
+  // برنامج الشركاء: العرض للإدارة والمالية، والاعتماد والصرف والإيقاف للمالية فقط
+  'os.partners.view': ['FOUNDER', 'SUPER_ADMIN', 'OPERATIONS_MANAGER', 'FINANCE_MANAGER'],
+  'os.partners.manage': ['FOUNDER', 'FINANCE_MANAGER'],
+  // استرداد دفعة اشتراك (يعكس عمولة الشريك المرتبطة بها)
+  'os.payments.refund': ['FOUNDER', 'FINANCE_MANAGER'],
 } as const satisfies Record<string, readonly PlatformRole[]>;
 
 export type PlatformPermission = keyof typeof PLATFORM_PERMISSIONS;

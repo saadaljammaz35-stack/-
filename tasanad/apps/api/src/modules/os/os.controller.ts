@@ -6,6 +6,7 @@ import { parse, zHalalas, zPositiveHalalas, zUuid } from '../../common/validatio
 import { OnboardingService } from '../onboarding/onboarding.service.js';
 import { LifecycleService } from '../lifecycle/lifecycle.service.js';
 import { OsService } from './os.service.js';
+import { BillingService } from '../billing/billing.service.js';
 import type { SettingKey } from '../settings/settings.service.js';
 
 const SettingSchemas: Record<SettingKey, z.ZodType> = {
@@ -16,7 +17,13 @@ const SettingSchemas: Record<SettingKey, z.ZodType> = {
     tableQrElectronic: z.boolean(),
     mixedPayment: z.enum(['NONE', 'IF_ANY_ONLINE']),
   }),
-  'partners.program': z.object({ rateBp: z.number().int().min(0).max(5000), durationMonths: z.number().int().min(1).max(60), minPayout: zHalalas, includeOneTimeFees: z.boolean() }),
+  'partners.program': z.object({
+    rateBp: z.number().int().min(0).max(5000),
+    durationMonths: z.number().int().min(1).max(60),
+    minPayout: zPositiveHalalas,
+    includeOneTimeFees: z.boolean(),
+    holdDays: z.number().int().min(0).max(120),
+  }),
   'support.contacts': z.object({
     whatsapp: z.string().trim().regex(/^\+9665\d{8}$/).nullable(),
     email: z.string().trim().email().nullable(),
@@ -31,6 +38,7 @@ export class OsController {
     private readonly os: OsService,
     private readonly onboarding: OnboardingService,
     private readonly lifecycle: LifecycleService,
+    private readonly billing: BillingService,
   ) {}
 
   @Get('overview')
@@ -152,6 +160,15 @@ export class OsController {
 
   // ─────── المالية والنظام ───────
 
+  /** استرداد دفعة اشتراك (كامل أو جزئي). يعكس عمولة الشريك بنسبته. */
+  @Post('payments/:id/refund')
+  @HttpCode(200)
+  @PlatformPerm('os.payments.refund')
+  refund(@Ctx() ctx: AuthContext, @Param('id') id: string, @Body() body: unknown) {
+    const b = parse(z.object({ amount: zPositiveHalalas, reason: z.string().trim().min(3).max(300) }), body);
+    return this.billing.refund(ctx, parse(zUuid, id), b);
+  }
+
   @Get('profitability')
   @PlatformPerm('os.finance.view')
   profitability() {
@@ -165,7 +182,7 @@ export class OsController {
     const b = parse(
       z.object({
         tenantId: zUuid.nullable().optional(),
-        category: z.enum(['DOMAIN', 'SERVERS', 'DATABASE', 'STORAGE', 'CAMERAS', 'PAYMENT_FEES', 'APP_PUBLISHING', 'PARTNER_COMMISSIONS', 'MESSAGING', 'OTHER']),
+        category: z.enum(['DOMAIN', 'SERVERS', 'DATABASE', 'STORAGE', 'CAMERAS', 'PAYMENT_FEES', 'APP_PUBLISHING', 'MESSAGING', 'OTHER']),
         amount: zHalalas,
         periodMonth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         note: z.string().max(300).nullable().optional(),

@@ -185,6 +185,41 @@ export const LABELS = {
     MENU_SCREEN: ['شاشة المنيو', 'Menu screen'],
     KIOSK: ['كشك الطلب الذاتي', 'Self-order kiosk'],
   },
+  invoiceStatus: {
+    ISSUED: ['بانتظار الدفع', 'Awaiting payment'],
+    PAID: ['مدفوعة', 'Paid'],
+    VOID: ['ملغاة', 'Void'],
+    PARTIALLY_REFUNDED: ['مستردة جزئيًا', 'Partially refunded'],
+    REFUNDED: ['مستردة', 'Refunded'],
+  },
+  partnerStatus: {
+    ACTIVE: ['فعّال', 'Active'],
+    SUSPENDED: ['موقوف', 'Suspended'],
+  },
+  referralStatus: {
+    SIGNED_UP: ['سجّل وما دفع للحين', 'Signed up, not paid yet'],
+    QUALIFIED: ['مشترك (مؤهلة)', 'Subscribed (qualified)'],
+    REJECTED: ['غير مؤهلة', 'Not eligible'],
+  },
+  referralReject: {
+    SELF_REFERRAL: ['إحالة ذاتية', 'Self-referral'],
+    EXISTING_CUSTOMER: ['عميل قائم', 'Existing customer'],
+  },
+  referralSource: {
+    LINK: ['الرابط', 'Link'],
+    CODE: ['الكود', 'Code'],
+  },
+  payoutStatus: {
+    REQUESTED: ['بانتظار الاعتماد', 'Awaiting approval'],
+    APPROVED: ['معتمد، بانتظار التحويل', 'Approved, awaiting transfer'],
+    PAID: ['حُوّل', 'Transferred'],
+    REJECTED: ['مرفوض', 'Rejected'],
+  },
+  partnerLedger: {
+    EARNED: ['عمولة', 'Commission'],
+    REVERSED: ['عكس عمولة (استرداد)', 'Reversal (refund)'],
+    PAYOUT: ['طلب سحب', 'Payout request'],
+  },
 } as const satisfies Record<string, Record<string, readonly [string, string]>>;
 
 export function useLabel() {

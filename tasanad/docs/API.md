@@ -218,6 +218,22 @@
 
 `BOOKING_CONFIRMED` و`BOOKING_RESCHEDULED` و`BOOKING_CANCELLED` و`BOOKING_REMINDER` (مجدولة قبل الموعد بـ `reminderMin`) تُحفظ في صندوق الرسائل لحجز فيه جوال. **الإرسال الفعلي متوقف حتى ربط مزود الرسائل** ([INTEGRATIONS.md](INTEGRATIONS.md))، والواجهة تقول ذلك صراحة بدل أن تعد العميل برسالة. `GET /api/public/config` يرجع `messaging: { whatsappConnected, smsConnected }`.
 
+## برنامج الشركاء
+
+- **الشروط** من إعدادات المؤسس `partners.program`: `{ rateBp: 1000, durationMonths: 12, minPayout: 10000, holdDays: 30, includeOneTimeFees: false }`. `GET /api/partners/program` يرجعها مع `cookieDays: 60`.
+- **الإحالة:** صفحة `/r/CODE` في الواجهة ترسل `POST /api/partners/visits { code }` بترويسة `x-requested-with: tasanad` (بدونها 403 حتى لو المسار عام)، فيضع الخادم كوكي `tsn_ref` (HttpOnly، SameSite=Lax، ٦٠ يومًا، آخر نقرة) ويرجع `{ valid }`. الزيارة تنعد مرة لكل متصفح لنفس الكود، وما تنعد لصاحب الرابط ولا فوق ٣٠ بالساعة من عنوان واحد. لا يُحفظ عنوان IP.
+- **التسجيل:** `POST /api/auth/register` يقبل `referralCode` اختياريًا (حروف وأرقام، يتجاهل المسافات والشرطات وحالة الأحرف). الكود المكتوب له الأولوية على الكوكي، والكود غير الموجود أو لشريك موقوف ← 400 `INVALID_REFERRAL_CODE` بدون إنشاء الحساب. `POST /api/quotes` يقبل `referralCode` بنفس التحقق، و`POST /api/checkouts` يربط الإحالة بالمنشأة.
+- **التأهل والعمولة:** عند أول دفعة ناجحة تصير الإحالة `QUALIFIED` وتُثبَّت عليها النسبة والمدة. كل دفعة اشتراك (أول مرة وتجديد) داخل ١٢ شهرًا من التأهل تعطي عمولة = النسبة × المبلغ قبل الضريبة (بدون الرسوم لمرة واحدة افتراضيًا)، متاحة بعد `holdDays`. حدث دفع مكرر ما يكرر العمولة (قيد فريد لكل دفعة). الإحالة الذاتية والعميل القائم ← `REJECTED` بسببها (`SELF_REFERRAL`، `EXISTING_CUSTOMER`).
+- **بوابة الشريك:** `GET /api/partners/me` يرجع `{ partner: null, program, canJoin, blockedReason }` لمن لم ينضم (`STAFF` أو `PHONE_NOT_VERIFIED`)، أو `{ partner: { code, link, status, statusReason, joinedAt, payoutAccount: { ibanMasked, name, updatedAt } | null }, program, stats: { visits, signups, subscribers, conversionRate }, balances: { pending, available, inProgress, paid, earned, reversed }, canRequestPayout, referrals, ledger, payouts }`. الإحالات برقم تسلسلي بدون بيانات التاجر، والآيبان مقنّع.
+- `POST /api/partners/join { acceptTerms: true }` ← `{ code, link, created }` (الانضمام مرة ثانية يرجع نفس الكود). فريق تسنّد ← 409 `STAFF_NOT_ELIGIBLE`؛ جوال غير موثّق ← 400 `PHONE_NOT_VERIFIED`.
+- `PUT /api/partners/me/payout-account { iban, name, password }`: آيبان سعودي صحيح (`INVALID_IBAN`) وكلمة المرور الحالية (`WRONG_PASSWORD`)، ٥ محاولات كل ١٥ دقيقة. يرسل تنبيه واتساب `PARTNER_PAYOUT_ACCOUNT_CHANGED`.
+- `POST /api/partners/me/payouts { amount? }` (بدون مبلغ = كل المتاح): `PARTNER_SUSPENDED` · `PAYOUT_ACCOUNT_REQUIRED` · `PAYOUT_IN_PROGRESS` (طلب مفتوح واحد) · `BELOW_MIN_PAYOUT` · `INSUFFICIENT_BALANCE`.
+- **لوحة المؤسس:** `GET /api/os/partners?search&status` (القائمة والمجاميع)، `GET /api/os/partners/:id` (الآيبان كامل وأسماء المنشآت المحالة)، `POST /api/os/partners/:id/status { status, reason }`، `GET /api/os/partner-payouts?status=OPEN|REQUESTED|APPROVED|PAID|REJECTED` (مع `covered` و`accountRecentlyChanged`)، ثم `approve` ← `paid { transferRef }`، أو `reject { reason }` في أي مرحلة قبل التحويل. حالة غير مناسبة ← 409 `PAYOUT_STATE`؛ رصيد نقص بعد الطلب ← 409 `BALANCE_CHANGED`؛ الشريك نفسه ← 403. الرفض والتحويل يرسلان واتساب للشريك.
+
+### استرداد اشتراك — `POST /api/os/payments/:id/refund`
+
+`{ amount, reason }` (كامل أو جزئي، أكثر من مرة حتى المبلغ المدفوع: `REFUND_EXCEEDS_PAID`، `PAYMENT_NOT_REFUNDABLE`). للمحاكي فقط: دفعة من مزود حقيقي ← 409 `REFUND_PROVIDER_NOT_CONNECTED`. يحدّث حالة الدفعة والفاتورة (`PARTIALLY_REFUNDED`/`REFUNDED`)، ويعكس عمولة الشريك بنسبته (`partnerCommissionReversed`)، ولا يغيّر الاشتراك.
+
 ## ملاحظات على الطلبات والمتجر
 
 - `GET /api/orders?search=` يبحث في رقم الطلب واسم العميل وجواله. الجوال محفوظ `+9665XXXXXXXX`، فالبحث يقبله كما يكتبه التاجر (`05…`، `+966…`، `00966…`، بأرقام عربية، أو جزء منه ٤ أرقام فأكثر). `%` و`_` تُعامل كنص لا كأحرف بدل.
@@ -343,6 +359,20 @@
 | os | GET | `/api/os/notifications` | فريق تسنّد: os.system.view |
 | os | GET | `/api/os/audit` | فريق تسنّد: os.system.view |
 | os | POST | `/api/os/lifecycle/run` | فريق تسنّد: os.system.view |
+| os | POST | `/api/os/payments/:id/refund` | فريق تسنّد: os.payments.refund |
+| partners | GET | `/api/partners/program` | عام |
+| partners | POST | `/api/partners/visits` | عام (ترويسة `x-requested-with` إلزامية) |
+| partners | GET | `/api/partners/me` | مستخدم مسجل |
+| partners | POST | `/api/partners/join` | مستخدم مسجل |
+| partners | PUT | `/api/partners/me/payout-account` | مستخدم مسجل |
+| partners | POST | `/api/partners/me/payouts` | مستخدم مسجل |
+| partners | GET | `/api/os/partners` | فريق تسنّد: os.partners.view |
+| partners | GET | `/api/os/partners/:id` | فريق تسنّد: os.partners.view |
+| partners | POST | `/api/os/partners/:id/status` | فريق تسنّد: os.partners.manage |
+| partners | GET | `/api/os/partner-payouts` | فريق تسنّد: os.partners.view |
+| partners | POST | `/api/os/partner-payouts/:id/approve` | فريق تسنّد: os.partners.manage |
+| partners | POST | `/api/os/partner-payouts/:id/reject` | فريق تسنّد: os.partners.manage |
+| partners | POST | `/api/os/partner-payouts/:id/paid` | فريق تسنّد: os.partners.manage |
 | pos | GET | `/api/pos/menu` | صلاحية: pos.sell |
 | pos | GET | `/api/pos/shifts/current` | صلاحية: pos.shift_manage |
 | pos | GET | `/api/pos/shifts` | صلاحية: pos.shift_approve |
@@ -371,4 +401,4 @@
 | staff | POST | `/api/invitations/:token/otp` | عام |
 | staff | POST | `/api/invitations/:token/accept` | عام (حساب موجود: جلسة صاحب الرقم) |
 
-**عدد المسارات: 140**
+**عدد المسارات: 154**

@@ -6,6 +6,7 @@ import { SessionsService } from '../../common/sessions.service.js';
 import { OtpService, OTP_RESEND_MS, OTP_TTL_MS } from './otp.service.js';
 import { PLATFORM_PERMISSIONS, platformCan, type PlatformPermission } from '@tasanad/domain';
 import type { AuthContext } from '../../common/auth-context.js';
+import { PartnersService, type ReferralHint } from '../partners/partners.service.js';
 
 export { OTP_TTL_MS, OTP_RESEND_MS, OTP_MAX_ATTEMPTS } from './otp.service.js';
 export const MAX_FAILED_LOGINS = 5;
@@ -19,9 +20,13 @@ export class AuthService {
     private readonly db: DbService,
     private readonly sessions: SessionsService,
     private readonly otp: OtpService,
+    private readonly partners: PartnersService,
   ) {}
 
-  async register(input: { fullName: string; email: string; phone: string; password: string; acceptTerms: boolean; locale?: 'ar' | 'en' }) {
+  async register(
+    input: { fullName: string; email: string; phone: string; password: string; acceptTerms: boolean; locale?: 'ar' | 'en' },
+    referral: ReferralHint | null = null,
+  ) {
     const phone = normalizeSaudiPhone(input.phone);
     if (!phone) throw Errors.badRequest('INVALID_PHONE', 'رقم الجوال لازم يكون سعودي ويبدأ بـ 05', 'Phone must be a Saudi mobile number');
     if (!input.acceptTerms) throw Errors.badRequest('TERMS_REQUIRED', 'لازم توافق على الشروط وسياسة الخصوصية', 'You must accept the terms');
@@ -30,6 +35,8 @@ export class AuthService {
     const email = input.email.trim().toLowerCase();
     const passwordHash = await hashPassword(input.password);
     return this.db.platform(async (db) => {
+      // كود إحالة مكتوب وغير صحيح: نوقف التسجيل برسالة واضحة بدل تجاهله بصمت
+      await this.partners.assertTypedCode(db, referral);
       const existing = await maybe<{ id: string; phone_verified_at: Date | null; phone: string; email: string | null }>(
         db,
         `SELECT id, phone_verified_at, phone, email FROM users WHERE phone = $1 OR lower(email) = $2`,
@@ -61,6 +68,8 @@ export class AuthService {
           throw e;
         }
       }
+      // الإحالة تُربط مع الحساب الآن، وتتأهل عند أول دفعة اشتراك
+      await this.partners.attach(db, userId, referral, null);
       const otp = await this.otp.issue(db, phone, 'VERIFY_PHONE', userId, { force: true });
       return { userId, phone, ...otp };
     });

@@ -8,6 +8,7 @@ import { randomToken } from '../../common/crypto.js';
 import { PlansService } from './plans.service.js';
 import { MockPaymentProvider, type ProviderWebhookEvent } from '../payments/mock-provider.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { PartnersService } from '../partners/partners.service.js';
 
 export interface CheckoutResponse {
   checkoutId: string;
@@ -28,17 +29,22 @@ export class BillingService {
     private readonly plans: PlansService,
     private readonly provider: MockPaymentProvider,
     private readonly notifications: NotificationsService,
+    private readonly partners: PartnersService,
   ) {}
 
   /**
    * إنشاء عملية اشتراك: منشأة (بانتظار الدفع) + عضوية المالك + اشتراك + فاتورة + محاولة دفع.
    * المبالغ تأتي من عرض السعر المحفوظ في الخادم فقط.
    */
-  async checkout(ctx: AuthContext, input: { quoteId: string; businessNameAr: string; businessTypeCode: string; idempotencyKey: string }): Promise<CheckoutResponse> {
-    if (!ctx.userId) throw Errors.unauthenticated();
+  async checkout(
+    ctx: AuthContext,
+    input: { quoteId: string; businessNameAr: string; businessTypeCode: string; idempotencyKey: string; referralCookie?: string | null },
+  ): Promise<CheckoutResponse> {
+    const userId = ctx.userId;
+    if (!userId) throw Errors.unauthenticated();
     if (!ctx.phoneVerified) throw Errors.badRequest('PHONE_NOT_VERIFIED', 'وثّق رقم جوالك أول', 'Verify your phone first');
     return this.db.platform(async (db) => {
-      const scope = `checkout:${ctx.userId}`;
+      const scope = `checkout:${userId}`;
       const prior = await maybe<{ response: unknown }>(db, `SELECT response FROM api_idempotency WHERE scope=$1 AND key=$2`, [scope, input.idempotencyKey]);
       if (prior) return prior.response as CheckoutResponse;
 
@@ -66,6 +72,8 @@ export class BillingService {
         [slug, input.businessNameAr.trim(), input.businessTypeCode, ctx.userId],
       );
       await db.query(`INSERT INTO memberships (tenant_id, user_id, role) VALUES ($1,$2,'OWNER')`, [tenant.id, ctx.userId]);
+      // إحالة الشريك (كود عرض السعر أو كوكي الرابط) تُربط بالمنشأة الجديدة، وتتأهل عند الدفع
+      await this.partners.attach(db, userId, PartnersService.hint(quote.referral_code, input.referralCookie), tenant.id);
       // الجلسة الحالية تنتقل للمنشأة الجديدة حتى يكمل التاجر التجهيز مباشرة بعد الدفع
       if (ctx.sessionId) {
         await db.query(`UPDATE sessions SET active_tenant_id=$2 WHERE id=$1 AND user_id=$3`, [ctx.sessionId, tenant.id, ctx.userId]);
@@ -303,6 +311,7 @@ export class BillingService {
       dedupeKey: `payment-received:${p.id}`,
     });
     await audit(db, null, { tenantId: p.tenant_id, action: 'payment.paid', entityType: 'platform_payment', entityId: p.id, after: { amount: p.amount } });
+    await this.partners.onPaymentPaid(db, p);
     return 'PAID_APPLIED';
   }
 
@@ -350,7 +359,53 @@ export class BillingService {
       before: { status: sub.status, endsAt: sub.ends_at },
       after: { startsAt: term.startsAt, endsAt: term.endsAt },
     });
+    await this.partners.onPaymentPaid(db, p);
     return 'RENEWAL_APPLIED';
+  }
+
+  /**
+   * استرداد دفعة اشتراك (فريق تسنّد): كامل أو جزئي حتى المتبقي. يعكس عمولة الشريك بنسبته داخل نفس المعاملة.
+   * المحاكي فقط حاليًا (استرداد تجريبي)؛ أي مزود حقيقي يرجع 409 حتى يُربط استرداده ويُختبر.
+   * لا يغيّر حالة الاشتراك: الإيقاف أو الإلغاء قرار منفصل.
+   */
+  async refund(ctx: AuthContext, paymentId: string, input: { amount: number; reason: string }) {
+    return this.db.platform(async (db) => {
+      const p = await maybe<{ id: string; tenant_id: string; invoice_id: string; provider: string; amount: number; refunded_amount: number; status: PaymentStatus; is_test: boolean }>(
+        db,
+        `SELECT id, tenant_id, invoice_id, provider, amount, refunded_amount, status, is_test FROM platform_payments WHERE id=$1 FOR UPDATE`,
+        [paymentId],
+      );
+      if (!p) throw Errors.notFound('payment');
+      if (p.provider !== 'MOCK') {
+        throw Errors.conflict('REFUND_PROVIDER_NOT_CONNECTED', 'الاسترداد عبر مزود الدفع غير مربوط بعد', 'Refunds through the payment provider are not connected yet');
+      }
+      const remaining = p.amount - p.refunded_amount;
+      const refundedAfter = p.refunded_amount + input.amount;
+      const next: PaymentStatus = refundedAfter >= p.amount ? 'REFUNDED' : 'PARTIALLY_REFUNDED';
+      if ((p.status !== 'PAID' && p.status !== 'PARTIALLY_REFUNDED') || remaining <= 0 || !canTransitionPayment(p.status, next)) {
+        throw Errors.conflict('PAYMENT_NOT_REFUNDABLE', 'الدفعة ما تقبل الاسترداد في حالتها الحالية', 'This payment cannot be refunded in its current state', { status: p.status });
+      }
+      if (input.amount > remaining) {
+        throw Errors.badRequest('REFUND_EXCEEDS_PAID', `أقصى مبلغ للاسترداد ${formatSar(remaining, 'ar')}`, `Maximum refundable: ${formatSar(remaining, 'en')}`, { remaining });
+      }
+      const r = await one<{ id: string; created_at: Date }>(
+        db,
+        `INSERT INTO platform_refunds (tenant_id, payment_id, amount, reason, is_test, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, created_at`,
+        [p.tenant_id, p.id, input.amount, input.reason, p.is_test, ctx.userId],
+      );
+      await db.query(`UPDATE platform_payments SET refunded_amount=$2, status=$3 WHERE id=$1`, [p.id, refundedAfter, next]);
+      await db.query(`UPDATE platform_invoices SET status=$2 WHERE id=$1 AND status IN ('PAID','PARTIALLY_REFUNDED')`, [p.invoice_id, next]);
+      const reversed = await this.partners.onRefund(db, { paymentId: p.id, paymentAmount: p.amount, refundedBefore: p.refunded_amount, refundAmount: input.amount, refundId: r.id });
+      await audit(db, ctx, {
+        tenantId: p.tenant_id,
+        action: 'payment.refunded',
+        entityType: 'platform_payment',
+        entityId: p.id,
+        before: { status: p.status, refundedAmount: p.refunded_amount },
+        after: { status: next, refundedAmount: refundedAfter, refundId: r.id, amount: input.amount, reason: input.reason, isTest: p.is_test, partnerCommissionReversed: reversed },
+      });
+      return { refundId: r.id, paymentId: p.id, amount: input.amount, status: next, refundedAmount: refundedAfter, isTest: p.is_test, partnerCommissionReversed: reversed };
+    });
   }
 
   async paymentAmountForRef(ref: string): Promise<{ amount: number; kind: 'platform' | 'order' } | null> {

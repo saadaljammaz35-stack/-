@@ -5,8 +5,13 @@ import { apiLogin, CSRF, expectNoHorizontalOverflow, requireEnv } from './helper
  * سيناريو 20: تغيير اللغة والوضع الليلي بدون قص أو أرقام مقلوبة أو تداخل.
  * يمر على الصفحات العامة وصفحات التاجر بكل تركيبة (عربي/إنجليزي × فاتح/داكن) وعلى عرض جوال وسطح مكتب.
  */
-const PUBLIC = ['/', '/pricing', '/login', '/signup'];
+const PUBLIC = ['/', '/pricing', '/login', '/signup', '/partners'];
 const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/staff', '/app/gift-cards', '/app/billing'];
+/** بوابة الشريك: مالك المقهى التجريبي ينضم للبرنامج في البداية (الانضمام مرة ثانية ما يغيّر شيء) */
+const PARTNER = ['/partner', '/partner/referrals', '/partner/payouts', '/partner/activity', '/partner/library'];
+/** صفحات الصالون والمؤسس تُبنى في البداية (تحتاج معرفات) */
+let osPages: string[] = [];
+let founderSession: Awaited<ReturnType<BrowserContext['cookies']>> = [];
 /** صفحات الحجوزات بحساب الصالون التجريبي (نشاط فيه مواعيد) */
 const SALON = ['/app/bookings', '/app/bookings/list', '/app/bookings/staff', '/app/bookings/settings', '/app/catalog'];
 
@@ -20,7 +25,20 @@ test.beforeAll(async ({ browser }, info) => {
   await apiLogin(ctx.request, requireEnv('E2E_OWNER_IDENTIFIER'), requireEnv('E2E_OWNER_PASSWORD'));
   session = (await ctx.cookies()).filter((c) => c.name === 'tsn_session');
   expect(session, 'session cookie').toHaveLength(1);
+  const joined = await ctx.request.post('/api/partners/join', { headers: CSRF, data: { acceptTerms: true } });
+  expect(joined.ok(), await joined.text()).toBeTruthy();
   await ctx.close();
+
+  // TASANAD OS بحساب المؤسس: النظرة العامة وصفحات الشركاء
+  const founder = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const fl = await founder.request.post('/api/auth/login', { headers: CSRF, data: { identifier: requireEnv('E2E_FOUNDER_EMAIL'), password: requireEnv('E2E_FOUNDER_PASSWORD') } });
+  expect(fl.ok(), await fl.text()).toBeTruthy();
+  founderSession = (await founder.cookies()).filter((c) => c.name === 'tsn_session');
+  expect(founderSession, 'founder session cookie').toHaveLength(1);
+  const partners = (await (await founder.request.get('/api/os/partners', { headers: CSRF })).json()) as { partners: { id: string }[] };
+  expect(partners.partners.length).toBeGreaterThan(0);
+  osPages = ['/os', '/os/partners', '/os/partners/payouts', `/os/partners/${partners.partners[0]!.id}`];
+  await founder.close();
 
   const salon = await browser.newContext({ baseURL: info.project.use.baseURL });
   const slug = requireEnv('E2E_SALON_SLUG');
@@ -90,7 +108,9 @@ for (const viewport of [
 
     for (const locale of ['ar', 'en'] as const) {
       for (const theme of ['light', 'dark'] as const) {
-        test(`${locale}/${theme}: public + merchant + booking pages`, async ({ page, context, baseURL }) => {
+        test(`${locale}/${theme}: public + merchant + partner + booking + OS pages`, async ({ page, context, baseURL }) => {
+          // ٣١ صفحة لكل تركيبة: وقت أطول من الافتراضي
+          test.setTimeout(240_000);
           await context.addCookies([
             { name: 'tsn_locale', value: locale, url: baseURL! },
             { name: 'tsn_theme', value: theme, url: baseURL! },
@@ -100,10 +120,14 @@ for (const viewport of [
 
           await context.addCookies(session);
           for (const p of MERCHANT) await checkPage(page, p, locale, theme);
+          for (const p of PARTNER) await checkPage(page, p, locale, theme);
 
           // نفس اسم الكوكي: جلسة الصالون تحل محل جلسة المقهى
           await context.addCookies(salonSession);
           for (const p of SALON) await checkPage(page, p, locale, theme);
+
+          await context.addCookies(founderSession);
+          for (const p of osPages) await checkPage(page, p, locale, theme);
         });
       }
     }

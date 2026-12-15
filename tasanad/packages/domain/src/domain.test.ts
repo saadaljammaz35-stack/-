@@ -23,6 +23,15 @@ import {
   partnerCommission,
   isSelfReferral,
   canRequestPayout,
+  normalizePartnerCode,
+  commissionBase,
+  commissionReversal,
+  conversionRate,
+  isValidSaudiIban,
+  normalizeIban,
+  maskIban,
+  PARTNER_CODE_ALPHABET,
+  DEFAULT_PARTNER_PROGRAM,
   zatcaQrBase64,
   decodeZatcaQr,
   parseSarToHalalas,
@@ -302,6 +311,64 @@ test('الاختبار ١٨: إحالة مؤهلة لاشتراك ٨٢٨ ريا�
   assert.equal(isSelfReferral({ userId: 'u1', phone: '+966500000000' }, { userId: 'u2', phone: '+966500000000' }), true);
   assert.equal(canRequestPayout(9_999), false);
   assert.equal(canRequestPayout(10_000), true);
+});
+
+test('الشركاء: الكود والوعاء بدون ضريبة والرسوم لمرة واحدة حسب السياسة', () => {
+  assert.equal(normalizePartnerCode(' ab-c 23k '), 'ABC23K');
+  assert.equal(normalizePartnerCode('ab'), null);
+  assert.equal(normalizePartnerCode('كود'), null);
+  assert.equal(normalizePartnerCode(null), null);
+  assert.ok(!/[01OIL]/.test(PARTNER_CODE_ALPHABET));
+  // ٨٢٨ قبل الضريبة (أيًا كان وضع الضريبة) + تطبيق ١٬٠٠٠ لمرة واحدة: الافتراضي يستبعد الرسوم لمرة واحدة
+  assert.equal(commissionBase({ recurringSubtotal: 82_800, oneTimeSubtotal: 100_000 }, DEFAULT_PARTNER_PROGRAM.includeOneTimeFees), 82_800);
+  assert.equal(commissionBase({ recurringSubtotal: 82_800, oneTimeSubtotal: 100_000 }, true), 182_800);
+  // ضريبة مضافة فوق السعر: المجاميع الفرعية أصلًا قبل الضريبة
+  assert.equal(commissionBase({ recurringSubtotal: 82_800, oneTimeSubtotal: 0, vatMode: 'EXCLUSIVE', vat: 12_420 }, false), 82_800);
+  // أسعار شاملة الضريبة: ٩٥٢٫٢٠ شامل ١٥٪ = ٨٢٨ صافي، فالعمولة على ٨٢٨ وليس ٩٥٢٫٢٠
+  const inclusive = computeQuote(plan('LAUNCH'), { branchCount: 1, cameraCount: 0, withApplication: false }, { mode: 'INCLUSIVE', rateBp: 1500 });
+  assert.equal(inclusive.subtotal, 82_800);
+  const inclusiveBase = commissionBase({ recurringSubtotal: inclusive.recurringSubtotal, oneTimeSubtotal: inclusive.oneTimeSubtotal, vatMode: 'INCLUSIVE', vat: inclusive.vat }, false);
+  assert.equal(inclusiveBase, 82_800 - inclusive.vat);
+  assert.equal(inclusiveBase + inclusive.vat, 82_800);
+  // شامل الضريبة مع رسوم لمرة واحدة مستبعدة: حصة الضريبة تتوزع بالتناسب
+  const mixed = commissionBase({ recurringSubtotal: 82_800, oneTimeSubtotal: 100_000, vatMode: 'INCLUSIVE', vat: 23_843 }, false);
+  assert.equal(mixed, Math.round((82_800 * (182_800 - 23_843)) / 182_800));
+  assert.equal(DEFAULT_PARTNER_PROGRAM.holdDays, 30);
+  assert.equal(conversionRate(1, 4), 0.25);
+  assert.equal(conversionRate(1, 0), null);
+});
+
+test('الشركاء: عكس العمولة بنسبة الاسترداد بدون تراكم فروق التقريب', () => {
+  // دفعة ٩٥٢٫٢٠ (٨٢٨ + ضريبة) عمولتها ٨٢٫٨٠: الاسترداد الكامل يعكسها كاملة
+  assert.equal(commissionReversal(8_280, 95_220, 0, 95_220), -8_280);
+  // نصف المبلغ ثم النصف الآخر = العمولة كاملة بالضبط
+  const first = commissionReversal(8_280, 95_220, 0, 47_610);
+  const second = commissionReversal(8_280, 95_220, 47_610, 47_610);
+  assert.equal(first, -4_140);
+  assert.equal(first + second, -8_280);
+  // ثلاث دفعات غير متساوية: المجموع لا يتجاوز العمولة
+  const parts = [33_333, 33_333, 28_554];
+  let before = 0;
+  let total = 0;
+  for (const p of parts) {
+    total += commissionReversal(8_281, 95_220, before, p);
+    before += p;
+  }
+  assert.equal(total, -8_281);
+  // استرداد أكبر من الباقي لا يعكس أكثر من العمولة
+  assert.equal(commissionReversal(8_280, 95_220, 95_220, 100), 0);
+  assert.equal(commissionReversal(0, 95_220, 0, 95_220), 0);
+});
+
+test('الشركاء: الآيبان السعودي يُتحقق منه ويُعرض مخفيًا', () => {
+  assert.equal(isValidSaudiIban('SA32 1000 0000 0000 0012 3456'), true);
+  assert.equal(isValidSaudiIban('sa3210000000000000123456'), true);
+  assert.equal(isValidSaudiIban('SA٣٢١٠٠٠٠٠٠٠٠٠٠٠٠٠١٢٣٤٥٦'), true);
+  assert.equal(isValidSaudiIban('SA3310000000000000123456'), false, 'رقم تحقق خاطئ');
+  assert.equal(isValidSaudiIban('AE070331234567890123456'), false);
+  assert.equal(isValidSaudiIban('SA32100000000000001234'), false);
+  assert.equal(normalizeIban('sa05 2000-0000 0000 0065 4321'), 'SA0520000000000000654321');
+  assert.equal(maskIban('SA0520000000000000654321'), 'SA•• •••• •••• •••• •••• 4321');
 });
 
 // ───────────── الفوترة ─────────────
