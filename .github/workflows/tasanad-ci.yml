@@ -142,7 +142,7 @@ jobs:
           exit 1
       - name: Chromium for Playwright
         run: pnpm --filter @tasanad/web exec playwright install --with-deps chromium
-      - name: Browser tests (scenarios 1, 8, 9, 11, 13, 14, 15, 19, 20 + devices)
+      - name: Browser tests (scenarios 1, 8, 9, 11, 13, 14, 15, 18, 19, 20 + devices)
         run: pnpm --filter @tasanad/web exec playwright test --trace off --reporter=line
       - name: Server logs
         if: failure()
