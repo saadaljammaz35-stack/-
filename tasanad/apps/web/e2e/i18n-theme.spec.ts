@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { apiLogin, expectNoHorizontalOverflow, requireEnv } from './helpers';
+import { apiLogin, CSRF, expectNoHorizontalOverflow, requireEnv } from './helpers';
 
 /**
  * سيناريو 20: تغيير اللغة والوضع الليلي بدون قص أو أرقام مقلوبة أو تداخل.
@@ -7,15 +7,41 @@ import { apiLogin, expectNoHorizontalOverflow, requireEnv } from './helpers';
  */
 const PUBLIC = ['/', '/pricing', '/login', '/signup'];
 const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/staff', '/app/gift-cards', '/app/billing'];
+/** صفحات الحجوزات بحساب الصالون التجريبي (نشاط فيه مواعيد) */
+const SALON = ['/app/bookings', '/app/bookings/list', '/app/bookings/staff', '/app/bookings/settings', '/app/catalog'];
 
 // دخول واحد للملف كله (بدل دخول لكل تركيبة) ثم يُعاد استخدام كوكي الجلسة
 let session: Awaited<ReturnType<BrowserContext['cookies']>> = [];
+let salonSession: Awaited<ReturnType<BrowserContext['cookies']>> = [];
+/** صفحات الصالون العامة: المتجر، صفحة الحجز بخدمة مختارة، وصفحة حجز عميل حقيقي */
+let salonPublic: string[] = [];
 test.beforeAll(async ({ browser }, info) => {
   const ctx = await browser.newContext({ baseURL: info.project.use.baseURL });
   await apiLogin(ctx.request, requireEnv('E2E_OWNER_IDENTIFIER'), requireEnv('E2E_OWNER_PASSWORD'));
   session = (await ctx.cookies()).filter((c) => c.name === 'tsn_session');
   expect(session, 'session cookie').toHaveLength(1);
   await ctx.close();
+
+  const salon = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const slug = requireEnv('E2E_SALON_SLUG');
+  await apiLogin(salon.request, requireEnv('E2E_SALON_IDENTIFIER'), requireEnv('E2E_SALON_PASSWORD'));
+  salonSession = (await salon.cookies()).filter((c) => c.name === 'tsn_session');
+  expect(salonSession, 'salon session cookie').toHaveLength(1);
+  // حجز من اللوحة بعد أسبوع في أول وقت متاح لأي موظف، لعرض صفحة العميل
+  const store = (await (await salon.request.get(`/api/store/${slug}`)).json()) as { branches: { id: string }[] };
+  const branchId = store.branches[0]!.id;
+  const opts = (await (await salon.request.get(`/api/store/${slug}/booking?branchId=${branchId}`)).json()) as { today: string; services: { id: string }[] };
+  const serviceId = opts.services[0]!.id;
+  const date = new Date(Date.parse(`${opts.today}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+  const slots = (await (await salon.request.get(`/api/store/${slug}/booking/availability?branchId=${branchId}&serviceId=${serviceId}&date=${date}`)).json()) as { slots: string[] };
+  const r = await salon.request.post('/api/bookings', {
+    headers: CSRF,
+    data: { id: crypto.randomUUID(), branchId, serviceId, resourceId: null, startsAt: slots.slots[0], customer: { name: 'عميلة العرض' } },
+  });
+  expect(r.ok(), await r.text()).toBeTruthy();
+  const { manageToken } = (await r.json()) as { manageToken: string };
+  salonPublic = [`/store/${slug}`, `/store/${slug}/book?branchId=${branchId}&serviceId=${serviceId}`, `/booking/${manageToken}`];
+  await salon.close();
 });
 
 async function checkPage(page: Page, path: string, locale: 'ar' | 'en', theme: 'light' | 'dark') {
@@ -64,15 +90,20 @@ for (const viewport of [
 
     for (const locale of ['ar', 'en'] as const) {
       for (const theme of ['light', 'dark'] as const) {
-        test(`${locale}/${theme}: public + merchant pages`, async ({ page, context, baseURL }) => {
+        test(`${locale}/${theme}: public + merchant + booking pages`, async ({ page, context, baseURL }) => {
           await context.addCookies([
             { name: 'tsn_locale', value: locale, url: baseURL! },
             { name: 'tsn_theme', value: theme, url: baseURL! },
           ]);
           for (const p of PUBLIC) await checkPage(page, p, locale, theme);
+          for (const p of salonPublic) await checkPage(page, p, locale, theme);
 
           await context.addCookies(session);
           for (const p of MERCHANT) await checkPage(page, p, locale, theme);
+
+          // نفس اسم الكوكي: جلسة الصالون تحل محل جلسة المقهى
+          await context.addCookies(salonSession);
+          for (const p of SALON) await checkPage(page, p, locale, theme);
         });
       }
     }

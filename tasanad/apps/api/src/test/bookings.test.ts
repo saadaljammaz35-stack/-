@@ -162,6 +162,14 @@ test('الموظفون والخدمات وأوقات العمل: الإعداد 
   assert.deepEqual(hc.resourceIds.sort(), [mona, hind].sort());
   // الصبغة عند منى (ظاهرة) والخبيرة (مخفية): تظهر بمنى فقط
   assert.deepEqual(opts.body.services.find((s: { id: string }) => s.id === color).resourceIds, [mona]);
+
+  // تعديل الخدمة من نموذج المنتجات بدون حقل المدة يبقي المدة (كان يمسحها ويخرج الخدمة من الحجز)
+  const edit = await owner.put(`/catalog/products/${haircut}`, { nameAr: 'قص شعر', kind: 'SERVICE', price: 8000 });
+  assert.equal(edit.status, 200, JSON.stringify(edit.body));
+  assert.equal(edit.body.durationMinutes, 45);
+  assert.equal(edit.body.active, true);
+  const cleared = await owner.put(`/catalog/products/${noDuration}`, { nameAr: 'استشارة', kind: 'SERVICE', price: 0, durationMinutes: null, active: true });
+  assert.equal(cleared.body.durationMinutes, null, 'null المرسل صراحة يمسح');
 });
 
 test('الأوقات المتاحة من الخادم: تحترم أوقات العمل والاستراحة ومدة الخدمة', async () => {

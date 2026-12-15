@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,7 +10,7 @@ import { api, ApiError } from '@/lib/api';
 import { brandStyle } from '@/lib/brand-color';
 import { OptionsModal, type MenuProduct, type ModGroup, type Option } from '@/components/menu';
 import { Prefs } from '@/components/prefs';
-import { Alert, Button, cx, ErrorState, Field, Input, Loading, Modal, Money, Num, Select, TestBadge } from '@/components/ui';
+import { Alert, Button, ButtonLink, cx, ErrorState, Field, Input, Loading, Modal, Money, Num, Select, TestBadge } from '@/components/ui';
 import { GiftCodeInput } from '@/components/gift-cards';
 
 interface Store {
@@ -24,6 +25,8 @@ interface Store {
   vatRateBp: number;
   slug: string;
   branches: { id: string; nameAr: string; city: string | null; district: string | null; hours: { weekday: number; opensAt: string; closesAt: string; closed: boolean }[] }[];
+  /** فيه موظف ظاهر للعملاء يقدّم خدمة قابلة للحجز */
+  bookingEnabled: boolean;
 }
 interface StoreMenu {
   categories: { id: string; nameAr: string; nameEn: string | null }[];
@@ -48,6 +51,14 @@ export default function StorePage() {
     if (!branchId && store.data?.branches[0]) setBranchId(store.data.branches[0].id);
   }, [store.data, branchId]);
   const menu = useQuery<StoreMenu>({ queryKey: ['store-menu', slug, branchId], queryFn: () => api(`/store/${slug}/menu?branchId=${branchId}`), enabled: !!branchId });
+  // الخدمات القابلة للحجز في الفرع: بطاقتها تفتح صفحة الحجز بدل السلة
+  const booking = useQuery<{ services: { id: string }[] }>({
+    queryKey: ['store-booking', slug, branchId],
+    queryFn: () => api(`/store/${slug}/booking?branchId=${branchId}`),
+    enabled: !!branchId && !!store.data?.bookingEnabled,
+    retry: false,
+  });
+  const bookable = useMemo(() => new Set((booking.data?.services ?? []).map((x) => x.id)), [booking.data]);
 
   const [lines, setLines] = useState<Line[]>([]);
   const [picking, setPicking] = useState<MenuProduct | null>(null);
@@ -117,6 +128,17 @@ export default function StorePage() {
             </Select>
           </Field>
         )}
+        {s.bookingEnabled && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary bg-primary/5 p-4">
+            <div>
+              <p className="font-bold">{t('احجز موعدك أونلاين', 'Book your appointment online')}</p>
+              <p className="text-sm text-muted">{t('اختر الخدمة والموظف والوقت المناسب لك، والدفع في المحل.', 'Choose the service, staff member and time that suit you; pay at the business.')}</p>
+            </div>
+            <ButtonLink href={`/store/${s.slug}/book${branchId ? `?branchId=${branchId}` : ''}`} data-testid="store-book">
+              {t('احجز موعد', 'Book an appointment')}
+            </ButtonLink>
+          </div>
+        )}
         {menu.isPending ? (
           <Loading />
         ) : menu.isError ? (
@@ -138,23 +160,38 @@ export default function StorePage() {
               ))}
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-start hover:border-primary"
-                  onClick={() => (p.variants.length || p.modifierGroupIds.length ? setPicking(p) : add(p, null, []))}
-                  data-testid="store-product"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-semibold">{name(p)}</span>
-                    <Money value={p.price} className="text-sm text-muted" />
-                  </span>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg text-on-primary" aria-hidden>
-                    +
-                  </span>
-                </button>
-              ))}
+              {products.map((p) =>
+                bookable.has(p.id) ? (
+                  <Link
+                    key={p.id}
+                    href={`/store/${s.slug}/book?branchId=${branchId}&serviceId=${p.id}`}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-start hover:border-primary"
+                    data-testid="store-service"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{name(p)}</span>
+                      <Money value={p.price} className="text-sm text-muted" />
+                    </span>
+                    <span className="shrink-0 rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary">{t('احجز', 'Book')}</span>
+                  </Link>
+                ) : (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-start hover:border-primary"
+                    onClick={() => (p.variants.length || p.modifierGroupIds.length ? setPicking(p) : add(p, null, []))}
+                    data-testid="store-product"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{name(p)}</span>
+                      <Money value={p.price} className="text-sm text-muted" />
+                    </span>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg text-on-primary" aria-hidden>
+                      +
+                    </span>
+                  </button>
+                ),
+              )}
             </div>
           </>
         )}

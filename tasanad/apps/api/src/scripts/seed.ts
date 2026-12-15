@@ -305,7 +305,7 @@ async function seedSimpleTenant(
     );
     productIds.set(p.nameEn, row.id);
   }
-  console.log(`✓ ${input.nameAr}: ${tpl.demoProducts.length} ${tpl.terms.itemsAr}`);
+  console.log(`✓ ${input.nameAr}: ${tpl.terms.itemsAr} (${tpl.demoProducts.length})`);
   if (input.staff) await seedBookingStaff(db, r.tenantId, r.branchIds[0]!, productIds, input.staff);
 }
 

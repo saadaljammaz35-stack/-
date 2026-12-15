@@ -48,7 +48,7 @@ export class BillingController {
       // صندوق الرسائل التجريبي: متاح في التطوير فقط، ولا يمكن تفعيله في الإنتاج (config.ts يمنعه).
       devOutbox: this.cfg.env !== 'production' && this.cfg.devOutboxEnabled,
       // لا يوجد مزود إرسال (واتساب/SMS) مربوط بعد: الرسائل تُحفظ في صندوق الإرسال ولا تُرسل فعليًا
-      messaging: { whatsappConnected: false },
+      messaging: { whatsappConnected: false, smsConnected: false },
       auth: { apple: !!process.env.APPLE_CLIENT_ID, google: !!process.env.GOOGLE_CLIENT_ID },
       businessTypes: BUSINESS_TYPES.map((b) => ({ code: b.code, group: b.group, nameAr: b.nameAr, nameEn: b.nameEn, modules: b.modules })),
     };

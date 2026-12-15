@@ -163,10 +163,66 @@
 
 صفحة `/gift/:code` في الواجهة ترسل الرمز في جسم الطلب، وترويساتها `Referrer-Policy: no-referrer` و`Cache-Control: no-store` و`X-Robots-Tag: noindex, nofollow` (ومثلها `/invite/:token`).
 
+## الحجوزات
+
+مواعيد الخدمات عند موظف محدد (صالونات، عيادات، مغاسل…). الطاولات لاحقًا على نفس البنية.
+
+- **الصلاحيات:** `bookings.manage` (صاحب المنشأة، المدير العام، مدير الفرع، الاستقبال؛ ليست للكاشير) لكل مسارات اللوحة. تعديل سياسة الحجز `PUT /api/bookings/settings` يحتاج `settings.manage`. مدير الفرع يرى ويعدّل حجوزات وموظفي فروعه فقط.
+- **لا حجز مزدوج:** يضمنه قيد استبعاد في قاعدة البيانات (انظر [DATABASE.md](DATABASE.md))، لا فحص في الكود فقط. التداخل ← 409 `BOOKING_CONFLICT` «هذا الموعد انحجز للتو، اختر وقتًا ثانيًا». الحجز الملاصق مقبول.
+- **الأوقات:** بتوقيت الرياض. الموظف يعمل بأوقات الفرع أو بأوقات خاصة (أكثر من فترة في اليوم = استراحة بينها؛ نهاية `1440` = منتصف الليل). الخدمة القابلة للحجز منتج نوعه `SERVICE` فعّال وله `durationMinutes` (٥–٧٢٠).
+- **السعر والدفع:** السعر يُنسخ من الخدمة وقت الحجز، والدفع في المحل؛ لا عربون ولا دفع إلكتروني للحجز حاليًا، ولا ربط تلقائي بفاتورة نقطة البيع.
+
+### سياسة الحجز — `GET|PUT /api/bookings/settings`
+
+`{ onlineEnabled, slotIntervalMin, minLeadMin, maxDaysAhead, cancelCutoffMin, reminderMin }`. الافتراضي: متاح من المتجر، فاصل ١٥ دقيقة (`5|10|15|20|30|60`)، أقل مدة قبل الموعد ٦٠ دقيقة، أبعد موعد ٦٠ يوم، إلغاء العميل من الرابط حتى قبل الموعد بساعتين، تذكير قبل يوم (`null` = بدون).
+
+### الموظفون والإجازات
+
+| المسار | الوصف |
+|---|---|
+| `GET /api/bookings/resources?branchId` | `{ resources: [{ id, branchId, branchName, nameAr, nameEn, customHours, onlineBookable, active, sort, serviceIds, hours: [{ weekday, startMin, endMin }], blocks: [{ id, startsAt, endsAt, reason }], upcomingCount }], services: { [branchId]: [{ id, nameAr, nameEn, durationMinutes, price }] } }`. الإجازات القادمة فقط |
+| `POST /api/bookings/resources` · `PUT /api/bookings/resources/:id` | `{ branchId, nameAr, nameEn?, onlineBookable, active, sort?, serviceIds, hours: [...] \| null }`. `hours: null` = أوقات الفرع. الفرع لا يتغير بعد الإنشاء (`BRANCH_IMMUTABLE`). خدمة غير قابلة للحجز ← `SERVICE_NOT_BOOKABLE`. فترتان متداخلتان في يوم أو نهاية قبل البداية ← `INVALID_HOURS`. إيقاف موظف عنده حجوزات قادمة ← 409 `HAS_UPCOMING_BOOKINGS` مع `details.count` |
+| `POST /api/bookings/resources/:id/blocks` | `{ startsAt, endsAt, reason? }` إجازة (يوم كامل = من منتصف الليل لمنتصف ليل اليوم اللي بعد آخر يوم). فيها حجوزات ← 409 `BLOCK_CONFLICT` مع العدد؛ تتداخل مع إجازة ← 409 `BLOCK_OVERLAP`؛ فترة في الماضي ← `INVALID_PERIOD` |
+| `POST /api/bookings/blocks/:id/remove` | إلغاء الإجازة: تبقى في السجل ويرجع الوقت متاحًا |
+
+### الحجوزات في اللوحة
+
+| المسار | الوصف |
+|---|---|
+| `GET /api/bookings/day?branchId&date` | جدول يوم: `{ date, branch, resources: [{ id, nameAr, nameEn, active, onlineBookable, windows: [{ startsAt, endsAt }], serviceIds }], bookings, blocks, services }`. `windows` أوقات العمل الفعلية لذاك اليوم |
+| `GET /api/bookings/availability?branchId&serviceId&resourceId?&date` | `{ date, slots: [ISO], durationMinutes }` للموظفين: بلا حد «أقل مدة قبل الموعد»، ويقبل حتى ٣٠ دقيقة للخلف (عميل حضر بدون موعد)، وحتى ٣٦٥ يوم قدام. بدون `resourceId` = اتحاد أوقات كل من يقدّم الخدمة |
+| `GET /api/bookings?page&pageSize&branchId&status&from&to&search` | `{ items, total, page, pageSize }`. البحث بالاسم أو الجوال (كما يكتبه التاجر) أو رقم الحجز |
+| `POST /api/bookings` | `{ id, branchId, serviceId, resourceId \| null, startsAt, customer: { name, phone? }, notes?, internalNote?, allowOutsideHours? }`. `id` مفتاح منع التكرار (UUID): نفس الطلب مرة ثانية يرجع نفس الحجز مع `replayed: true`، ونفس `id` بمحتوى مختلف ← 409 `IDEMPOTENCY_MISMATCH`. `resourceId: null` = أي موظف متاح (الأقل حجوزات في اليوم أولًا). `allowOutsideHours` للموظفين فقط ومع موظف محدد: يتجاوز أوقات العمل، **والتداخل يبقى ممنوعًا**. الوقت على مضاعفات ٥ دقائق، من ٣٠ دقيقة للخلف إلى ٣٦٥ يوم. النتيجة فيها `manageToken` (يظهر مرة واحدة) |
+| `GET /api/bookings/:id` | التفاصيل مع `manageUrl` (رابط العميل، لإرساله يدويًا ما دام مزود الرسائل غير مربوط) |
+| `POST /api/bookings/:id/reschedule` | `{ startsAt, resourceId?, allowOutsideHours? }`. للحجز المؤكد فقط. يلغي التذكير القديم ويجدول الجديد |
+| `POST /api/bookings/:id/check-in` | حضور: من قبل الموعد بساعتين (`TOO_EARLY`) |
+| `POST /api/bookings/:id/complete` | إنهاء: من قبل الموعد بساعتين، من مؤكد أو حاضر |
+| `POST /api/bookings/:id/no-show` | لم يحضر: بعد بداية الموعد فقط (`NOT_STARTED`)، وليس بعد الحضور. يحرر الوقت |
+| `POST /api/bookings/:id/cancel` | `{ reason }` (٣ أحرف على الأقل). يحرر الوقت ويلغي التذكير |
+
+الحجز المنتهي (مكتمل، ملغي، لم يحضر) لا يقبل أي إجراء ← 409 `BOOKING_CLOSED`.
+
+### الحجز من المتجر (عام)
+
+| المسار | الوصف |
+|---|---|
+| `GET /api/store/:slug/booking?branchId` | `{ today, lastDate, slotIntervalMin, minLeadMin, cancelCutoffMin, services: [{ id, nameAr, nameEn, durationMinutes, price, resourceIds }], resources: [{ id, nameAr, nameEn }] }` — الموظفون الظاهرون للعملاء فقط. الحجز موقوف ← 409 `BOOKING_DISABLED` |
+| `GET /api/store/:slug/booking/availability?branchId&serviceId&resourceId?&date` | الأوقات حسب سياسة المنشأة (الفاصل، أقل مدة قبل الموعد، أبعد يوم) |
+| `POST /api/store/:slug/bookings` | `{ id, branchId, serviceId, resourceId \| null, startsAt, customer: { name, phone }, notes? }`. الجوال **مطلوب** (`PHONE_REQUIRED`/`INVALID_PHONE`)، والوقت لازم يكون من الأوقات المعروضة (`INVALID_TIME`/`TIME_NOT_ALLOWED`). حد ٣ حجوزات قادمة لنفس الجوال في المنشأة (`TOO_MANY_BOOKINGS`). النتيجة: ملخص الحجز و`manageToken` |
+| `GET /api/booking/:token` | صفحة العميل: رقم الحجز والحالة والخدمة والموظف والوقت والمدة والسعر والفرع وعنوانه وموقعه واسم المتجر وألوانه و`canCancel` و`cancelCutoffMin`. **بدون** الجوال والملاحظات والملاحظة الداخلية والرمز نفسه |
+| `POST /api/booking/:token/cancel` | إلغاء العميل حتى قبل الموعد بـ `cancelCutoffMin` (`CANCEL_WINDOW_CLOSED`)، وليس بعد الحضور |
+
+حدود الطلبات لكل عنوان: الخيارات والأوقات ١٢٠ في الدقيقة، الإنشاء ١٠ كل ١٠ دقائق، عرض صفحة الحجز ٦٠ في الدقيقة، الإلغاء ١٠ كل ١٠ دقائق. صفحة `/booking/:token` في الواجهة: `Referrer-Policy: no-referrer` و`noindex, nofollow`.
+
+### الرسائل
+
+`BOOKING_CONFIRMED` و`BOOKING_RESCHEDULED` و`BOOKING_CANCELLED` و`BOOKING_REMINDER` (مجدولة قبل الموعد بـ `reminderMin`) تُحفظ في صندوق الرسائل لحجز فيه جوال. **الإرسال الفعلي متوقف حتى ربط مزود الرسائل** ([INTEGRATIONS.md](INTEGRATIONS.md))، والواجهة تقول ذلك صراحة بدل أن تعد العميل برسالة. `GET /api/public/config` يرجع `messaging: { whatsappConnected, smsConnected }`.
+
 ## ملاحظات على الطلبات والمتجر
 
 - `GET /api/orders?search=` يبحث في رقم الطلب واسم العميل وجواله. الجوال محفوظ `+9665XXXXXXXX`، فالبحث يقبله كما يكتبه التاجر (`05…`، `+966…`، `00966…`، بأرقام عربية، أو جزء منه ٤ أرقام فأكثر). `%` و`_` تُعامل كنص لا كأحرف بدل.
-- `GET /api/store/:slug` يرجع `vatRegistered` و`pricesIncludeVat` و`vatRateBp`، فيعرض المتجر نفس الإجمالي والضريبة التي يحسبها الخادم. **الخادم يعيد الحساب دائمًا** ولا يثق بأي مبلغ من الواجهة.
+- `PUT /api/catalog/products/:id`: الحقل غير المرسل يبقى كما هو (المدة، الوصف، الترتيب، البيع بالوزن، صنف المخزون…)، و`null` المرسل صراحة يمسحه. قبل هذا كان التعديل الجزئي يمسح الحقول غير المرسلة.
+- `GET /api/store/:slug` يرجع `bookingEnabled` (فيه موظف ظاهر للعملاء يقدّم خدمة)، و`vatRegistered` و`pricesIncludeVat` و`vatRateBp`، فيعرض المتجر نفس الإجمالي والضريبة التي يحسبها الخادم. **الخادم يعيد الحساب دائمًا** ولا يثق بأي مبلغ من الواجهة.
 
 ## المسارات
 
@@ -192,6 +248,28 @@
 | billing | POST | `/api/webhooks/payments/mock` | عام |
 | billing | POST | `/api/payments/mock/:ref/simulate` | عام |
 | billing | GET | `/api/payments/mock/:ref` | عام |
+| bookings | GET | `/api/bookings/settings` | صلاحية: bookings.manage |
+| bookings | PUT | `/api/bookings/settings` | صلاحية: settings.manage |
+| bookings | GET | `/api/bookings/resources` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/resources` | صلاحية: bookings.manage |
+| bookings | PUT | `/api/bookings/resources/:id` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/resources/:id/blocks` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/blocks/:id/remove` | صلاحية: bookings.manage |
+| bookings | GET | `/api/bookings/day` | صلاحية: bookings.manage |
+| bookings | GET | `/api/bookings/availability` | صلاحية: bookings.manage |
+| bookings | GET | `/api/bookings` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings` | صلاحية: bookings.manage |
+| bookings | GET | `/api/bookings/:id` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/:id/reschedule` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/:id/check-in` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/:id/complete` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/:id/no-show` | صلاحية: bookings.manage |
+| bookings | POST | `/api/bookings/:id/cancel` | صلاحية: bookings.manage |
+| bookings | GET | `/api/store/:slug/booking` | عام (حد طلبات لكل عنوان) |
+| bookings | GET | `/api/store/:slug/booking/availability` | عام (حد طلبات لكل عنوان) |
+| bookings | POST | `/api/store/:slug/bookings` | عام (حد طلبات لكل عنوان) |
+| bookings | GET | `/api/booking/:token` | عام (حد طلبات لكل عنوان) |
+| bookings | POST | `/api/booking/:token/cancel` | عام (حد طلبات لكل عنوان) |
 | catalog | GET | `/api/catalog/categories` | صلاحية: catalog.view |
 | catalog | POST | `/api/catalog/categories` | صلاحية: catalog.manage |
 | catalog | PUT | `/api/catalog/categories/:id` | صلاحية: catalog.manage |
@@ -293,4 +371,4 @@
 | staff | POST | `/api/invitations/:token/otp` | عام |
 | staff | POST | `/api/invitations/:token/accept` | عام (حساب موجود: جلسة صاحب الرقم) |
 
-**عدد المسارات: 118**
+**عدد المسارات: 140**

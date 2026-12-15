@@ -108,28 +108,51 @@ export class CatalogService {
 
   async saveProduct(ctx: AuthContext, id: string | null, input: ProductInput) {
     const tenantId = tenantOf(ctx);
-    if (input.kind === 'STOCKED' && !input.inventoryItemId) {
-      throw Errors.badRequest('INVENTORY_ITEM_REQUIRED', 'المنتج المخزني يحتاج صنف مخزون', 'Stocked products need an inventory item');
-    }
     return this.db.tenant(tenantId, async (db) => {
-      const before = id ? await maybe<{ price: number }>(db, `SELECT price FROM products WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, [tenantId, id]) : null;
+      const before = id
+        ? await maybe<{
+            price: number;
+            category_id: string | null;
+            name_en: string | null;
+            description_ar: string | null;
+            cost: number | null;
+            sold_by_weight: boolean;
+            sku: string | null;
+            barcode: string | null;
+            inventory_item_id: string | null;
+            duration_minutes: number | null;
+            active: boolean;
+            sort: number;
+          }>(
+            db,
+            `SELECT price, category_id, name_en, description_ar, cost, sold_by_weight, sku, barcode, inventory_item_id, duration_minutes, active, sort
+             FROM products WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,
+            [tenantId, id],
+          )
+        : null;
       if (id && !before) throw Errors.notFound('product');
+      // التعديل: الحقل غير المرسل يبقى كما هو (null المرسل صراحة يمسحه). بدون هذا تعديل السعر من اللوحة كان يمسح مدة الخدمة ويخرجها من الحجز.
+      const orCurrent = <T>(v: T | undefined, cur: T, fallback: T): T => (v !== undefined ? v : before ? cur : fallback);
+      const inventoryItemId = orCurrent(input.inventoryItemId, before?.inventory_item_id ?? null, null);
+      if (input.kind === 'STOCKED' && !inventoryItemId) {
+        throw Errors.badRequest('INVENTORY_ITEM_REQUIRED', 'المنتج المخزني يحتاج صنف مخزون', 'Stocked products need an inventory item');
+      }
       const vals = [
         tenantId,
-        input.categoryId ?? null,
+        orCurrent(input.categoryId, before?.category_id ?? null, null),
         input.nameAr,
-        input.nameEn ?? null,
-        input.descriptionAr ?? null,
+        orCurrent(input.nameEn, before?.name_en ?? null, null),
+        orCurrent(input.descriptionAr, before?.description_ar ?? null, null),
         input.kind,
         input.price,
-        input.cost ?? null,
-        input.soldByWeight ?? false,
-        input.sku || null,
-        input.barcode || null,
-        input.inventoryItemId ?? null,
-        input.durationMinutes ?? null,
-        input.active ?? true,
-        input.sort ?? 0,
+        orCurrent(input.cost, before?.cost ?? null, null),
+        orCurrent(input.soldByWeight, before?.sold_by_weight ?? false, false),
+        input.sku !== undefined ? input.sku || null : (before?.sku ?? null),
+        input.barcode !== undefined ? input.barcode || null : (before?.barcode ?? null),
+        inventoryItemId,
+        orCurrent(input.durationMinutes, before?.duration_minutes ?? null, null),
+        orCurrent(input.active, before?.active ?? true, true),
+        orCurrent(input.sort, before?.sort ?? 0, 0),
       ];
       const row = id
         ? await one<{ id: string }>(

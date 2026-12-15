@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { halalasToDecimalString, parseSarToHalalas } from '@tasanad/domain';
+import { halalasToDecimalString, normalizeDigits, parseSarToHalalas } from '@tasanad/domain';
 import { useI18n } from '@/i18n';
 import { api, ApiError } from '@/lib/api';
 import { useCan } from '@/lib/session';
@@ -99,7 +99,15 @@ export default function CatalogPage() {
                 )}
               </Td>
               <Td>{p.categoryName ?? '—'}</Td>
-              <Td className="text-xs">{t(...KINDS[p.kind])}</Td>
+              <Td className="text-xs">
+                {t(...KINDS[p.kind])}
+                {p.kind === 'SERVICE' && p.durationMinutes != null && (
+                  <span className="text-muted">
+                    {' · '}
+                    <Num>{p.durationMinutes}</Num> {t('دقيقة', 'min')}
+                  </span>
+                )}
+              </Td>
               <Td><Money value={p.price} /></Td>
               <Td>{can('reports.cost') || can('catalog.manage') ? <Money value={p.cost} /> : '—'}</Td>
               <Td>{p.active ? <Badge tone="success">{t('مفعّل', 'Active')}</Badge> : <Badge>{t('موقوف', 'Inactive')}</Badge>}</Td>
@@ -133,9 +141,14 @@ function ProductModal({ product, categories, onClose }: { product: Product | nul
     sku: product?.sku ?? '',
     barcode: product?.barcode ?? '',
     active: product?.active ?? true,
+    duration: product?.durationMinutes != null ? String(product.durationMinutes) : '',
   });
   const price = toH(f.price);
   const cost = f.cost.trim() ? toH(f.cost) : null;
+  // مدة الخدمة بالدقائق: تحدد طول الموعد في الحجوزات (٥–٦٠٠ كما يتحقق الخادم)
+  const durationText = normalizeDigits(f.duration.trim());
+  const duration = /^\d{1,3}$/.test(durationText) ? Number(durationText) : null;
+  const durationInvalid = f.kind === 'SERVICE' && durationText !== '' && (duration === null || duration < 5 || duration > 600);
   const m = useMutation({
     mutationFn: () =>
       api(product ? `/catalog/products/${product.id}` : '/catalog/products', {
@@ -150,6 +163,7 @@ function ProductModal({ product, categories, onClose }: { product: Product | nul
           sku: f.sku.trim() || null,
           barcode: f.barcode.trim() || null,
           active: f.active,
+          durationMinutes: f.kind === 'SERVICE' && durationText !== '' ? duration : null,
         },
       }),
     onSuccess: () => {
@@ -202,6 +216,18 @@ function ProductModal({ product, categories, onClose }: { product: Product | nul
         <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />
         {t('متاح للبيع', 'Available for sale')}
       </label>
+      {f.kind === 'SERVICE' && (
+        <div className="mt-4 max-w-xs">
+          <Field
+            label={t('مدة الخدمة (دقيقة)', 'Service duration (minutes)')}
+            htmlFor="p-duration"
+            hint={t('تحدد طول الموعد في الحجوزات. الخدمة بدون مدة ما تظهر للحجز.', 'Sets the appointment length for bookings. A service without a duration cannot be booked.')}
+            error={durationInvalid ? t('اكتب مدة من 5 إلى 600 دقيقة', 'Enter 5 to 600 minutes') : undefined}
+          >
+            <Input id="p-duration" dir="ltr" inputMode="numeric" value={f.duration} onChange={(e) => setF({ ...f, duration: e.target.value })} data-testid="product-duration" />
+          </Field>
+        </div>
+      )}
       {f.kind === 'RECIPE' && <p className="mt-3 text-xs text-muted">{t('مكونات الوصفة يضبطها فريق التجهيز حاليًا.', 'Recipe ingredients are currently set up by our onboarding team.')}</p>}
       {m.isError && (
         <div className="mt-3">
@@ -212,7 +238,7 @@ function ProductModal({ product, categories, onClose }: { product: Product | nul
         <Button variant="secondary" onClick={onClose}>
           {t('إلغاء', 'Cancel')}
         </Button>
-        <Button loading={m.isPending} disabled={!f.nameAr.trim() || price === null || (f.cost.trim() !== '' && cost === null)} onClick={() => m.mutate()}>
+        <Button loading={m.isPending} disabled={!f.nameAr.trim() || price === null || (f.cost.trim() !== '' && cost === null) || durationInvalid} onClick={() => m.mutate()}>
           {t('احفظ', 'Save')}
         </Button>
       </div>

@@ -147,6 +147,17 @@ export const LABELS = {
     SOLD: ['مباعة', 'Sold'],
     COMPLIMENTARY: ['إهداء من المنشأة', 'Complimentary'],
   },
+  bookingStatus: {
+    CONFIRMED: ['مؤكد', 'Confirmed'],
+    CHECKED_IN: ['حاضر', 'Checked in'],
+    COMPLETED: ['مكتمل', 'Completed'],
+    CANCELLED: ['ملغي', 'Cancelled'],
+    NO_SHOW: ['لم يحضر', 'No-show'],
+  },
+  bookingSource: {
+    ONLINE: ['من المتجر', 'Online'],
+    STAFF: ['من اللوحة', 'By staff'],
+  },
   tenantStatus: {
     ONBOARDING: ['قيد التجهيز', 'Onboarding'],
     ACTIVE: ['نشط', 'Active'],

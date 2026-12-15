@@ -112,8 +112,9 @@ jobs:
           cred() { awk -v who="$1" '{ for (i = 1; i < NF; i++) if ($i == who) { print $(i + 1); exit } }' "$RUNNER_TEMP/seed.out"; }
           OWNER_PW="$(cred owner@sahm.demo.tasanad.local)"
           CASHIER_PW="$(cred cashier@sahm.demo.tasanad.local)"
+          SALON_PW="$(cred owner@lamsa.demo.tasanad.local)"
           FOUNDER_PW="$(awk '/كلمة المرور/ { print $NF; exit }' "$RUNNER_TEMP/founder.out")"
-          for n in OWNER_PW CASHIER_PW FOUNDER_PW; do v="${!n}"; if [ -z "$v" ]; then echo "::error::$n not found in seed/founder output"; exit 1; fi; echo "::add-mask::$v"; done
+          for n in OWNER_PW CASHIER_PW SALON_PW FOUNDER_PW; do v="${!n}"; if [ -z "$v" ]; then echo "::error::$n not found in seed/founder output"; exit 1; fi; echo "::add-mask::$v"; done
           rm -f "$RUNNER_TEMP/seed.out" "$RUNNER_TEMP/founder.out"
           {
             echo "E2E_OWNER_IDENTIFIER=owner@sahm.demo.tasanad.local"
@@ -123,6 +124,9 @@ jobs:
             echo "E2E_FOUNDER_EMAIL=founder@ci.tasanad.local"
             echo "E2E_FOUNDER_PASSWORD=$FOUNDER_PW"
             echo "E2E_STORE_SLUG=sahm"
+            echo "E2E_SALON_IDENTIFIER=owner@lamsa.demo.tasanad.local"
+            echo "E2E_SALON_PASSWORD=$SALON_PW"
+            echo "E2E_SALON_SLUG=lamsa"
           } >> "$GITHUB_ENV"
       - name: Start API and web (production build)
         run: |
@@ -138,7 +142,7 @@ jobs:
           exit 1
       - name: Chromium for Playwright
         run: pnpm --filter @tasanad/web exec playwright install --with-deps chromium
-      - name: Browser tests (scenarios 1, 8, 9, 11, 13, 19, 20 + devices)
+      - name: Browser tests (scenarios 1, 8, 9, 11, 13, 14, 15, 19, 20 + devices)
         run: pnpm --filter @tasanad/web exec playwright test --trace off --reporter=line
       - name: Server logs
         if: failure()
