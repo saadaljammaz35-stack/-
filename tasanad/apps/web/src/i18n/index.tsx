@@ -114,6 +114,38 @@ export const LABELS = {
     BANK_TRANSFER: ['تحويل بنكي', 'Bank transfer'],
     ONLINE_GATEWAY: ['دفع إلكتروني', 'Online payment'],
     PAY_AT_PICKUP: ['الدفع عند الاستلام', 'Pay at pickup'],
+    GIFT_CARD: ['بطاقة هدية', 'Gift card'],
+  },
+  paymentRowStatus: {
+    PENDING: ['بانتظار الدفع', 'Pending'],
+    PROCESSING: ['قيد المعالجة', 'Processing'],
+    REQUIRES_ACTION: ['بانتظار إجراء', 'Action required'],
+    PAID: ['مدفوع', 'Paid'],
+    FAILED: ['فشل', 'Failed'],
+    CANCELLED: ['ملغي', 'Cancelled'],
+    REFUNDED: ['مسترجع', 'Refunded'],
+    PARTIALLY_REFUNDED: ['مسترجع جزئيًا', 'Partially refunded'],
+  },
+  giftCardStatus: {
+    ACTIVE: ['فعّالة', 'Active'],
+    CANCELLED: ['ملغاة', 'Cancelled'],
+  },
+  giftCardTx: {
+    ISSUE: ['إصدار', 'Issued'],
+    REDEEM: ['استخدام', 'Redeemed'],
+    REFUND: ['مرتجع للبطاقة', 'Refunded to card'],
+    RELEASE: ['فك حجز', 'Hold released'],
+    CANCEL: ['إلغاء', 'Cancelled'],
+  },
+  giftCardFunding: {
+    CASH: ['كاش', 'Cash'],
+    CARD_TERMINAL: ['شبكة (مدى/بطاقة)', 'Card terminal'],
+    BANK_TRANSFER: ['تحويل بنكي', 'Bank transfer'],
+    COMPLIMENTARY: ['إهداء من المنشأة', 'Complimentary'],
+  },
+  giftCardSource: {
+    SOLD: ['مباعة', 'Sold'],
+    COMPLIMENTARY: ['إهداء من المنشأة', 'Complimentary'],
   },
   tenantStatus: {
     ONBOARDING: ['قيد التجهيز', 'Onboarding'],

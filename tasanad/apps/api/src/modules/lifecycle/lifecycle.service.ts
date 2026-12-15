@@ -3,6 +3,7 @@ import { dueLifecycleNotices } from '@tasanad/domain';
 import { DbService, many, type Db } from '../../db/db.service.js';
 import { audit } from '../../common/audit.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { releaseGiftCardHolds } from '../gift-cards/gift-card-ledger.js';
 
 /**
  * دورة حياة الاشتراك (تعمل كل ساعة من العامل الخلفي):
@@ -44,8 +45,9 @@ export class LifecycleService {
       }
       const notices = await this.notices(db, now);
       const abandoned = await this.cancelAbandonedOnlineOrders(db, now);
-      const result = { toGrace: toGrace.length, suspended: toSuspend.length, retentionExpired: expired.length, notices, abandonedOrdersCancelled: abandoned };
-      if (toGrace.length || toSuspend.length || expired.length || notices || abandoned) this.log.log(JSON.stringify(result));
+      const scheduledMessages = await this.notifications.releaseScheduled(db, now);
+      const result = { toGrace: toGrace.length, suspended: toSuspend.length, retentionExpired: expired.length, notices, abandonedOrdersCancelled: abandoned, scheduledMessages };
+      if (toGrace.length || toSuspend.length || expired.length || notices || abandoned || scheduledMessages) this.log.log(JSON.stringify(result));
       return result;
     });
   }
@@ -73,16 +75,20 @@ export class LifecycleService {
     return n;
   }
 
-  /** طلبات المتجر التي لم يكتمل دفعها خلال ٣٠ دقيقة تُلغى (لم تُخصم من المخزون ولم تُسجل ماليًا). */
+  /**
+   * طلبات المتجر التي لم يكتمل دفعها خلال ٣٠ دقيقة تُلغى (لم تُخصم من المخزون ولم تُسجل ماليًا).
+   * أي مبلغ محجوز من بطاقة هدية لهذا الطلب يرجع للبطاقة.
+   */
   private async cancelAbandonedOnlineOrders(db: Db, now: Date): Promise<number> {
     const rows = await many<{ id: string; tenant_id: string }>(
       db,
       `UPDATE orders SET status='CANCELLED', cancelled_at=$1, cancel_reason='انتهت مهلة الدفع'
-       WHERE status='PENDING' AND payment_status='UNPAID' AND channel <> 'POS' AND created_at < $1::timestamptz - interval '30 minutes' RETURNING id, tenant_id`,
+       WHERE status='PENDING' AND payment_status IN ('UNPAID','PARTIALLY_PAID') AND channel <> 'POS' AND created_at < $1::timestamptz - interval '30 minutes' RETURNING id, tenant_id`,
       [now],
     );
     for (const r of rows) {
       await db.query(`UPDATE order_payments SET status='CANCELLED' WHERE order_id=$1 AND status IN ('PENDING','PROCESSING','REQUIRES_ACTION')`, [r.id]);
+      await releaseGiftCardHolds(db, r.tenant_id, r.id, null);
       await db.query(`INSERT INTO order_events (tenant_id, order_id, type, from_status, to_status, data) VALUES ($1,$2,'STATUS','PENDING','CANCELLED','{"reason":"payment_timeout"}')`, [r.tenant_id, r.id]);
     }
     return rows.length;

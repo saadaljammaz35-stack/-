@@ -9,6 +9,8 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | `0003_security.sql` | الأدوار والصلاحيات، سياسات العزل (RLS)، المشغلات، العدادات |
 | `0004_refund_shift.sql` | ربط المرتجع بالوردية وبالإشعار الدائن، فهارس الأداء |
 | `0005_staff.sql` | دعوات الموظفين (`staff_invitations`)، البريد اختياري للمستخدم (الموظف يُعرَّف بجواله)، غرض تحقق `ACCEPT_INVITE` |
+| `0006_gift_cards.sql` | بطاقات الهدايا (`gift_cards`) وسجل حركاتها (`gift_card_transactions`)، ربط الدفعة بالبطاقة (`order_payments.gift_card_id`)، الجزء الراجع للبطاقة في المرتجع (`order_refunds.gift_card_amount`)، الإرسال المجدول في صندوق الرسائل (`send_after` وحالة `SCHEDULED`) |
+| `0007_gift_card_ledger_append_only.sql` | مشغل يمنع تعديل حركات بطاقات الهدايا أو حذفها حتى من مالك الجداول |
 
 ## الأدوار
 
@@ -22,12 +24,13 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 
 ## ضمانات على مستوى القاعدة
 
-- **العزل:** ٤٩ جدولًا عليها `tenant_id = app_tenant()` مع `FORCE ROW LEVEL SECURITY`. اختبار آلي يمر على **كل** جدول فيه عمود `tenant_id` ويتأكد أن العزل مفعّل ومفروض وله سياسة، فأي جدول جديد بدون عزل يُفشل الاختبارات. الاستثناء الوحيد `platform_costs` (تكاليف تشغيل المنصة): ليس لدور التطبيق أي صلاحية عليه، والاختبار يتحقق من ذلك.
+- **العزل:** ٥٠ جدولًا عليها `tenant_id = app_tenant()` مع `FORCE ROW LEVEL SECURITY`، وجدول `tenants` نفسه بسياسة `id = app_tenant()` (المجموع ٥١). اختبار آلي يمر على **كل** جدول فيه عمود `tenant_id` ويتأكد أن العزل مفعّل ومفروض وله سياسة، فأي جدول جديد بدون عزل يُفشل الاختبارات. الاستثناء الوحيد `platform_costs` (تكاليف تشغيل المنصة): ليس لدور التطبيق أي صلاحية عليه، والاختبار يتحقق من ذلك.
 - **الدعوات:** دعوة معلّقة واحدة لكل رقم في المنشأة (فهرس فريد جزئي)، والرمز يُحفظ بصمة HMAC فقط (`token_hash`)، والدعوة المقبولة لازم فيها `accepted_by` و`accepted_at`.
 - **مفاتيح مركبة:** `(tenant_id, x_id)` تمنع ربط سجل منشأة بسجل منشأة أخرى.
-- **غير قابلة للتعديل:** `audit_logs`، `journal_entries`، `journal_lines`، `stock_movements`، `plan_versions` — مشغلات ترفض UPDATE/DELETE حتى للمالك.
+- **غير قابلة للتعديل:** `audit_logs`، `journal_entries`، `journal_lines`، `stock_movements`، `gift_card_transactions`، `plan_versions` — مشغلات ترفض UPDATE/DELETE حتى للمالك.
 - **القيد المتوازن:** مشغل مؤجل يرفض أي قيد مجموع مدينه ≠ دائنه أو بدون سطور، عند إقفال المعاملة.
 - **أرصدة المخزون:** `stock_levels` يتحدث تلقائيًا من `stock_movements`، وكل حركة لها مفتاح منع تكرار.
+- **بطاقات الهدايا:** `CHECK (balance >= 0)` و`balance <= initial_amount`، والبطاقة الملغاة رصيدها صفر ولها وقت إلغاء. الرمز لا يُحفظ: `code_hash` (٣٢ بايت، فريد) و`code_last4` فقط. كل حركة على الرصيد سطر في `gift_card_transactions` بإشارة صحيحة حسب النوع (`ISSUE`/`REFUND`/`RELEASE` موجبة، `REDEEM`/`CANCEL` سالبة أو صفر)، والاستخدام والرد وفك الحجز مربوطة بطلب، ومفتاح منع تكرار فريد لكل منشأة. `order_payments`: طريقة `GIFT_CARD` ⟺ `gift_card_id` موجود. `order_refunds.gift_card_amount` بين صفر ومبلغ المرتجع.
 - **العدادات:** `next_tenant_counter(tenant, key)` تسلسل بدون فجوات لكل منشأة (الفواتير، القيود، أرقام الطلبات اليومية لكل فرع).
 - **الفواتير:** تسلسل بدون فجوات + `previous_hash` + `hash` (SHA-256).
 - **البث:** `outbox_events` يطلق `pg_notify('tsn_events')`.
@@ -50,6 +53,7 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | التشغيل | `devices`, `device_pairings`, `cashier_shifts`, `cash_movements`, `kitchen_tickets`, `customers` | نعم |
 | الطلبات | `orders`, `order_items`, `order_item_modifiers`, `order_payments`, `order_refunds`, `order_events`, `sync_operations` | نعم |
 | المالية | `invoices`, `accounts`, `journal_entries`, `journal_lines`, `merchant_commissions` | نعم |
+| بطاقات الهدايا | `gift_cards`, `gift_card_transactions` | نعم |
 | النظام | `audit_logs`, `notification_outbox`, `outbox_events` | نعم |
 | | `system_settings`, `system_settings_history`, `business_types`, `platform_costs`, `schema_migrations` | لا |
 
@@ -60,6 +64,7 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | 1000 | الصندوق النقدي |
 | 1010 | مستحقات أجهزة الشبكة (مدى/بطاقات) |
 | 1020 | مستحقات بوابة الدفع الإلكتروني |
+| 1030 | البنك |
 | 1200 | المخزون |
 | 2100 | ضريبة القيمة المضافة — مخرجات |
 | 2200 | التزامات بطاقات الهدايا |
@@ -69,6 +74,7 @@ PostgreSQL 16 (محليًا الآن؛ متوافقة مع Supabase لاحقًا
 | 4200 | مردودات المبيعات |
 | 5000 | تكلفة البضاعة المباعة |
 | 5100 | التالف والهدر |
+| 6700 | التسويق (بطاقات الهدايا المهداة من المنشأة) |
 
 هذه أبرز الحسابات؛ القائمة الكاملة (أصول، التزامات، حقوق ملكية، إيرادات، مصروفات) في `packages/domain/src/accounting.ts` (`DEFAULT_CHART`).
 

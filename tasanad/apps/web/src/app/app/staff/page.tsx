@@ -69,6 +69,7 @@ const GROUPS: { ar: string; en: string; perms: Permission[] }[] = [
   { ar: 'المنتجات والمخزون', en: 'Products & inventory', perms: ['catalog.view', 'catalog.manage', 'inventory.view', 'inventory.manage'] },
   { ar: 'التقارير والمالية', en: 'Reports & finance', perms: ['reports.sales', 'reports.profit', 'reports.cost', 'accounting.view', 'accounting.manage', 'expenses.create', 'expenses.approve', 'data.export'] },
   { ar: 'العملاء والتسويق', en: 'Customers & marketing', perms: ['customers.view', 'customers.manage', 'marketing.manage'] },
+  { ar: 'بطاقات الهدايا', en: 'Gift cards', perms: ['giftcards.view', 'giftcards.sell', 'giftcards.manage'] },
   { ar: 'الإدارة', en: 'Administration', perms: ['staff.view', 'staff.manage', 'branches.manage', 'settings.manage', 'billing.manage'] },
 ];
 const GROUPED = new Set(GROUPS.flatMap((g) => g.perms));

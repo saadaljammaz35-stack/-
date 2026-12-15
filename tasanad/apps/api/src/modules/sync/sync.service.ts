@@ -43,7 +43,7 @@ export class SyncService {
             db.query(
               `INSERT INTO sync_operations (tenant_id, op_id, kind, device_id, user_id, payload_hash, status, result) VALUES ($1,$2,$3,$4,$5,$6,'REJECTED',$7)
                ON CONFLICT (tenant_id, op_id) DO NOTHING`,
-              [tenantId, op.opId, op.kind, ctx.device?.id ?? null, ctx.userId, sha256Hex(stableStringify(op.payload)), JSON.stringify({ code: e.code, messageAr: e.messageAr, details: e.details ?? null, payload: op.payload })],
+              [tenantId, op.opId, op.kind, ctx.device?.id ?? null, ctx.userId, sha256Hex(stableStringify(op.payload)), JSON.stringify({ code: e.code, messageAr: e.messageAr, details: e.details ?? null, payload: redactPayload(op.payload) })],
             ),
           );
           results.push({ opId: op.opId, status: 'REJECTED', error: { code: e.code, message: e.messageAr } });
@@ -62,4 +62,12 @@ export class SyncService {
       (await db.query(`SELECT op_id AS "opId", kind, result, received_at AS "receivedAt" FROM sync_operations WHERE tenant_id=$1 AND status='REJECTED' ORDER BY received_at DESC LIMIT 200`, [tenantId])).rows,
     );
   }
+}
+
+/** رمز بطاقة الهدية سر: لا يُحفظ في سجل العمليات المرفوضة (تبقى آخر ٤ خانات للمراجعة). */
+function redactPayload(p: SaleInput): SaleInput {
+  return {
+    ...p,
+    payments: (p.payments ?? []).map((x) => (x.giftCardCode ? { ...x, giftCardCode: `••••${x.giftCardCode.replace(/[^0-9A-Za-z]/g, '').slice(-4).toUpperCase()}` } : x)),
+  };
 }

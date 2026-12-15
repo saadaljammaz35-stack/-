@@ -25,6 +25,9 @@ interface ShiftSummary extends Omit<ShiftRow, 'branchName' | 'openedBy'> {
   totals: { orders: number; total: number; refunds: number; discount: number };
   byMethod: { method: string; amount: number; count: number }[];
   movements: { id: string; kind: string; amount: number; reason: string; createdAt: string }[];
+  /** بطاقات الهدايا المباعة في الوردية: تدخل الدرج إن كانت نقدًا لكنها ليست مبيعات */
+  giftCardSales: { method: string; amount: number; count: number }[];
+  giftCardCashRefunds: number;
 }
 
 export default function ShiftsPage() {
@@ -166,6 +169,30 @@ function ShiftModal({ row, statusLabel, onClose }: { row: ShiftRow; statusLabel:
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+          {(q.data.giftCardSales.length > 0 || q.data.giftCardCashRefunds > 0) && (
+            <div>
+              <h3 className="mb-1 font-bold">{t('بطاقات الهدايا', 'Gift cards')}</h3>
+              <ul className="space-y-1">
+                {q.data.giftCardSales.map((g) => (
+                  <li key={g.method} className="flex justify-between" data-testid="shift-gift-sales">
+                    <span>
+                      {t('مباعة', 'Sold')} — {label('giftCardFunding', g.method)} <span className="text-xs text-muted">(<Num>{number(g.count)}</Num>)</span>
+                    </span>
+                    <Money value={g.amount} />
+                  </li>
+                ))}
+                {q.data.giftCardCashRefunds > 0 && (
+                  <li className="flex justify-between">
+                    <span>{t('رد نقدي لبطاقات ملغاة', 'Cash refunds for cancelled cards')}</span>
+                    <span>
+                      − <Money value={q.data.giftCardCashRefunds} />
+                    </span>
+                  </li>
+                )}
+              </ul>
+              <p className="mt-1 text-xs text-muted">{t('بيع البطاقة التزام وليس مبيعات؛ يتحول لإيراد عند استخدامها.', 'A card sale is a liability, not revenue; it becomes revenue when used.')}</p>
             </div>
           )}
           {q.data.movements.length > 0 && (

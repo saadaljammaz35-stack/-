@@ -98,7 +98,7 @@ export class StoreController {
     if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug)) throw Errors.notFound('store');
     const { tenantId } = await this.online.resolveStore(slug);
     return this.db.tenant(tenantId, async (db) => {
-      const t = await maybe(db, `SELECT name_ar AS "nameAr", name_en AS "nameEn", brand, business_type_code AS "businessType", show_powered_by AS "showPoweredBy", vat_registered AS "vatRegistered", prices_include_vat AS "pricesIncludeVat" FROM tenants WHERE id=$1`, [tenantId]);
+      const t = await maybe(db, `SELECT name_ar AS "nameAr", name_en AS "nameEn", brand, business_type_code AS "businessType", show_powered_by AS "showPoweredBy", vat_registered AS "vatRegistered", prices_include_vat AS "pricesIncludeVat", vat_rate_bp AS "vatRateBp" FROM tenants WHERE id=$1`, [tenantId]);
       const branches = await many(
         db,
         `SELECT b.id, b.name_ar AS "nameAr", b.city, b.district, b.address, b.lat, b.lng,

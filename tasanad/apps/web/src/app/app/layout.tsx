@@ -12,7 +12,7 @@ import { Logo } from '@/components/brand';
 import { Alert, Badge, ButtonLink, Card, ErrorState, Loading, Select, TestBadge } from '@/components/ui';
 
 /** القائمة حسب الصلاحية. الخادم يتحقق من كل طلب؛ هذا فقط لإخفاء ما لا يخص المستخدم. */
-const NAV: (NavItem & { perm?: string; statuses?: string[] })[] = [
+const NAV: (NavItem & { perm?: string | string[]; statuses?: string[] })[] = [
   { href: '/app', ar: 'الرئيسية', en: 'Home', exact: true, statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/onboarding', ar: 'تجهيز النظام', en: 'Setup', perm: 'settings.manage', statuses: ['ONBOARDING'] },
   { href: '/app/pos', ar: 'نقطة البيع', en: 'Point of sale', perm: 'pos.sell', statuses: ['ACTIVE', 'GRACE'] },
@@ -21,6 +21,7 @@ const NAV: (NavItem & { perm?: string; statuses?: string[] })[] = [
   { href: '/app/inventory', ar: 'المخزون', en: 'Inventory', perm: 'inventory.view', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/reports', ar: 'التقارير', en: 'Reports', perm: 'reports.sales', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/accounting', ar: 'المحاسبة', en: 'Accounting', perm: 'accounting.view', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/gift-cards', ar: 'بطاقات الهدايا', en: 'Gift cards', perm: ['giftcards.view', 'giftcards.manage'], statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/shifts', ar: 'الورديات', en: 'Shifts', perm: 'pos.shift_approve', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/staff', ar: 'الموظفون', en: 'Staff', perm: 'staff.view', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/devices', ar: 'الأجهزة والشاشات', en: 'Devices & screens', perm: 'devices.manage', statuses: ['ACTIVE', 'GRACE'] },
@@ -109,7 +110,8 @@ export default function MerchantLayout({ children }: { children: React.ReactNode
   if (!data.active) return <TenantPicker me={data} />;
 
   const perms = new Set(data.active.permissions);
-  const nav = NAV.filter((n) => (!n.perm || perms.has(n.perm)) && (!n.statuses || n.statuses.includes(data.active!.tenantStatus)));
+  // perm مصفوفة = يكفي واحدة منها
+  const nav = NAV.filter((n) => (!n.perm || [n.perm].flat().some((p) => perms.has(p))) && (!n.statuses || n.statuses.includes(data.active!.tenantStatus)));
   const current = data.memberships.find((m) => m.tenantId === data.activeTenantId);
 
   async function switchTo(tenantId: string) {

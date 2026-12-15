@@ -8,6 +8,7 @@ import { userOf, tenantOf, assertBranchAccess, type AuthContext } from '../../co
 import { MockPaymentProvider, type ProviderWebhookEvent } from '../payments/mock-provider.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { postJournal } from '../accounting/ledger.js';
+import { redeemGiftCard } from '../gift-cards/gift-card-ledger.js';
 import {
   bumpCustomerStats,
   consumptionAndCost,
@@ -36,7 +37,10 @@ export interface OnlineOrderInput {
   customer: { name: string; phone: string; marketingConsent?: boolean };
   carInfo?: { plate?: string; color?: string; model?: string } | null;
   notes?: string | null;
-  paymentMethod: 'ONLINE_GATEWAY' | 'PAY_AT_PICKUP';
+  /** GIFT_CARD = بطاقة الهدية تغطي الطلب كاملًا */
+  paymentMethod: 'ONLINE_GATEWAY' | 'PAY_AT_PICKUP' | 'GIFT_CARD';
+  /** بطاقة هدية تغطي كل الطلب أو جزءًا منه (والباقي بالطريقة المختارة) */
+  giftCard?: { code: string; amount: number } | null;
 }
 
 /**
@@ -73,6 +77,7 @@ export class OnlineOrdersService {
       }
     }
     const payloadHash = sha256Hex(stableStringify(input));
+    const policy = await this.settings.get('commission.policy');
     return this.db.tenant(tenantId, async (db) => {
       await db.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 7))`, [input.id]);
       const prior = await maybe<{ payload_hash: string; result: Record<string, unknown> }>(db, `SELECT payload_hash, result FROM sync_operations WHERE tenant_id=$1 AND op_id=$2`, [tenantId, input.id]);
@@ -86,10 +91,19 @@ export class OnlineOrdersService {
       const priced = await priceLines(db, tenantId, branch.id, input.lines.map((l) => ({ ...l, lineDiscount: 0 })));
       const totals = totalsFor(priced, tenant.tax, null);
       if (totals.total <= 0) throw Errors.badRequest('EMPTY_ORDER', 'الطلب بدون قيمة', 'Order has no value');
+      const gift = input.giftCard ?? null;
+      const giftAmount = gift?.amount ?? 0;
+      if (input.paymentMethod === 'GIFT_CARD' ? giftAmount !== totals.total : giftAmount >= totals.total) {
+        // السعر تغيّر بعد ما حسبت الصفحة المبلغ، أو المبلغ أكبر من الطلب: الصفحة تعيد الحساب
+        throw Errors.badRequest('GIFT_CARD_AMOUNT', 'مبلغ بطاقة الهدية ما يطابق إجمالي الطلب، حدّث الصفحة', 'Gift card amount does not match the order total', { total: totals.total });
+      }
+      const remainder = totals.total - giftAmount;
       const customerId = await upsertCustomer(db, tenantId, { phone, name: input.customer.name, marketingConsent: input.customer.marketingConsent });
       const costs = await consumptionAndCost(db, tenantId, priced);
       const gateway = input.paymentMethod === 'ONLINE_GATEWAY';
-      const status = gateway ? 'PENDING' : 'CONFIRMED';
+      const giftOnly = input.paymentMethod === 'GIFT_CARD';
+      // بالبطاقة كاملًا: يبدأ "بانتظار الدفع" ثم يُعتمد في نفس المعاملة فيصير مؤكدًا
+      const status = gateway || giftOnly ? 'PENDING' : 'CONFIRMED';
       const ins = await insertOrder(db, {
         id: input.id,
         tenantId,
@@ -97,7 +111,7 @@ export class OnlineOrdersService {
         channel: 'ONLINE_STORE',
         fulfillment: input.fulfillment,
         status,
-        paymentStatus: 'UNPAID',
+        paymentStatus: gift && !giftOnly ? 'PARTIALLY_PAID' : 'UNPAID',
         customerId,
         shiftId: null,
         cashierUserId: null,
@@ -110,17 +124,43 @@ export class OnlineOrdersService {
         scheduledFor: input.scheduledFor ?? null,
         actorId: null,
       });
+      let giftCard: { last4: string; balance: number; amount: number } | null = null;
+      if (gift) {
+        // الخصم فورًا (حجز): يمنع صرف نفس الرصيد مرتين. لو أُلغي الطلب قبل اكتمال دفعه يرجع المبلغ للبطاقة.
+        const r = await redeemGiftCard(db, { tenantId, code: gift.code, amount: gift.amount, orderId: input.id, branchId: branch.id, userId: null });
+        await db.query(
+          `INSERT INTO order_payments (tenant_id, order_id, method, amount, status, captured_at, gift_card_id) VALUES ($1,$2,'GIFT_CARD',$3,'PAID',now(),$4)`,
+          [tenantId, input.id, gift.amount, r.giftCardId],
+        );
+        giftCard = { last4: r.last4, balance: r.balanceAfter, amount: gift.amount };
+      }
       let redirectUrl: string | null = null;
-      if (gateway) {
+      let finalStatus: string = status;
+      if (giftOnly) {
+        await this.finalize(db, tenantId, input.id, null, policy);
+        finalStatus = 'CONFIRMED';
+      } else if (gateway) {
         const intent = this.provider.createIntent('order', input.id);
         redirectUrl = intent.redirectUrl;
-        await db.query(`INSERT INTO order_payments (tenant_id, order_id, method, amount, status, provider, provider_ref) VALUES ($1,$2,'ONLINE_GATEWAY',$3,'PENDING','MOCK',$4)`, [tenantId, input.id, totals.total, intent.providerRef]);
+        await db.query(`INSERT INTO order_payments (tenant_id, order_id, method, amount, status, provider, provider_ref) VALUES ($1,$2,'ONLINE_GATEWAY',$3,'PENDING','MOCK',$4)`, [tenantId, input.id, remainder, intent.providerRef]);
       } else {
-        await db.query(`INSERT INTO order_payments (tenant_id, order_id, method, amount, status) VALUES ($1,$2,'PAY_AT_PICKUP',$3,'PENDING')`, [tenantId, input.id, totals.total]);
+        await db.query(`INSERT INTO order_payments (tenant_id, order_id, method, amount, status) VALUES ($1,$2,'PAY_AT_PICKUP',$3,'PENDING')`, [tenantId, input.id, remainder]);
         if (needsKitchen(tenant.businessTypeCode, input.fulfillment)) await createKitchenTicket(db, tenantId, branch.id, input.id, priced);
         await emitEvent(db, { tenantId, branchId: branch.id, topic: 'order.created', payload: { orderId: input.id, dailySeq: ins.dailySeq, status, channel: 'ONLINE_STORE' } });
       }
-      const result = { orderId: input.id, orderNo: ins.orderNo, dailySeq: ins.dailySeq, status, total: totals.total, vat: totals.vat, trackingToken: ins.trackingToken, paymentRedirectUrl: redirectUrl, testMode: gateway };
+      const result = {
+        orderId: input.id,
+        orderNo: ins.orderNo,
+        dailySeq: ins.dailySeq,
+        status: finalStatus,
+        total: totals.total,
+        vat: totals.vat,
+        amountDue: giftOnly ? 0 : remainder,
+        giftCard,
+        trackingToken: ins.trackingToken,
+        paymentRedirectUrl: redirectUrl,
+        testMode: gateway,
+      };
       await db.query(`INSERT INTO sync_operations (tenant_id, op_id, kind, payload_hash, status, result) VALUES ($1,$2,'online.order',$3,'APPLIED',$4)`, [tenantId, input.id, payloadHash, JSON.stringify(result)]);
       return result;
     });
@@ -168,19 +208,21 @@ export class OnlineOrdersService {
       assertBranchAccess(ctx, o.branch_id);
       if (o.payment_status === 'PAID') return { orderId, alreadyPaid: true };
       if (o.status === 'CANCELLED') throw Errors.conflict('ORDER_CANCELLED', 'الطلب ملغي', 'Order is cancelled');
-      const pending = await maybe<{ id: string }>(db, `SELECT id FROM order_payments WHERE order_id=$1 AND method='PAY_AT_PICKUP' AND status='PENDING' FOR UPDATE`, [orderId]);
+      const pending = await maybe<{ id: string; amount: number }>(db, `SELECT id, amount FROM order_payments WHERE order_id=$1 AND method='PAY_AT_PICKUP' AND status='PENDING' FOR UPDATE`, [orderId]);
       if (!pending) throw Errors.conflict('NOT_PAY_AT_PICKUP', 'هذا الطلب ليس دفع عند الاستلام', 'Order is not pay-at-pickup');
       const shift = await maybe<{ id: string }>(db, `SELECT id FROM cashier_shifts WHERE tenant_id=$1 AND branch_id=$2 AND opened_by=$3 AND status='OPEN'`, [tenantId, o.branch_id, userId]);
       if (!shift) throw Errors.conflict('SHIFT_REQUIRED', 'افتح الوردية أول', 'Open a shift first');
-      if (input.method === 'CASH' && input.tendered != null && input.tendered < o.total) throw Errors.badRequest('TENDERED_TOO_LOW', 'المبلغ المستلم أقل من المطلوب', 'Tendered amount is less than due');
+      // المستحق هو الباقي فقط (قد يكون جزء من الطلب مدفوعًا ببطاقة هدية)
+      const due = pending.amount;
+      if (input.method === 'CASH' && input.tendered != null && input.tendered < due) throw Errors.badRequest('TENDERED_TOO_LOW', 'المبلغ المستلم أقل من المطلوب', 'Tendered amount is less than due');
       await db.query(`UPDATE order_payments SET status='CANCELLED' WHERE id=$1`, [pending.id]);
       await db.query(
         `INSERT INTO order_payments (tenant_id, order_id, method, amount, tendered, change_due, status, reference, captured_at) VALUES ($1,$2,$3,$4,$5,$6,'PAID',$7,now())`,
-        [tenantId, orderId, input.method, o.total, input.method === 'CASH' ? (input.tendered ?? o.total) : null, input.method === 'CASH' && input.tendered != null ? input.tendered - o.total : null, input.reference ?? null],
+        [tenantId, orderId, input.method, due, input.method === 'CASH' ? (input.tendered ?? due) : null, input.method === 'CASH' && input.tendered != null ? input.tendered - due : null, input.reference ?? null],
       );
       await db.query(`UPDATE orders SET shift_id=$2, cashier_user_id=$3 WHERE id=$1`, [orderId, shift.id, userId]);
       await this.finalize(db, tenantId, orderId, userId, policy);
-      return { orderId, collected: true, change: input.method === 'CASH' && input.tendered != null ? input.tendered - o.total : 0 };
+      return { orderId, collected: true, amount: due, change: input.method === 'CASH' && input.tendered != null ? input.tendered - due : 0 };
     });
   }
 

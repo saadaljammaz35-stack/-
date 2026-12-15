@@ -2,13 +2,15 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { normalizeDigits, uuidv7 } from '@tasanad/domain';
+import { useEffect, useMemo, useState } from 'react';
+import { computeOrderTotals, normalizeDigits, uuidv7, type ComputedTotals } from '@tasanad/domain';
 import { useI18n } from '@/i18n';
 import { api, ApiError } from '@/lib/api';
+import { brandStyle } from '@/lib/brand-color';
 import { OptionsModal, type MenuProduct, type ModGroup, type Option } from '@/components/menu';
 import { Prefs } from '@/components/prefs';
-import { Alert, Button, Card, cx, ErrorState, Field, Input, Loading, Modal, Money, Num, Select, TestBadge } from '@/components/ui';
+import { Alert, Button, cx, ErrorState, Field, Input, Loading, Modal, Money, Num, Select, TestBadge } from '@/components/ui';
+import { GiftCodeInput } from '@/components/gift-cards';
 
 interface Store {
   nameAr: string;
@@ -18,6 +20,8 @@ interface Store {
   showPoweredBy: boolean;
   vatRegistered: boolean;
   pricesIncludeVat: boolean;
+  /** 1500 = 15% */
+  vatRateBp: number;
   slug: string;
   branches: { id: string; nameAr: string; city: string | null; district: string | null; hours: { weekday: number; opensAt: string; closesAt: string; closed: boolean }[] }[];
 }
@@ -32,19 +36,6 @@ interface Line {
   variant: Option | null;
   mods: Option[];
   quantity: number;
-}
-
-const HEX = /^#[0-9a-f]{6}$/i;
-/** نص أبيض أو داكن فوق لون العلامة حسب الإضاءة (تباين مقروء). */
-function onColor(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  const L = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-  // نقطة التعادل بين تباين الأبيض والداكن تقريبًا عند إضاءة 0.2
-  return L > 0.2 ? '#211D1B' : '#FFFFFF';
 }
 
 export default function StorePage() {
@@ -67,17 +58,31 @@ export default function StorePage() {
   const unit = (l: Line) => l.product.price + (l.variant?.priceDelta ?? 0) + l.mods.reduce((s, m) => s + m.priceDelta, 0);
   const subtotal = lines.reduce((s, l) => s + unit(l) * l.quantity, 0);
   const count = lines.reduce((s, l) => s + l.quantity, 0);
+  // نفس حساب الخادم (الحزمة المشتركة): الإجمالي هنا هو المبلغ المطلوب بالضبط
+  const totals = useMemo<ComputedTotals | null>(() => {
+    const st = store.data;
+    if (!st || lines.length === 0) return null;
+    return computeOrderTotals(
+      lines.map((l) => ({
+        lineId: l.key,
+        productId: l.product.id,
+        variantId: l.variant?.id ?? null,
+        nameAr: l.product.nameAr,
+        unitPrice: l.product.price + (l.variant?.priceDelta ?? 0),
+        quantity: l.quantity,
+        modifiers: l.mods.map((m) => ({ optionId: m.id, nameAr: m.nameAr, priceDelta: m.priceDelta })),
+      })),
+      { vatRegistered: st.vatRegistered, pricesIncludeVat: st.pricesIncludeVat, rateBp: st.vatRateBp ?? 0 },
+      null,
+    );
+  }, [lines, store.data]);
 
   function add(p: MenuProduct, v: Option | null, mods: Option[]) {
     const key = `${p.id}:${v?.id ?? ''}:${mods.map((m) => m.id).sort().join(',')}`;
     setLines((ls) => (ls.some((l) => l.key === key) ? ls.map((l) => (l.key === key ? { ...l, quantity: l.quantity + 1 } : l)) : [...ls, { key, product: p, variant: v, mods, quantity: 1 }]));
   }
 
-  const brandStyle = useMemo(() => {
-    const p = store.data?.brand?.primary;
-    if (!p || !HEX.test(p)) return undefined;
-    return { '--primary': p, '--primary-hover': p, '--on-primary': onColor(p) } as CSSProperties;
-  }, [store.data]);
+  const style = useMemo(() => brandStyle(store.data?.brand), [store.data]);
 
   if (store.isPending) return <Loading />;
   if (store.isError) return <ErrorState error={store.error} />;
@@ -85,7 +90,7 @@ export default function StorePage() {
   const products = (menu.data?.products ?? []).filter((p) => category === 'ALL' || p.categoryId === category);
 
   return (
-    <div style={brandStyle} className="min-h-dvh bg-bg pb-28">
+    <div style={style} className="min-h-dvh bg-bg pb-28">
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <h1 className="text-lg font-bold">{name(s)}</h1>
@@ -160,7 +165,7 @@ export default function StorePage() {
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
             <span className="text-sm">
-              <Num>{count}</Num> {t('صنف', 'items')} · <Money value={subtotal} className="font-bold" />
+              <Num>{count}</Num> {t('صنف', 'items')} · <Money value={totals?.total ?? subtotal} className="font-bold" />
             </span>
             <Button size="lg" onClick={() => setCheckout(true)} data-testid="store-checkout">
               {t('أكمل الطلب', 'Checkout')}
@@ -187,7 +192,8 @@ export default function StorePage() {
           lines={lines}
           unit={unit}
           subtotal={subtotal}
-          vatNote={s.vatRegistered && !s.pricesIncludeVat}
+          totals={totals}
+          pricesIncludeVat={s.pricesIncludeVat}
           setLines={setLines}
           onClose={() => setCheckout(false)}
           onPlaced={(r) => {
@@ -210,7 +216,8 @@ function CheckoutModal({
   lines,
   unit,
   subtotal,
-  vatNote,
+  totals,
+  pricesIncludeVat,
   setLines,
   onClose,
   onPlaced,
@@ -220,7 +227,8 @@ function CheckoutModal({
   lines: Line[];
   unit: (l: Line) => number;
   subtotal: number;
-  vatNote: boolean;
+  totals: ComputedTotals | null;
+  pricesIncludeVat: boolean;
   setLines: (f: (ls: Line[]) => Line[]) => void;
   onClose: () => void;
   onPlaced: (r: { trackingToken: string; paymentRedirectUrl: string | null }) => void;
@@ -232,12 +240,36 @@ function CheckoutModal({
   const [car, setCar] = useState({ model: '', color: '', plate: '' });
   const [method, setMethod] = useState<'ONLINE_GATEWAY' | 'PAY_AT_PICKUP'>('ONLINE_GATEWAY');
   const [notes, setNotes] = useState('');
+  // بطاقة الهدية: تُفحص قبل الطلب، والخصم الفعلي يتم في الخادم لحظة إرسال الطلب
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [giftCode, setGiftCode] = useState('');
+  const [gift, setGift] = useState<{ last4: string; balance: number } | null>(null);
+  const [giftChecking, setGiftChecking] = useState(false);
+  const [giftError, setGiftError] = useState<string | null>(null);
   const [id] = useState(() => uuidv7());
+  const total = totals?.total ?? subtotal;
+  const giftAmount = gift ? Math.min(gift.balance, total) : 0;
+  const due = total - giftAmount;
+  const giftCovers = !!gift && giftAmount > 0 && due === 0;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const phoneOk = /^0?5\d{8}$/.test(normalizeDigits(phone.replace(/[\s-]/g, '')));
   const carOk = fulfillment !== 'CAR_PICKUP' || car.color.trim() || car.plate.trim();
-  const valid = custName.trim().length >= 2 && phoneOk && carOk && lines.length > 0;
+  const valid = custName.trim().length >= 2 && phoneOk && carOk && lines.length > 0 && (!gift || giftAmount > 0);
+
+  async function checkGift() {
+    if (!giftCode.trim()) return;
+    setGiftChecking(true);
+    setGiftError(null);
+    setGift(null);
+    try {
+      setGift(await api<{ last4: string; balance: number }>(`/store/${slug}/gift-cards/check`, { body: { code: giftCode.trim() } }));
+    } catch (e) {
+      setGiftError(e instanceof ApiError ? e.text(locale) : t('صار خطأ', 'Error'));
+    } finally {
+      setGiftChecking(false);
+    }
+  }
 
   async function place() {
     setBusy(true);
@@ -252,11 +284,16 @@ function CheckoutModal({
           customer: { name: custName.trim(), phone: normalizeDigits(phone.replace(/[\s-]/g, '')) },
           carInfo: fulfillment === 'CAR_PICKUP' ? { model: car.model.trim() || undefined, color: car.color.trim() || undefined, plate: car.plate.trim() || undefined } : null,
           notes: notes.trim() || null,
-          paymentMethod: method,
+          paymentMethod: giftCovers ? 'GIFT_CARD' : method,
+          giftCard: gift && giftAmount > 0 ? { code: giftCode.trim(), amount: giftAmount } : null,
         },
       });
       onPlaced(r);
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'GIFT_CARD_INSUFFICIENT') {
+        const balance = (e.details as { balance?: number } | undefined)?.balance;
+        if (gift && typeof balance === 'number') setGift({ ...gift, balance });
+      }
       setError(e instanceof ApiError ? e.text(locale) : t('صار خطأ', 'Error'));
       setBusy(false);
     }
@@ -284,11 +321,40 @@ function CheckoutModal({
           </li>
         ))}
       </ul>
-      <p className="mt-2 flex justify-between font-bold">
-        <span>{t('المجموع', 'Subtotal')}</span>
-        <Money value={subtotal} />
-      </p>
-      {vatNote && <p className="text-xs text-muted">{t('تُضاف ضريبة القيمة المضافة عند تأكيد الطلب.', 'VAT is added when the order is confirmed.')}</p>}
+      <dl className="mt-2 space-y-1 text-sm">
+        {totals && totals.vat > 0 && (
+          <div className="flex justify-between text-muted">
+            <dt>{pricesIncludeVat ? t('منها ضريبة القيمة المضافة', 'Includes VAT') : t('ضريبة القيمة المضافة', 'VAT')}</dt>
+            <dd>
+              <Money value={totals.vat} />
+            </dd>
+          </div>
+        )}
+        <div className="flex justify-between text-base font-bold">
+          <dt>{t('الإجمالي', 'Total')}</dt>
+          <dd data-testid="checkout-total">
+            <Money value={total} />
+          </dd>
+        </div>
+        {gift && giftAmount > 0 && (
+          <>
+            <div className="flex justify-between text-success">
+              <dt>
+                {t('بطاقة الهدية', 'Gift card')} <bdi className="num">•••• {gift.last4}</bdi>
+              </dt>
+              <dd>
+                − <Money value={giftAmount} />
+              </dd>
+            </div>
+            <div className="flex justify-between font-bold">
+              <dt>{t('المتبقي عليك', 'Left to pay')}</dt>
+              <dd data-testid="checkout-due">
+                <Money value={due} />
+              </dd>
+            </div>
+          </>
+        )}
+      </dl>
 
       <div className="mt-4 space-y-3">
         <Field label={t('الاسم', 'Name')} htmlFor="cn">
@@ -314,14 +380,54 @@ function CheckoutModal({
         <Field label={t('ملاحظات (اختياري)', 'Notes (optional)')} htmlFor="nt">
           <Input id="nt" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} />
         </Field>
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('طريقة الدفع', 'Payment method')}>
-          {(['ONLINE_GATEWAY', 'PAY_AT_PICKUP'] as const).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)} className={cx('h-11 rounded-xl border text-sm font-semibold', method === m ? 'border-primary bg-primary text-on-primary' : 'border-border')} data-testid={`pay-${m}`}>
-              {m === 'ONLINE_GATEWAY' ? t('ادفع الآن', 'Pay now') : t('ادفع عند الاستلام', 'Pay at pickup')}
+        <div className="rounded-xl border border-border p-3">
+          {!giftOpen && !gift ? (
+            <button type="button" className="text-sm font-semibold underline" onClick={() => setGiftOpen(true)} data-testid="gift-toggle">
+              {t('عندك بطاقة هدية؟', 'Have a gift card?')}
             </button>
-          ))}
+          ) : gift ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm" data-testid="gift-applied">
+              <span>
+                {t('بطاقة', 'Card')} <bdi className="num">•••• {gift.last4}</bdi> · {t('الرصيد ', 'Balance ')}
+                <Money value={gift.balance} />
+              </span>
+              <button
+                type="button"
+                className="text-xs font-semibold underline"
+                onClick={() => {
+                  setGift(null);
+                  setGiftCode('');
+                }}
+              >
+                {t('إزالة البطاقة', 'Remove card')}
+              </button>
+              {gift.balance === 0 && <p className="w-full text-xs font-semibold text-danger">{t('رصيد البطاقة خلصان.', 'This card has no balance left.')}</p>}
+            </div>
+          ) : (
+            <Field label={t('رمز بطاقة الهدية', 'Gift card code')} htmlFor="gift-code" error={giftError ?? undefined}>
+              <div className="flex gap-2">
+                <GiftCodeInput id="gift-code" value={giftCode} onChange={setGiftCode} onEnter={checkGift} testId="store-gift-code" />
+                <Button variant="secondary" loading={giftChecking} disabled={!giftCode.trim()} onClick={checkGift} data-testid="store-gift-apply">
+                  {t('تطبيق', 'Apply')}
+                </Button>
+              </div>
+            </Field>
+          )}
         </div>
-        {method === 'ONLINE_GATEWAY' && <TestBadge>{t('الدفع الإلكتروني حاليًا عبر بوابة تجريبية', 'Online payment currently uses a test gateway')}</TestBadge>}
+        {giftCovers ? (
+          <Alert tone="success">{t('بطاقة الهدية تغطي الطلب كامل، ما يحتاج تدفع شي ثاني.', 'Your gift card covers the whole order — nothing else to pay.')}</Alert>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('طريقة الدفع', 'Payment method')}>
+              {(['ONLINE_GATEWAY', 'PAY_AT_PICKUP'] as const).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)} className={cx('h-11 rounded-xl border text-sm font-semibold', method === m ? 'border-primary bg-primary text-on-primary' : 'border-border')} data-testid={`pay-${m}`}>
+                  {m === 'ONLINE_GATEWAY' ? t('ادفع الآن', 'Pay now') : t('ادفع عند الاستلام', 'Pay at pickup')}
+                </button>
+              ))}
+            </div>
+            {method === 'ONLINE_GATEWAY' && <TestBadge>{t('الدفع الإلكتروني حاليًا عبر بوابة تجريبية', 'Online payment currently uses a test gateway')}</TestBadge>}
+          </>
+        )}
         {error && <Alert tone="danger">{error}</Alert>}
         <Button className="w-full" size="lg" loading={busy} disabled={!valid} onClick={place} data-testid="place-order">
           {t('أرسل الطلب', 'Place order')}

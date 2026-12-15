@@ -18,7 +18,18 @@ const config: NextConfig = {
     return [{ source: '/api/:path*', destination: `${API_ORIGIN}/api/:path*` }];
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // صفحات روابطها فيها رمز سري (دعوة موظف، بطاقة هدية): بدون Referer وبدون تخزين.
+    // الأخير يتغلب على الأول عند تطابق نفس الترويسة.
+    const secretLink = [
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/invite/:path*', headers: secretLink },
+      { source: '/gift/:path*', headers: secretLink },
+    ];
   },
 };
 

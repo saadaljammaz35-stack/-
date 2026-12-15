@@ -171,17 +171,20 @@ export class ShiftsService {
   }
 
   async expectedCash(db: Db, tenantId: string, s: Pick<ShiftRow, 'id' | 'opening_float'>): Promise<number> {
-    const r = await one<{ sales: number; refunds: number; pay_in: number; pay_out: number }>(
+    const r = await one<{ sales: number; refunds: number; pay_in: number; pay_out: number; gift_sales: number; gift_refunds: number }>(
       db,
       `SELECT
          coalesce((SELECT sum(p.amount) FROM order_payments p JOIN orders o ON o.id=p.order_id
                    WHERE o.tenant_id=$1 AND o.shift_id=$2 AND p.method='CASH' AND p.status IN ('PAID','PARTIALLY_REFUNDED','REFUNDED')),0)::bigint AS sales,
-         coalesce((SELECT sum(amount) FROM order_refunds WHERE tenant_id=$1 AND shift_id=$2 AND method='CASH'),0)::bigint AS refunds,
+         coalesce((SELECT sum(amount - gift_card_amount) FROM order_refunds WHERE tenant_id=$1 AND shift_id=$2 AND method='CASH'),0)::bigint AS refunds,
          coalesce((SELECT sum(amount) FROM cash_movements WHERE tenant_id=$1 AND shift_id=$2 AND kind='PAY_IN'),0)::bigint AS pay_in,
-         coalesce((SELECT sum(amount) FROM cash_movements WHERE tenant_id=$1 AND shift_id=$2 AND kind IN ('PAY_OUT','EXPENSE')),0)::bigint AS pay_out`,
+         coalesce((SELECT sum(amount) FROM cash_movements WHERE tenant_id=$1 AND shift_id=$2 AND kind IN ('PAY_OUT','EXPENSE')),0)::bigint AS pay_out,
+         coalesce((SELECT sum(amount) FROM gift_card_transactions WHERE tenant_id=$1 AND shift_id=$2 AND kind='ISSUE' AND payment_method='CASH'),0)::bigint AS gift_sales,
+         coalesce((SELECT sum(-amount) FROM gift_card_transactions WHERE tenant_id=$1 AND shift_id=$2 AND kind='CANCEL' AND payment_method='CASH'),0)::bigint AS gift_refunds`,
       [tenantId, s.id],
     );
-    return s.opening_float + r.sales - r.refunds + r.pay_in - r.pay_out;
+    // بيع بطاقات الهدايا نقدًا يدخل الدرج، ورد رصيد بطاقة ملغاة نقدًا يخرج منه
+    return s.opening_float + r.sales - r.refunds + r.pay_in - r.pay_out + r.gift_sales - r.gift_refunds;
   }
 
   private async summary(db: Db, tenantId: string, id: string) {
@@ -203,6 +206,16 @@ export class ShiftsService {
       `SELECT id, kind, amount, reason, created_at AS "createdAt" FROM cash_movements WHERE tenant_id=$1 AND shift_id=$2 ORDER BY created_at`,
       [tenantId, id],
     );
+    // بطاقات الهدايا المباعة في الوردية (ليست مبيعات: التزام يتحول لإيراد عند الاستخدام)
+    const giftCardSales = await many<{ method: string; amount: number; count: number }>(
+      db,
+      `SELECT payment_method AS method, sum(amount)::bigint AS amount, count(*)::int AS count FROM gift_card_transactions
+       WHERE tenant_id=$1 AND shift_id=$2 AND kind='ISSUE' AND payment_method <> 'COMPLIMENTARY' GROUP BY payment_method ORDER BY payment_method`,
+      [tenantId, id],
+    );
+    const giftCardCashRefunds = (
+      await one<{ v: number }>(db, `SELECT coalesce(sum(-amount),0)::bigint AS v FROM gift_card_transactions WHERE tenant_id=$1 AND shift_id=$2 AND kind='CANCEL' AND payment_method='CASH'`, [tenantId, id])
+    ).v;
     return {
       id: s.id,
       shiftNo: s.shift_no,
@@ -217,6 +230,8 @@ export class ShiftsService {
       totals,
       byMethod,
       movements,
+      giftCardSales,
+      giftCardCashRefunds,
     };
   }
 }

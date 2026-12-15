@@ -11,6 +11,8 @@ export interface OutboxMessage {
   containsSecret?: boolean;
   dedupeKey?: string;
   expiresAt?: Date;
+  /** إرسال مجدول: تبقى الرسالة SCHEDULED حتى يحين موعدها ثم ينقلها العامل الخلفي للإرسال */
+  sendAfter?: Date | null;
 }
 
 /**
@@ -23,9 +25,10 @@ export class NotificationsService {
   constructor(@Inject(CONFIG) private readonly cfg: AppConfig) {}
 
   async enqueue(db: Db, m: OutboxMessage): Promise<void> {
+    const scheduled = !!m.sendAfter && m.sendAfter.getTime() > Date.now();
     await db.query(
-      `INSERT INTO notification_outbox (tenant_id, channel, recipient, template, payload, contains_secret, status, dedupe_key, expires_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      `INSERT INTO notification_outbox (tenant_id, channel, recipient, template, payload, contains_secret, status, dedupe_key, expires_at, send_after)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        ON CONFLICT (dedupe_key) DO NOTHING`,
       [
         m.tenantId ?? null,
@@ -34,11 +37,23 @@ export class NotificationsService {
         m.template,
         JSON.stringify(m.payload),
         m.containsSecret ?? false,
-        this.cfg.devOutboxEnabled ? 'DEV_CAPTURED' : 'PENDING',
+        scheduled ? 'SCHEDULED' : this.readyStatus(),
         m.dedupeKey ?? null,
         m.expiresAt ?? null,
+        m.sendAfter ?? null,
       ],
     );
+  }
+
+  /** حالة الرسالة الجاهزة للإرسال: تُلتقط في التطوير، وتنتظر مزود الإرسال في الإنتاج. */
+  readyStatus(): 'DEV_CAPTURED' | 'PENDING' {
+    return this.cfg.devOutboxEnabled ? 'DEV_CAPTURED' : 'PENDING';
+  }
+
+  /** ينقل الرسائل المجدولة التي حان موعدها إلى الإرسال. يرجع عددها. */
+  async releaseScheduled(db: Db, now: Date): Promise<number> {
+    const r = await db.query(`UPDATE notification_outbox SET status=$2 WHERE status='SCHEDULED' AND send_after <= $1`, [now, this.readyStatus()]);
+    return r.rowCount ?? 0;
   }
 }
 
@@ -63,6 +78,10 @@ export const TEMPLATES: Record<string, (p: Record<string, unknown>) => { ar: str
   STAFF_INVITE: (p) => ({
     ar: `حيّاك! ${p.tenant} يدعوك تنضم لفريقه في تسنّد بدور «${p.role}». افتح الرابط خلال ٧ أيام: ${p.link}`,
     en: `${p.tenant} invited you to join their team on Tasanad as ${p.roleEn}. Open within 7 days: ${p.link}`,
+  }),
+  GIFT_CARD: (p) => ({
+    ar: `${p.sender ? `${p.sender} أهداك` : 'وصلتك'} بطاقة هدية من ${p.store} بقيمة ${p.amount}.${p.message ? `\n«${p.message}»` : ''}\nافتح بطاقتك: ${p.link}`,
+    en: `${p.sender ? `${p.sender} sent you` : 'You received'} a ${p.storeEn ?? p.store} gift card worth ${p.amountEn ?? p.amount}. Open it: ${p.link}`,
   }),
   ORDER_READY: (p) => ({
     ar: `طلبك ${p.orderNo} جاهز، حيّاك`,

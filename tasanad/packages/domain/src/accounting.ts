@@ -1,5 +1,6 @@
 import { assertNonNegativeHalalas, type Halalas } from './money.js';
 import type { PaymentMethod } from './commission.js';
+import type { GiftCardFunding } from './gift-cards.js';
 
 /**
  * المحاسبة بالقيد المزدوج. كل قيد يجب أن يتوازن: مجموع المدين = مجموع الدائن.
@@ -71,6 +72,7 @@ export const ACCOUNTS = {
   SALES_RETURNS: '4200',
   COGS: '5000',
   WASTE: '5100',
+  MARKETING: '6700',
   PLATFORM_FEES: '6900',
   CASH_OVER_SHORT: '6950',
 } as const;
@@ -174,15 +176,90 @@ export function salePosting(input: SalePostingInput): JournalLineDraft[] {
   return out;
 }
 
-/** قيد المرتجع: مدين مردودات المبيعات والضريبة، دائن حساب الاسترداد. */
-export function refundPosting(input: { amount: Halalas; vat: Halalas; method: PaymentMethod }): JournalLineDraft[] {
+/**
+ * قيد المرتجع: مدين مردودات المبيعات والضريبة، دائن حساب الاسترداد.
+ * giftCardAmount: الجزء الذي يرجع لبطاقة الهدية (يعيد الالتزام) والباقي بطريقة الاسترداد.
+ */
+export function refundPosting(input: { amount: Halalas; vat: Halalas; method: PaymentMethod; giftCardAmount?: Halalas }): JournalLineDraft[] {
+  const gift = input.giftCardAmount ?? 0;
+  if (gift < 0 || gift > input.amount) throw new UnbalancedJournalError('gift card part must be within the refund amount');
   const lines = compactLines([
     { accountCode: ACCOUNTS.SALES_RETURNS, debit: input.amount - input.vat, credit: 0 },
     { accountCode: ACCOUNTS.VAT_OUTPUT, debit: input.vat, credit: 0 },
-    { accountCode: accountForPayment(input.method), debit: 0, credit: input.amount },
+    { accountCode: accountForPayment(input.method), debit: 0, credit: input.amount - gift },
+    { accountCode: ACCOUNTS.GIFT_CARD_LIABILITY, debit: 0, credit: gift },
   ]);
   validateJournal(lines);
   return lines;
+}
+
+/**
+ * توزيع مبلغ مرتجع على طرق الدفع الأصلية لطلب فيه جزء ببطاقة هدية:
+ * - المرتجع "لبطاقة الهدية" صراحة لا يتجاوز المتاح منها.
+ * - المرتجع بطريقة أخرى يأخذ من المدفوع بغير البطاقة أولًا، والزائد يرجع للبطاقة.
+ *   (رصيد البطاقة لا يتحول نقدًا أبدًا، والعميل لا يخسر شيئًا)
+ */
+export function allocateRefund(input: {
+  amount: Halalas;
+  method: PaymentMethod;
+  orderTotal: Halalas;
+  refundedTotal: Halalas;
+  giftPaid: Halalas;
+  giftRefunded: Halalas;
+}): { giftCardAmount: Halalas; otherAmount: Halalas } | { error: 'EXCEEDS_GIFT'; available: Halalas } {
+  const giftAvailable = Math.max(0, input.giftPaid - input.giftRefunded);
+  if (input.method === 'GIFT_CARD') {
+    if (input.amount > giftAvailable) return { error: 'EXCEEDS_GIFT', available: giftAvailable };
+    return { giftCardAmount: input.amount, otherAmount: 0 };
+  }
+  const otherAvailable = Math.max(0, input.orderTotal - input.giftPaid - (input.refundedTotal - input.giftRefunded));
+  const other = Math.min(input.amount, otherAvailable);
+  return { giftCardAmount: input.amount - other, otherAmount: other };
+}
+
+/**
+ * بيع بطاقة هدية: المبلغ التزام على التاجر (إيراد مؤجل) وليس إيرادًا.
+ * الإيراد والضريبة يُسجلان عند استخدام البطاقة في طلب (قيد البيع بطريقة GIFT_CARD).
+ *   مدين  حساب التحصيل (نقد/شبكة/بنك) أو مصروف التسويق للبطاقة المهداة
+ *   دائن  التزامات بطاقات الهدايا
+ */
+export function giftCardIssuePosting(input: { amount: Halalas; method: GiftCardFunding }): JournalLineDraft[] {
+  assertNonNegativeHalalas(input.amount, 'amount');
+  if (input.amount === 0) return [];
+  const lines = [
+    { accountCode: giftCardFundingAccount(input.method), debit: input.amount, credit: 0 },
+    { accountCode: ACCOUNTS.GIFT_CARD_LIABILITY, debit: 0, credit: input.amount },
+  ];
+  validateJournal(lines);
+  return lines;
+}
+
+/**
+ * إلغاء بطاقة هدية برصيدها المتبقي: عكس الالتزام.
+ * المباعة: يُرد المبلغ للمشتري بنفس طريقة الرد المختارة. المهداة: يُعكس مصروف التسويق.
+ */
+export function giftCardCancelPosting(input: { amount: Halalas; method: GiftCardFunding }): JournalLineDraft[] {
+  assertNonNegativeHalalas(input.amount, 'amount');
+  if (input.amount === 0) return [];
+  const lines = [
+    { accountCode: ACCOUNTS.GIFT_CARD_LIABILITY, debit: input.amount, credit: 0 },
+    { accountCode: giftCardFundingAccount(input.method), debit: 0, credit: input.amount },
+  ];
+  validateJournal(lines);
+  return lines;
+}
+
+function giftCardFundingAccount(method: GiftCardFunding): string {
+  switch (method) {
+    case 'CASH':
+      return ACCOUNTS.CASH;
+    case 'CARD_TERMINAL':
+      return ACCOUNTS.CARD_CLEARING;
+    case 'BANK_TRANSFER':
+      return ACCOUNTS.BANK;
+    case 'COMPLIMENTARY':
+      return ACCOUNTS.MARKETING;
+  }
 }
 
 /** قيد تكلفة البضاعة المباعة. */

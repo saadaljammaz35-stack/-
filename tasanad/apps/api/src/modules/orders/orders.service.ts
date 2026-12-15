@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   ACCOUNTS,
+  allocateRefund,
   canTransitionOrder,
   effectiveDiscountBp,
   refundPosting,
@@ -16,6 +17,7 @@ import { normalizeSaudiPhone, sha256Hex, stableStringify } from '../../common/cr
 import { assertBranchAccess, hasPerm, tenantOf, userOf, type AuthContext } from '../../common/auth-context.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { postJournal, riyadhDate } from '../accounting/ledger.js';
+import { creditGiftCard, redeemGiftCard, releaseGiftCardHolds } from '../gift-cards/gift-card-ledger.js';
 import {
   bumpCustomerStats,
   consumptionAndCost,
@@ -33,8 +35,9 @@ import {
   upsertCustomer,
   type LineRequest,
 } from './order-engine.js';
+import { searchPatterns } from '../../common/search.js';
 
-export const POS_PAYMENT_METHODS = ['CASH', 'CARD_TERMINAL', 'BANK_TRANSFER'] as const;
+export const POS_PAYMENT_METHODS = ['CASH', 'CARD_TERMINAL', 'BANK_TRANSFER', 'GIFT_CARD'] as const;
 
 export interface SaleInput {
   id: string;
@@ -44,7 +47,7 @@ export interface SaleInput {
   lines: LineRequest[];
   discount?: OrderDiscountInput | null;
   discountReason?: string | null;
-  payments: { method: (typeof POS_PAYMENT_METHODS)[number]; amount: number; tendered?: number | null; reference?: string | null }[];
+  payments: { method: (typeof POS_PAYMENT_METHODS)[number]; amount: number; tendered?: number | null; reference?: string | null; giftCardCode?: string | null }[];
   customer?: { phone?: string | null; name?: string | null; marketingConsent?: boolean } | null;
   notes?: string | null;
   carInfo?: { plate?: string; color?: string; model?: string } | null;
@@ -125,10 +128,17 @@ export class OrdersService {
         throw Errors.badRequest('PAYMENT_MISMATCH', 'مجموع الدفعات لا يساوي إجمالي الطلب', 'Payments must equal the order total', { total: totals.total, paid });
       }
       let change = 0;
+      const giftPayments = input.payments.filter((p) => p.method === 'GIFT_CARD');
+      if (giftPayments.length > 1) throw Errors.badRequest('ONE_GIFT_CARD', 'بطاقة هدية وحدة لكل طلب', 'Only one gift card per order');
+      if (giftPayments.length && opts.offline) {
+        // الرصيد لا يُتحقق منه بدون اتصال؛ الكاشير يمنع هذا أصلًا
+        throw Errors.conflict('GIFT_CARD_ONLINE_ONLY', 'الدفع ببطاقة الهدية يحتاج اتصال بالإنترنت', 'Gift card payments need a connection');
+      }
       for (const p of input.payments) {
         if (!(POS_PAYMENT_METHODS as readonly string[]).includes(p.method)) {
           throw Errors.badRequest('PAYMENT_METHOD_UNSUPPORTED', 'طريقة الدفع غير متاحة في الكاشير', 'Payment method not available at POS');
         }
+        if (p.method === 'GIFT_CARD' && !p.giftCardCode) throw Errors.badRequest('INVALID_GIFT_CODE', 'اكتب رمز بطاقة الهدية', 'Gift card code is required');
         if (p.method === 'CASH' && p.tendered != null) {
           if (p.tendered < p.amount) throw Errors.badRequest('TENDERED_TOO_LOW', 'المبلغ المستلم أقل من المطلوب', 'Tendered amount is less than due');
           change += p.tendered - p.amount;
@@ -164,10 +174,18 @@ export class OrdersService {
         clientCreatedAt,
         actorId: userId,
       });
+      let giftCard: { last4: string; balance: number } | null = null;
       for (const p of input.payments) {
+        let giftCardId: string | null = null;
+        if (p.method === 'GIFT_CARD') {
+          // تحديث مشروط واحد: إن لم يكف الرصيد يُرفض البيع كاملًا ولا يُخصم شيء
+          const r = await redeemGiftCard(db, { tenantId, code: p.giftCardCode!, amount: p.amount, orderId: input.id, branchId: branch.id, userId });
+          giftCardId = r.giftCardId;
+          giftCard = { last4: r.last4, balance: r.balanceAfter };
+        }
         await db.query(
-          `INSERT INTO order_payments (tenant_id, order_id, method, amount, tendered, change_due, status, reference, captured_at) VALUES ($1,$2,$3,$4,$5,$6,'PAID',$7,now())`,
-          [tenantId, input.id, p.method, p.amount, p.method === 'CASH' ? (p.tendered ?? p.amount) : null, p.method === 'CASH' && p.tendered != null ? p.tendered - p.amount : null, p.reference ?? null],
+          `INSERT INTO order_payments (tenant_id, order_id, method, amount, tendered, change_due, status, reference, captured_at, gift_card_id) VALUES ($1,$2,$3,$4,$5,$6,'PAID',$7,now(),$8)`,
+          [tenantId, input.id, p.method, p.amount, p.method === 'CASH' ? (p.tendered ?? p.amount) : null, p.method === 'CASH' && p.tendered != null ? p.tendered - p.amount : null, p.reference ?? null, giftCardId],
         );
       }
       await deductStock(db, tenantId, branch.id, input.id, costs.total, costs.itemCosts, userId);
@@ -213,6 +231,7 @@ export class OrdersService {
         change,
         trackingToken: ins.trackingToken,
         invoice: { id: invoice.id, invoiceNo: invoice.invoiceNo, kind: invoice.kind, qrTlv: invoice.qrTlv },
+        giftCard,
       };
       await db.query(
         `INSERT INTO sync_operations (tenant_id, op_id, kind, device_id, user_id, payload_hash, status, result) VALUES ($1,$2,'order.create',$3,$4,$5,'APPLIED',$6)`,
@@ -241,10 +260,11 @@ export class OrdersService {
     const tenantId = tenantOf(ctx);
     if (q.branchId) assertBranchAccess(ctx, q.branchId);
     return this.db.tenant(tenantId, async (db) => {
-      const params = [tenantId, q.branchId ?? null, q.status ?? null, q.from ?? null, q.to ?? null, q.search ? `%${q.search}%` : null, ctx.membership?.branchIds ?? null];
+      const { text, phone } = searchPatterns(q.search);
+      const params = [tenantId, q.branchId ?? null, q.status ?? null, q.from ?? null, q.to ?? null, text, ctx.membership?.branchIds ?? null, phone];
       const where = `o.tenant_id=$1 AND ($2::uuid IS NULL OR o.branch_id=$2) AND ($3::text IS NULL OR o.status=$3)
         AND ($4::date IS NULL OR o.business_date >= $4) AND ($5::date IS NULL OR o.business_date <= $5)
-        AND ($6::text IS NULL OR o.order_no ILIKE $6 OR c.phone ILIKE $6 OR c.name ILIKE $6)
+        AND ($6::text IS NULL OR o.order_no ILIKE $6 OR c.phone ILIKE $6 OR c.name ILIKE $6 OR ($8::text IS NOT NULL AND c.phone LIKE $8))
         AND ($7::uuid[] IS NULL OR o.branch_id = ANY($7::uuid[]))`;
       const rows = await many(
         db,
@@ -252,7 +272,7 @@ export class OrdersService {
                 o.payment_status AS "paymentStatus", o.total, o.refunded_total AS "refundedTotal", o.created_at AS "createdAt", o.created_offline AS "createdOffline",
                 b.name_ar AS "branchName", c.name AS "customerName", c.phone AS "customerPhone"
          FROM orders o JOIN branches b ON b.id=o.branch_id LEFT JOIN customers c ON c.id=o.customer_id
-         WHERE ${where} ORDER BY o.created_at DESC LIMIT $8 OFFSET $9`,
+         WHERE ${where} ORDER BY o.created_at DESC LIMIT $9 OFFSET $10`,
         [...params, q.pageSize, (q.page - 1) * q.pageSize],
       );
       const count = await one<{ n: number }>(db, `SELECT count(*)::int AS n FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE ${where}`, params);
@@ -291,13 +311,22 @@ export class OrdersService {
        FROM order_items i WHERE i.order_id=$1 ORDER BY i.line_no`,
       [id],
     );
-    const payments = await many(db, `SELECT id, method, amount, tendered, change_due AS "changeDue", status, reference, captured_at AS "capturedAt" FROM order_payments WHERE order_id=$1 ORDER BY created_at`, [id]);
+    const payments = await many(
+      db,
+      `SELECT p.id, p.method, p.amount, p.tendered, p.change_due AS "changeDue", p.status, p.reference, p.captured_at AS "capturedAt", g.code_last4 AS "giftCardLast4"
+       FROM order_payments p LEFT JOIN gift_cards g ON g.id=p.gift_card_id WHERE p.order_id=$1 ORDER BY p.created_at`,
+      [id],
+    );
     const invoices = await many(
       db,
       `SELECT id, kind, invoice_no AS "invoiceNo", qr_tlv AS "qrTlv", subtotal, discount, vat, total, zatca_status AS "zatcaStatus", issued_at AS "issuedAt", seller FROM invoices WHERE order_id=$1 ORDER BY counter`,
       [id],
     );
-    const refunds = await many(db, `SELECT id, amount, vat, method, reason, items, restock, created_at AS "createdAt" FROM order_refunds WHERE order_id=$1 ORDER BY created_at`, [id]);
+    const refunds = await many(
+      db,
+      `SELECT id, amount, vat, method, gift_card_amount AS "giftCardAmount", reason, items, restock, created_at AS "createdAt" FROM order_refunds WHERE order_id=$1 ORDER BY created_at`,
+      [id],
+    );
     const events = await many(db, `SELECT type, from_status AS "fromStatus", to_status AS "toStatus", data, created_at AS "createdAt" FROM order_events WHERE order_id=$1 ORDER BY id`, [id]);
     return { ...o, items, payments, invoices, refunds, events };
   }
@@ -323,11 +352,17 @@ export class OrdersService {
       if (!['PAID', 'PARTIALLY_REFUNDED'].includes(o.payment_status)) {
         throw Errors.conflict('NOT_REFUNDABLE', 'الطلب غير مدفوع أو مسترجع بالكامل', 'Order is not refundable');
       }
-      const payments = await many<{ method: PaymentMethod; amount: number }>(db, `SELECT method, amount FROM order_payments WHERE order_id=$1 AND status IN ('PAID','PARTIALLY_REFUNDED')`, [orderId]);
+      const payments = await many<{ method: PaymentMethod; amount: number; gift_card_id: string | null }>(
+        db,
+        `SELECT method, amount, gift_card_id FROM order_payments WHERE order_id=$1 AND status IN ('PAID','PARTIALLY_REFUNDED')`,
+        [orderId],
+      );
       const method = input.method ?? payments.slice().sort((a, b) => b.amount - a.amount)[0]?.method;
       if (!method || !payments.some((p) => p.method === method)) {
         throw Errors.badRequest('INVALID_REFUND_METHOD', 'طريقة الاسترجاع لازم تكون نفس طريقة الدفع', 'Refund method must match a payment method');
       }
+      const giftPayment = payments.find((p) => p.method === 'GIFT_CARD') ?? null;
+      const giftRefunded = (await one<{ v: number }>(db, `SELECT coalesce(sum(gift_card_amount),0)::bigint AS v FROM order_refunds WHERE order_id=$1`, [orderId])).v;
       let shiftId: string | null = null;
       if (method === 'CASH') {
         const s = await maybe<{ id: string }>(db, `SELECT id FROM cashier_shifts WHERE tenant_id=$1 AND branch_id=$2 AND opened_by=$3 AND status='OPEN'`, [tenantId, o.branch_id, userId]);
@@ -365,6 +400,25 @@ export class OrdersService {
       }
       if (amount <= 0) throw Errors.badRequest('REFUND_ZERO', 'مبلغ الاسترجاع صفر', 'Refund amount is zero');
       if (o.refunded_total + amount > o.total) throw Errors.conflict('REFUND_EXCEEDS', 'المبلغ يتجاوز إجمالي الطلب', 'Refund exceeds order total');
+      // المدفوع ببطاقة الهدية يرجع لها، ولا يتحول نقدًا أبدًا
+      const split = allocateRefund({ amount, method, orderTotal: o.total, refundedTotal: o.refunded_total, giftPaid: giftPayment?.amount ?? 0, giftRefunded });
+      if ('error' in split) {
+        throw Errors.conflict('REFUND_EXCEEDS_METHOD', 'المبلغ أكبر من المتبقي في بطاقة الهدية لهذا الطلب، اختر طريقة ثانية', 'Refund exceeds the gift card part of this order', {
+          method,
+          available: split.available,
+        });
+      }
+      await db.query(
+        `INSERT INTO order_refunds (id, tenant_id, order_id, amount, vat, method, reason, items, restock, created_by, shift_id, gift_card_amount) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        [input.id, tenantId, orderId, amount, vat, method, input.reason, JSON.stringify(refundedLines), input.restock, userId, shiftId, split.giftCardAmount],
+      );
+      // ترتيب الأقفال مثل البيع (البطاقة ← المخزون ← عداد الفواتير ← القيود) لتفادي التعارض بين العمليات المتزامنة
+      let giftCard: { last4: string; balance: number; amount: number } | null = null;
+      if (split.giftCardAmount > 0) {
+        const r = await creditGiftCard(db, { tenantId, giftCardId: giftPayment!.gift_card_id!, amount: split.giftCardAmount, kind: 'REFUND', orderId, refundId: input.id, branchId: o.branch_id, userId, key: `refund:${input.id}` });
+        giftCard = { last4: r.last4, balance: r.balanceAfter, amount: split.giftCardAmount };
+      }
+      const restockCost = input.restock ? await this.restock(db, tenantId, o.branch_id, input.id, refundedLines, userId) : 0;
 
       const tenant = await loadTenantProfile(db, tenantId);
       const branch = await loadBranch(db, tenantId, o.branch_id);
@@ -381,10 +435,7 @@ export class OrdersService {
         vat,
         total: amount,
       });
-      await db.query(
-        `INSERT INTO order_refunds (id, tenant_id, order_id, amount, vat, method, reason, items, restock, created_by, shift_id, credit_note_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-        [input.id, tenantId, orderId, amount, vat, method, input.reason, JSON.stringify(refundedLines), input.restock, userId, shiftId, creditNote.id],
-      );
+      await db.query(`UPDATE order_refunds SET credit_note_id=$2 WHERE id=$1`, [input.id, creditNote.id]);
       const newRefunded = o.refunded_total + amount;
       const payStatus = newRefunded >= o.total ? 'REFUNDED' : 'PARTIALLY_REFUNDED';
       await db.query(`UPDATE orders SET refunded_total=$2, payment_status=$3 WHERE id=$1`, [orderId, newRefunded, payStatus]);
@@ -397,19 +448,37 @@ export class OrdersService {
         sourceId: input.id,
         purpose: 'REFUND',
         memo: `مرتجع ${o.order_no}: ${input.reason}`,
-        lines: refundPosting({ amount, vat, method }),
+        lines: refundPosting({ amount, vat, method, giftCardAmount: split.giftCardAmount }),
         userId,
       });
-      if (input.restock) await this.restock(db, tenantId, o.branch_id, input.id, refundedLines, userId);
+      if (restockCost > 0) {
+        await postJournal(db, {
+          tenantId,
+          branchId: o.branch_id,
+          entryDate: riyadhDate(),
+          sourceType: 'REFUND',
+          sourceId: input.id,
+          purpose: 'RESTOCK',
+          lines: [
+            { accountCode: ACCOUNTS.INVENTORY, debit: restockCost, credit: 0 },
+            { accountCode: ACCOUNTS.COGS, debit: 0, credit: restockCost },
+          ],
+          userId,
+        });
+      }
       await audit(db, ctx, { tenantId, action: 'order.refund', entityType: 'order', entityId: orderId, after: { refundId: input.id, amount, method, reason: input.reason } });
       await emitEvent(db, { tenantId, branchId: o.branch_id, topic: 'order.refunded', payload: { orderId } });
       const detail = await this.detail(db, tenantId, orderId);
-      return { ...detail, gatewayRefundRequired: method === 'ONLINE_GATEWAY' };
+      const refundedTo = [
+        ...(split.otherAmount > 0 ? [{ method, amount: split.otherAmount }] : []),
+        ...(split.giftCardAmount > 0 ? [{ method: 'GIFT_CARD' as const, amount: split.giftCardAmount }] : []),
+      ];
+      return { ...detail, gatewayRefundRequired: method === 'ONLINE_GATEWAY' && split.otherAmount > 0, giftCard, refundedTo };
     });
   }
 
-  /** إرجاع المنتجات المخزنية فقط (المحضّرة بوصفة لا تعود للمخزون). */
-  private async restock(db: Db, tenantId: string, branchId: string, refundId: string, lines: { productId: string; quantity: number }[], userId: string) {
+  /** إرجاع المنتجات المخزنية فقط (المحضّرة بوصفة لا تعود للمخزون). يرجع تكلفة المُرجع لقيده. */
+  private async restock(db: Db, tenantId: string, branchId: string, refundId: string, lines: { productId: string; quantity: number }[], userId: string): Promise<number> {
     const wh = await one<{ id: string }>(db, `SELECT id FROM warehouses WHERE tenant_id=$1 AND branch_id=$2 AND is_default`, [tenantId, branchId]);
     let cost = 0;
     for (const l of lines) {
@@ -427,21 +496,7 @@ export class OrdersService {
       );
       if (r.rowCount && p.cost_per_unit != null) cost += Math.round(qty * p.cost_per_unit);
     }
-    if (cost > 0) {
-      await postJournal(db, {
-        tenantId,
-        branchId,
-        entryDate: riyadhDate(),
-        sourceType: 'REFUND',
-        sourceId: refundId,
-        purpose: 'RESTOCK',
-        lines: [
-          { accountCode: ACCOUNTS.INVENTORY, debit: cost, credit: 0 },
-          { accountCode: ACCOUNTS.COGS, debit: 0, credit: cost },
-        ],
-        userId,
-      });
-    }
+    return cost;
   }
 
   // ─────────────── الحالات ───────────────
@@ -467,7 +522,11 @@ export class OrdersService {
       throw Errors.conflict('INVALID_TRANSITION', 'ما يصير تغيير حالة الطلب بهالشكل', `Cannot move order from ${o.status} to ${to}`);
     }
     if (to === 'CANCELLED') {
-      if (o.payment_status !== 'UNPAID') throw Errors.conflict('PAID_ORDER', 'الطلب مدفوع: استخدم الاسترجاع بدل الإلغاء', 'Order is paid; use a refund instead');
+      // المدفوع جزئيًا ببطاقة هدية فقط (طلب إلكتروني لم يكتمل دفعه) يُلغى ويرجع المبلغ للبطاقة
+      const onlyGiftHolds =
+        o.payment_status === 'PARTIALLY_PAID' &&
+        !(await maybe(db, `SELECT 1 FROM order_payments WHERE order_id=$1 AND status='PAID' AND method <> 'GIFT_CARD'`, [orderId]));
+      if (o.payment_status !== 'UNPAID' && !onlyGiftHolds) throw Errors.conflict('PAID_ORDER', 'الطلب مدفوع: استخدم الاسترجاع بدل الإلغاء', 'Order is paid; use a refund instead');
       if (!reason?.trim()) throw Errors.badRequest('REASON_REQUIRED', 'اكتب سبب الإلغاء', 'A reason is required');
     }
     if (to === 'COMPLETED' && o.payment_status === 'UNPAID') {
@@ -488,6 +547,7 @@ export class OrdersService {
     ]);
     if (to === 'CANCELLED') {
       await db.query(`UPDATE order_payments SET status='CANCELLED' WHERE order_id=$1 AND status IN ('PENDING','PROCESSING','REQUIRES_ACTION')`, [orderId]);
+      await releaseGiftCardHolds(db, tenantId, orderId, ctx?.userId ?? null);
     }
     // مزامنة تذكرة المطبخ
     const ticketStatus: Partial<Record<OrderStatus, string>> = { PREPARING: 'PREPARING', READY: 'READY', COMPLETED: 'SERVED', CANCELLED: 'CANCELLED' };

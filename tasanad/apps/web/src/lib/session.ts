@@ -61,6 +61,8 @@ export interface PublicConfig {
   vat: { mode: 'NONE' | 'EXCLUSIVE' | 'INCLUSIVE'; rateBp: number };
   payments: { provider: string; testMode: boolean };
   devOutbox: boolean;
+  /** هل فيه مزود رسائل مربوط فعليًا؟ (حاليًا لا) */
+  messaging?: { whatsappConnected: boolean };
   auth: { apple: boolean; google: boolean };
   businessTypes: { code: string; group: string; nameAr: string; nameEn: string; modules: string[] }[];
 }

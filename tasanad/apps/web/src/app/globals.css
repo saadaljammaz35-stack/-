@@ -167,3 +167,13 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * الطباعة: إذا كانت في الصفحة منطقة طباعة (إيصال بطاقة هدية مثلًا) نطبعها وحدها،
+ * وإلا تُطبع الصفحة كما هي.
+ */
+@media print {
+  body:has(> [data-print-area]) > *:not([data-print-area]) {
+    display: none !important;
+  }
+}

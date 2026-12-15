@@ -59,6 +59,8 @@
 | إنشاء طلب الاشتراك والتجديد | ترويسة `Idempotency-Key` |
 | بيع نقطة البيع والطلب الإلكتروني | `id` الطلب (UUID من الجهاز) + بصمة المحتوى. نفس المعرف ونفس المحتوى يرجع نفس النتيجة؛ محتوى مختلف ← 409 `IDEMPOTENCY_MISMATCH` |
 | المرتجع، الوردية، حركة النقد، تسوية المخزون | `id` من الجهاز |
+| إصدار بطاقة هدية | `id` البطاقة من الجهاز + بصمة المحتوى. الإعادة بنفس المحتوى ترجع نفس البطاقة **بدون الرمز**؛ محتوى مختلف ← 409 `IDEMPOTENCY_MISMATCH` |
+| حركات رصيد البطاقة (استخدام، رد، فك حجز) | مفتاح لكل حركة في سجل الحركات (`UNIQUE (tenant_id, idempotency_key)`) |
 | إشعارات الدفع | `(provider, event_id)` + حالة الدفعة نفسها |
 
 ## المزامنة دون إنترنت
@@ -108,6 +110,64 @@
 | `POST /api/invitations/:token/otp` | رمز تحقق على جوال الدعوة، للرقم الجديد فقط (رقم له حساب ← 409 `LOGIN_REQUIRED`) |
 | `POST /api/invitations/:token/accept` | رقم جديد: `{ code, fullName, password, email? }` ← حساب موثق الجوال + عضوية + جلسة (كوكي). رمز خطأ ← 400 `INVALID_CODE` مع `details.attemptsLeft`. رقم له حساب: `{}` **بجلسة صاحب الرقم نفسه فقط** ← عضوية وتحويل الجلسة للمنشأة؛ بدون جلسة ← 409 `LOGIN_REQUIRED`؛ جلسة حساب آخر ← 403 `INVITE_OTHER_ACCOUNT`. رمز الدعوة وحده لا يفتح دخولًا لحساب موجود |
 
+## بطاقات الهدايا
+
+البطاقة بمبلغ ثابت أو مخصص (١ – ٥٬٠٠٠ ريال)، تُستخدم في **كل فروع المنشأة** وعلى أكثر من مرة حتى يخلص الرصيد، ولا تنتهي صلاحيتها.
+
+- **الرمز:** ١٦ خانة بصيغة `XXXX-XXXX-XXXX-XXXX` (٨٠ بت عشوائية من ٣٢ حرفًا ورقمًا بدون I وL وO وU). يُقبل بأحرف صغيرة وبدون شرطات أو مسافات، و`O` تُقرأ `0` و`I`/`L` تُقرأ `1`. القاعدة تحفظ بصمته وآخر ٤ خانات فقط، فالرمز **يظهر مرة واحدة** عند الإصدار أو الاستبدال، ويُرسل دائمًا في **جسم الطلب** لا في الرابط.
+- **الصلاحيات:** `giftcards.sell` للبيع، `giftcards.view` للعرض، `giftcards.manage` للإهداء والإلغاء واستبدال الرمز (وتشمل البيع والعرض). مدير الفرع يرى بطاقات فرعه فقط، والبطاقة نفسها تنفع في كل الفروع.
+
+### الإصدار — `POST /api/gift-cards`
+
+```json
+{ "id": "<uuid من الجهاز>", "branchId": "…", "amount": 10000, "design": "RAMADAN",
+  "senderName": "…", "recipientName": "…", "recipientPhone": "05XXXXXXXX", "message": "…", "sendAt": "2026-12-20T09:00:00+03:00",
+  "payment": { "method": "CASH", "tendered": 10500, "reference": null } }
+```
+
+- `design`: `CLASSIC` · `RAMADAN` · `EID_FITR` · `EID_ADHA` · `NATIONAL_DAY` · `FOUNDING_DAY` · `GRADUATION` · `WEDDING` · `BIRTHDAY` · `PERSONAL`.
+- `payment.method`: `CASH` (يحتاج وردية مفتوحة في الفرع؛ `tendered` اختياري لحساب الباقي) · `CARD_TERMINAL` · `BANK_TRANSFER` · `COMPLIMENTARY` (إهداء من المنشأة، بصلاحية `giftcards.manage` فقط).
+- `sendAt` يحتاج `recipientPhone`، ويكون بين الآن وسنة. الرسالة (فيها رابط البطاقة) تُكتب في صندوق الإرسال مجدولة، أو فورًا إذا فيه جوال بدون موعد. **الإرسال الفعلي عبر واتساب غير مربوط (BLOCKED_EXTERNAL)**؛ `GET /api/public/config` يرجع `messaging: { whatsappConnected: false }` فتقول الواجهة ذلك صراحة، والمشتري يرسل الرابط بنفسه (نسخ أو مشاركة).
+- يرجع تفاصيل البطاقة مع `code` و`link` (صفحة المستلم) و`change` (الباقي) و`replayed`.
+- القيد: مدين الصندوق ١٠٠٠ / الشبكة ١٠١٠ / البنك ١٠٣٠ (أو مصروف التسويق ٦٧٠٠ للإهداء)، ودائن التزامات بطاقات الهدايا ٢٢٠٠. **البيع التزام لا إيراد، ولا فاتورة ضريبية عند البيع**؛ الإيراد والضريبة عند الاستخدام.
+- الأخطاء: `GIFT_AMOUNT_RANGE` و`INVALID_PHONE` و`RECIPIENT_PHONE_REQUIRED` و`INVALID_SEND_AT` و`TENDERED_TOO_LOW` (400)، `SHIFT_REQUIRED` و`IDEMPOTENCY_MISMATCH` (409)، `FORBIDDEN` (403).
+
+### الاستخدام
+
+| المكان | كيف |
+|---|---|
+| نقطة البيع — `POST /api/orders` | دفعة `{ "method": "GIFT_CARD", "amount": 1400, "giftCardCode": "…" }` ومعها دفعات أخرى للباقي. بطاقة وحدة لكل طلب (`ONE_GIFT_CARD`). **يحتاج اتصالًا:** البيع دون إنترنت ببطاقة هدية مرفوض (`GIFT_CARD_ONLINE_ONLY`) والكاشير يعطّل الخيار بدون اتصال. النتيجة فيها `giftCard: { last4, balance }` |
+| المتجر — `POST /api/store/:slug/orders` | `giftCard: { code, amount }`. إذا غطّت البطاقة الطلب كاملًا: `paymentMethod: "GIFT_CARD"` والمبلغ = الإجمالي. وإلا المبلغ أقل من الإجمالي والباقي `ONLINE_GATEWAY` أو `PAY_AT_PICKUP`. عدم التطابق ← 400 `GIFT_CARD_AMOUNT` مع `details.total` |
+
+- الخصم **تحديث مشروط واحد** (`… WHERE balance >= المبلغ`) فلا يُصرف نفس الرصيد مرتين حتى من جهازين في اللحظة نفسها، والقاعدة تفرض `balance >= 0`. رصيد ناقص ← 409 `GIFT_CARD_INSUFFICIENT` مع `details.balance`؛ بطاقة ملغاة ← 409 `GIFT_CARD_INACTIVE`؛ رمز غير معروف ← 404 `GIFT_CARD_NOT_FOUND`؛ صيغة خاطئة ← 400 `INVALID_GIFT_CODE`.
+- الاستخدام يحوّل الالتزام لإيراد: في قيد البيع يحل حساب ٢٢٠٠ مدينًا محل الصندوق للجزء المدفوع بالبطاقة.
+- **الحجز في الطلب الإلكتروني:** إذا ما اكتمل دفع الباقي (بوابة أو دفع عند الاستلام) يبقى مبلغ البطاقة محجوزًا على الطلب، ويرجع للبطاقة (`RELEASE`) عند إلغاء الطلب أو انتهاء مهلة الدفع. `POST /api/orders/:id/collect` يحصّل الباقي المعلّق فقط عند الاستلام (يحتاج وردية مفتوحة للمحصّل في فرع الطلب). `POST /api/orders/:id/cancel` يقبل طلبًا غير مدفوع، أو مدفوعًا جزئيًا ببطاقة هدية فقط، ويرجع الحجز.
+- **المرتجع:** ما دُفع بالبطاقة يرجع للبطاقة أولًا (`REFUND`) ولا يتحول نقدًا؛ الرد لبطاقة ملغاة مرفوض (409). تفاصيل الطلب تعرض `payments[].giftCardLast4` و`refunds[].giftCardAmount`.
+
+### الإدارة
+
+| المسار | الوصف |
+|---|---|
+| `GET /api/gift-cards?page&pageSize&status&search` | `{ items, total, page, pageSize, summary }`. البحث بآخر ٤ خانات أو اسم المُهدي أو المستلم أو جواله (كما يكتبه التاجر: `05…` أو `+966…` أو بأرقام عربية). `summary: { outstanding, held, ledger, matches, active }`: رصيد حساب ٢٢٠٠ مقابل الأرصدة القائمة + المحجوز؛ `null` لمن صلاحيته محصورة بفروع |
+| `POST /api/gift-cards/lookup` | `{ code }` ← `{ id, last4, balance, initialAmount, status, design, recipientName, held }`. `balance` هو القابل للصرف. حد ٣٠ محاولة كل ١٠ دقائق لكل مستخدم |
+| `GET /api/gift-cards/:id` | التفاصيل وكشف الحركات (`ISSUE` · `REDEEM` · `REFUND` · `RELEASE` · `CANCEL`) مع الطلب والفرع والموظف والرصيد بعد كل حركة |
+| `POST /api/gift-cards/:id/cancel` | `{ reason, refundMethod?, branchId?, reference? }`. المتبقي في بطاقة مباعة يُرد للمشتري (`REFUND_METHOD_REQUIRED`؛ النقد يحتاج فرعًا `BRANCH_REQUIRED` ووردية مفتوحة)، وفي المهداة يُعكس مصروف التسويق. بطاقة عليها حجز ← 409 `GIFT_CARD_HAS_HOLDS`. تُلغى رسالتها المجدولة إن لم تُرسل |
+| `POST /api/gift-cards/:id/replace-code` | رمز جديد يظهر مرة واحدة، والقديم يتوقف فورًا، والرصيد كما هو |
+
+### صفحة المستلم وفحص المتجر (عامة)
+
+| المسار | الوصف |
+|---|---|
+| `POST /api/gift/view` | `{ code }` ← آخر ٤ خانات والقيمة والرصيد والحالة والتصميم والمُهدي والمستلم والرسالة وتاريخ الإصدار، واسم المتجر وألوانه و`storeSlug` و`demo` و`storeOpen`، والرمز منسقًا. **بدون** جوال المستلم أو الحركات أو أي بيانات أخرى للمنشأة. حد ٣٠ كل ١٠ دقائق لكل عنوان |
+| `POST /api/store/:slug/gift-cards/check` | `{ code }` ← `{ last4, balance }` لبطاقة **هذا المتجر فقط** (بطاقة منشأة ثانية ← 404). حد ١٥ كل ١٠ دقائق لكل عنوان |
+
+صفحة `/gift/:code` في الواجهة ترسل الرمز في جسم الطلب، وترويساتها `Referrer-Policy: no-referrer` و`Cache-Control: no-store` و`X-Robots-Tag: noindex, nofollow` (ومثلها `/invite/:token`).
+
+## ملاحظات على الطلبات والمتجر
+
+- `GET /api/orders?search=` يبحث في رقم الطلب واسم العميل وجواله. الجوال محفوظ `+9665XXXXXXXX`، فالبحث يقبله كما يكتبه التاجر (`05…`، `+966…`، `00966…`، بأرقام عربية، أو جزء منه ٤ أرقام فأكثر). `%` و`_` تُعامل كنص لا كأحرف بدل.
+- `GET /api/store/:slug` يرجع `vatRegistered` و`pricesIncludeVat` و`vatRateBp`، فيعرض المتجر نفس الإجمالي والضريبة التي يحسبها الخادم. **الخادم يعيد الحساب دائمًا** ولا يثق بأي مبلغ من الواجهة.
+
 ## المسارات
 
 > مولّدة من مصدر وحدات التحكم (`*.controller.ts`).
@@ -156,6 +216,14 @@
 | devices | POST | `/api/devices/pair` | عام |
 | devices | GET | `/api/devices/me` | جهاز: POS, KDS, PICKUP_DISPLAY, CUSTOMER_DISPLAY, MENU_SCREEN, KIOSK |
 | devices | DELETE | `/api/devices/:id` | صلاحية: devices.manage |
+| gift-cards | POST | `/api/gift-cards` | صلاحية (في الخدمة): giftcards.sell أو giftcards.manage؛ الإهداء giftcards.manage |
+| gift-cards | GET | `/api/gift-cards` | صلاحية (في الخدمة): giftcards.view أو giftcards.manage |
+| gift-cards | POST | `/api/gift-cards/lookup` | صلاحية (في الخدمة): pos.sell أو giftcards.sell/view/manage |
+| gift-cards | GET | `/api/gift-cards/:id` | صلاحية (في الخدمة): giftcards.view أو giftcards.manage |
+| gift-cards | POST | `/api/gift-cards/:id/cancel` | صلاحية: giftcards.manage |
+| gift-cards | POST | `/api/gift-cards/:id/replace-code` | صلاحية: giftcards.manage |
+| gift-cards | POST | `/api/gift/view` | عام (حد طلبات لكل عنوان) |
+| gift-cards | POST | `/api/store/:slug/gift-cards/check` | عام (حد طلبات لكل عنوان) |
 | kitchen | GET | `/api/kitchen/board` | صلاحية: kitchen.operate، جهاز: KDS |
 | kitchen | POST | `/api/kitchen/tickets/:id` | صلاحية: kitchen.operate، جهاز: KDS |
 | kitchen | GET | `/api/pickup/board` | صلاحية: orders.view، جهاز: PICKUP_DISPLAY, KDS, POS, CUSTOMER_DISPLAY |
@@ -225,4 +293,4 @@
 | staff | POST | `/api/invitations/:token/otp` | عام |
 | staff | POST | `/api/invitations/:token/accept` | عام (حساب موجود: جلسة صاحب الرقم) |
 
-**عدد المسارات: 110**
+**عدد المسارات: 118**

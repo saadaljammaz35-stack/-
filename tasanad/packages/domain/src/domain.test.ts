@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as domain from './index.js';
 import {
   OFFICIAL_PLANS,
   computeQuote,
@@ -391,4 +392,93 @@ test('قوالب الأنشطة: أكواد فريدة ومنتجات تجربة
   }
   const cafe = BUSINESS_TYPES.find((b) => b.code === 'CAFE')!;
   assert.equal(cafe.demoProducts.find((p) => p.nameAr === 'آيس لاتيه')!.price, 1800);
+});
+
+test('بطاقات الهدايا: الرمز يُطبَّع ويُنسَّق، والأحرف الملتبسة تُصحَّح، والمدخل الخاطئ يُرفض', () => {
+  const g = gc();
+  const code = g.generateGiftCardCode((n) => (n * 7 + 3) % n);
+  assert.equal(code.length, 16);
+  let i = 0;
+  const seq = g.generateGiftCardCode(() => i++ % 32);
+  assert.equal(seq, '0123456789ABCDEF');
+  assert.equal(g.formatGiftCardCode(seq), '0123-4567-89AB-CDEF');
+  assert.equal(g.giftCardLast4(seq), 'CDEF');
+  assert.equal(g.normalizeGiftCardCode('0123-4567-89ab-cdef'), seq);
+  assert.equal(g.normalizeGiftCardCode(' 0123 4567 89AB CDEF '), seq);
+  // O ← 0 و I/L ← 1
+  assert.equal(g.normalizeGiftCardCode('O123-4567-89AB-CDEF'), seq);
+  assert.equal(g.normalizeGiftCardCode('0I23-4567-89AB-CDEF'), seq);
+  assert.equal(g.normalizeGiftCardCode('0l23456789ABCDEF'), seq);
+  assert.equal(g.normalizeGiftCardCode('0123-4567-89AB-CDE'), null, 'قصير');
+  assert.equal(g.normalizeGiftCardCode('0123-4567-89AB-CDEFG'), null, 'طويل');
+  assert.equal(g.normalizeGiftCardCode('0123-4567-89AB-CDEU'), null, 'U ليس من الأبجدية');
+  assert.equal(g.normalizeGiftCardCode('0123-4567-89AB-CDE!'), null);
+  assert.equal(g.normalizeGiftCardCode(undefined), null);
+  assert.equal(g.giftCardApplicable(5000, 3000), 3000);
+  assert.equal(g.giftCardApplicable(2000, 3000), 2000);
+  assert.equal(g.giftCardApplicable(0, 3000), 0);
+  assert.equal(Object.keys(g.GIFT_CARD_DESIGNS).length, 10);
+});
+
+test('قيود بطاقات الهدايا: البيع التزام لا إيراد، الاستخدام يحوّله لإيراد، والإلغاء يعكسه', () => {
+  const g = gc();
+  const sold = g.giftCardIssuePosting({ amount: 10000, method: 'CASH' });
+  assert.ok(!sold.some((l) => l.accountCode === g.ACCOUNTS.SALES), 'لا إيراد عند البيع');
+  assert.ok(!sold.some((l) => l.accountCode === g.ACCOUNTS.VAT_OUTPUT), 'لا ضريبة عند البيع');
+  assert.deepEqual(sold, [
+    { accountCode: g.ACCOUNTS.CASH, debit: 10000, credit: 0 },
+    { accountCode: g.ACCOUNTS.GIFT_CARD_LIABILITY, debit: 0, credit: 10000 },
+  ]);
+  const promo = g.giftCardIssuePosting({ amount: 5000, method: 'COMPLIMENTARY' });
+  assert.equal(promo[0]!.accountCode, g.ACCOUNTS.MARKETING);
+  // الاستخدام في طلب ١١٥ ريال (١٥ ضريبة): ٥٠ من البطاقة و٦٥ نقدًا
+  const redeem = salePosting({ total: 11500, vat: 1500, payments: [{ method: 'GIFT_CARD', amount: 5000 }, { method: 'CASH', amount: 6500 }] });
+  assert.deepEqual(redeem.find((l) => l.accountCode === g.ACCOUNTS.GIFT_CARD_LIABILITY), { accountCode: g.ACCOUNTS.GIFT_CARD_LIABILITY, debit: 5000, credit: 0 });
+  assert.equal(redeem.find((l) => l.accountCode === g.ACCOUNTS.SALES)!.credit, 10000);
+  // المرتجع للبطاقة يعيد الالتزام
+  const back = refundPosting({ amount: 2300, vat: 300, method: 'GIFT_CARD' });
+  assert.deepEqual(back.find((l) => l.accountCode === g.ACCOUNTS.GIFT_CARD_LIABILITY), { accountCode: g.ACCOUNTS.GIFT_CARD_LIABILITY, debit: 0, credit: 2300 });
+  // الإلغاء عكس الإصدار بالضبط
+  const cancel = g.giftCardCancelPosting({ amount: 10000, method: 'CASH' });
+  assert.deepEqual(cancel, [
+    { accountCode: g.ACCOUNTS.GIFT_CARD_LIABILITY, debit: 10000, credit: 0 },
+    { accountCode: g.ACCOUNTS.CASH, debit: 0, credit: 10000 },
+  ]);
+  assert.deepEqual(g.giftCardCancelPosting({ amount: 0, method: 'CASH' }), []);
+  assert.equal(g.giftCardCancelPosting({ amount: 5000, method: 'COMPLIMENTARY' })[1]!.accountCode, g.ACCOUNTS.MARKETING);
+  for (const lines of [sold, promo, redeem, back, cancel]) validateJournal(lines);
+});
+
+test('صلاحيات بطاقات الهدايا: الكاشير يبيع فقط، والإهداء والإلغاء للإدارة', () => {
+  const g = gc();
+  const cashier = g.effectivePermissions({ role: 'CASHIER' });
+  assert.ok(cashier.has('giftcards.sell'));
+  assert.ok(!cashier.has('giftcards.manage'));
+  assert.ok(!cashier.has('giftcards.view'));
+  assert.ok(g.effectivePermissions({ role: 'OWNER' }).has('giftcards.manage'));
+  assert.ok(!g.effectivePermissions({ role: 'BRANCH_MANAGER' }).has('giftcards.manage'));
+  assert.ok(g.effectivePermissions({ role: 'ACCOUNTANT' }).has('giftcards.view'));
+  assert.ok(!g.effectivePermissions({ role: 'KITCHEN' }).has('giftcards.sell'));
+});
+
+function gc() {
+  return domain;
+}
+
+test('توزيع المرتجع: رصيد البطاقة لا يتحول نقدًا، والزائد يرجع للبطاقة', () => {
+  const g = gc();
+  // طلب ٤٦ ريال: ٣٠ بطاقة + ١٦ نقد
+  const base = { orderTotal: 4600, giftPaid: 3000 } as const;
+  assert.deepEqual(g.allocateRefund({ ...base, amount: 2300, method: 'GIFT_CARD', refundedTotal: 0, giftRefunded: 0 }), { giftCardAmount: 2300, otherAmount: 0 });
+  // بعد إرجاع ٢٣ للبطاقة: المتاح منها ٧ فقط
+  assert.deepEqual(g.allocateRefund({ ...base, amount: 2300, method: 'GIFT_CARD', refundedTotal: 2300, giftRefunded: 2300 }), { error: 'EXCEEDS_GIFT', available: 700 });
+  // نقدًا: ١٦ نقد والباقي ٧ للبطاقة
+  assert.deepEqual(g.allocateRefund({ ...base, amount: 2300, method: 'CASH', refundedTotal: 2300, giftRefunded: 2300 }), { giftCardAmount: 700, otherAmount: 1600 });
+  // طلب بدون بطاقة: كله بالطريقة المختارة
+  assert.deepEqual(g.allocateRefund({ orderTotal: 3200, giftPaid: 0, amount: 3200, method: 'CASH', refundedTotal: 0, giftRefunded: 0 }), { giftCardAmount: 0, otherAmount: 3200 });
+  const lines = g.refundPosting({ amount: 2300, vat: 300, method: 'CASH', giftCardAmount: 700 });
+  validateJournal(lines);
+  assert.equal(lines.find((l) => l.accountCode === g.ACCOUNTS.CASH)!.credit, 1600);
+  assert.equal(lines.find((l) => l.accountCode === g.ACCOUNTS.GIFT_CARD_LIABILITY)!.credit, 700);
+  assert.throws(() => g.refundPosting({ amount: 100, vat: 0, method: 'CASH', giftCardAmount: 200 }));
 });

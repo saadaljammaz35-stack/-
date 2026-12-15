@@ -40,6 +40,8 @@ import { StorageService } from './modules/storage/storage.service.js';
 import { SyncService } from './modules/sync/sync.service.js';
 import { InvitationsController, StaffController } from './modules/staff/staff.controller.js';
 import { StaffService } from './modules/staff/staff.service.js';
+import { GiftCardsController, GiftCardsPublicController } from './modules/gift-cards/gift-cards.controller.js';
+import { GiftCardsService } from './modules/gift-cards/gift-cards.service.js';
 import { HealthController } from './health.controller.js';
 
 /**
@@ -62,6 +64,8 @@ import { HealthController } from './health.controller.js';
     OsController,
     StaffController,
     InvitationsController,
+    GiftCardsController,
+    GiftCardsPublicController,
     DevController,
   ],
   providers: [
@@ -92,6 +96,7 @@ import { HealthController } from './health.controller.js';
     LifecycleService,
     OsService,
     StaffService,
+    GiftCardsService,
   ],
 })
 export class AppModule {}
