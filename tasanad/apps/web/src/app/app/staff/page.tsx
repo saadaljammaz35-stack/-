@@ -65,7 +65,7 @@ const INVITE_ROLES: InviteRole[] = ['GENERAL_MANAGER', 'BRANCH_MANAGER', 'CASHIE
 /** تجميع الصلاحيات للعرض فقط. أي صلاحية جديدة غير مجمّعة تظهر تحت «أخرى». */
 const GROUPS: { ar: string; en: string; perms: Permission[] }[] = [
   { ar: 'البيع والصندوق', en: 'Sales & cash drawer', perms: ['pos.sell', 'pos.refund', 'pos.discount', 'pos.cancel_order', 'pos.shift_manage', 'pos.shift_approve'] },
-  { ar: 'الطلبات والتشغيل', en: 'Orders & operations', perms: ['orders.view', 'orders.manage', 'kitchen.operate', 'bookings.manage', 'devices.manage', 'cameras.view'] },
+  { ar: 'الطلبات والتشغيل', en: 'Orders & operations', perms: ['orders.view', 'orders.manage', 'kitchen.operate', 'bookings.manage', 'devices.manage', 'cameras.view', 'cameras.manage'] },
   { ar: 'المنتجات والمخزون', en: 'Products & inventory', perms: ['catalog.view', 'catalog.manage', 'inventory.view', 'inventory.manage'] },
   { ar: 'التقارير والمالية', en: 'Reports & finance', perms: ['reports.sales', 'reports.profit', 'reports.cost', 'accounting.view', 'accounting.manage', 'expenses.create', 'expenses.approve', 'data.export'] },
   { ar: 'العملاء والتسويق', en: 'Customers & marketing', perms: ['customers.view', 'customers.manage', 'marketing.manage'] },

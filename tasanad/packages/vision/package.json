@@ -1,0 +1,21 @@
+{
+  "name": "@tasanad/vision",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "محرك تحليل الكاميرات لتسنّد: مشهد اصطناعي للاختبار، تحليل الإطارات في الذاكرة، وتجميع أرقام كل دقيقة. بدون أي قراءة أو كتابة ملفات أو شبكة.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\""
+  },
+  "dependencies": {
+    "@tasanad/domain": "workspace:*"
+  }
+}

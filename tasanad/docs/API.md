@@ -234,6 +234,20 @@
 
 `{ amount, reason }` (كامل أو جزئي، أكثر من مرة حتى المبلغ المدفوع: `REFUND_EXCEEDS_PAID`، `PAYMENT_NOT_REFUNDABLE`). للمحاكي فقط: دفعة من مزود حقيقي ← 409 `REFUND_PROVIDER_NOT_CONNECTED`. يحدّث حالة الدفعة والفاتورة (`PARTIALLY_REFUNDED`/`REFUNDED`)، ويعكس عمولة الشريك بنسبته (`partnerCommissionReversed`)، ولا يغيّر الاشتراك.
 
+## الكاميرات
+
+- **الصلاحيات:** `cameras.view` للعرض، و`cameras.manage` للإضافة والتعديل والإيقاف وفك الربط والإعدادات. مدير الفرع يشوف كاميرات فروعه فقط، والمنشأة لازم تكون `ACTIVE` أو `GRACE`.
+- `POST /api/cameras { branchId, name }` ← الكاميرا ورمز ربط يُعرض مرة (`XXXX-XXXX`، ٣٠ دقيقة). العدد محدود بعدد الكاميرات في الاشتراك (الكاميرا المفكوك ربطها ما تنحسب)، والحد يُفرض حتى مع الطلبات المتزامنة: 409 `CAMERA_LIMIT_REACHED`.
+- `PATCH /api/cameras/:id { name?, queueZone?, entryLine? }`: المنطقة `{x,y,w,h}` والخط `{x1,y1,x2,y2}` بالنسبة المئوية من الصورة (`null` يمسح). المنطقة لازم داخل الصورة وعرضها وطولها ٥٪ على الأقل (`INVALID_ZONE`)، والخط طوله ٥٪ على الأقل (`INVALID_LINE`). «الداخل» يمين اتجاه الخط من النقطة ١ إلى ٢.
+- `POST /api/cameras/:id/pairing-code` رمز ربط جديد (يبطل الرمز الدائم السابق عند استخدامه). `POST …/pause` و`…/resume`. `DELETE /api/cameras/:id` فك الربط: الرمز يبطل فورًا والأرقام السابقة تبقى. أي تعديل على كاميرا مفكوك ربطها: 409 `CAMERA_REVOKED`.
+- `GET /api/cameras/:id?date=YYYY-MM-DD` (يوم بتوقيت الرياض): الحالة وسبب الانقطاع، رقم «الآن» (فقط إذا متصلة وآخر دقيقة خلال ٣ دقائق)، ملخص اليوم، ٢٤ ساعة (الساعة بلا دقائق مسجلة ترجع `minutes: 0` وبقية أرقامها `null`، مو صفر)، سجل اليوم، وصحة الاتصال. `GET /api/cameras/:id/insights?days=7|14|28`: معدل كل ساعة، الذروة، واقتراح عدد الموظفين إذا ضُبط معدل الخدمة. `GET /api/cameras/compare?from&to` مقارنة الكاميرات والفروع (`INVALID_RANGE`).
+- `PUT /api/cameras/settings { queueAlertLength, servicePerStaffHour }`: طول الطابور الذي يرسل تنبيهًا (٢–١٠٠، أو `null`)، وعدد من يخدمهم الموظف بالساعة (١–٥٠٠، أو `null`).
+- **خدمة التحليل** (بدون جلسة):
+  - `POST /api/cameras/agent/pair { code }` ← `{ cameraId, name, branchName, token }`. الرمز المؤقت يُستخدم مرة وحدة (`INVALID_CODE`)، وحد ١٠ محاولات كل ١٠ دقائق لكل عنوان.
+  - `GET /api/cameras/agent/config` و`POST /api/cameras/agent/ingest` بترويسة `Authorization: Camera <token>` (٤٣ حرفًا)، وحد ٣٠ طلبًا بالدقيقة لكل رمز. الرمز غير الصالح أو المفكوك: 401. المنشأة الموقوفة: 403.
+  - `ingest`: `{ source: "LIVE"|"SYNTHETIC", heartbeat: { at, streamUp, fps, latencyMs, droppedFrames, reconnects }, buckets: [{ start, frames, peopleAvg, peopleMax, queueAvg, queueMax, entries, waitSeconds, cpuMs }] }`. **مخطط صارم**: أي حقل آخر يرفض الطلب كله، وأكبر من ٣٢ ك.ب: 413 `PAYLOAD_TOO_LARGE`. حتى ١٢٠ دقيقة في الطلب، كل دقيقة منتهية وبعد أول ربط وخلال ٢٤ ساعة، والمكرر يُتجاهل (`duplicates`) ولا يُعدّل. فرق ساعة جهاز التحليل عن الخادم أكثر من دقيقتين: `CLOCK_SKEW` (مع `serverTime`). التحليل موقوف: 409 `ANALYSIS_PAUSED`. `SYNTHETIC` في الإنتاج: `SYNTHETIC_NOT_ALLOWED`. الرد فيه `config` (الحالة والمنطقة والخط) فتسري التغييرات على الخدمة من الدقيقة التالية.
+- **لوحة المؤسس:** `GET /api/os/cameras` عدد الكاميرات حسب الحالة، والدقائق والإطارات وزمن المعالج مفصولة بين الاصطناعي والحقيقي (خادم فقط، بلا صفحة بعد).
+
 ## ملاحظات على الطلبات والمتجر
 
 - `GET /api/orders?search=` يبحث في رقم الطلب واسم العميل وجواله. الجوال محفوظ `+9665XXXXXXXX`، فالبحث يقبله كما يكتبه التاجر (`05…`، `+966…`، `00966…`، بأرقام عربية، أو جزء منه ٤ أرقام فأكثر). `%` و`_` تُعامل كنص لا كأحرف بدل.
@@ -310,6 +324,21 @@
 | devices | POST | `/api/devices/pair` | عام |
 | devices | GET | `/api/devices/me` | جهاز: POS, KDS, PICKUP_DISPLAY, CUSTOMER_DISPLAY, MENU_SCREEN, KIOSK |
 | devices | DELETE | `/api/devices/:id` | صلاحية: devices.manage |
+| cameras | GET | `/api/cameras` | صلاحية: cameras.view |
+| cameras | GET | `/api/cameras/compare` | صلاحية: cameras.view |
+| cameras | PUT | `/api/cameras/settings` | صلاحية: cameras.manage |
+| cameras | POST | `/api/cameras` | صلاحية: cameras.manage |
+| cameras | GET | `/api/cameras/:id` | صلاحية: cameras.view |
+| cameras | GET | `/api/cameras/:id/insights` | صلاحية: cameras.view |
+| cameras | PATCH | `/api/cameras/:id` | صلاحية: cameras.manage |
+| cameras | POST | `/api/cameras/:id/pairing-code` | صلاحية: cameras.manage |
+| cameras | POST | `/api/cameras/:id/pause` | صلاحية: cameras.manage |
+| cameras | POST | `/api/cameras/:id/resume` | صلاحية: cameras.manage |
+| cameras | DELETE | `/api/cameras/:id` | صلاحية: cameras.manage |
+| cameras | POST | `/api/cameras/agent/pair` | عام (رمز ربط مؤقت) |
+| cameras | GET | `/api/cameras/agent/config` | رمز الكاميرا (`Authorization: Camera …`) |
+| cameras | POST | `/api/cameras/agent/ingest` | رمز الكاميرا (`Authorization: Camera …`) |
+| cameras | GET | `/api/os/cameras` | فريق تسنّد: os.overview |
 | gift-cards | POST | `/api/gift-cards` | صلاحية (في الخدمة): giftcards.sell أو giftcards.manage؛ الإهداء giftcards.manage |
 | gift-cards | GET | `/api/gift-cards` | صلاحية (في الخدمة): giftcards.view أو giftcards.manage |
 | gift-cards | POST | `/api/gift-cards/lookup` | صلاحية (في الخدمة): pos.sell أو giftcards.sell/view/manage |
@@ -401,4 +430,4 @@
 | staff | POST | `/api/invitations/:token/otp` | عام |
 | staff | POST | `/api/invitations/:token/accept` | عام (حساب موجود: جلسة صاحب الرقم) |
 
-**عدد المسارات: 154**
+**عدد المسارات: 169**

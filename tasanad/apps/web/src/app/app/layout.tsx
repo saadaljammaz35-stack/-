@@ -27,6 +27,7 @@ const NAV: (NavItem & { perm?: string | string[]; statuses?: string[]; module?: 
   { href: '/app/shifts', ar: 'الورديات', en: 'Shifts', perm: 'pos.shift_approve', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/staff', ar: 'الموظفون', en: 'Staff', perm: 'staff.view', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/devices', ar: 'الأجهزة والشاشات', en: 'Devices & screens', perm: 'devices.manage', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/cameras', ar: 'الكاميرات', en: 'Cameras', perm: 'cameras.view', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/billing', ar: 'الاشتراك', en: 'Subscription', perm: 'settings.manage', statuses: ['ACTIVE', 'GRACE', 'SUSPENDED'] },
 ];
 

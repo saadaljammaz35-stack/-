@@ -34,6 +34,7 @@ export const PERMISSIONS = {
   'branches.manage': { ar: 'إدارة الفروع', en: 'Manage branches' },
   'devices.manage': { ar: 'إدارة الأجهزة والشاشات', en: 'Manage devices' },
   'cameras.view': { ar: 'مشاهدة الكاميرات', en: 'View cameras' },
+  'cameras.manage': { ar: 'إضافة الكاميرات وإيقاف تحليلها وفك ربطها', en: 'Add, pause and unlink cameras' },
   'bookings.manage': { ar: 'إدارة الحجوزات', en: 'Manage bookings' },
   'data.export': { ar: 'تصدير البيانات', en: 'Export data' },
   'settings.manage': { ar: 'إعدادات المنشأة', en: 'Business settings' },

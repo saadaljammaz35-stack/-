@@ -18,6 +18,8 @@ export interface Datum {
   value: number;
   /** معلومة ثانوية تظهر في التلميح والجدول فقط (مثل عدد الطلبات) */
   detail?: string;
+  /** ما فيه بيانات لهذي النقطة (انقطاع أو قبل الربط): تُرسم علامة متقطعة على القاعدة ولا تُعامل كصفر */
+  missing?: boolean;
 }
 
 /** تدرّج نظيف للمحور: خطوة من 1/2/5 × 10^k بحيث لا تتجاوز 4 خطوات. */
@@ -112,11 +114,13 @@ export function ColumnChart({
   ariaLabel: string;
   height?: number;
 }) {
+  const { t } = useI18n();
   const [active, setActive] = useState<number | null>(null);
-  const max = Math.max(0, ...data.map((d) => d.value));
+  const max = Math.max(0, ...data.filter((d) => !d.missing).map((d) => d.value));
   const ticks = niceTicks(max);
   const top = ticks[ticks.length - 1] || 1;
-  const maxIdx = data.findIndex((d) => d.value === max && max > 0);
+  const maxIdx = data.findIndex((d) => !d.missing && d.value === max && max > 0);
+  const noData = t('لا بيانات', 'No data');
   const [plotRef, plotWidth] = useWidth<HTMLDivElement>();
   // عدد تسميات المحور حسب العرض المتاح فعلًا، حتى لا تتراكب على الجوال
   const longest = Math.max(1, ...data.map((d) => (d.axisLabel ?? d.label).length));
@@ -143,14 +147,16 @@ export function ColumnChart({
           ))}
           <div className="absolute inset-0 flex items-end" role="list" aria-label={ariaLabel}>
             {data.map((d, i) => {
-              const pct = (d.value / top) * 100;
+              const pct = d.missing ? 0 : (d.value / top) * 100;
               const align = i < data.length / 4 ? 'start' : i > (data.length * 3) / 4 ? 'end' : 'center';
+              const shown = d.missing ? noData : format(d.value);
               return (
                 <div
                   key={d.key}
                   role="listitem"
                   tabIndex={0}
-                  aria-label={`${d.label}: ${format(d.value)}${d.detail ? ` — ${d.detail}` : ''}`}
+                  data-missing={d.missing ? 'true' : undefined}
+                  aria-label={`${d.label}: ${shown}${d.detail ? ` — ${d.detail}` : ''}`}
                   className="relative flex h-full min-w-0 flex-1 items-end justify-center px-px outline-none focus-visible:bg-surface-2"
                   onPointerEnter={() => setActive(i)}
                   onPointerLeave={() => setActive((a) => (a === i ? null : a))}
@@ -158,13 +164,15 @@ export function ColumnChart({
                   onBlur={() => setActive((a) => (a === i ? null : a))}
                 >
                   <div className="relative w-full max-w-6" style={{ height: `${pct}%` }}>
-                    {d.value > 0 && <div className={cx('h-full w-full rounded-t-[4px] bg-chart-1 transition-opacity', active === i && 'opacity-75')} />}
+                    {/* نقطة بلا بيانات: شرطة متقطعة على القاعدة — ليست صفرًا */}
+                    {d.missing && <div className="absolute inset-x-0.5 bottom-0 border-t-2 border-dashed border-muted opacity-60" aria-hidden />}
+                    {!d.missing && d.value > 0 && <div className={cx('h-full w-full rounded-t-[4px] bg-chart-1 transition-opacity', active === i && 'opacity-75')} />}
                     {i === maxIdx && active !== i && (
                       <span className="num absolute left-1/2 -translate-x-1/2 text-[11px] font-semibold whitespace-nowrap text-text" style={{ bottom: 'calc(100% + 2px)' }} aria-hidden>
                         {axisFormat(d.value)}
                       </span>
                     )}
-                    {active === i && <Tip value={format(d.value)} label={d.label} detail={d.detail} align={align} />}
+                    {active === i && <Tip value={shown} label={d.label} detail={d.detail} align={align} />}
                   </div>
                 </div>
               );

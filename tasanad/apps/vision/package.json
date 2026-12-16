@@ -1,0 +1,22 @@
+{
+  "name": "@tasanad/vision-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "خدمة تحليل الكاميرات لتسنّد (منفصلة عن الخادم): تقرأ البث المصرّح به في الذاكرة وترسل أرقام كل دقيقة فقط.",
+  "bin": { "tasanad-vision": "./dist/main.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\"",
+    "start": "node --enable-source-maps dist/main.js"
+  },
+  "dependencies": {
+    "@tasanad/domain": "workspace:*",
+    "@tasanad/vision": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "5.9.3"
+  }
+}

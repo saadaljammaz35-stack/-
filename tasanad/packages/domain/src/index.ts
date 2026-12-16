@@ -15,3 +15,4 @@ export * from './permissions.js';
 export * from './loyalty.js';
 export * from './gift-cards.js';
 export * from './bookings.js';
+export * from './cameras.js';

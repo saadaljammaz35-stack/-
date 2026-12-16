@@ -111,6 +111,14 @@ export const TEMPLATES: Record<string, (p: Record<string, unknown>) => { ar: str
     ar: `تنبيه اشتراك تسنّد: ${p.kind}`,
     en: `Tasanad subscription notice: ${p.kind}`,
   }),
+  CAMERA_OFFLINE: (p) => ({
+    ar: `تنبيه من تسنّد: الكاميرا «${p.camera}» في ${p.branch} انقطعت عن التحليل الساعة ${p.time}. ما بتظهر لها أرقام جديدة لين يرجع الاتصال.`,
+    en: `Tasanad alert: camera "${p.camera}" at ${p.branch} went offline at ${p.time}. No new stats will appear until it reconnects.`,
+  }),
+  CAMERA_QUEUE_ALERT: (p) => ({
+    ar: `تنبيه من تسنّد: الطابور عند الكاميرا «${p.camera}» في ${p.branch} وصل ${p.queue} أشخاص ٣ دقائق متتالية (الحد اللي حددته ${p.threshold}).`,
+    en: `Tasanad alert: the queue at camera "${p.camera}" (${p.branch}) reached ${p.queue} people for 3 minutes in a row (your limit is ${p.threshold}).`,
+  }),
   PARTNER_PAYOUT_PAID: (p) => ({
     ar: `شركاء تسنّد: حوّلنا لك ${p.amount} على حسابك المنتهي بـ ${p.ibanLast4}. رقم الحوالة: ${p.transferRef}. شكرًا لك!`,
     en: `Tasanad Partners: we transferred ${p.amountEn} to your account ending ${p.ibanLast4}. Transfer ref: ${p.transferRef}.`,

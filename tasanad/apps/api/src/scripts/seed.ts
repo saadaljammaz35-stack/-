@@ -8,7 +8,8 @@
  */
 import pg from 'pg';
 import { randomBytes } from 'node:crypto';
-import { BUSINESS_TYPES, DEFAULT_CHART, OFFICIAL_PLANS, businessType, type BusinessTypeTemplate } from '@tasanad/domain';
+import { BUSINESS_TYPES, DEFAULT_CHART, OFFICIAL_PLANS, businessType, floorMinute, riyadhDateOf, riyadhMidnight, type BusinessTypeTemplate } from '@tasanad/domain';
+import { dailyArrivals, MinuteAggregator, SCENE_ENTRY_LINE, SCENE_QUEUE_ZONE, SyntheticScene, type MinuteBucket } from '@tasanad/vision';
 import '../config.js';
 import { hashPassword } from '../common/crypto.js';
 
@@ -83,7 +84,7 @@ async function demoUser(db: Db, u: DemoUser): Promise<string> {
 
 async function demoTenant(
   db: Db,
-  input: { slug: string; nameAr: string; nameEn: string; type: string; owner: DemoUser; vatNumber: string | null; plan: 'LAUNCH' | 'GROWTH' | 'PIONEER'; branches: { code: string; nameAr: string; district: string; lat: number; lng: number }[] },
+  input: { slug: string; nameAr: string; nameEn: string; type: string; owner: DemoUser; vatNumber: string | null; plan: 'LAUNCH' | 'GROWTH' | 'PIONEER'; cameras?: number; branches: { code: string; nameAr: string; district: string; lat: number; lng: number }[] },
 ): Promise<{ tenantId: string; ownerId: string; branchIds: string[] } | null> {
   const exists = await db.query(`SELECT id FROM tenants WHERE slug=$1`, [input.slug]);
   if (exists.rows[0]) {
@@ -106,8 +107,8 @@ async function demoTenant(
   ends.setUTCFullYear(ends.getUTCFullYear() + 1);
   await db.query(
     `INSERT INTO subscriptions (tenant_id, plan_version_id, status, branch_count, camera_count, paid_at, starts_at, ends_at, grace_ends_at, retention_ends_at)
-     VALUES ($1,$2,'ACTIVE',$3,0,now(),$4,$5,$5::timestamptz + interval '15 days',$5::timestamptz + interval '105 days')`,
-    [t.id, pv.id, input.branches.length, now, ends],
+     VALUES ($1,$2,'ACTIVE',$3,$6,now(),$4,$5,$5::timestamptz + interval '15 days',$5::timestamptz + interval '105 days')`,
+    [t.id, pv.id, input.branches.length, now, ends, input.cameras ?? 0],
   );
   for (const a of DEFAULT_CHART) {
     await db.query(`INSERT INTO accounts (tenant_id, code, name_ar, name_en, type, system) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING`, [t.id, a.code, a.nameAr, a.nameEn, a.type, a.system]);
@@ -160,6 +161,64 @@ async function openingStock(db: Db, tenantId: string, branchId: string, itemId: 
   await db.query(`INSERT INTO journal_lines (tenant_id, entry_id, account_id, branch_id, debit, credit) VALUES ($1,$2,$3,$4,0,$5)`, [tenantId, e.id, await acc('3000'), branchId, value]);
 }
 
+/**
+ * كاميرا تجريبية لمقهى سهم: ٧ أيام أرقام مولدة من محاكاة المشهد الاصطناعي («الحقيقة» المحسوبة، لا تحليل بث)،
+ * معلّمة synthetic وتظهر «تجريبي» في الواجهة. ما فيه خدمة تحليل مربوطة بها، فتظهر «غير متصلة» بصدق
+ * (آخر اتصال = وقت التهيئة). الرمز الدائم بصمة لرمز عشوائي يُرمى، فما أحد يقدر يستخدمه.
+ */
+async function seedDemoCamera(db: Db, tenantId: string, branchId: string, ownerId: string) {
+  const DAY = 86_400_000;
+  const end = floorMinute(Date.now());
+  const start = riyadhMidnight(riyadhDateOf(end)) - 6 * DAY;
+  // المقهى يفتح ٧ص–١١م (مثل ساعات الفرع)؛ خارجها ما يدخل أحد
+  const arrivals = (t: number) => {
+    const h = new Date(t + 3 * 3_600_000).getUTCHours();
+    return h >= 7 && h < 23 ? dailyArrivals(t) : 0;
+  };
+  const zone = [SCENE_QUEUE_ZONE.x, SCENE_QUEUE_ZONE.y, SCENE_QUEUE_ZONE.w, SCENE_QUEUE_ZONE.h];
+  const line = [SCENE_ENTRY_LINE.x1, SCENE_ENTRY_LINE.y1, SCENE_ENTRY_LINE.x2, SCENE_ENTRY_LINE.y2];
+  const cam = await one<{ id: string }>(
+    db,
+    `INSERT INTO cameras (tenant_id, branch_id, name, status, queue_zone, entry_line, token_hash, source, stream_up, last_seen_at, link_state,
+                          first_paired_at, paired_at, created_by, created_at)
+     VALUES ($1,$2,'كاميرا الكاونتر (تجريبية)','ACTIVE',$3,$4,$5,'SYNTHETIC',false,$6,'OFFLINE',$7,$7,$8,$7) RETURNING id`,
+    [tenantId, branchId, zone, line, randomBytes(32), new Date(end), new Date(start), ownerId],
+  );
+  const scene = new SyntheticScene({ startAt: start, seed: 2026, arrivalsPerMinute: arrivals, emptyStartSeconds: 0, render: false });
+  const agg = new MinuteAggregator({ hasZone: true, hasLine: true });
+  const buckets: MinuteBucket[] = [];
+  while (scene.t < end) {
+    const { t, truth } = scene.next();
+    buckets.push(...agg.push({ t, people: truth.people, queue: truth.queue, entries: truth.entries, arrivals: 0, departures: truth.departures.length }));
+  }
+  buckets.push(...agg.flush(end));
+  for (let i = 0; i < buckets.length; i += 2000) {
+    const part = buckets.slice(i, i + 2000);
+    await db.query(
+      `INSERT INTO camera_stats (tenant_id, camera_id, bucket_start, frames, people_avg, people_max, queue_avg, queue_max, entries, wait_seconds, cpu_ms, synthetic)
+       SELECT $1, $2, to_timestamp(u.s / 1000.0), u.f, u.pa, u.pm, u.qa, u.qm, u.e, u.w, 0, true
+       FROM unnest($3::bigint[], $4::int[], $5::numeric[], $6::int[], $7::numeric[], $8::int[], $9::int[], $10::int[]) AS u(s, f, pa, pm, qa, qm, e, w)`,
+      [
+        tenantId,
+        cam.id,
+        part.map((b) => b.start),
+        part.map((b) => b.frames),
+        part.map((b) => b.peopleAvg),
+        part.map((b) => b.peopleMax),
+        part.map((b) => b.queueAvg),
+        part.map((b) => b.queueMax),
+        part.map((b) => b.entries),
+        part.map((b) => b.waitSeconds),
+      ],
+    );
+  }
+  for (const [kind, at] of [['CREATED', start], ['PAIRED', start], ['ONLINE', start], ['STREAM_LOST', end]] as const) {
+    await db.query(`INSERT INTO camera_events (tenant_id, camera_id, kind, at, actor_id) VALUES ($1,$2,$3,$4,$5)`, [tenantId, cam.id, kind, new Date(at), kind === 'CREATED' ? ownerId : null]);
+  }
+  await db.query(`INSERT INTO camera_settings (tenant_id, queue_alert_length, service_per_staff_hour, updated_by) VALUES ($1,5,30,$2)`, [tenantId, ownerId]);
+  console.log(`✓ كاميرا تجريبية: ${buckets.length} دقيقة أرقام اصطناعية (٧ أيام)، وتظهر غير متصلة`);
+}
+
 async function seedSahm(db: Db) {
   const r = await demoTenant(db, {
     slug: 'sahm',
@@ -167,6 +226,8 @@ async function seedSahm(db: Db) {
     nameEn: 'SAHM',
     type: 'CAFE',
     plan: 'GROWTH',
+    // سيناريو ٢: نمو + فرعين + كاميرتين
+    cameras: 2,
     // رقم ضريبي تجريبي بصيغة صحيحة — ليس رقمًا حقيقيًا (المنشأة معلّمة تجريبية)
     vatNumber: '399999999900003',
     owner: { fullName: 'مالك سهم (تجريبي)', email: 'owner@sahm.demo.tasanad.local', phone: '+966500000101' },
@@ -179,6 +240,8 @@ async function seedSahm(db: Db) {
   const { tenantId, ownerId, branchIds } = r;
   const tpl = businessType('CAFE');
   const cats = await categoriesFor(db, tenantId, tpl);
+
+  await seedDemoCamera(db, tenantId, branchIds[0]!, ownerId);
 
   // الموظفون: كاشير لفرع الحزم وموظف مطبخ
   const cashierId = await demoUser(db, { fullName: 'كاشير الحزم (تجريبي)', email: 'cashier@sahm.demo.tasanad.local', phone: '+966500000102' });

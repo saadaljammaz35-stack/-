@@ -57,6 +57,9 @@ jobs:
       - run: pnpm build:packages
       - run: pnpm --filter @tasanad/api run typecheck
       - run: pnpm test:domain
+      # محرك الكاميرات وخدمة التحليل المنفصلة (دقة المشهد الاصطناعي، الخصوصية، الإرسال وإعادة المحاولة)
+      - run: pnpm test:vision
+      # يبني خدمة التحليل أولًا: اختبار الكاميرات يشغّلها كعملية منفصلة ضد الخادم
       - run: pnpm test:api
 
   # الواجهة: فحص الأنواع، بناء الإنتاج، واختبارات المتصفح الكاملة على خادمي API و Web حقيقيين
@@ -99,7 +102,7 @@ jobs:
         run: bash infrastructure/scripts/db-setup.sh
       - name: Migrations
         run: node infrastructure/scripts/migrate.mjs
-      - name: Build (packages, API, web)
+      - name: Build (packages, API, camera worker, web)
         run: pnpm build
       - name: Web typecheck
         run: pnpm --filter @tasanad/web run typecheck
@@ -142,7 +145,7 @@ jobs:
           exit 1
       - name: Chromium for Playwright
         run: pnpm --filter @tasanad/web exec playwright install --with-deps chromium
-      - name: Browser tests (scenarios 1, 8, 9, 11, 13, 14, 15, 18, 19, 20 + devices)
+      - name: Browser tests (scenarios 1, 8, 9, 11, 13, 14, 15, 18, 19, 20, 21 + devices)
         run: pnpm --filter @tasanad/web exec playwright test --trace off --reporter=line
       - name: Server logs
         if: failure()

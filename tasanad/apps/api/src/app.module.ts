@@ -46,6 +46,8 @@ import { BookingsController, BookingsPublicController } from './modules/bookings
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { PartnersController, PartnersOsController } from './modules/partners/partners.controller.js';
 import { PartnersService } from './modules/partners/partners.service.js';
+import { CameraAgentController, CamerasController, CamerasOsController } from './modules/cameras/cameras.controller.js';
+import { CamerasService } from './modules/cameras/cameras.service.js';
 import { HealthController } from './health.controller.js';
 
 /**
@@ -74,6 +76,9 @@ import { HealthController } from './health.controller.js';
     BookingsPublicController,
     PartnersController,
     PartnersOsController,
+    CamerasController,
+    CameraAgentController,
+    CamerasOsController,
     DevController,
   ],
   providers: [
@@ -107,6 +112,7 @@ import { HealthController } from './health.controller.js';
     GiftCardsService,
     BookingsService,
     PartnersService,
+    CamerasService,
   ],
 })
 export class AppModule {}

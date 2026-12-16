@@ -32,6 +32,7 @@ pnpm --filter @tasanad/api run start             # http://localhost:4000/api/hea
 
 ```bash
 pnpm test:domain     # منطق الأعمال
+pnpm test:vision     # محرك تحليل الكاميرات وخدمة التحليل
 pnpm test:api        # تكامل عبر HTTP على قاعدة PostgreSQL حقيقية
 ```
 
@@ -39,8 +40,10 @@ pnpm test:api        # تكامل عبر HTTP على قاعدة PostgreSQL حق�
 
 ```
 apps/api            خادم NestJS
-apps/web            واجهة Next.js (قيد البدء)
+apps/web            واجهة Next.js (الموقع، التاجر، الكاشير، الشاشات، المتجر، الشريك، /os) واختبارات المتصفح
+apps/vision         خدمة تحليل الكاميرات المنفصلة (tasanad-vision)
 packages/domain     منطق الأعمال المشترك
+packages/vision     محرك تحليل الكاميرات (أرقام فقط، بدون صور)
 migrations          ترحيلات PostgreSQL
 infrastructure      سكربتات الإعداد والترحيل والنسخ الاحتياطي
 docs                التوثيق
@@ -52,4 +55,5 @@ references/brand    الشعار الرسمي
 - **إضافة تاجر جديد:** يسجّل التاجر بنفسه من الموقع ويدفع، ثم يتابع فريق تسنّد الطلب من لوحة المؤسس (`/api/os/onboarding`) حتى التسليم. التفاصيل في `docs/ARCHITECTURE.md`.
 - **إضافة نشاط جديد:** قالب جديد في `packages/domain/src/business-types.ts` (الوحدات، الأصناف، المنتجات التجريبية، الحقول)، ثم `node apps/api/dist/scripts/seed.js` لتحديث جدول الأنشطة. لا يحتاج إعادة بناء النظام.
 - **تعديل الأسعار:** نسخة سعر جديدة من لوحة المؤسس (`POST /api/os/pricing`، للمؤسس فقط). النسخ السابقة تبقى محفوظة والفواتير القديمة مرتبطة بنسختها.
+- **ربط كاميرا:** «الكاميرات» في لوحة التاجر ← «إضافة كاميرا» ← رمز ربط، ثم `tasanad-vision pair` و`run` على جهاز يوصل للبث — انظر `docs/DEPLOYMENT.md`. الكاميرات مختبرة على مشهد اصطناعي فقط، والتفعيل التجاري موقوف (`docs/CAMERA_FEASIBILITY.md`).
 - **النسخ الاحتياطي والاستعادة:** `pnpm db:backup` ثم `pnpm db:restore-verify <file> --compare tasanad` — انظر `docs/DATABASE.md`.

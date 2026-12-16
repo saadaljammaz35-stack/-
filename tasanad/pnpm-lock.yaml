@@ -32,6 +32,9 @@ importers:
       '@tasanad/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@tasanad/vision':
+        specifier: workspace:*
+        version: link:../../packages/vision
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -54,6 +57,22 @@ importers:
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  apps/vision:
+    dependencies:
+      '@tasanad/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@tasanad/vision':
+        specifier: workspace:*
+        version: link:../../packages/vision
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -117,6 +136,12 @@ importers:
         version: 5.9.3
 
   packages/domain: {}
+
+  packages/vision:
+    dependencies:
+      '@tasanad/domain':
+        specifier: workspace:*
+        version: link:../domain
 
 packages:
 

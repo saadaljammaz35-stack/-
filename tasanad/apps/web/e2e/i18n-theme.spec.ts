@@ -6,7 +6,9 @@ import { apiLogin, CSRF, expectNoHorizontalOverflow, requireEnv } from './helper
  * يمر على الصفحات العامة وصفحات التاجر بكل تركيبة (عربي/إنجليزي × فاتح/داكن) وعلى عرض جوال وسطح مكتب.
  */
 const PUBLIC = ['/', '/pricing', '/login', '/signup', '/partners'];
-const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/staff', '/app/gift-cards', '/app/billing'];
+const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/staff', '/app/gift-cards', '/app/cameras', '/app/billing'];
+/** صفحة الكاميرا التجريبية (رسوم وجداول ومحرر المنطقة) — المعرف من الخادم */
+let cameraPages: string[] = [];
 /** بوابة الشريك: مالك المقهى التجريبي ينضم للبرنامج في البداية (الانضمام مرة ثانية ما يغيّر شيء) */
 const PARTNER = ['/partner', '/partner/referrals', '/partner/payouts', '/partner/activity', '/partner/library'];
 /** صفحات الصالون والمؤسس تُبنى في البداية (تحتاج معرفات) */
@@ -27,6 +29,10 @@ test.beforeAll(async ({ browser }, info) => {
   expect(session, 'session cookie').toHaveLength(1);
   const joined = await ctx.request.post('/api/partners/join', { headers: CSRF, data: { acceptTerms: true } });
   expect(joined.ok(), await joined.text()).toBeTruthy();
+  const cams = (await (await ctx.request.get('/api/cameras', { headers: CSRF })).json()) as { cameras: { id: string; name: string }[] };
+  const demoCamera = cams.cameras.find((c) => c.name === 'كاميرا الكاونتر (تجريبية)');
+  expect(demoCamera, 'demo camera from the seed').toBeTruthy();
+  cameraPages = [`/app/cameras/${demoCamera!.id}`];
   await ctx.close();
 
   // TASANAD OS بحساب المؤسس: النظرة العامة وصفحات الشركاء
@@ -120,6 +126,7 @@ for (const viewport of [
 
           await context.addCookies(session);
           for (const p of MERCHANT) await checkPage(page, p, locale, theme);
+          for (const p of cameraPages) await checkPage(page, p, locale, theme);
           for (const p of PARTNER) await checkPage(page, p, locale, theme);
 
           // نفس اسم الكوكي: جلسة الصالون تحل محل جلسة المقهى

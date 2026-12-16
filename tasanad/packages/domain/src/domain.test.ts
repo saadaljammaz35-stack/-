@@ -659,3 +659,118 @@ test('الحجوزات: الحالات والإجراءات وسياسة إلغ�
   ]);
   assert.deepEqual(order.map((x) => x.id), ['a', 'c', 'b']);
 });
+
+// ───────────── الكاميرات (القسم ٣٧ وسيناريو ٢١) ─────────────
+const MIN = 60_000;
+const camBucket = (start: number, over: Partial<domain.CameraBucket> = {}): domain.CameraBucket => ({
+  start,
+  frames: 300,
+  peopleAvg: 3.5,
+  peopleMax: 6,
+  queueAvg: 1.25,
+  queueMax: 3,
+  entries: 4,
+  waitSeconds: 90,
+  ...over,
+});
+
+test('الكاميرات: حالة الاتصال — بدون نبضة ٩٠ ثانية أو بث مقطوع = غير متصلة، والموقوفة والملغاة لها حالتها', () => {
+  const now = Date.parse('2026-12-15T10:00:00Z');
+  const c = (o: Partial<{ status: domain.CameraStatus; lastSeenAt: number | null; streamUp: boolean }>) =>
+    domain.cameraConnection({ status: 'ACTIVE', lastSeenAt: now - 10_000, streamUp: true, ...o }, now);
+  assert.equal(c({}), 'ONLINE');
+  assert.equal(c({ lastSeenAt: null }), 'NEVER');
+  assert.equal(c({ lastSeenAt: now - 90_000 }), 'ONLINE');
+  assert.equal(c({ lastSeenAt: now - 90_001 }), 'OFFLINE');
+  assert.equal(c({ streamUp: false }), 'OFFLINE', 'خدمة التحليل شغالة لكن البث نفسه منقطع');
+  assert.equal(c({ status: 'PAUSED' }), 'PAUSED');
+  assert.equal(c({ status: 'REVOKED', lastSeenAt: null }), 'REVOKED');
+});
+
+test('الكاميرات: الدقيقة تُقبل فقط إذا انتهت وبعد الربط وأرقامها متسقة', () => {
+  const now = Date.parse('2026-12-15T10:00:30Z');
+  const paired = Date.parse('2026-12-15T09:30:20Z');
+  const ok = Date.parse('2026-12-15T09:58:00Z');
+  const check = (b: domain.CameraBucket) => domain.checkBucket(b, { now, firstPairedAt: paired });
+  assert.equal(check(camBucket(ok)), null);
+  assert.equal(check(camBucket(Date.parse('2026-12-15T09:30:00Z'))), null, 'دقيقة الربط نفسها مقبولة');
+  assert.equal(check(camBucket(ok + 1000)), 'NOT_ALIGNED');
+  assert.equal(check(camBucket(Date.parse('2026-12-15T10:00:00Z'))), 'NOT_FINISHED', 'الدقيقة الحالية ما انتهت');
+  assert.equal(check(camBucket(Date.parse('2026-12-15T09:29:00Z'))), 'BEFORE_PAIRING', 'ما فيه أرقام قبل وجود الكاميرا');
+  assert.equal(domain.checkBucket(camBucket(Date.parse('2026-12-14T09:58:00Z')), { now, firstPairedAt: 0 }), 'TOO_OLD');
+  assert.equal(check(camBucket(ok, { frames: 0 })), 'NO_FRAMES');
+  assert.equal(check(camBucket(ok, { peopleMax: 501 })), 'OUT_OF_RANGE');
+  assert.equal(check(camBucket(ok, { entries: -1 })), 'OUT_OF_RANGE');
+  assert.equal(check(camBucket(ok, { peopleAvg: 6.5 })), 'INCONSISTENT', 'المتوسط أكبر من الأعلى');
+  assert.equal(check(camBucket(ok, { queueMax: 7 })), 'INCONSISTENT', 'الطابور أكثر من الموجودين');
+  assert.equal(check(camBucket(ok, { queueAvg: null })), 'INCONSISTENT');
+  assert.equal(check(camBucket(ok, { queueAvg: null, queueMax: null })), 'INCONSISTENT', 'وقت انتظار بدون منطقة طابور');
+  assert.equal(check(camBucket(ok, { queueAvg: null, queueMax: null, waitSeconds: null, entries: null })), null, 'بدون منطقة ولا خط: الموجودون فقط');
+});
+
+test('الكاميرات (سيناريو ٢١): الساعة بدون أرقام «لا بيانات» وليست صفرًا، والملخص من الدقائق المرصودة فقط', () => {
+  const day0 = domain.riyadhMidnight('2026-12-15');
+  const at = (h: number, m: number) => day0 + h * 3_600_000 + m * MIN;
+  const buckets = [
+    camBucket(at(9, 0), { peopleAvg: 2, peopleMax: 4, entries: 3, waitSeconds: 60 }),
+    camBucket(at(9, 1), { peopleAvg: 4, peopleMax: 7, entries: 5, waitSeconds: null }),
+    camBucket(at(11, 30), { peopleAvg: 1, peopleMax: 1, queueAvg: 0, queueMax: 0, entries: 0, waitSeconds: null }),
+  ];
+  const hours = domain.hourlyStats(buckets, '2026-12-15');
+  assert.equal(hours.length, 24);
+  assert.deepEqual(hours[9], { hour: 9, minutes: 2, peopleAvg: 3, peopleMax: 7, queueAvg: 1.25, entries: 8, waitSeconds: 60 });
+  assert.deepEqual(hours[10], { hour: 10, minutes: 0, peopleAvg: null, peopleMax: null, queueAvg: null, entries: null, waitSeconds: null }, 'ساعة الانقطاع');
+  assert.equal(hours[11]!.entries, 0, 'صفر داخلين مرصود يختلف عن لا بيانات');
+  // دقيقة من يوم ثاني ما تدخل
+  assert.equal(domain.hourlyStats([camBucket(at(24, 0))], '2026-12-15').every((h) => h.minutes === 0), true);
+
+  const s = domain.summarizeBuckets(buckets);
+  assert.deepEqual(s, { minutes: 3, entries: 8, peopleAvg: 2.33, peopleMax: 7, queueMax: 3, waitSeconds: 60, firstAt: at(9, 0), lastAt: at(11, 30) });
+  assert.deepEqual(domain.summarizeBuckets([]), { minutes: 0, entries: null, peopleAvg: null, peopleMax: null, queueMax: null, waitSeconds: null, firstAt: null, lastAt: null });
+});
+
+test('الكاميرات (سيناريو ٢١): رقم «الآن» فقط من كاميرا متصلة ودقيقة حديثة', () => {
+  const now = Date.parse('2026-12-15T10:00:30Z');
+  const latest = camBucket(Date.parse('2026-12-15T09:59:00Z'), { peopleAvg: 3.6, queueAvg: 1.4 });
+  assert.deepEqual(domain.currentReading(latest, 'ONLINE', now), { people: 4, queue: 1, at: latest.start });
+  assert.equal(domain.currentReading(latest, 'OFFLINE', now), null, 'غير متصلة: بدون رقم');
+  assert.equal(domain.currentReading(latest, 'PAUSED', now), null);
+  assert.equal(domain.currentReading(null, 'ONLINE', now), null, 'متصلة لكن ما وصلت أول دقيقة');
+  assert.equal(domain.currentReading(latest, 'ONLINE', now + 3 * MIN), null, 'آخر دقيقة قديمة');
+});
+
+test('الكاميرات: ساعات الذروة واقتراح الموظفين من الساعات المغطاة فقط، وتنبيه الطابور بدقائق متتالية', () => {
+  const day0 = domain.riyadhMidnight('2026-12-14');
+  const buckets: domain.CameraBucket[] = [];
+  for (const d of [0, 1]) {
+    for (let m = 0; m < 30; m++) {
+      buckets.push(camBucket(day0 + d * 86_400_000 + 9 * 3_600_000 + m * MIN, { peopleAvg: 2, peopleMax: 3, entries: 1 })); // ٩ ص: ٦٠ داخل/ساعة
+      buckets.push(camBucket(day0 + d * 86_400_000 + 13 * 3_600_000 + m * MIN, { peopleAvg: 5, peopleMax: 8, entries: 2 })); // ١ م: ١٢٠/ساعة
+    }
+  }
+  for (let m = 0; m < 10; m++) buckets.push(camBucket(day0 + 20 * 3_600_000 + m * MIN, { peopleAvg: 9, peopleMax: 9, entries: 9 })); // ١٠ دقائق فقط
+  const profile = domain.hourProfile(buckets);
+  assert.deepEqual(profile[9], { hour: 9, minutes: 60, days: 2, peopleAvg: 2, arrivalsPerHour: 60 });
+  assert.equal(profile[13]!.arrivalsPerHour, 120);
+  assert.equal(profile[20]!.arrivalsPerHour, null, 'تغطية أقل من نصف ساعة');
+  assert.equal(profile[3]!.peopleAvg, null);
+  assert.deepEqual(domain.peakHours(profile), [{ hour: 13, peopleAvg: 5 }, { hour: 9, peopleAvg: 2 }], 'ساعة ٨ م ما تدخل (تغطية ناقصة)');
+  const plan = domain.staffingPlan(profile, 25);
+  assert.deepEqual(plan[9], { hour: 9, arrivalsPerHour: 60, staff: 3 });
+  assert.deepEqual(plan[13], { hour: 13, arrivalsPerHour: 120, staff: 5 });
+  assert.equal(plan[20]!.staff, null, 'بدون أرقام كافية: بدون اقتراح');
+  assert.throws(() => domain.staffingPlan(profile, 0));
+
+  const q = (m: number, queueMax: number | null) => ({ start: day0 + m * MIN, queueMax });
+  assert.equal(domain.queueAlertDue([q(1, 6), q(2, 7), q(3, 6)], 6), true);
+  assert.equal(domain.queueAlertDue([q(1, 6), q(2, 5), q(3, 6)], 6), false);
+  assert.equal(domain.queueAlertDue([q(1, 6), q(2, 7), q(4, 6)], 6), false, 'فجوة = ما فيه أرقام، ما نفترض الطابور استمر');
+  assert.equal(domain.queueAlertDue([q(1, 9), q(2, 9)], 6), false);
+  assert.equal(domain.queueAlertDue([q(1, null), q(2, 9), q(3, 9)], 6), false);
+
+  assert.equal(domain.isValidZone({ x: 50, y: 30, w: 35, h: 40 }), true);
+  assert.equal(domain.isValidZone({ x: 70, y: 30, w: 35, h: 40 }), false, 'تطلع برا الصورة');
+  assert.equal(domain.isValidZone({ x: 10, y: 10, w: 2, h: 40 }), false);
+  assert.equal(domain.isValidLine({ x1: 15, y1: 20, x2: 15, y2: 80 }), true);
+  assert.equal(domain.isValidLine({ x1: 15, y1: 20, x2: 16, y2: 21 }), false, 'قصير جدًا');
+});

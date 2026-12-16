@@ -17,7 +17,7 @@ pnpm --filter @tasanad/api run build
 node apps/api/dist/scripts/seed.js --demo        # بيانات التجربة (مقهى سهم + صالون + متجر) — تُطبع كلمات المرور مرة واحدة
 node apps/api/dist/scripts/create-founder.js --email <بريد> --phone +9665XXXXXXXX --name "<الاسم>"
 pnpm --filter @tasanad/api run start             # http://localhost:4000/api/health
-pnpm --filter @tasanad/api run worker            # المهام الخلفية (كل ساعة)
+pnpm --filter @tasanad/api run worker            # المهام الخلفية (دورة الحياة كل ٥ دقائق، ومراقبة الكاميرات كل دقيقة)
 ```
 
 صندوق رسائل التطوير (رموز التحقق): `http://localhost:4000/api/dev/outbox` أو صفحة `/dev/outbox` في الواجهة.
@@ -33,6 +33,25 @@ pnpm --filter @tasanad/web run build && pnpm --filter @tasanad/web run start
 - الواجهة تمرر `/api/*` إلى الخادم عبر `API_ORIGIN` (الافتراضي `http://127.0.0.1:4000`). **القيمة تُقرأ وقت البناء** (`next build`) وتُثبت في ملف المسارات، فغيّرها قبل البناء لا بعده.
 - `WEB_ORIGIN` في الخادم يجب أن يطابق عنوان الواجهة الفعلي (روابط الدفع والعودة).
 - شاشات المطبخ والاستلام: افتح `/device` على الجهاز وأدخل رمز الربط من «الأجهزة» في لوحة التاجر.
+
+### خدمة تحليل الكاميرات (`apps/vision`)
+
+عملية منفصلة تشتغل على جهاز يوصل لبث الكاميرا. **ما فيه تشغيل سحابي لها بعد** (ينتظر قرار المؤسس في `CAMERA_FEASIBILITY.md`).
+
+```bash
+pnpm build:packages && pnpm build:vision
+# ١) من «الكاميرات» في لوحة التاجر: «إضافة كاميرا» ← رمز ربط (٣٠ دقيقة، مرة وحدة)
+node apps/vision/dist/main.js pair --api http://localhost:4000/api --code XXXX-XXXX   # يطبع JSON فيه token مرة واحدة
+# ٢) الرمز يُعطى للخدمة في متغير بيئة، لا في سطر الأوامر
+export CAMERA_TOKEN=<الرمز>
+node apps/vision/dist/main.js run --api http://localhost:4000/api --source synthetic          # مشهد اصطناعي (تجريبي)
+node apps/vision/dist/main.js run --api https://<الخادم>/api --input rtsp://user:pass@<ip>/stream2   # بث حقيقي (يحتاج ffmpeg)
+```
+
+- خارج الجهاز المحلي لازم `https` (الرمز يُرسل مع كل طلب).
+- مقطع اختباري عبر `--input` يُعلن `--declare synthetic` حتى ما يختلط بأرقام حقيقية، والخادم يرفض الاصطناعي في الإنتاج.
+- الأفضل البث الفرعي للكاميرا (٣٦٠p بخمس إطارات): أرخص بكثير في فك الترميز والنقل (انظر `CAMERA_FEASIBILITY.md`).
+- `bench --decode` و`bench --accuracy` لإعادة قياس التكلفة والدقة.
 
 ## متغيرات البيئة
 
