@@ -48,6 +48,12 @@ import { PartnersController, PartnersOsController } from './modules/partners/par
 import { PartnersService } from './modules/partners/partners.service.js';
 import { CameraAgentController, CamerasController, CamerasOsController } from './modules/cameras/cameras.controller.js';
 import { CamerasService } from './modules/cameras/cameras.service.js';
+import { PayablesController, PurchaseOrdersController, PurchaseReceiptsController, SuppliersController } from './modules/purchasing/purchasing.controller.js';
+import { SuppliersService } from './modules/purchasing/suppliers.service.js';
+import { PurchaseOrdersService } from './modules/purchasing/purchase-orders.service.js';
+import { PayablesService } from './modules/purchasing/payables.service.js';
+import { ExpensesController } from './modules/expenses/expenses.controller.js';
+import { ExpensesService } from './modules/expenses/expenses.service.js';
 import { HealthController } from './health.controller.js';
 
 /**
@@ -79,6 +85,11 @@ import { HealthController } from './health.controller.js';
     CamerasController,
     CameraAgentController,
     CamerasOsController,
+    SuppliersController,
+    PurchaseOrdersController,
+    PurchaseReceiptsController,
+    PayablesController,
+    ExpensesController,
     DevController,
   ],
   providers: [
@@ -113,6 +124,10 @@ import { HealthController } from './health.controller.js';
     BookingsService,
     PartnersService,
     CamerasService,
+    SuppliersService,
+    PurchaseOrdersService,
+    PayablesService,
+    ExpensesService,
   ],
 })
 export class AppModule {}

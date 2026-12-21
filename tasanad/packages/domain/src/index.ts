@@ -16,3 +16,5 @@ export * from './loyalty.js';
 export * from './gift-cards.js';
 export * from './bookings.js';
 export * from './cameras.js';
+export * from './purchasing.js';
+export * from './expenses.js';

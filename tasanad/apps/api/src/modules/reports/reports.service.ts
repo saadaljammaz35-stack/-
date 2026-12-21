@@ -195,7 +195,7 @@ export class ReportsService {
     return this.db.tenant(tenantId, async (db) => {
       const t = await one<Record<string, unknown>>(
         db,
-        `SELECT t.name_ar AS "nameAr", t.status, t.business_type_code AS "businessType", t.vat_registered AS "vatRegistered",
+        `SELECT t.name_ar AS "nameAr", t.status, t.business_type_code AS "businessType", t.vat_registered AS "vatRegistered", t.vat_rate_bp AS "vatRateBp",
                 s.status AS "subscriptionStatus", s.ends_at AS "subscriptionEndsAt", s.grace_ends_at AS "graceEndsAt", pv.plan_code AS "planCode"
          FROM tenants t LEFT JOIN subscriptions s ON s.tenant_id=t.id AND s.status NOT IN ('CANCELLED','RETENTION_EXPIRED') LEFT JOIN plan_versions pv ON pv.id=s.plan_version_id
          WHERE t.id=$1`,

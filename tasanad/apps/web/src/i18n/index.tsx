@@ -220,6 +220,80 @@ export const LABELS = {
     REVERSED: ['عكس عمولة (استرداد)', 'Reversal (refund)'],
     PAYOUT: ['طلب سحب', 'Payout request'],
   },
+  poStatus: {
+    DRAFT: ['مسودة', 'Draft'],
+    PENDING_APPROVAL: ['بانتظار الاعتماد', 'Awaiting approval'],
+    APPROVED: ['معتمد', 'Approved'],
+    SENT: ['أُرسل للمورد', 'Sent to supplier'],
+    PARTIALLY_RECEIVED: ['استلام جزئي', 'Partially received'],
+    RECEIVED: ['مستلم بالكامل', 'Fully received'],
+    CLOSED: ['مقفل', 'Closed'],
+    CANCELLED: ['ملغي', 'Cancelled'],
+  },
+  poSendVia: {
+    PRINT: ['مطبوع', 'Printed'],
+    WHATSAPP: ['واتساب', 'WhatsApp'],
+    EMAIL: ['إيميل', 'Email'],
+    PHONE: ['اتصال', 'Phone call'],
+    OTHER: ['طريقة أخرى', 'Other'],
+  },
+  rejectReason: {
+    DAMAGED: ['تالف', 'Damaged'],
+    WRONG_ITEM: ['صنف غلط', 'Wrong item'],
+    EXPIRED: ['منتهي الصلاحية', 'Expired'],
+    OTHER: ['سبب آخر', 'Other'],
+  },
+  approvalMode: {
+    APPROVER: ['اعتمده معتمد', 'Approved by an approver'],
+    OWNER_SELF: ['صاحب المنشأة', 'Business owner'],
+    AUTO_LIMIT: ['تلقائي (تحت الحد)', 'Automatic (under the limit)'],
+  },
+  invoiceState: {
+    OPEN: ['مستحقة', 'Open'],
+    OVERDUE: ['متأخرة', 'Overdue'],
+    PAID: ['مسددة', 'Paid'],
+  },
+  supplierPayMethod: {
+    CASH: ['كاش', 'Cash'],
+    BANK_TRANSFER: ['تحويل بنكي', 'Bank transfer'],
+  },
+  statementKind: {
+    RECEIPT: ['استلام بضاعة', 'Goods received'],
+    EXPENSE: ['مصروف آجل', 'Payable expense'],
+    RETURN: ['مرتجع للمورد', 'Return to supplier'],
+    PAYMENT: ['دفعة', 'Payment'],
+  },
+  expenseStatus: {
+    PENDING_APPROVAL: ['بانتظار الاعتماد', 'Awaiting approval'],
+    APPROVED: ['معتمد', 'Approved'],
+    REJECTED: ['مرفوض', 'Rejected'],
+    CANCELLED: ['ملغي', 'Cancelled'],
+  },
+  expenseMethod: {
+    CASH: ['كاش من الصندوق', 'Cash'],
+    BANK: ['تحويل أو بطاقة من البنك', 'Bank'],
+    PETTY_CASH: ['من عهدة', 'Cash advance'],
+    PAYABLE: ['آجل على المورد', 'On credit (supplier)'],
+  },
+  advanceStatus: {
+    OPEN: ['مفتوحة', 'Open'],
+    SETTLED: ['مسوّاة', 'Settled'],
+  },
+  fundedFrom: {
+    CASH: ['كاش', 'Cash'],
+    BANK: ['البنك', 'Bank'],
+  },
+  frequency: {
+    WEEKLY: ['أسبوعي', 'Weekly'],
+    MONTHLY: ['شهري', 'Monthly'],
+    QUARTERLY: ['كل ٣ شهور', 'Quarterly'],
+    YEARLY: ['سنوي', 'Yearly'],
+  },
+  budgetLevel: {
+    OK: ['ضمن الميزانية', 'Within budget'],
+    WARN: ['قرّب يتجاوز', 'Close to the limit'],
+    OVER: ['تجاوز الميزانية', 'Over budget'],
+  },
 } as const satisfies Record<string, Record<string, readonly [string, string]>>;
 
 export function useLabel() {

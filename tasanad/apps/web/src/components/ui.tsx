@@ -249,12 +249,15 @@ export function Td({ children, className }: { children?: ReactNode; className?: 
   return <td className={cx('px-3 py-2.5 align-middle', className)}>{children}</td>;
 }
 
-export function Progress({ value, label }: { value: number; label?: string }) {
+const PROGRESS_TONE = { primary: 'bg-primary', warning: 'bg-warning', danger: 'bg-danger' } as const;
+
+/** شريط تقدم. اللون التحذيري يرافقه دائمًا نص يوضح الحالة (ما نعتمد على اللون وحده). */
+export function Progress({ value, label, tone = 'primary' }: { value: number; label?: string; tone?: keyof typeof PROGRESS_TONE }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div>
       <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} aria-label={label}>
-        <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${v}%` }} />
+        <div className={cx('h-full rounded-full transition-[width] duration-500', PROGRESS_TONE[tone])} style={{ width: `${v}%` }} />
       </div>
     </div>
   );

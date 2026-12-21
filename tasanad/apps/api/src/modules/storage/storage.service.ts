@@ -6,7 +6,7 @@ import { CONFIG, type AppConfig } from '../../config.js';
 import { Errors } from '../../common/errors.js';
 import { sha256Hex } from '../../common/crypto.js';
 
-export type FilePurpose = 'LOGO' | 'PRODUCTS' | 'MENU' | 'DOCUMENT' | 'PRODUCT_IMAGE' | 'EXPENSE_RECEIPT' | 'CONTRACT';
+export type FilePurpose = 'LOGO' | 'PRODUCTS' | 'MENU' | 'DOCUMENT' | 'PRODUCT_IMAGE' | 'EXPENSE_RECEIPT' | 'SUPPLIER_INVOICE' | 'CONTRACT';
 
 const LIMITS: Record<FilePurpose, { maxBytes: number; types: string[] }> = {
   LOGO: { maxBytes: 2 * 1024 * 1024, types: ['png', 'jpg', 'svg'] },
@@ -15,6 +15,7 @@ const LIMITS: Record<FilePurpose, { maxBytes: number; types: string[] }> = {
   MENU: { maxBytes: 8 * 1024 * 1024, types: ['pdf', 'png', 'jpg'] },
   DOCUMENT: { maxBytes: 8 * 1024 * 1024, types: ['pdf', 'png', 'jpg'] },
   EXPENSE_RECEIPT: { maxBytes: 5 * 1024 * 1024, types: ['pdf', 'png', 'jpg'] },
+  SUPPLIER_INVOICE: { maxBytes: 8 * 1024 * 1024, types: ['pdf', 'png', 'jpg'] },
   CONTRACT: { maxBytes: 8 * 1024 * 1024, types: ['pdf'] },
 };
 

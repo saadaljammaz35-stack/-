@@ -131,4 +131,14 @@ export const TEMPLATES: Record<string, (p: Record<string, unknown>) => { ar: str
     ar: `شركاء تسنّد: ما قدرنا نعتمد طلب السحب (${p.amount}). السبب: ${p.reason}. المبلغ رجع لرصيدك المتاح.`,
     en: `Tasanad Partners: your payout request (${p.amountEn}) was not approved. Reason: ${p.reason}. The amount is back in your balance.`,
   }),
+  BUDGET_ALERT: (p) => ({
+    ar:
+      p.level === 'OVER'
+        ? `تنبيه من تسنّد: ${p.scope} في ${p.branch} لشهر ${p.month} تجاوزت الميزانية: صُرف ${p.spent} من ${p.budget}.`
+        : `تنبيه من تسنّد: ${p.scope} في ${p.branch} لشهر ${p.month} وصلت ${p.percent} من الميزانية: صُرف ${p.spent} من ${p.budget}.`,
+    en:
+      p.level === 'OVER'
+        ? `Tasanad alert: ${p.scopeEn} at ${p.branch} for ${p.month} are over budget: ${p.spentEn} of ${p.budgetEn}.`
+        : `Tasanad alert: ${p.scopeEn} at ${p.branch} for ${p.month} reached ${p.percent} of the budget: ${p.spentEn} of ${p.budgetEn}.`,
+  }),
 };

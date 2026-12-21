@@ -6,9 +6,32 @@ import { apiLogin, CSRF, expectNoHorizontalOverflow, requireEnv } from './helper
  * يمر على الصفحات العامة وصفحات التاجر بكل تركيبة (عربي/إنجليزي × فاتح/داكن) وعلى عرض جوال وسطح مكتب.
  */
 const PUBLIC = ['/', '/pricing', '/login', '/signup', '/partners'];
-const MERCHANT = ['/app', '/app/pos', '/app/orders', '/app/reports', '/app/inventory', '/app/accounting', '/app/staff', '/app/gift-cards', '/app/cameras', '/app/billing'];
+const MERCHANT = [
+  '/app',
+  '/app/pos',
+  '/app/orders',
+  '/app/reports',
+  '/app/inventory',
+  '/app/accounting',
+  '/app/staff',
+  '/app/gift-cards',
+  '/app/cameras',
+  '/app/billing',
+  '/app/purchasing',
+  '/app/purchasing/suppliers',
+  '/app/purchasing/payables',
+  '/app/purchasing/new',
+  '/app/expenses',
+  '/app/expenses/advances',
+  '/app/expenses/recurring',
+  '/app/expenses/budgets',
+  '/app/expenses/reports',
+  '/app/expenses/settings',
+];
 /** صفحة الكاميرا التجريبية (رسوم وجداول ومحرر المنطقة) — المعرف من الخادم */
 let cameraPages: string[] = [];
+/** تفاصيل المورد وأمر الشراء التجريبيين (المعرفات من الخادم) */
+let purchasingPages: string[] = [];
 /** بوابة الشريك: مالك المقهى التجريبي ينضم للبرنامج في البداية (الانضمام مرة ثانية ما يغيّر شيء) */
 const PARTNER = ['/partner', '/partner/referrals', '/partner/payouts', '/partner/activity', '/partner/library'];
 /** صفحات الصالون والمؤسس تُبنى في البداية (تحتاج معرفات) */
@@ -33,6 +56,10 @@ test.beforeAll(async ({ browser }, info) => {
   const demoCamera = cams.cameras.find((c) => c.name === 'كاميرا الكاونتر (تجريبية)');
   expect(demoCamera, 'demo camera from the seed').toBeTruthy();
   cameraPages = [`/app/cameras/${demoCamera!.id}`];
+  const sups = (await (await ctx.request.get('/api/suppliers?pageSize=1', { headers: CSRF })).json()) as { items: { id: string }[] };
+  const pos = (await (await ctx.request.get('/api/purchase-orders?pageSize=1', { headers: CSRF })).json()) as { items: { id: string }[] };
+  expect(sups.items[0] && pos.items[0], 'demo supplier and purchase order from the seed').toBeTruthy();
+  purchasingPages = [`/app/purchasing/suppliers/${sups.items[0]!.id}`, `/app/purchasing/orders/${pos.items[0]!.id}`];
   await ctx.close();
 
   // TASANAD OS بحساب المؤسس: النظرة العامة وصفحات الشركاء
@@ -115,8 +142,8 @@ for (const viewport of [
     for (const locale of ['ar', 'en'] as const) {
       for (const theme of ['light', 'dark'] as const) {
         test(`${locale}/${theme}: public + merchant + partner + booking + OS pages`, async ({ page, context, baseURL }) => {
-          // ٣١ صفحة لكل تركيبة: وقت أطول من الافتراضي
-          test.setTimeout(240_000);
+          // ٤٥ صفحة لكل تركيبة: وقت أطول من الافتراضي
+          test.setTimeout(360_000);
           await context.addCookies([
             { name: 'tsn_locale', value: locale, url: baseURL! },
             { name: 'tsn_theme', value: theme, url: baseURL! },
@@ -127,6 +154,7 @@ for (const viewport of [
           await context.addCookies(session);
           for (const p of MERCHANT) await checkPage(page, p, locale, theme);
           for (const p of cameraPages) await checkPage(page, p, locale, theme);
+          for (const p of purchasingPages) await checkPage(page, p, locale, theme);
           for (const p of PARTNER) await checkPage(page, p, locale, theme);
 
           // نفس اسم الكوكي: جلسة الصالون تحل محل جلسة المقهى

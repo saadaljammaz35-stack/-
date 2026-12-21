@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useI18n, useLabel } from '@/i18n';
 import { api } from '@/lib/api';
 import { useMe, usePublicConfig, type Me } from '@/lib/session';
+import { EXPENSE_PERMS, type AdvanceRow } from '@/lib/expenses';
+import { PURCHASING_PERMS } from '@/lib/purchasing';
 import { Shell, useLogout, type NavItem } from '@/components/shell';
 import { Logo } from '@/components/brand';
 import { Alert, Badge, ButtonLink, Card, ErrorState, Loading, Select, TestBadge } from '@/components/ui';
@@ -21,8 +23,10 @@ const NAV: (NavItem & { perm?: string | string[]; statuses?: string[]; module?: 
   { href: '/app/bookings', ar: 'الحجوزات', en: 'Bookings', perm: 'bookings.manage', statuses: ['ACTIVE', 'GRACE'], module: 'appointments' },
   { href: '/app/catalog', ar: 'المنتجات', en: 'Products', perm: 'catalog.view', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/inventory', ar: 'المخزون', en: 'Inventory', perm: 'inventory.view', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/purchasing', ar: 'المشتريات والموردون', en: 'Purchasing & suppliers', perm: [...PURCHASING_PERMS], statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/reports', ar: 'التقارير', en: 'Reports', perm: 'reports.sales', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/accounting', ar: 'المحاسبة', en: 'Accounting', perm: 'accounting.view', statuses: ['ACTIVE', 'GRACE'] },
+  { href: '/app/expenses', ar: 'المصروفات', en: 'Expenses', perm: [...EXPENSE_PERMS], statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/gift-cards', ar: 'بطاقات الهدايا', en: 'Gift cards', perm: ['giftcards.view', 'giftcards.manage'], statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/shifts', ar: 'الورديات', en: 'Shifts', perm: 'pos.shift_approve', statuses: ['ACTIVE', 'GRACE'] },
   { href: '/app/staff', ar: 'الموظفون', en: 'Staff', perm: 'staff.view', statuses: ['ACTIVE', 'GRACE'] },
@@ -103,6 +107,14 @@ export default function MerchantLayout({ children }: { children: React.ReactNode
   }, [me.data, path, router]);
 
   const status = me.data?.active?.tenantStatus;
+  // صاحب العهدة بدون صلاحيات المصروفات يحتاج صفحة المصروفات عشان يسجل صرفات عهدته
+  const lacksExpensePerms = !EXPENSE_PERMS.some((p) => me.data?.active?.permissions.includes(p));
+  const advances = useQuery<AdvanceRow[]>({
+    queryKey: ['advances'],
+    queryFn: () => api('/expenses/advances'),
+    enabled: !!me.data?.active && lacksExpensePerms && (status === 'ACTIVE' || status === 'GRACE'),
+    staleTime: 60_000,
+  });
   useEffect(() => {
     if (status === 'ONBOARDING' && !path.startsWith('/app/onboarding')) router.replace('/app/onboarding');
     if (status === 'SUSPENDED' && !path.startsWith('/app/billing')) router.replace('/app/billing');
@@ -117,8 +129,12 @@ export default function MerchantLayout({ children }: { children: React.ReactNode
   // perm مصفوفة = يكفي واحدة منها
   const current = data.memberships.find((m) => m.tenantId === data.activeTenantId);
   const modules = new Set(config.data?.businessTypes.find((b) => b.code === current?.businessType)?.modules ?? []);
+  const holdsAdvance = lacksExpensePerms && !!advances.data?.some((a) => a.status === 'OPEN' && a.holderId === data.user.id);
   const nav = NAV.filter(
-    (n) => (!n.perm || [n.perm].flat().some((p) => perms.has(p))) && (!n.statuses || n.statuses.includes(data.active!.tenantStatus)) && (!n.module || modules.has(n.module)),
+    (n) =>
+      (!n.perm || [n.perm].flat().some((p) => perms.has(p)) || (holdsAdvance && n.href === '/app/expenses')) &&
+      (!n.statuses || n.statuses.includes(data.active!.tenantStatus)) &&
+      (!n.module || modules.has(n.module)),
   );
 
   async function switchTo(tenantId: string) {

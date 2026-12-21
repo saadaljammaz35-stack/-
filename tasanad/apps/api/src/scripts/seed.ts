@@ -219,6 +219,88 @@ async function seedDemoCamera(db: Db, tenantId: string, branchId: string, ownerI
   console.log(`✓ كاميرا تجريبية: ${buckets.length} دقيقة أرقام اصطناعية (٧ أيام)، وتظهر غير متصلة`);
 }
 
+/**
+ * موردون وأسعار وأمر شراء تجريبي لمقهى سهم. الأسماء معلّمة «تجريبي» وبدون أرقام تواصل (ما نخترع أرقامًا حقيقية).
+ * الأمر معتمد وبانتظار الاستلام، فالاستلام نفسه (المخزون والقيد) يتم من الواجهة أو الاختبار.
+ */
+async function seedSahmPurchasing(db: Db, tenantId: string, ownerId: string, branchIds: string[], itemIds: Record<string, string>) {
+  const supplier = async (nameAr: string, terms: number, vatNumber: string | null, notes: string) =>
+    (
+      await one<{ id: string }>(
+        db,
+        `INSERT INTO suppliers (tenant_id, name_ar, vat_number, city, payment_terms_days, notes, created_by) VALUES ($1,$2,$3,'الرياض',$4,$5,$6) RETURNING id`,
+        [tenantId, nameAr, vatNumber, terms, notes, ownerId],
+      )
+    ).id;
+  // رقم ضريبي تجريبي بصيغة صحيحة — ليس رقمًا حقيقيًا
+  const roaster = await supplier('محمصة الحي (تجريبي)', 30, '399999999910003', 'مورد تجريبي للعرض');
+  const roaster2 = await supplier('محمصة الشمال (تجريبي)', 15, null, 'مورد تجريبي للمقارنة');
+  const dairy = await supplier('ألبان الصباح (تجريبي)', 7, null, 'مورد تجريبي للعرض');
+  const bakery = await supplier('مخبز الحارة (تجريبي)', 0, null, 'مورد تجريبي للعرض');
+  const offer = async (supplierId: string, item: string, packLabel: string, packSize: number, unitPrice: number, preferred: boolean, history: number[] = []) => {
+    const si = await one<{ id: string }>(
+      db,
+      `INSERT INTO supplier_items (tenant_id, supplier_id, item_id, pack_label, pack_size, unit_price, lead_time_days, preferred) VALUES ($1,$2,$3,$4,$5,$6,2,$7) RETURNING id`,
+      [tenantId, supplierId, itemIds[item], packLabel, packSize, unitPrice, preferred],
+    );
+    // سجل أسعار سابق (الأقدم أولًا) ثم السعر الحالي
+    const prices = [...history, unitPrice];
+    for (let i = 0; i < prices.length; i++) {
+      await db.query(
+        `INSERT INTO supplier_item_prices (tenant_id, supplier_item_id, unit_price, pack_size, source, recorded_by, recorded_at) VALUES ($1,$2,$3,$4,'MANUAL',$5, now() - make_interval(days => $6))`,
+        [tenantId, si.id, prices[i], packSize, ownerId, (prices.length - 1 - i) * 45],
+      );
+    }
+  };
+  await offer(roaster, 'coffee', 'كيس ١ كجم', 1000, 9000, true, [8200, 8600]);
+  await offer(roaster2, 'coffee', 'كيس ١ كجم', 1000, 9600, false);
+  await offer(dairy, 'milk', 'كرتون ١٢ لتر', 12000, 6600, true, [6300]);
+  await offer(dairy, 'oat', 'كرتون ٦ لتر', 6000, 8400, true);
+  await offer(bakery, 'croissant', 'صندوق ٢٠ حبة', 20, 8000, true);
+  await offer(bakery, 'cookies', 'صندوق ٢٤ حبة', 24, 5400, true);
+
+  // أمر شراء معتمد ومُرسل بالطباعة، بانتظار الاستلام في فرع الحزم (ضريبة ١٥٪ لأن المورد مسجل)
+  const poId = '7a5f0e3c-1d2b-4c8e-9f60-5a1b2c3d4e01';
+  const lines = [
+    { item: 'coffee', label: 'كيس ١ كجم', size: 1000, qty: 5, price: 9000 },
+  ];
+  const subtotal = lines.reduce((t, l) => t + l.qty * l.price, 0);
+  const vat = Math.round((subtotal * 1500) / 10000);
+  const no = await one<{ n: number }>(db, `SELECT next_tenant_counter($1,'purchase_order') AS n`, [tenantId]);
+  await db.query(
+    `INSERT INTO purchase_orders (id, tenant_id, branch_id, supplier_id, po_no, status, expected_date, vat_rate_bp, subtotal, vat, total, notes, created_by,
+                                  submitted_at, approved_at, approval_mode, approved_by, sent_at, sent_by, sent_via)
+     VALUES ($1,$2,$3,$4,$5,'SENT', (now() AT TIME ZONE 'Asia/Riyadh')::date + 2, 1500, $6, $7, $8, 'أمر تجريبي للعرض', $9, now(), now(), 'OWNER_SELF', $9, now(), $9, 'PRINT')`,
+    [poId, tenantId, branchIds[0], roaster, no.n, subtotal, vat, subtotal + vat, ownerId],
+  );
+  for (const [i, l] of lines.entries()) {
+    await db.query(
+      `INSERT INTO purchase_order_lines (tenant_id, po_id, item_id, pack_label, pack_size, quantity, unit_price, line_subtotal, line_vat, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [tenantId, poId, itemIds[l.item], l.label, l.size, l.qty, l.price, l.qty * l.price, Math.round((l.qty * l.price * 1500) / 10000), i],
+    );
+  }
+  for (const action of ['purchase_order.created', 'purchase_order.submitted', 'purchase_order.sent']) {
+    await db.query(`INSERT INTO audit_logs (tenant_id, actor_user_id, actor_type, action, entity_type, entity_id, after) VALUES ($1,$2,'USER',$3,'purchase_order',$4,$5)`, [
+      tenantId,
+      ownerId,
+      action,
+      poId,
+      JSON.stringify(action === 'purchase_order.sent' ? { via: 'PRINT' } : action === 'purchase_order.submitted' ? { autoApproval: 'OWNER_SELF' } : { poNo: no.n }),
+    ]);
+  }
+
+  // ميزانية شهرية لفرع الحزم، وإعدادات اعتماد: المحاسب يعتمد حتى ٢٠٠٠ ريال، ومدير الفرع حتى ٥٠٠
+  await db.query(`INSERT INTO expense_budgets (tenant_id, branch_id, category, monthly_amount, updated_by) VALUES ($1,$2,NULL,500000,$3), ($1,$2,'MAINTENANCE',80000,$3)`, [
+    tenantId,
+    branchIds[0],
+    ownerId,
+  ]);
+  await db.query(
+    `INSERT INTO spend_settings (tenant_id, expense_limits, purchase_limits, expense_auto_approve_max, purchase_auto_approve_max, budget_warn_bp, updated_by) VALUES ($1,$2,$3,NULL,NULL,8000,$4)`,
+    [tenantId, JSON.stringify({ ACCOUNTANT: 200000, BRANCH_MANAGER: 50000 }), JSON.stringify({ GENERAL_MANAGER: 1000000, BRANCH_MANAGER: 100000 }), ownerId],
+  );
+}
+
 async function seedSahm(db: Db) {
   const r = await demoTenant(db, {
     slug: 'sahm',
@@ -275,6 +357,7 @@ async function seedSahm(db: Db) {
     await openingStock(db, tenantId, branchIds[0]!, row.id, it.stock[0], it.cost, ownerId);
     await openingStock(db, tenantId, branchIds[1]!, row.id, it.stock[1], it.cost, ownerId);
   }
+  await seedSahmPurchasing(db, tenantId, ownerId, branchIds, itemIds);
 
   // مجموعات الإضافات
   const milkGroup = await one<{ id: string }>(db, `INSERT INTO modifier_groups (tenant_id, name_ar, name_en, min_select, max_select) VALUES ($1,'نوع الحليب','Milk',0,1) RETURNING id`, [tenantId]);

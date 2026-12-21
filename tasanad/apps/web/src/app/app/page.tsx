@@ -17,16 +17,18 @@ export default function MerchantHome() {
     <div>
       <PageHeader
         title={t(`هلا والله، ${d.tenant.nameAr}`, `Welcome, ${d.tenant.nameAr}`)}
-        subtitle={t('ملخص اليوم من النظام مباشرة.', "Today's summary, straight from the system.")}
+        subtitle={d.today ? t('ملخص اليوم من النظام مباشرة.', "Today's summary, straight from the system.") : undefined}
         actions={can('pos.sell') && <ButtonLink href="/app/pos">{t('افتح نقطة البيع', 'Open POS')}</ButtonLink>}
       />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="today-stats">
-        <Stat label={t('طلبات اليوم', "Today's orders")} value={<Num>{d.today.orders}</Num>} />
-        <Stat label={t('مبيعات اليوم', "Today's sales")} value={<Money value={d.today.sales} />} />
-        <Stat label={t('المرتجعات', 'Refunds')} value={<Money value={d.today.refunds} />} />
-        <Stat label={t('طلبات مفتوحة', 'Open orders')} value={<Num>{d.today.open}</Num>} />
-      </div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      {d.today && (
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="today-stats">
+          <Stat label={t('طلبات اليوم', "Today's orders")} value={<Num>{d.today.orders}</Num>} />
+          <Stat label={t('مبيعات اليوم', "Today's sales")} value={<Money value={d.today.sales} />} />
+          <Stat label={t('المرتجعات', 'Refunds')} value={<Money value={d.today.refunds} />} />
+          <Stat label={t('طلبات مفتوحة', 'Open orders')} value={<Num>{d.today.open}</Num>} />
+        </div>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card title={t('الفروع', 'Branches')}>
           <ul className="divide-y divide-border text-sm">
             {d.branches.map((b) => (

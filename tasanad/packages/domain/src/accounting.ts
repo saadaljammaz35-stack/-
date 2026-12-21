@@ -62,6 +62,7 @@ export const ACCOUNTS = {
   RECEIVABLE: '1100',
   INVENTORY: '1200',
   VAT_INPUT: '1300',
+  PETTY_CASH: '1400',
   PAYABLE: '2000',
   VAT_OUTPUT: '2100',
   GIFT_CARD_LIABILITY: '2200',
@@ -288,22 +289,6 @@ export function platformCommissionPosting(amount: Halalas): JournalLineDraft[] {
   ];
 }
 
-export function expensePosting(input: {
-  expenseAccountCode: string;
-  amount: Halalas;
-  vat: Halalas;
-  paidFrom: 'CASH' | 'BANK' | 'PAYABLE';
-}): JournalLineDraft[] {
-  const credit =
-    input.paidFrom === 'CASH' ? ACCOUNTS.CASH : input.paidFrom === 'BANK' ? ACCOUNTS.BANK : ACCOUNTS.PAYABLE;
-  const lines = compactLines([
-    { accountCode: input.expenseAccountCode, debit: input.amount - input.vat, credit: 0 },
-    { accountCode: ACCOUNTS.VAT_INPUT, debit: input.vat, credit: 0 },
-    { accountCode: credit, debit: 0, credit: input.amount },
-  ]);
-  validateJournal(lines);
-  return lines;
-}
 
 export function purchaseReceiptPosting(input: { cost: Halalas; vat: Halalas }): JournalLineDraft[] {
   const lines = compactLines([

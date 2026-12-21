@@ -248,6 +248,122 @@
   - `ingest`: `{ source: "LIVE"|"SYNTHETIC", heartbeat: { at, streamUp, fps, latencyMs, droppedFrames, reconnects }, buckets: [{ start, frames, peopleAvg, peopleMax, queueAvg, queueMax, entries, waitSeconds, cpuMs }] }`. **مخطط صارم**: أي حقل آخر يرفض الطلب كله، وأكبر من ٣٢ ك.ب: 413 `PAYLOAD_TOO_LARGE`. حتى ١٢٠ دقيقة في الطلب، كل دقيقة منتهية وبعد أول ربط وخلال ٢٤ ساعة، والمكرر يُتجاهل (`duplicates`) ولا يُعدّل. فرق ساعة جهاز التحليل عن الخادم أكثر من دقيقتين: `CLOCK_SKEW` (مع `serverTime`). التحليل موقوف: 409 `ANALYSIS_PAUSED`. `SYNTHETIC` في الإنتاج: `SYNTHETIC_NOT_ALLOWED`. الرد فيه `config` (الحالة والمنطقة والخط) فتسري التغييرات على الخدمة من الدقيقة التالية.
 - **لوحة المؤسس:** `GET /api/os/cameras` عدد الكاميرات حسب الحالة، والدقائق والإطارات وزمن المعالج مفصولة بين الاصطناعي والحقيقي (خادم فقط، بلا صفحة بعد).
 
+## الموردون والمشتريات والمستحقات
+
+- **الصلاحيات** (تُحسب في الخادم من العضوية):
+
+  | الصلاحية | تسمح بـ |
+  |---|---|
+  | أي صلاحية مشتريات | العرض، وتُفحص في الخدمة: المستلم يشوف الأمر اللي يستلمه، والمحاسب يشوف من يدفع لهم |
+  | `purchasing.manage` | الموردون وأسعارهم، وأوامر الشراء، والإرسال، والإلغاء، والإقفال، والمرتجع |
+  | `purchasing.approve` | الاعتماد والرفض |
+  | `purchasing.receive` | الاستلام |
+  | `purchasing.pay` | الفواتير والدفعات |
+
+  مدير الفرع يشوف ويستلم أوامر فروعه فقط.
+- **الكميات** بعبوة الشراء، بثلاث خانات عشرية حدًا أقصى. `packSize` = كم وحدة مخزون في العبوة (كرتون = ١٢٬٠٠٠ مل). المبالغ بالهللة كالعادة.
+- **الموردون:**
+  - `POST /api/suppliers` يرفض:
+    - الاسم المكرر: `SUPPLIER_EXISTS`.
+    - الرقم الضريبي إذا مو ١٥ رقم يبدأ وينتهي بـ ٣: `INVALID_VAT_NUMBER`.
+    - السجل التجاري إذا مو ١٠ أرقام: `INVALID_CR`.
+    - الجوال غير المفهوم: `INVALID_PHONE`. الجوال يُحفظ بصيغة دولية.
+  - `PUT /api/suppliers/:id/items { itemId, packLabel, packSize, unitPrice, leadTimeDays?, supplierSku?, preferred?, active? }` يضيف صنفًا للمورد أو يحدّثه. كل تغيّر سعر يُحفظ في سجل إلحاقي: `GET /api/suppliers/items/:supplierItemId/prices`.
+  - `GET /api/suppliers/compare/:itemId` يرتب العروض بسعر وحدة المخزون، مع `aboveBestBp` (الفرق عن الأرخص) وآخر شراء وتقييم كل مورد.
+  - التقييم من الاستلامات الفعلية فقط: الجودة، والالتزام بالموعد، ونسبة القبول. بدون استلامات يرجع `null`، ما فيه رقم مفترض.
+  - `GET /api/suppliers/:id/statement` كشف الحساب: الاستلامات، والمصروفات الآجلة، والمرتجعات، والدفعات، والرصيد المتراكم.
+- **أوامر الشراء:**
+  - الإنشاء: `POST /api/purchase-orders { id, branchId, supplierId, expectedDate?, notes?, lines: [{ itemId, quantity, unitPrice?, packLabel?, packSize? }] }`.
+    - `id` يولّده العميل. إعادة نفس الطلب ترجع نفس الأمر، ونفس المعرّف بمحتوى مختلف: `IDEMPOTENCY_MISMATCH`.
+    - السعر الفارغ يُؤخذ من قائمة المورد (`LINE_PRICE_REQUIRED` إذا ما عنده سعر للصنف).
+  - `PUT` للمسودة فقط (`PO_NOT_EDITABLE`).
+  - `POST …/submit`: صاحب المنشأة، أو مبلغ ضمن حد الاعتماد التلقائي، يصير `APPROVED` مباشرة. غير ذلك `PENDING_APPROVAL`.
+  - `POST …/approve` يرفض اعتماد الأمر لمنشئه (`SELF_APPROVAL`) وما فوق حد الدور (`APPROVAL_LIMIT`). `POST …/reject { note }` يرجّع الأمر مسودة بملاحظة المعتمد.
+  - `POST …/send { via: PRINT|WHATSAPP|EMAIL|PHONE|OTHER }` **يسجل فقط** كيف وصل الأمر للمورد. تسنّد ما ترسل للمورد بنفسها ما دام مزود الرسائل غير مربوط.
+  - `POST …/cancel { reason }` قبل أي استلام (`PO_HAS_RECEIPTS`). `POST …/close { reason }` يقفل أمرًا مستلمًا جزئيًا ما بيكمل.
+- **الاستلام:** `POST /api/purchase-orders/:id/receipts { id, deliveryRef?, qualityRating?, note?, lines: [{ poLineId, quantity, rejectedQuantity?, rejectReason?, unitPrice?, note? }] }`.
+  - مسموح والأمر `APPROVED` أو `SENT` أو `PARTIALLY_RECEIVED` (`PO_NOT_RECEIVABLE`).
+  - في معاملة واحدة:
+    - حركات المخزون بوحدته الأساسية.
+    - متوسط التكلفة المرجّح.
+    - القيد: مدين المخزون ١٢٠٠ وضريبة المدخلات ١٣٠٠ إذا المنشأة مسجلة، دائن الذمم الدائنة ٢٠٠٠.
+    - حالة الأمر.
+  - الاستلام فوق المتبقي يُرفض (`OVER_RECEIPT`) بقيد في القاعدة أيضًا، فطلبان متزامنان لنفس المتبقي: واحد ينجح والثاني ٤٠٩.
+- **المرتجع:** `POST /api/purchase-receipts/:id/returns { id, reason, lines: [{ receiptLineId, quantity }] }` يخرج من المخزون بتكلفة الشراء ويعكس القيد.
+  - ما يتجاوز المستلم ناقص ما أُرجع (`OVER_RETURN`).
+  - ولا الموجود في المخزون (`INSUFFICIENT_STOCK`).
+- **المستحقات:**
+  - `GET /api/payables/summary`: الأرصدة، والمتأخر، والمستحق هذا الأسبوع، وأعمار الديون (حالي، ١–٣٠، ٣١–٦٠، ٦١–٩٠، أكثر). وفيه مطابقة حساب ٢٠٠٠ مع مجموع أرصدة الموردين (`reconciliation.difference` المفروض صفر).
+  - `POST /api/payables/invoices { id, supplierId, invoiceNo, invoiceDate, dueDate?, supplierTotal, receiptIds, fileId?, note? }` يربط استلامات المورد غير المفوترة. الاستحقاق الافتراضي = تاريخ الفاتورة + مدة السداد. أخطاء الربط:
+    - `RECEIPT_OTHER_SUPPLIER`: الاستلام لمورد ثاني.
+    - `RECEIPT_ALREADY_INVOICED`: الاستلام مربوط بفاتورة قبل.
+    - `DUPLICATE_INVOICE`: رقم الفاتورة (بعد التوحيد) مسجل لنفس المورد.
+  - الفرق بين إجمالي المورد والمستلم يظهر في `variance`. صورة الفاتورة تُرفع أولًا: `POST /api/payables/invoice-files { fileName, contentBase64 }`.
+  - `POST /api/payables/payments { id, supplierId, amount, method: CASH|BANK_TRANSFER, branchId?, shiftId?, reference?, note? }`:
+    - ما يتجاوز المستحق (`OVERPAYMENT`)، حتى مع دفعتين متزامنتين.
+    - الدفع من درج وردية مفتوحة نقدي فقط (`SHIFT_REQUIRES_CASH`)، ولنفس الفرع، وما يتجاوز النقد المتوقع (`INSUFFICIENT_CASH`). يُسجَّل حركة صرف في الوردية.
+    - القيد: مدين ٢٠٠٠، دائن الصندوق أو البنك.
+
+## المصروفات
+
+- **الصلاحيات:**
+
+  | الصلاحية | تسمح بـ |
+  |---|---|
+  | `expenses.view` أو `expenses.approve` أو `expenses.manage` | يشوف كل مصروفات فروعه |
+  | `expenses.create` | التسجيل |
+  | `expenses.approve` | الاعتماد والرفض |
+  | `expenses.manage` | العهد والمتكرر والميزانيات |
+  | `settings.manage` | تعديل حدود الاعتماد |
+  | `reports.profit` | نقطة التعادل |
+
+  - **بدون صلاحيات المصروفات**: المستخدم يشوف مصروفاته وعهده هو فقط.
+  - **صاحب العهدة المفتوحة** يسجل مصروفات «من العهدة» ويرفع صورها حتى بدون `expenses.create`.
+- `POST /api/expenses { id, branchId, category, description, amount, vat, expenseDate, paymentMethod: CASH|BANK|PETTY_CASH|PAYABLE, supplierId?, payee?, advanceId?, dueDate?, emergency?, fileId?, confirmDuplicate? }`:
+  - `amount` شامل الضريبة، و`vat` الضريبة القابلة للاسترداد منه:
+    - المنشأة غير المسجلة: `VAT_NOT_REGISTERED`.
+    - أعلى من الضريبة الممكنة داخل المبلغ: `INVALID_VAT`.
+  - التاريخ ما يكون بعد اليوم ولا أقدم من سنة (`INVALID_EXPENSE_DATE`).
+  - `PETTY_CASH` يحتاج عهدة مفتوحة في نفس الفرع (`ADVANCE_REQUIRED`، `ADVANCE_SETTLED`، `ADVANCE_OTHER_BRANCH`).
+  - `PAYABLE` يحتاج موردًا (`SUPPLIER_REQUIRED`)، ويدخل مستحقاته باستحقاق = التاريخ + مدة السداد.
+  - **التكرار:** يرجع ٤٠٩ `POSSIBLE_DUPLICATE` مع `details.duplicate` (المصروف المشابه وسببه `SIMILAR` أو `SAME_FILE`) في حالتين:
+    - نفس المبلغ خلال ٣ أيام، لنفس المورد أو نفس المستفيد، أو لنفس الفئة إذا ما فيه مورد ولا مستفيد.
+    - نفس صورة الفاتورة.
+
+    إعادة الإرسال بنفس `id` و`confirmDuplicate: true` تسجّله، ويبقى `duplicateOf` للمراجعة.
+  - الرد فيه `status`: `APPROVED` (صاحب المنشأة أو ضمن الحد التلقائي، و`approvalMode` يقول أيهما) أو `PENDING_APPROVAL`.
+- `POST /api/expenses/:id/approve`:
+  - يرفض المنشئ نفسه (`SELF_APPROVAL`، وقيد في القاعدة)، وما فوق حد الدور (`APPROVAL_LIMIT`).
+  - يرحّل القيد: مدين حساب الفئة (الصافي) وضريبة المدخلات، دائن الصندوق أو البنك أو العهد ١٤٠٠ أو الذمم ٢٠٠٠.
+- `POST …/reject { reason }`. `POST …/cancel` لمنشئه والمصروف معلق. بعد القرار ما يتعدّل المصروف (`EXPENSE_DECIDED`، ومشغّل في القاعدة).
+- **صورة الفاتورة:** `POST /api/expenses/receipt-files { fileName, contentBase64 }` يرجع `{ fileId, duplicate }`.
+  - PDF أو PNG أو JPEG حتى ٥ م.ب، والنوع من محتوى الملف لا من اسمه.
+  - `GET /api/expenses/:id/file` يعرضها داخل المتصفح (`no-store`) لمن يشوف المصروف.
+- **العهد:**
+  - `POST /api/expenses/advances { id, branchId, holderId, amount, fundedFrom: CASH|BANK, purpose }`: الموظف لازم عضو نشط له وصول للفرع (`HOLDER_NOT_MEMBER`، `HOLDER_OTHER_BRANCH`). القيد مدين ١٤٠٠، دائن الصندوق أو البنك.
+  - `GET /api/expenses/advance-holders?branchId=` يرجع `{ userId, fullName, role }` فقط.
+  - `POST /api/expenses/advances/:id/settle { method? }`:
+    - ما يتسوّى وعليه مصروف معلق (`ADVANCE_HAS_PENDING`)، ويتسوّى مرة وحدة.
+    - الفرق = المبلغ − المعتمد منه: موجب يرجعه الموظف، سالب تعوّضه المنشأة، صفر بدون قيد.
+    - `method` مطلوب إذا الفرق مو صفر (`SETTLE_METHOD_REQUIRED`).
+- **المتكرر:**
+  - `POST /api/expenses/recurring { branchId, category, description, amount, vat?, paymentMethod: CASH|BANK|PAYABLE, supplierId?, dueDays?, frequency: WEEKLY|MONTHLY|QUARTERLY|YEARLY, nextDate, endDate?, payee? }`.
+    - `nextDate` اليوم أو بعده، ويومه ≤ ٢٨ لغير الأسبوعي (`INVALID_NEXT_DATE`).
+  - `PUT /api/expenses/recurring/:id` يعدل المرسل فقط، ومنه `active`.
+  - العامل الخلفي يولّده كل ٥ دقائق، مرة لكل فترة.
+- **الميزانيات:**
+  - `GET /api/expenses/budgets?month=YYYY-MM` لكل ميزانية: المصروف، والمتبقي، والنسبة، و`level: OK|WARN|OVER`.
+  - `PUT /api/expenses/budgets { branchId, category|null, monthlyAmount }` يضيف أو يعدّل (`null` = إجمالي الفرع). `DELETE /api/expenses/budgets/:id`.
+  - العبور لمستوى جديد يرسل تنبيهًا لصاحب المنشأة مرة واحدة (يُلتقط في صندوق التطوير ولا يُرسل).
+- **التقارير:**
+  - `GET /api/expenses/report?month&branchId`: الإجمالي ومصروفات الدرج والطارئ والمعلق، والفئات مع الشهر السابق ونسبة التغير، وآخر ٦ أشهر، وطرق الدفع، وأكثر الجهات صرفًا.
+  - `GET /api/expenses/break-even?from&to&branchId`: المبيعات والتكاليف المتغيرة والثابتة من الدفتر، وهامش المساهمة، ونقطة التعادل. الحالة `OK` أو `NO_SALES` أو `NEGATIVE_MARGIN`، وبدون رقم في الحالتين الأخيرتين. الافتراضي الشهر الماضي.
+- **الإعدادات:**
+  - `GET|PUT /api/expenses/settings { expenseLimits, purchaseLimits, expenseAutoApproveMax, purchaseAutoApproveMax, budgetWarnBp }`:
+    - الحدود `{ الدور: هللات }` لأي دور غير صاحب المنشأة. الدور بلا حد = بلا سقف.
+    - `budgetWarnBp` بين ١٠٠٠ و٩٩٠٠.
+  - القراءة لمن عنده `settings.manage` أو `expenses.approve` أو `expenses.manage` أو `purchasing.approve`.
+
 ## ملاحظات على الطلبات والمتجر
 
 - `GET /api/orders?search=` يبحث في رقم الطلب واسم العميل وجواله. الجوال محفوظ `+9665XXXXXXXX`، فالبحث يقبله كما يكتبه التاجر (`05…`، `+966…`، `00966…`، بأرقام عربية، أو جزء منه ٤ أرقام فأكثر). `%` و`_` تُعامل كنص لا كأحرف بدل.
@@ -339,6 +455,29 @@
 | cameras | GET | `/api/cameras/agent/config` | رمز الكاميرا (`Authorization: Camera …`) |
 | cameras | POST | `/api/cameras/agent/ingest` | رمز الكاميرا (`Authorization: Camera …`) |
 | cameras | GET | `/api/os/cameras` | فريق تسنّد: os.overview |
+| expenses | GET | `/api/expenses` | صلاحية (في الخدمة): عرض المصروفات، أو مصروفات المستخدم نفسه |
+| expenses | POST | `/api/expenses` | صلاحية (في الخدمة): expenses.create، أو صاحب العهدة للصرف منها |
+| expenses | POST | `/api/expenses/receipt-files` | صلاحية (في الخدمة): expenses.create، أو صاحب عهدة مفتوحة |
+| expenses | GET | `/api/expenses/report` | صلاحية (في الخدمة): expenses.view أو expenses.approve أو expenses.manage |
+| expenses | GET | `/api/expenses/break-even` | صلاحية: reports.profit |
+| expenses | GET | `/api/expenses/advances` | صلاحية (في الخدمة): عرض المصروفات، أو عهد المستخدم نفسه |
+| expenses | POST | `/api/expenses/advances` | صلاحية: expenses.manage |
+| expenses | GET | `/api/expenses/advance-holders` | صلاحية: expenses.manage |
+| expenses | GET | `/api/expenses/advances/:id` | صلاحية (في الخدمة): عرض المصروفات، أو صاحب العهدة |
+| expenses | POST | `/api/expenses/advances/:id/settle` | صلاحية: expenses.manage |
+| expenses | GET | `/api/expenses/recurring` | صلاحية (في الخدمة): expenses.view أو expenses.approve أو expenses.manage |
+| expenses | POST | `/api/expenses/recurring` | صلاحية: expenses.manage |
+| expenses | PUT | `/api/expenses/recurring/:id` | صلاحية: expenses.manage |
+| expenses | GET | `/api/expenses/budgets` | صلاحية (في الخدمة): expenses.view أو expenses.approve أو expenses.manage |
+| expenses | PUT | `/api/expenses/budgets` | صلاحية: expenses.manage |
+| expenses | DELETE | `/api/expenses/budgets/:id` | صلاحية: expenses.manage |
+| expenses | GET | `/api/expenses/settings` | صلاحية (في الخدمة): settings.manage أو expenses.approve أو expenses.manage أو purchasing.approve |
+| expenses | PUT | `/api/expenses/settings` | صلاحية: settings.manage |
+| expenses | GET | `/api/expenses/:id` | صلاحية (في الخدمة): عرض المصروفات، أو منشئ المصروف |
+| expenses | GET | `/api/expenses/:id/file` | صلاحية (في الخدمة): عرض المصروفات، أو منشئ المصروف |
+| expenses | POST | `/api/expenses/:id/approve` | صلاحية: expenses.approve |
+| expenses | POST | `/api/expenses/:id/reject` | صلاحية: expenses.approve |
+| expenses | POST | `/api/expenses/:id/cancel` | صلاحية (في الخدمة): منشئ المصروف والمصروف معلق |
 | gift-cards | POST | `/api/gift-cards` | صلاحية (في الخدمة): giftcards.sell أو giftcards.manage؛ الإهداء giftcards.manage |
 | gift-cards | GET | `/api/gift-cards` | صلاحية (في الخدمة): giftcards.view أو giftcards.manage |
 | gift-cards | POST | `/api/gift-cards/lookup` | صلاحية (في الخدمة): pos.sell أو giftcards.sell/view/manage |
@@ -412,6 +551,37 @@
 | pos | POST | `/api/pos/shifts/:id/approve` | صلاحية: pos.shift_approve |
 | pos | POST | `/api/pos/sync` | صلاحية: pos.sell |
 | pos | GET | `/api/pos/sync/rejected` | صلاحية: orders.manage |
+| purchasing | GET | `/api/suppliers` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | POST | `/api/suppliers` | صلاحية: purchasing.manage |
+| purchasing | GET | `/api/suppliers/compare/:itemId` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | GET | `/api/suppliers/items/:supplierItemId/prices` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | GET | `/api/suppliers/:id` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | PUT | `/api/suppliers/:id` | صلاحية: purchasing.manage |
+| purchasing | PUT | `/api/suppliers/:id/items` | صلاحية: purchasing.manage |
+| purchasing | GET | `/api/suppliers/:id/statement` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | GET | `/api/purchase-orders` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | POST | `/api/purchase-orders` | صلاحية: purchasing.manage |
+| purchasing | GET | `/api/purchase-orders/:id` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | PUT | `/api/purchase-orders/:id` | صلاحية: purchasing.manage |
+| purchasing | POST | `/api/purchase-orders/:id/submit` | صلاحية: purchasing.manage |
+| purchasing | POST | `/api/purchase-orders/:id/approve` | صلاحية: purchasing.approve |
+| purchasing | POST | `/api/purchase-orders/:id/reject` | صلاحية: purchasing.approve |
+| purchasing | POST | `/api/purchase-orders/:id/send` | صلاحية: purchasing.manage |
+| purchasing | POST | `/api/purchase-orders/:id/cancel` | صلاحية: purchasing.manage |
+| purchasing | POST | `/api/purchase-orders/:id/close` | صلاحية: purchasing.manage |
+| purchasing | POST | `/api/purchase-orders/:id/receipts` | صلاحية: purchasing.receive |
+| purchasing | GET | `/api/purchase-receipts` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | POST | `/api/purchase-receipts/:id/returns` | صلاحية: purchasing.manage |
+| purchasing | GET | `/api/payables/summary` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | GET | `/api/payables/invoices` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | POST | `/api/payables/invoices` | صلاحية: purchasing.pay |
+| purchasing | POST | `/api/payables/invoice-files` | صلاحية: purchasing.pay |
+| purchasing | GET | `/api/payables/invoices/:id` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | PUT | `/api/payables/invoices/:id` | صلاحية: purchasing.pay |
+| purchasing | GET | `/api/payables/invoices/:id/file` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | GET | `/api/payables/payments` | صلاحية (في الخدمة): أي صلاحية مشتريات |
+| purchasing | POST | `/api/payables/payments` | صلاحية: purchasing.pay |
+| purchasing | GET | `/api/payables/open-shifts` | صلاحية: purchasing.pay |
 | realtime | SSE | `/api/realtime/stream` | صلاحية: orders.view، جهاز: POS, KDS, PICKUP_DISPLAY, CUSTOMER_DISPLAY, MENU_SCREEN, KIOSK |
 | reports | GET | `/api/dashboard` | صلاحية: عضوية |
 | reports | GET | `/api/reports/overview` | صلاحية: reports.sales |
@@ -430,4 +600,4 @@
 | staff | POST | `/api/invitations/:token/otp` | عام |
 | staff | POST | `/api/invitations/:token/accept` | عام (حساب موجود: جلسة صاحب الرقم) |
 
-**عدد المسارات: 169**
+**عدد المسارات: 223**

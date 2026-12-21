@@ -774,3 +774,233 @@ test('الكاميرات: ساعات الذروة واقتراح الموظفي�
   assert.equal(domain.isValidLine({ x1: 15, y1: 20, x2: 15, y2: 80 }), true);
   assert.equal(domain.isValidLine({ x1: 15, y1: 20, x2: 16, y2: 21 }), false, 'قصير جدًا');
 });
+
+// ─────────────── المشتريات والموردون ───────────────
+
+test('المشتريات: مبالغ السطر بالعبوات والضريبة وتكلفة وحدة المخزون (مسجلة وغير مسجلة)', () => {
+  const recoverable = domain.lineAmounts({ quantity: 5, packSize: 12000, unitPrice: 9000, vatRateBp: 1500, vatRecoverable: true });
+  assert.deepEqual(recoverable, { subtotal: 45000, vat: 6750, inventoryValue: 45000, recoverableVat: 6750, baseQuantity: 60000, unitCost: 0.75 });
+  const notRecoverable = domain.lineAmounts({ quantity: 5, packSize: 12000, unitPrice: 9000, vatRateBp: 1500, vatRecoverable: false });
+  assert.equal(notRecoverable.inventoryValue, 51750, 'الضريبة غير المستردة جزء من التكلفة');
+  assert.equal(notRecoverable.recoverableVat, 0);
+  assert.equal(notRecoverable.unitCost, 0.8625);
+  // تقريب نصف للأعلى بأعداد صحيحة: ١٫٠٠٥ × ٩٫٩٩ = ١٠٫٠٣٩٩٥ ← ١٠٫٠٤
+  const rounded = domain.lineAmounts({ quantity: 1.005, packSize: 1, unitPrice: 999, vatRateBp: 1500, vatRecoverable: true });
+  assert.equal(rounded.subtotal, 1004);
+  assert.equal(rounded.vat, 151);
+  assert.equal(domain.lineAmounts({ quantity: 1, packSize: 1, unitPrice: 1010, vatRateBp: 1500, vatRecoverable: true }).vat, 152, '١٥١٫٥ ← ١٥٢');
+  assert.equal(domain.lineAmounts({ quantity: 0, packSize: 1000, unitPrice: 500, vatRateBp: 0, vatRecoverable: true }).unitCost, null);
+  assert.throws(() => domain.lineAmounts({ quantity: 1.0005, packSize: 1, unitPrice: 1, vatRateBp: 0, vatRecoverable: true }), domain.PurchasingError);
+  assert.throws(() => domain.lineAmounts({ quantity: 1, packSize: 0, unitPrice: 1, vatRateBp: 0, vatRecoverable: true }), domain.PurchasingError);
+  const totals = domain.documentTotals([recoverable, rounded]);
+  assert.deepEqual(totals, { subtotal: 46004, vat: 6901, inventoryValue: 46004, recoverableVat: 6901, total: 52905 });
+  assert.equal(domain.pricePerBaseUnit(9000, 12000), 0.75);
+});
+
+test('المشتريات: حالات أمر الشراء والاستلام الجزئي والكامل', () => {
+  assert.equal(domain.canTransitionPurchaseOrder('DRAFT', 'PENDING_APPROVAL'), true);
+  assert.equal(domain.canTransitionPurchaseOrder('PENDING_APPROVAL', 'DRAFT'), true, 'الرفض يرجعه مسودة');
+  assert.equal(domain.canTransitionPurchaseOrder('SENT', 'DRAFT'), false);
+  assert.equal(domain.canTransitionPurchaseOrder('PARTIALLY_RECEIVED', 'CLOSED'), true);
+  assert.equal(domain.canTransitionPurchaseOrder('RECEIVED', 'CLOSED'), false);
+  assert.equal(domain.canTransitionPurchaseOrder('PARTIALLY_RECEIVED', 'CANCELLED'), false, 'ما يُلغى بعد استلام');
+  assert.deepEqual([...domain.PO_RECEIVABLE_STATUSES], ['APPROVED', 'SENT', 'PARTIALLY_RECEIVED']);
+  assert.equal(domain.statusAfterReceipt([{ quantity: 5, receivedQuantity: 5 }, { quantity: 2.5, receivedQuantity: 1 }]), 'PARTIALLY_RECEIVED');
+  assert.equal(domain.statusAfterReceipt([{ quantity: 5, receivedQuantity: 5 }, { quantity: 2.5, receivedQuantity: 2.5 }]), 'RECEIVED');
+  assert.equal(domain.remainingQuantity(2.5, 1), 1.5);
+  assert.equal(domain.remainingQuantity(1, 1), 0);
+});
+
+test('المشتريات: متوسط التكلفة المرجح والإرجاع يعكسه، والقيود متوازنة وتتعاكس', () => {
+  assert.equal(domain.weightedAverageCost({ onHand: 1000, currentCost: 0.5, quantity: 1000, unitCost: 0.75 }), 0.625);
+  assert.equal(domain.weightedAverageCost({ onHand: -200, currentCost: 0.5, quantity: 1000, unitCost: 0.75 }), 0.75, 'الرصيد السالب يُعامل صفرًا');
+  assert.equal(domain.weightedAverageCost({ onHand: 0, currentCost: null, quantity: 10, unitCost: 3 }), 3);
+  assert.equal(domain.costAfterReturn({ onHand: 2000, currentCost: 0.625, quantity: 1000, unitCost: 0.75 }), 0.5, 'الإرجاع يرجع التكلفة السابقة');
+  assert.equal(domain.costAfterReturn({ onHand: 500, currentCost: 0.6, quantity: 500, unitCost: 0.75 }), 0.6, 'ما بقى رصيد: التكلفة كما هي');
+
+  const t = { inventoryValue: 45000, recoverableVat: 6750, total: 51750 };
+  const receipt = domain.receiptPosting(t);
+  assert.deepEqual(receipt, [
+    { accountCode: '1200', debit: 45000, credit: 0 },
+    { accountCode: '1300', debit: 6750, credit: 0 },
+    { accountCode: '2000', debit: 0, credit: 51750 },
+  ]);
+  const ret = domain.supplierReturnPosting(t);
+  assert.deepEqual(domain.compactLines([...receipt, ...ret]), [], 'المرتجع الكامل يلغي أثر الاستلام');
+  assert.deepEqual(domain.receiptPosting({ inventoryValue: 0, recoverableVat: 0, total: 0 }), [], 'استلام مرفوض كله: بدون قيد');
+  assert.throws(() => domain.receiptPosting({ inventoryValue: 10, recoverableVat: 1, total: 12 }), domain.PurchasingError);
+  assert.deepEqual(domain.supplierPaymentPosting({ amount: 30000, method: 'BANK_TRANSFER' }), [
+    { accountCode: '2000', debit: 30000, credit: 0 },
+    { accountCode: '1030', debit: 0, credit: 30000 },
+  ]);
+  assert.equal(domain.supplierPaymentPosting({ amount: 100, method: 'CASH' })[1]!.accountCode, '1000');
+});
+
+test('الذمم: توزيع الدفعات على الأقدم استحقاقًا وأعمار المستحقات', () => {
+  const docs = [
+    { id: 'A', amount: 1000, date: '2026-01-01', dueDate: '2026-01-10' },
+    { id: 'B', amount: 500, date: '2026-01-02', dueDate: '2026-01-05' },
+    { id: 'C', amount: 700, date: '2026-01-20', dueDate: '2026-02-01' },
+    { id: 'D', amount: 300, date: '2026-02-10', dueDate: '2026-03-10' },
+  ];
+  const allocated = domain.allocateCredits(docs, 800);
+  assert.deepEqual(
+    allocated.map((d) => [d.id, d.settled, d.outstanding]),
+    [
+      ['B', 500, 0],
+      ['A', 300, 700],
+      ['C', 0, 700],
+      ['D', 0, 300],
+    ],
+  );
+  assert.deepEqual(domain.agingBuckets(allocated, '2026-02-15'), { current: 300, d1_30: 700, d31_60: 700, d61_90: 0, d90plus: 0, overdue: 1400, total: 1700 });
+  assert.equal(domain.allocateCredits(docs, 5000).every((d) => d.outstanding === 0), true);
+  assert.equal(domain.dateDiffDays('2026-01-10', '2026-02-15'), 36);
+  assert.equal(domain.dueDateFrom('2026-12-20', 30), '2027-01-19');
+});
+
+test('الموردون: التقييم من الاستلامات الفعلية فقط ومقارنة الأسعار بوحدة المخزون', () => {
+  assert.deepEqual(domain.supplierScore([]), { receipts: 0, onTimeBp: null, onTimeSample: 0, qualityAvg: null, qualitySample: 0, acceptanceBp: null }, 'بدون بيانات: لا رقم مفترض');
+  assert.deepEqual(
+    domain.supplierScore([
+      { onTime: true, qualityRating: 5, acceptedValue: 900, rejectedValue: 100 },
+      { onTime: false, qualityRating: 4, acceptedValue: 1000, rejectedValue: 0 },
+      { onTime: null, qualityRating: null, acceptedValue: 0, rejectedValue: 0 },
+    ]),
+    { receipts: 3, onTimeBp: 5000, onTimeSample: 2, qualityAvg: 4.5, qualitySample: 2, acceptanceBp: 9500 },
+  );
+  const ranked = domain.compareOffers([
+    { supplierItemId: 'b', unitPrice: 800, packSize: 1000 },
+    { supplierItemId: 'a', unitPrice: 9000, packSize: 12000 },
+  ]);
+  assert.deepEqual(
+    ranked.map((o) => [o.supplierItemId, o.pricePerUnit, o.rank, o.aboveBestBp]),
+    [
+      ['a', 0.75, 1, 0],
+      ['b', 0.8, 2, 667],
+    ],
+    'الكرتون الأغلى سعرًا أرخص للمل',
+  );
+  assert.equal(domain.normalizeInvoiceNo(' inv-٠٠١٢  a '), 'INV-0012 A');
+});
+
+// ─────────────── المصروفات ───────────────
+
+test('المصروفات: القيد حسب الفئة وطريقة الدفع والضريبة القابلة للاسترداد', () => {
+  assert.deepEqual(domain.expensePosting({ category: 'RENT', amount: 115000, vat: 15000, vatRecoverable: true, method: 'CASH' }), [
+    { accountCode: '6100', debit: 100000, credit: 0 },
+    { accountCode: '1300', debit: 15000, credit: 0 },
+    { accountCode: '1000', debit: 0, credit: 115000 },
+  ]);
+  assert.deepEqual(domain.expensePosting({ category: 'RENT', amount: 115000, vat: 15000, vatRecoverable: false, method: 'BANK' }), [
+    { accountCode: '6100', debit: 115000, credit: 0 },
+    { accountCode: '1030', debit: 0, credit: 115000 },
+  ]);
+  assert.deepEqual(domain.expensePosting({ category: 'RAW_MATERIALS', amount: 5000, vat: 0, vatRecoverable: true, method: 'PETTY_CASH' }), [
+    { accountCode: '5000', debit: 5000, credit: 0 },
+    { accountCode: '1400', debit: 0, credit: 5000 },
+  ]);
+  assert.equal(domain.expensePosting({ category: 'ELECTRICITY', amount: 900, vat: 0, vatRecoverable: true, method: 'PAYABLE' })[1]!.accountCode, '2000');
+  assert.throws(() => domain.expensePosting({ category: 'OTHER', amount: 100, vat: 100, vatRecoverable: true, method: 'CASH' }), domain.ExpenseError);
+  assert.equal(domain.EXPENSE_CATEGORY_KEYS.length, 11);
+  assert.equal(domain.maxInclusiveVat(115000, 1500), 15000);
+  assert.equal(domain.maxInclusiveVat(100, 1500), 14, 'تقريب للأعلى يتحمل فرق الهللة');
+  assert.equal(domain.inclusiveVat(100, 1500), 13);
+  assert.equal(domain.inclusiveVat(115, 1500), 15);
+});
+
+test('العهد: الصرف والتسوية بالفرق (ترجيع أو تعويض أو بدون قيد)', () => {
+  assert.deepEqual(domain.advanceIssuePosting({ amount: 50000, fundedFrom: 'CASH' }), [
+    { accountCode: '1400', debit: 50000, credit: 0 },
+    { accountCode: '1000', debit: 0, credit: 50000 },
+  ]);
+  assert.equal(domain.advanceSettlement({ amount: 50000, spent: 42000 }).settlementAmount, 8000);
+  assert.deepEqual(domain.advanceSettlementPosting({ settlementAmount: 8000, method: 'CASH' }), [
+    { accountCode: '1000', debit: 8000, credit: 0 },
+    { accountCode: '1400', debit: 0, credit: 8000 },
+  ]);
+  assert.deepEqual(domain.advanceSettlementPosting({ settlementAmount: -3000, method: 'BANK' }), [
+    { accountCode: '1400', debit: 3000, credit: 0 },
+    { accountCode: '1030', debit: 0, credit: 3000 },
+  ]);
+  assert.deepEqual(domain.advanceSettlementPosting({ settlementAmount: 0, method: 'CASH' }), []);
+});
+
+test('الاعتماد: صاحب المنشأة تلقائي، حد الاعتماد التلقائي، لا أحد يعتمد ما أنشأه، وحد كل دور', () => {
+  assert.equal(domain.autoApprovalMode({ amount: 999999, creatorRole: 'OWNER', autoApproveMax: null }), 'OWNER_SELF');
+  assert.equal(domain.autoApprovalMode({ amount: 5000, creatorRole: 'CASHIER', autoApproveMax: 5000 }), 'AUTO_LIMIT');
+  assert.equal(domain.autoApprovalMode({ amount: 5001, creatorRole: 'CASHIER', autoApproveMax: 5000 }), null);
+  assert.equal(domain.autoApprovalMode({ amount: 1, creatorRole: 'GENERAL_MANAGER', autoApproveMax: null }), null, 'المدير العام يحتاج معتمدًا آخر');
+  const base = { creatorId: 'u1', approverId: 'u2', limits: { ACCOUNTANT: 100000 } as Partial<Record<domain.MerchantRole, number>> };
+  assert.deepEqual(domain.checkApproval({ ...base, approverId: 'u1', approverRole: 'OWNER', amount: 10 }), { ok: false, reason: 'SELF_APPROVAL' });
+  assert.deepEqual(domain.checkApproval({ ...base, approverRole: 'ACCOUNTANT', amount: 100001 }), { ok: false, reason: 'OVER_LIMIT', limit: 100000 });
+  assert.deepEqual(domain.checkApproval({ ...base, approverRole: 'ACCOUNTANT', amount: 100000 }), { ok: true });
+  assert.deepEqual(domain.checkApproval({ ...base, approverRole: 'BRANCH_MANAGER', amount: 9e9 }), { ok: true }, 'دور بدون حد');
+  assert.deepEqual(domain.checkApproval({ ...base, approverRole: 'OWNER', amount: 9e9 }), { ok: true });
+  assert.deepEqual(domain.parseApprovalLimits({ ACCOUNTANT: 5, BRANCH_MANAGER: 0 }), { ACCOUNTANT: 5, BRANCH_MANAGER: 0 });
+  assert.throws(() => domain.parseApprovalLimits({ OWNER: 5 }), domain.ExpenseError, 'صاحب المنشأة بلا حد');
+  assert.throws(() => domain.parseApprovalLimits({ ACCOUNTANT: -1 }), domain.ExpenseError);
+  assert.throws(() => domain.parseApprovalLimits({ FOO: 1 }), domain.ExpenseError);
+  assert.throws(() => domain.parseApprovalLimits([]), domain.ExpenseError);
+});
+
+test('الميزانية: التنبيه المبكر والتجاوز مرة واحدة عند العبور', () => {
+  assert.equal(domain.budgetLevel(7999, 10000, 8000), 'OK');
+  assert.equal(domain.budgetLevel(8000, 10000, 8000), 'WARN');
+  assert.equal(domain.budgetLevel(10000, 10000, 8000), 'WARN', 'بلوغ الميزانية ليس تجاوزًا');
+  assert.equal(domain.budgetLevel(10001, 10000, 8000), 'OVER');
+  assert.equal(domain.budgetCrossing(7000, 8500, 10000, 8000), 'WARN');
+  assert.equal(domain.budgetCrossing(8500, 9000, 10000, 8000), null);
+  assert.equal(domain.budgetCrossing(8500, 12000, 10000, 8000), 'OVER');
+  assert.equal(domain.budgetCrossing(7000, 12000, 10000, 8000), 'OVER');
+  assert.equal(domain.budgetCrossing(12000, 13000, 10000, 8000), null);
+  assert.throws(() => domain.budgetLevel(1, 0, 8000), domain.ExpenseError);
+});
+
+test('كشف تكرار المصروف: نفس المبلغ خلال ٣ أيام لنفس المورد أو المستفيد أو الفئة', () => {
+  const a = { amount: 5000, date: '2026-12-10', supplierId: null, payee: 'مؤسسة الأمانة للصيانة', category: 'MAINTENANCE' as const };
+  assert.equal(domain.isPossibleDuplicate(a, { ...a, payee: 'مؤسسه الامانه  للصيانة', date: '2026-12-12' }), true, 'كتابة مختلفة لنفس الاسم');
+  assert.equal(domain.isPossibleDuplicate(a, { ...a, date: '2026-12-14' }), false, '٤ أيام');
+  assert.equal(domain.isPossibleDuplicate(a, { ...a, amount: 5001 }), false);
+  assert.equal(domain.isPossibleDuplicate({ ...a, supplierId: 's1' }, { ...a, supplierId: 's1', payee: null }), true);
+  assert.equal(domain.isPossibleDuplicate({ ...a, supplierId: 's1' }, { ...a, supplierId: null }), false);
+  const bare = { ...a, payee: null };
+  assert.equal(domain.isPossibleDuplicate(bare, { ...bare, date: '2026-12-09' }), true, 'بدون مورد ومستفيد: نفس الفئة');
+  assert.equal(domain.isPossibleDuplicate(bare, { ...bare, category: 'RENT' }), false);
+  assert.equal(domain.normalizePayee('  الأمانـــة  '), 'الامانه');
+});
+
+test('المصروفات المتكررة: الموعد التالي والمتأخر يُولَّد كله بحد أعلى وحتى تاريخ الانتهاء', () => {
+  assert.equal(domain.nextRecurringDate('MONTHLY', '2026-01-28'), '2026-02-28');
+  assert.equal(domain.nextRecurringDate('QUARTERLY', '2026-11-15'), '2027-02-15');
+  assert.equal(domain.nextRecurringDate('YEARLY', '2026-03-01'), '2027-03-01');
+  assert.equal(domain.nextRecurringDate('WEEKLY', '2026-12-28'), '2027-01-04');
+  assert.throws(() => domain.nextRecurringDate('MONTHLY', '2026-01-29'), domain.ExpenseError);
+  assert.deepEqual(domain.duePeriods({ frequency: 'MONTHLY', nextDate: '2026-09-05', today: '2026-12-21' }), {
+    periods: ['2026-09-05', '2026-10-05', '2026-11-05', '2026-12-05'],
+    nextDate: '2027-01-05',
+  });
+  assert.deepEqual(domain.duePeriods({ frequency: 'MONTHLY', nextDate: '2026-09-05', today: '2026-12-21', endDate: '2026-10-31' }), { periods: ['2026-09-05', '2026-10-05'], nextDate: '2026-11-05' });
+  assert.deepEqual(domain.duePeriods({ frequency: 'MONTHLY', nextDate: '2026-09-05', today: '2026-12-21', max: 2 }), { periods: ['2026-09-05', '2026-10-05'], nextDate: '2026-11-05' });
+  assert.deepEqual(domain.duePeriods({ frequency: 'WEEKLY', nextDate: '2026-12-22', today: '2026-12-21' }), { periods: [], nextDate: '2026-12-22' });
+});
+
+test('نقطة التعادل: من المبيعات والتكاليف المتغيرة والثابتة، ولا تُحسب بدون مبيعات أو بهامش سالب', () => {
+  assert.deepEqual(domain.breakEven({ sales: 10_000_000, variableCosts: 4_000_000, fixedCosts: 3_000_000 }), {
+    status: 'OK',
+    sales: 10_000_000,
+    variableCosts: 4_000_000,
+    fixedCosts: 3_000_000,
+    contributionMargin: 6_000_000,
+    marginRatioBp: 6000,
+    breakEvenSales: 5_000_000,
+    safetyMargin: 5_000_000,
+  });
+  const up = domain.breakEven({ sales: 7, variableCosts: 4, fixedCosts: 5 });
+  assert.equal(up.status === 'OK' && up.breakEvenSales, 12, 'تقريب للأعلى (١١٫٦٧)');
+  assert.deepEqual(domain.breakEven({ sales: 0, variableCosts: 0, fixedCosts: 500 }), { status: 'NO_SALES', fixedCosts: 500 });
+  assert.equal(domain.breakEven({ sales: 100, variableCosts: 120, fixedCosts: 500 }).status, 'NEGATIVE_MARGIN');
+  assert.equal(domain.changeBp(1000, 1500), 5000);
+  assert.equal(domain.changeBp(2000, 1500), -2500);
+  assert.equal(domain.changeBp(0, 5), null);
+});

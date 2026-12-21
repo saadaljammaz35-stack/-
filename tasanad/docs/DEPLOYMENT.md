@@ -17,8 +17,10 @@ pnpm --filter @tasanad/api run build
 node apps/api/dist/scripts/seed.js --demo        # بيانات التجربة (مقهى سهم + صالون + متجر) — تُطبع كلمات المرور مرة واحدة
 node apps/api/dist/scripts/create-founder.js --email <بريد> --phone +9665XXXXXXXX --name "<الاسم>"
 pnpm --filter @tasanad/api run start             # http://localhost:4000/api/health
-pnpm --filter @tasanad/api run worker            # المهام الخلفية (دورة الحياة كل ٥ دقائق، ومراقبة الكاميرات كل دقيقة)
+pnpm --filter @tasanad/api run worker            # المهام الخلفية (دورة الحياة والمصروفات المتكررة كل ٥ دقائق، ومراقبة الكاميرات كل دقيقة)
 ```
+
+الملفات المرفوعة (ملفات المنتجات، صور فواتير المصروفات والموردين) تُحفظ في `STORAGE_LOCAL_DIR` (الافتراضي `./storage`، خارج المستودع). سكربت النسخ الاحتياطي (`pnpm db:backup`) ينسخ القاعدة فقط، فانسخ هذا المجلد معه؛ وقبل الإنتاج تنتقل الملفات إلى تخزين خاص مشفر (`SECURITY.md`).
 
 صندوق رسائل التطوير (رموز التحقق): `http://localhost:4000/api/dev/outbox` أو صفحة `/dev/outbox` في الواجهة.
 

@@ -16,13 +16,15 @@ export interface Dashboard {
     status: string;
     businessType: string;
     vatRegistered: boolean;
+    vatRateBp: number;
     subscriptionStatus: string | null;
     subscriptionEndsAt: string | null;
     graceEndsAt: string | null;
     planCode: string | null;
   };
   branches: Branch[];
-  today: { orders: number; sales: number; refunds: number; open: number };
+  /** فارغ لمن ما عنده صلاحية تقارير المبيعات (مثل الكاشير) */
+  today: { orders: number; sales: number; refunds: number; open: number } | null;
   lowStockCount: number;
 }
 
