@@ -1,18 +1,37 @@
 import { Injectable } from '@nestjs/common';
-import { DbService, maybe, one, isUniqueViolation, type Db } from '../../db/db.service.js';
-import { Errors } from '../../common/errors.js';
+import { DbService, many, maybe, one, isUniqueViolation, type Db } from '../../db/db.service.js';
+import { AppError, Errors } from '../../common/errors.js';
 import { hashPassword, normalizeSaudiPhone, passwordPolicy, verifyPassword } from '../../common/crypto.js';
 import { SessionsService } from '../../common/sessions.service.js';
+import { audit } from '../../common/audit.js';
 import { OtpService, OTP_RESEND_MS, OTP_TTL_MS } from './otp.service.js';
 import { PLATFORM_PERMISSIONS, platformCan, type PlatformPermission } from '@tasanad/domain';
-import type { AuthContext } from '../../common/auth-context.js';
+import { userOf, type AuthContext } from '../../common/auth-context.js';
 import { PartnersService, type ReferralHint } from '../partners/partners.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 export { OTP_TTL_MS, OTP_RESEND_MS, OTP_MAX_ATTEMPTS } from './otp.service.js';
 export const MAX_FAILED_LOGINS = 5;
 export const LOCK_MINUTES = 15;
 
-type OtpPurpose = 'VERIFY_PHONE' | 'LOGIN' | 'RESET_PASSWORD';
+type Meta = { ip?: string | null; userAgent?: string | null };
+
+const WEAK_PASSWORD_EN = 'Password must be at least 10 characters with letters and digits';
+const noActiveCode = () => Errors.badRequest('OTP_NOT_FOUND', 'ما فيه رمز فعّال، اطلب رمز جديد', 'No active code, request a new one');
+
+/** سجل التدقيق باسم صاحب الحساب نفسه (الطلب بدون جلسة، مثل الاستعادة). */
+const asUser = (userId: string): AuthContext => ({
+  kind: 'USER',
+  userId,
+  sessionId: null,
+  fullName: null,
+  platformRole: null,
+  phoneVerified: false,
+  tenantId: null,
+  tenantStatus: null,
+  membership: null,
+  device: null,
+});
 
 @Injectable()
 export class AuthService {
@@ -21,6 +40,7 @@ export class AuthService {
     private readonly sessions: SessionsService,
     private readonly otp: OtpService,
     private readonly partners: PartnersService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async register(
@@ -75,35 +95,167 @@ export class AuthService {
     });
   }
 
-  async resendOtp(phoneInput: string, purpose: OtpPurpose) {
+  /**
+   * إعادة إرسال رمز توثيق الجوال. يُصدر فقط لحساب ما توثّق جواله بعد: الحساب الموثّق يدخل بكلمة المرور،
+   * والرمز وحده ما يفتح حسابًا موثقًا (الاستعادة لها مسارها الخاص). الرد نفسه في كل الحالات.
+   */
+  async resendOtp(phoneInput: string) {
     const phone = normalizeSaudiPhone(phoneInput);
     if (!phone) throw Errors.badRequest('INVALID_PHONE', 'رقم الجوال غير صحيح', 'Invalid phone');
     return this.db.platform(async (db) => {
-      const user = await maybe<{ id: string }>(db, `SELECT id FROM users WHERE phone=$1`, [phone]);
-      // لا نكشف وجود الحساب: نرد بنفس الشكل حتى لو ما فيه مستخدم
-      if (!user) {
+      const user = await maybe<{ id: string; phone_verified_at: Date | null }>(db, `SELECT id, phone_verified_at FROM users WHERE phone=$1`, [phone]);
+      if (!user || user.phone_verified_at) {
         return { expiresAt: new Date(Date.now() + OTP_TTL_MS).toISOString(), resendAvailableAt: new Date(Date.now() + OTP_RESEND_MS).toISOString() };
       }
-      return this.otp.issue(db, phone, purpose, user.id);
+      return this.otp.issue(db, phone, 'VERIFY_PHONE', user.id);
     });
   }
 
-  async verifyOtp(input: { phone: string; code: string; purpose: 'VERIFY_PHONE' | 'LOGIN' | 'RESET_PASSWORD' }, meta: { ip?: string | null; userAgent?: string | null }) {
+  async verifyOtp(input: { phone: string; code: string }, meta: Meta) {
     const phone = normalizeSaudiPhone(input.phone);
     if (!phone || !/^\d{6}$/.test(input.code)) throw Errors.badRequest('INVALID_CODE', 'الرمز غير صحيح', 'Invalid code');
     return this.db.platform(async (db) => {
-      const r = await this.otp.check(db, phone, input.purpose, input.code, { requireUser: true });
+      const r = await this.otp.check(db, phone, 'VERIFY_PHONE', input.code, { requireUser: true });
       if (!r.ok) return r;
       const userId = r.userId as string;
-      if (input.purpose === 'VERIFY_PHONE' || input.purpose === 'LOGIN') {
-        await db.query(`UPDATE users SET phone_verified_at = coalesce(phone_verified_at, now()), failed_logins = 0 WHERE id=$1`, [userId]);
-      }
+      await db.query(`UPDATE users SET phone_verified_at = coalesce(phone_verified_at, now()), failed_logins = 0 WHERE id=$1`, [userId]);
       const session = await this.sessions.create(db, userId, meta);
       return { ok: true as const, userId, session };
     });
   }
 
-  async login(input: { identifier: string; password: string }, meta: { ip?: string | null; userAgent?: string | null }) {
+  // ─────────────── استعادة كلمة المرور ───────────────
+
+  /**
+   * الحساب اللي تنفع له الاستعادة برمز الجوال: موجود ونشط، وليس من فريق تسنّد
+   * (حسابات الفريق تفتح لوحة المؤسس، وتُستعاد من الخادم فقط حتى يُبنى التحقق بخطوتين).
+   */
+  private async resetTarget(db: Db, identifier: string) {
+    const id = identifier.trim();
+    const phone = normalizeSaudiPhone(id);
+    if (!phone && !id.includes('@')) return null;
+    const u = await maybe<{ id: string; phone: string; status: string; platform_role: string | null }>(
+      db,
+      `SELECT id, phone, status, platform_role FROM users WHERE ${phone ? 'phone = $1' : 'lower(email) = lower($1)'} FOR UPDATE`,
+      [phone ?? id],
+    );
+    if (!u || u.status !== 'ACTIVE' || u.platform_role) return null;
+    return u;
+  }
+
+  /**
+   * طلب رمز الاستعادة بالجوال أو البريد. الرمز يروح لجوال الحساب دائمًا.
+   * الرد واحد سواء الحساب موجود أو لا، وحتى لو طلب رمزًا قبل ٤٥ ثانية أو تجاوز الحد اليومي (ما يُرسل رمز جديد وقتها).
+   */
+  async requestPasswordReset(identifier: string, meta: Meta) {
+    await this.db.platform(async (db) => {
+      const u = await this.resetTarget(db, identifier);
+      if (!u) return;
+      try {
+        await this.otp.issue(db, u.phone, 'RESET_PASSWORD', u.id, { template: 'PASSWORD_RESET_OTP' });
+      } catch (e) {
+        if (e instanceof AppError && e.status === 429) return;
+        throw e;
+      }
+      await audit(db, asUser(u.id), { tenantId: null, action: 'auth.password_reset_requested', entityType: 'user', entityId: u.id, ip: meta.ip ?? null });
+    });
+    return { ok: true as const, expiresInSec: OTP_TTL_MS / 1000, resendAfterSec: OTP_RESEND_MS / 1000 };
+  }
+
+  /**
+   * تعيين كلمة مرور جديدة بالرمز: نفس قواعد القوة، والرمز لمرة واحدة وخمس محاولات.
+   * بعدها: تنفك قفلة الحساب، يتوثق الجوال (الرمز وصل له)، تُلغى كل الجلسات، ويُنبَّه صاحب الحساب، ثم جلسة جديدة لهذا الجهاز.
+   */
+  async resetPassword(input: { identifier: string; code: string; password: string }, meta: Meta) {
+    const pwErr = passwordPolicy(input.password);
+    if (pwErr) throw Errors.badRequest('WEAK_PASSWORD', pwErr, WEAK_PASSWORD_EN);
+    if (!/^\d{6}$/.test(input.code)) throw Errors.badRequest('INVALID_CODE', 'الرمز غير صحيح', 'Invalid code');
+    // البصمة قبل البحث عن الحساب: نفس الزمن سواء الحساب موجود أو لا
+    const passwordHash = await hashPassword(input.password);
+    return this.db.platform(async (db) => {
+      const u = await this.resetTarget(db, input.identifier);
+      if (!u) throw noActiveCode();
+      const r = await this.otp.check(db, u.phone, 'RESET_PASSWORD', input.code, { requireUser: true });
+      if (!r.ok) return r;
+      if (r.userId !== u.id) throw noActiveCode();
+      await db.query(
+        `UPDATE users SET password_hash=$2, failed_logins=0, locked_until=NULL, phone_verified_at=coalesce(phone_verified_at, now()) WHERE id=$1`,
+        [u.id, passwordHash],
+      );
+      const revoked = await db.query(`UPDATE sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL`, [u.id]);
+      await this.notifications.enqueue(db, { channel: 'SMS', recipient: u.phone, template: 'PASSWORD_CHANGED', payload: { via: 'RESET' } });
+      await audit(db, asUser(u.id), {
+        tenantId: null,
+        action: 'auth.password_reset',
+        entityType: 'user',
+        entityId: u.id,
+        after: { sessionsRevoked: revoked.rowCount ?? 0 },
+        ip: meta.ip ?? null,
+      });
+      const session = await this.sessions.create(db, u.id, meta);
+      return { ok: true as const, userId: u.id, session };
+    });
+  }
+
+  // ─────────────── كلمة المرور والجلسات لصاحب الحساب ───────────────
+
+  /** تغيير كلمة المرور بمعرفة الحالية؛ تُلغى بقية الجلسات وتبقى جلسة هذا الجهاز. */
+  async changePassword(ctx: AuthContext, input: { currentPassword: string; newPassword: string }, meta: Meta) {
+    const userId = userOf(ctx);
+    const pwErr = passwordPolicy(input.newPassword);
+    if (pwErr) throw Errors.badRequest('WEAK_PASSWORD', pwErr, WEAK_PASSWORD_EN);
+    if (input.newPassword === input.currentPassword) throw Errors.badRequest('SAME_PASSWORD', 'كلمة المرور الجديدة نفس الحالية', 'The new password is the same as the current one');
+    const passwordHash = await hashPassword(input.newPassword);
+    return this.db.platform(async (db) => {
+      const u = await one<{ password_hash: string | null; phone: string }>(db, `SELECT password_hash, phone FROM users WHERE id=$1 FOR UPDATE`, [userId]);
+      if (!(await verifyPassword(input.currentPassword, u.password_hash))) {
+        throw Errors.badRequest('WRONG_PASSWORD', 'كلمة المرور الحالية غير صحيحة', 'The current password is incorrect');
+      }
+      await db.query(`UPDATE users SET password_hash=$2 WHERE id=$1`, [userId, passwordHash]);
+      const revoked = await db.query(`UPDATE sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL AND id IS DISTINCT FROM $2`, [userId, ctx.sessionId]);
+      await this.notifications.enqueue(db, { channel: 'SMS', recipient: u.phone, template: 'PASSWORD_CHANGED', payload: { via: 'CHANGE' } });
+      await audit(db, ctx, { tenantId: null, action: 'auth.password_changed', entityType: 'user', entityId: userId, after: { sessionsRevoked: revoked.rowCount ?? 0 }, ip: meta.ip ?? null });
+      return { ok: true as const, sessionsRevoked: revoked.rowCount ?? 0 };
+    });
+  }
+
+  /** الجلسات النشطة لصاحب الحساب (أجهزة الدخول): الحالية أولًا ومعلّمة، ثم البقية بآخر نشاط (آخر ٥٠). */
+  async listSessions(ctx: AuthContext) {
+    const userId = userOf(ctx);
+    return this.db.platform(async (db) => {
+      const rows = await many<{ id: string; created_at: Date; last_seen_at: Date; ip: string | null; user_agent: string | null }>(
+        db,
+        `SELECT id, created_at, last_seen_at, host(ip) AS ip, user_agent FROM sessions
+         WHERE user_id=$1 AND revoked_at IS NULL AND expires_at > now()
+         ORDER BY id IS NOT DISTINCT FROM $2 DESC, last_seen_at DESC LIMIT 50`,
+        [userId, ctx.sessionId],
+      );
+      return rows.map((r) => ({ id: r.id, createdAt: r.created_at, lastSeenAt: r.last_seen_at, ip: r.ip, userAgent: r.user_agent, current: r.id === ctx.sessionId }));
+    });
+  }
+
+  /** خروج جهاز واحد من أجهزة صاحب الحساب (ومنها الجهاز الحالي = تسجيل خروج). */
+  async revokeSession(ctx: AuthContext, sessionId: string, meta: Meta) {
+    const userId = userOf(ctx);
+    return this.db.platform(async (db) => {
+      const r = await maybe<{ id: string }>(db, `UPDATE sessions SET revoked_at=now() WHERE id=$2 AND user_id=$1 AND revoked_at IS NULL RETURNING id`, [userId, sessionId]);
+      if (!r) throw Errors.notFound('session');
+      await audit(db, ctx, { tenantId: null, action: 'auth.session_revoked', entityType: 'session', entityId: sessionId, ip: meta.ip ?? null });
+      return { ok: true as const, current: sessionId === ctx.sessionId };
+    });
+  }
+
+  /** خروج كل الأجهزة الأخرى، وتبقى جلسة هذا الجهاز. */
+  async revokeOtherSessions(ctx: AuthContext, meta: Meta) {
+    const userId = userOf(ctx);
+    return this.db.platform(async (db) => {
+      const r = await db.query(`UPDATE sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL AND id IS DISTINCT FROM $2`, [userId, ctx.sessionId]);
+      await audit(db, ctx, { tenantId: null, action: 'auth.sessions_revoked', entityType: 'user', entityId: userId, after: { revoked: r.rowCount ?? 0 }, ip: meta.ip ?? null });
+      return { ok: true as const, revoked: r.rowCount ?? 0 };
+    });
+  }
+
+  async login(input: { identifier: string; password: string }, meta: Meta) {
     const id = input.identifier.trim();
     const phone = normalizeSaudiPhone(id);
     return this.db.platform(async (db) => {

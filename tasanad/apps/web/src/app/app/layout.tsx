@@ -86,9 +86,14 @@ function TenantPicker({ me }: { me: Me }) {
           ))}
         </div>
       )}
-      <button type="button" onClick={logout} className="mt-8 text-sm font-semibold underline">
-        {t('تسجيل الخروج', 'Log out')}
-      </button>
+      <div className="mt-8 flex flex-wrap gap-4 text-sm font-semibold">
+        <Link href="/account?back=/app" className="underline" data-testid="account-link">
+          {t('حسابي', 'My account')}
+        </Link>
+        <button type="button" onClick={logout} className="underline">
+          {t('تسجيل الخروج', 'Log out')}
+        </button>
+      </div>
     </div>
   );
 }

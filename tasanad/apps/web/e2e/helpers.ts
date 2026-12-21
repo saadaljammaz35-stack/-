@@ -8,13 +8,13 @@ export function toE164(local: string): string {
   return `+966${local.slice(1)}`;
 }
 
-/** يقرأ آخر رمز تحقق من صندوق الرسائل التجريبي (متاح في التطوير فقط). */
-export async function latestOtp(request: APIRequestContext, phoneE164: string): Promise<string> {
+/** يقرأ آخر رمز من صندوق الرسائل التجريبي (متاح في التطوير فقط). `template`: رمز التوثيق العام أو رمز استعادة كلمة المرور. */
+export async function latestOtp(request: APIRequestContext, phoneE164: string, template: 'OTP' | 'PASSWORD_RESET_OTP' = 'OTP'): Promise<string> {
   for (let i = 0; i < 20; i++) {
     const r = await request.get('/api/dev/outbox');
     expect(r.ok(), 'dev outbox must be enabled for e2e').toBeTruthy();
     const body = (await r.json()) as { messages: { recipient: string; template: string; payload: { code?: string } }[] };
-    const m = body.messages.find((x) => x.recipient === phoneE164 && x.template === 'OTP' && x.payload.code);
+    const m = body.messages.find((x) => x.recipient === phoneE164 && x.template === template && x.payload.code);
     if (m?.payload.code) return m.payload.code;
     await new Promise((res) => setTimeout(res, 250));
   }

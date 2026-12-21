@@ -5,7 +5,7 @@ import { apiLogin, CSRF, expectNoHorizontalOverflow, requireEnv } from './helper
  * سيناريو 20: تغيير اللغة والوضع الليلي بدون قص أو أرقام مقلوبة أو تداخل.
  * يمر على الصفحات العامة وصفحات التاجر بكل تركيبة (عربي/إنجليزي × فاتح/داكن) وعلى عرض جوال وسطح مكتب.
  */
-const PUBLIC = ['/', '/pricing', '/login', '/signup', '/partners'];
+const PUBLIC = ['/', '/pricing', '/login', '/forgot', '/signup', '/partners'];
 const MERCHANT = [
   '/app',
   '/app/pos',
@@ -27,6 +27,8 @@ const MERCHANT = [
   '/app/expenses/budgets',
   '/app/expenses/reports',
   '/app/expenses/settings',
+  // «حسابي» مشتركة لكل الأدوار (عرض فقط: ما نغيّر كلمة مرور حساب التجربة)
+  '/account',
 ];
 /** صفحة الكاميرا التجريبية (رسوم وجداول ومحرر المنطقة) — المعرف من الخادم */
 let cameraPages: string[] = [];
@@ -142,7 +144,7 @@ for (const viewport of [
     for (const locale of ['ar', 'en'] as const) {
       for (const theme of ['light', 'dark'] as const) {
         test(`${locale}/${theme}: public + merchant + partner + booking + OS pages`, async ({ page, context, baseURL }) => {
-          // ٤٥ صفحة لكل تركيبة: وقت أطول من الافتراضي
+          // ٤٧ صفحة لكل تركيبة: وقت أطول من الافتراضي
           test.setTimeout(360_000);
           await context.addCookies([
             { name: 'tsn_locale', value: locale, url: baseURL! },

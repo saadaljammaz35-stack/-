@@ -63,6 +63,18 @@ export const TEMPLATES: Record<string, (p: Record<string, unknown>) => { ar: str
     ar: `رمز التحقق في تسنّد: ${p.code}\nصالح لمدة ٥ دقائق. لا تعطيه لأحد.`,
     en: `Your Tasanad verification code: ${p.code}. Valid for 5 minutes.`,
   }),
+  PASSWORD_RESET_OTP: (p) => ({
+    ar: `رمز استعادة كلمة المرور في تسنّد: ${p.code}\nصالح لمدة ٥ دقائق. إذا ما طلبته أنت تجاهل الرسالة، وكلمة مرورك ما تتغير.`,
+    en: `Your Tasanad password reset code: ${p.code}. Valid for 5 minutes. If you did not ask for it, ignore this message.`,
+  }),
+  PASSWORD_CHANGED: (p) => ({
+    ar: p.via === 'RESET'
+      ? 'تغيّرت كلمة مرور حسابك في تسنّد برمز الاستعادة، وخرجنا من بقية الأجهزة. إذا ما سويتها أنت، استعد كلمة المرور من صفحة الدخول فورًا.'
+      : 'تغيّرت كلمة مرور حسابك في تسنّد، وخرجنا من بقية الأجهزة. إذا ما سويتها أنت، استعد كلمة المرور من صفحة الدخول فورًا.',
+    en: p.via === 'RESET'
+      ? 'Your Tasanad password was reset with a recovery code and your other devices were signed out. If this was not you, reset your password from the login page now.'
+      : 'Your Tasanad password was changed and your other devices were signed out. If this was not you, reset your password from the login page now.',
+  }),
   PAYMENT_RECEIVED: (p) => ({
     ar: `حيّاك في تسنّد! وصلنا دفعك (${p.amount}). خلّنا نبدأ: عبّ بيانات نشاطك عشان نجهّز لك النظام.`,
     en: `Welcome to Tasanad! We received your payment (${p.amount}). Next: fill in your business details.`,

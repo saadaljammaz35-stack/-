@@ -33,6 +33,26 @@
 - `branchIds: null` = كل الفروع. `maxDiscountBp` بنقاط الأساس (١٠٠٠٠ = ١٠٠٪).
 - `permissions` و`platformPermissions` **للعرض فقط** في الواجهة (إخفاء الأزرار)؛ الخادم يتحقق من كل طلب بشكل مستقل ولا يثق بها.
 
+### رموز الجوال (توثيق الجوال فقط)
+
+- `POST /api/auth/verify-otp` و`POST /api/auth/resend-otp`: `purpose` اختياري ولا يقبل إلا `VERIFY_PHONE` (غيره ٤٠٠ `VALIDATION_ERROR`). إعادة الإرسال ترد نفس الشكل `{expiresAt, resendAvailableAt}` في كل الحالات، ولا تُرسل رمزًا إلا لحساب ما توثّق جواله بعد؛ الحساب الموثّق يدخل بكلمة المرور.
+
+### استعادة كلمة المرور
+
+| الخطوة | الطلب | الرد |
+|---|---|---|
+| طلب الرمز | `POST /api/auth/password/forgot` `{identifier}` (جوال بأي صيغة سعودية أو بريد) | دائمًا `200 {ok:true, expiresInSec:300, resendAfterSec:45}` بعد ٤٠٠ مللي ثانية على الأقل، سواء الحساب موجود أو لا. الرمز (قالب `PASSWORD_RESET_OTP`) يروح لجوال الحساب فقط. الحد: ١٠ لكل عنوان كل ١٠ دقائق و٥ لكل معرّف بالساعة (٤٢٩) |
+| تعيين كلمة المرور | `POST /api/auth/password/reset` `{identifier, code, password}` | `200 {ok:true, userId}` + كوكي جلسة جديدة. الأخطاء: `WEAK_PASSWORD` (قبل استهلاك محاولة)، `INVALID_CODE` مع `details.attemptsLeft`، `OTP_NOT_FOUND` (لا رمز فعّال أو المعرّف لا يطابق حسابًا)، `OTP_EXPIRED`، `OTP_LOCKED` (بعد ٥ محاولات: اطلب رمزًا جديدًا). الحد: ٢٠ لكل عنوان كل ١٠ دقائق و١٠ لكل معرّف بالساعة |
+
+بعد التعيين: تنفك قفلة الحساب، يتوثق الجوال، تُلغى **كل** الجلسات السابقة، وتُرسل رسالة `PASSWORD_CHANGED`. حسابات فريق تسنّد ما تُستعاد بهذا المسار (ترد `OTP_NOT_FOUND` بدون إرسال رمز)؛ تُستعاد من الخادم: `node apps/api/dist/scripts/create-founder.js --email … --reset-password`.
+
+### كلمة المرور والأجهزة (لصاحب الحساب)
+
+- `POST /api/auth/password/change` `{currentPassword, newPassword}` ← `{ok:true, sessionsRevoked}`. الأخطاء: `WRONG_PASSWORD`، `SAME_PASSWORD`، `WEAK_PASSWORD`؛ ٥ محاولات لكل مستخدم كل ١٠ دقائق. تُلغى بقية الجلسات وتبقى الحالية، وتُرسل رسالة `PASSWORD_CHANGED`.
+- `GET /api/auth/sessions` ← `[{id, createdAt, lastSeenAt, ip, userAgent, current}]`: الجلسات النشطة (الحالية أولًا ثم بآخر نشاط، آخر ٥٠). `lastSeenAt` يتحدث مرة كل ٥ دقائق على الأكثر.
+- `DELETE /api/auth/sessions/:id` ← `{ok:true, current}`: خروج جهاز من أجهزة المستخدم نفسه (جلسة غيره ٤٠٤). إذا كانت الحالية يُمسح الكوكي.
+- `POST /api/auth/sessions/revoke-others` ← `{ok:true, revoked}`.
+
 ### صندوق الرسائل التجريبي
 
 `GET /api/dev/outbox` يرجع آخر ٥٠ رسالة ملتقطة (رموز التحقق وغيرها) فقط إذا `DEV_OUTBOX_ENABLED=true` وخارج الإنتاج؛ غير ذلك ٤٠٤. الخادم يرفض البدء في الإنتاج إذا كان مفعّلًا. صفحة `/dev/outbox` في الواجهة تعرضه للتطوير فقط، و`GET /api/public/config` يرجع `devOutbox: true|false` حتى تعرض الواجهة الرابط عند التفعيل فقط.
@@ -380,6 +400,12 @@
 | auth | POST | `/api/auth/register` | عام |
 | auth | POST | `/api/auth/verify-otp` | عام |
 | auth | POST | `/api/auth/resend-otp` | عام |
+| auth | POST | `/api/auth/password/forgot` | عام |
+| auth | POST | `/api/auth/password/reset` | عام |
+| auth | POST | `/api/auth/password/change` | مستخدم مسجل |
+| auth | GET | `/api/auth/sessions` | مستخدم مسجل |
+| auth | POST | `/api/auth/sessions/revoke-others` | مستخدم مسجل |
+| auth | DELETE | `/api/auth/sessions/:id` | مستخدم مسجل (جلساته فقط) |
 | auth | POST | `/api/auth/login` | عام |
 | auth | POST | `/api/auth/logout` | مستخدم مسجل |
 | auth | GET | `/api/auth/me` | مستخدم مسجل |
@@ -600,4 +626,4 @@
 | staff | POST | `/api/invitations/:token/otp` | عام |
 | staff | POST | `/api/invitations/:token/accept` | عام (حساب موجود: جلسة صاحب الرقم) |
 
-**عدد المسارات: 223**
+**عدد المسارات: 229**

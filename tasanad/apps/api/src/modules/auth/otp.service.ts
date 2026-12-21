@@ -30,8 +30,8 @@ export class OtpService {
     return hmac(this.cfg.otpPepper, `${phone}:${purpose}:${code}`);
   }
 
-  /** يصدر رمزًا جديدًا ويلغي الرموز السابقة لنفس الرقم والغرض. */
-  async issue(db: Db, phone: string, purpose: OtpPurpose, userId: string | null, opts: { force?: boolean; tenantId?: string | null } = {}) {
+  /** يصدر رمزًا جديدًا ويلغي الرموز السابقة لنفس الرقم والغرض. `template` نص الرسالة (الافتراضي رمز التحقق العام). */
+  async issue(db: Db, phone: string, purpose: OtpPurpose, userId: string | null, opts: { force?: boolean; tenantId?: string | null; template?: string } = {}) {
     const last = await maybe<{ resend_available_at: Date }>(
       db,
       `SELECT resend_available_at FROM otp_codes WHERE phone=$1 AND purpose=$2 AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
@@ -57,7 +57,7 @@ export class OtpService {
       tenantId: opts.tenantId ?? null,
       channel: 'SMS',
       recipient: phone,
-      template: 'OTP',
+      template: opts.template ?? 'OTP',
       payload: { code },
       containsSecret: true,
       expiresAt,

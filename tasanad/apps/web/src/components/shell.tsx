@@ -37,6 +37,8 @@ export function Shell({ nav, title, headerExtra, banner, children }: { nav: NavI
   const logout = useLogout();
   const [open, setOpen] = useState(false);
   const isActive = (n: NavItem) => (n.exact ? path === n.href : path === n.href || path.startsWith(`${n.href}/`));
+  // «حسابي» صفحة مشتركة لكل الأدوار (تاجر، شريك، فريق تسنّد)؛ الرجوع لنفس الصفحة اللي فتحها منها
+  const accountHref = `/account?back=${encodeURIComponent(path)}`;
 
   const links = (
     <nav className="flex flex-col gap-1" aria-label={t('القائمة', 'Menu')}>
@@ -60,7 +62,10 @@ export function Shell({ nav, title, headerExtra, banner, children }: { nav: NavI
         <Logo height={30} href={nav[0]?.href ?? '/'} />
         <div className="text-sm font-bold text-muted">{title}</div>
         {links}
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col gap-1">
+          <Link href={accountHref} className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-surface-2" data-testid="account-link">
+            {t('حسابي', 'My account')}
+          </Link>
           <button type="button" onClick={logout} className="w-full rounded-xl px-3 py-2.5 text-start text-sm font-semibold hover:bg-surface-2" data-testid="logout">
             {t('تسجيل الخروج', 'Log out')}
           </button>
@@ -96,7 +101,10 @@ export function Shell({ nav, title, headerExtra, banner, children }: { nav: NavI
               </button>
             </div>
             {links}
-            <button type="button" onClick={logout} className="mt-6 w-full rounded-xl px-3 py-2.5 text-start text-sm font-semibold hover:bg-surface-2">
+            <Link href={accountHref} onClick={() => setOpen(false)} className="mt-6 block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-surface-2">
+              {t('حسابي', 'My account')}
+            </Link>
+            <button type="button" onClick={logout} className="w-full rounded-xl px-3 py-2.5 text-start text-sm font-semibold hover:bg-surface-2">
               {t('تسجيل الخروج', 'Log out')}
             </button>
           </div>

@@ -51,6 +51,11 @@ function LoginForm() {
           <Field label={t('كلمة المرور', 'Password')} htmlFor="password">
             <Input id="password" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="login-password" />
           </Field>
+          <div className="-mt-2 text-end text-sm">
+            <Link href={next ? `/forgot?next=${encodeURIComponent(next)}` : '/forgot'} className="font-semibold underline" data-testid="forgot-link">
+              {t('نسيت كلمة المرور؟', 'Forgot your password?')}
+            </Link>
+          </div>
           <Button type="submit" className="w-full" size="lg" loading={busy} data-testid="login-submit">
             {t('دخول', 'Log in')}
           </Button>
