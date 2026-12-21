@@ -57,6 +57,14 @@ npx expo start       # ثم شغّل على جهاز بتطبيق تطوير (de
 3. البناء: `npx eas-cli@latest build --platform all --profile production` (يبني EAS قاعدة المحتوى تلقائيًا عبر `eas-build-post-install`).
 4. الرفع: `npx eas-cli@latest submit --platform ios` و`--platform android` (يتطلب حساب Apple Developer وحساب Google Play Console).
 
+### نسخة iOS للمتجر
+
+- `npm ci` يثبّت المكتبات بالإصدارات نفسها المثبّتة في `package-lock.json` ويبني قاعدة المحتوى (يلزم Node 22.14 أو أحدث).
+- `npx eas-cli@latest build -p ios --profile production` يبني على خوادم EAS فلا يلزم جهاز Mac. سجّل بحساب Apple Developer واترك EAS ينشئ الشهادات وملفات التوقيع للتطبيق `com.maallah.app` وللودجت `com.maallah.app.ExpoWidgetsTarget` ومجموعة التطبيق `group.com.maallah.app`.
+- `npx eas-cli@latest submit -p ios --latest` يرفع النسخة إلى App Store Connect؛ جرّبها في TestFlight قبل إرسالها للمراجعة.
+- للبناء على Mac بنفسك: `npx expo prebuild -p ios` ثم افتح `ios/maallh.xcworkspace` في Xcode، واختر فريقك في Signing & Capabilities للهدفين `maallh` و`ExpoWidgetsTarget`، ثم Product ← Archive.
+- ملفات الخصوصية التي تطلبها أبل (PrivacyInfo) تُولَّد تلقائيًا للتطبيق والودجت من `app.json` و`plugins/with-widget-privacy-manifest.js`.
+
 ### المزامنة الاختيارية (Supabase)
 
 التطبيق يعمل كاملًا دون حساب. لتفعيل الحساب والمزامنة: أنشئ مشروع Supabase، طبّق `supabase/migrations/*.sql`، فعّل تسجيل الدخول برمز البريد (OTP)، ثم عرّف في بيئة البناء:

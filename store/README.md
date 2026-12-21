@@ -52,6 +52,15 @@ sends a 6-digit code.
 - **TestFlight / App Store:** needs the paid Apple Developer Program. Build with
   `npx eas-cli@latest build -p ios --profile production` and submit with `eas submit -p ios`;
   `--profile preview` makes an ad hoc build for devices registered with `eas device:create`.
+  EAS creates and keeps the certificates and provisioning profiles for the app
+  (`com.maallah.app`) and the widget extension (`com.maallah.app.ExpoWidgetsTarget`, which
+  expo-widgets declares to EAS), both with the App Group `group.com.maallah.app`.
+- **Privacy manifests:** App Store Connect refuses a binary that calls Apple's "required reason"
+  APIs without declaring why. `ios.privacyManifests` in `app.json` declares the ones React Native
+  and the Expo modules use (taken from their own `PrivacyInfo.xcprivacy` files), and
+  `plugins/with-widget-privacy-manifest.js` copies them into the widget extension, a separate
+  binary. After adding a native library, compare against
+  `find node_modules -name PrivacyInfo.xcprivacy -path '*ios*'`.
 
 ## Siri, quick actions and the live countdown
 
