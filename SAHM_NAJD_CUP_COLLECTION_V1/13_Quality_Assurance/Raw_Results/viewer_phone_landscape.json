@@ -1,0 +1,250 @@
+{
+  "device": "land",
+  "viewport": {
+    "width": 750,
+    "height": 342
+  },
+  "seconds": 34,
+  "results": [
+    {
+      "test": "page title set",
+      "pass": true,
+      "detail": "كوب سهم ثلاثي الأبعاد"
+    },
+    {
+      "test": "no horizontal overflow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "WebGL running",
+      "pass": true,
+      "detail": "109386 triangles, texture 4096,2618"
+    },
+    {
+      "test": "size 4oz",
+      "pass": true,
+      "detail": "إسبريسو 4oz · 62×62 مم"
+    },
+    {
+      "test": "size 6oz",
+      "pass": true,
+      "detail": "فلات وايت 6oz · 72×79 مم"
+    },
+    {
+      "test": "size 12oz",
+      "pass": true,
+      "detail": "لاتيه 12oz · 90×111 مم"
+    },
+    {
+      "test": "size 16oz",
+      "pass": true,
+      "detail": "قهوة كبيرة 16oz · 90×135 مم"
+    },
+    {
+      "test": "size 8oz",
+      "pass": true,
+      "detail": "كابتشينو 8oz · 80×93 مم"
+    },
+    {
+      "test": "all five sizes look different",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "angle 90",
+      "pass": true,
+      "detail": "90"
+    },
+    {
+      "test": "angle 180",
+      "pass": true,
+      "detail": "180"
+    },
+    {
+      "test": "angle 270",
+      "pass": true,
+      "detail": "270"
+    },
+    {
+      "test": "angle 0",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "test": "four angles look different",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "lid off",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "lid back on",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "two-ink version",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "back to four inks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "lighting studio",
+      "pass": true,
+      "detail": "استوديو"
+    },
+    {
+      "test": "lighting ghroob",
+      "pass": true,
+      "detail": "غروب"
+    },
+    {
+      "test": "lighting najd",
+      "pass": true,
+      "detail": "شمس نجد"
+    },
+    {
+      "test": "three lightings look different",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "signature close-up",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "back to whole cup",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "drag right turns the cup with the finger",
+      "pass": true,
+      "detail": "-27.9 deg"
+    },
+    {
+      "test": "drag down tilts the view",
+      "pass": true,
+      "detail": "22.2"
+    },
+    {
+      "test": "drag up can look from below",
+      "pass": true,
+      "detail": "-8.6"
+    },
+    {
+      "test": "reset",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "dragging the flat strip turns the cup",
+      "pass": true,
+      "detail": "143.9"
+    },
+    {
+      "test": "pinch zoom",
+      "pass": true,
+      "detail": "2.20"
+    },
+    {
+      "test": "double tap zoom",
+      "pass": true,
+      "detail": "2.20"
+    },
+    {
+      "test": "keyboard turn",
+      "pass": true,
+      "detail": "345"
+    },
+    {
+      "test": "keyboard tilt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "keyboard zoom",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "keyboard lid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "keyboard reset",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "keyboard size switch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "screenshot opens",
+      "pass": true,
+      "detail": "1920x2400"
+    },
+    {
+      "test": "screenshot saves a real PNG",
+      "pass": true,
+      "detail": "SAHM_8oz_0deg_najd.png 6.3 MB"
+    },
+    {
+      "test": "screenshot closes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "view unchanged after screenshot",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "same picture after the phone drops and restores the 3D context",
+      "pass": true,
+      "detail": "mean difference 0.16 / 255"
+    },
+    {
+      "test": "touch targets at least 44 px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "nothing outside the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no overlapping controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no clipped text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no network requests at all",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

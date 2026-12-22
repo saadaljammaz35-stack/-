@@ -1,0 +1,244 @@
+{
+  "size": "12oz",
+  "seconds": 33,
+  "results": [
+    {
+      "category": "vector",
+      "test": "4INK SVG is pure vector",
+      "size": "12oz",
+      "passed": true,
+      "detail": "clipPath, defs, desc, g, namedview, path, svg, title"
+    },
+    {
+      "category": "vector",
+      "test": "4INK SVG paths closed and finite",
+      "size": "12oz",
+      "passed": true,
+      "detail": "162 objects, 9541 segments"
+    },
+    {
+      "category": "colour",
+      "test": "4INK uses only the approved palette",
+      "size": "12oz",
+      "passed": true,
+      "detail": "burg, clay, ivory, light, sand, terra"
+    },
+    {
+      "category": "print",
+      "test": "4INK technical lines on their own layers",
+      "size": "12oz",
+      "passed": true,
+      "detail": "17 layers"
+    },
+    {
+      "category": "vector",
+      "test": "2INK SVG is pure vector",
+      "size": "12oz",
+      "passed": true,
+      "detail": "clipPath, defs, desc, g, namedview, path, svg, title"
+    },
+    {
+      "category": "vector",
+      "test": "2INK SVG paths closed and finite",
+      "size": "12oz",
+      "passed": true,
+      "detail": "162 objects, 9541 segments"
+    },
+    {
+      "category": "colour",
+      "test": "2INK uses only the approved palette",
+      "size": "12oz",
+      "passed": true,
+      "detail": "burg, ivory, light"
+    },
+    {
+      "category": "print",
+      "test": "2INK technical lines on their own layers",
+      "size": "12oz",
+      "passed": true,
+      "detail": "17 layers"
+    },
+    {
+      "category": "files",
+      "test": "transparent PNG has real transparency",
+      "size": "12oz",
+      "passed": true,
+      "detail": "6670x3630 px"
+    },
+    {
+      "category": "print",
+      "test": "600 dpi artwork is true size",
+      "size": "12oz",
+      "passed": true,
+      "detail": "error 0.026 x 0.047 mm"
+    },
+    {
+      "category": "wrap",
+      "test": "picture continues across the seam (360 degrees)",
+      "size": "12oz",
+      "passed": true,
+      "detail": "0.09 % of 216000 seam samples differ"
+    },
+    {
+      "category": "logo",
+      "test": "4INK exactly one symbol",
+      "size": "12oz",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "category": "logo",
+      "test": "4INK symbol shape, angle and proportions unchanged",
+      "size": "12oz",
+      "passed": true,
+      "detail": "largest corner error 0.0004 mm, tilt from vertical 0.076 deg, width 14.40 mm"
+    },
+    {
+      "category": "logo",
+      "test": "2INK exactly one symbol",
+      "size": "12oz",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "category": "logo",
+      "test": "2INK symbol shape, angle and proportions unchanged",
+      "size": "12oz",
+      "passed": true,
+      "detail": "largest corner error 0.0004 mm, tilt from vertical 0.076 deg, width 14.40 mm"
+    },
+    {
+      "category": "seam",
+      "test": "logo, phrase, sun and signature detail stay clear of the glue seam",
+      "size": "12oz",
+      "passed": true,
+      "detail": "closest is 35.8 mm from the seam (limit 8 mm) "
+    },
+    {
+      "category": "seam",
+      "test": "symbol is below the lid line",
+      "size": "12oz",
+      "passed": true,
+      "detail": "6.3 mm of clear sand between lid and symbol"
+    },
+    {
+      "category": "distortion",
+      "test": "drawing is not stretched by the cone (equal scale both ways)",
+      "size": "12oz",
+      "passed": true,
+      "detail": "max stretch difference 7.5e-10; size change rim to base 16.4 % / -16.4 %"
+    },
+    {
+      "category": "print",
+      "test": "4INK drawn lines: positive 0.30 mm or more, reversed 0.60 mm or more",
+      "size": "12oz",
+      "passed": true,
+      "detail": "thinner: none"
+    },
+    {
+      "category": "print",
+      "test": "4INK visible colour islands above the same limits",
+      "size": "12oz",
+      "passed": true,
+      "detail": "209 islands measured, thinner: none; 9 natural gaps between palm fronds are narrower and may close with ink gain"
+    },
+    {
+      "category": "print",
+      "test": "4INK light separation line stays 0.60 mm or more after the cone",
+      "size": "12oz",
+      "passed": true,
+      "detail": "thinnest point 0.628 mm"
+    },
+    {
+      "category": "print",
+      "test": "4INK Arabic phrase is large enough to print cleanly",
+      "size": "12oz",
+      "passed": true,
+      "detail": "32.0 x 5.1 mm (limit: 6 pt, about 2.1 mm)"
+    },
+    {
+      "category": "print",
+      "test": "2INK drawn lines: positive 0.30 mm or more, reversed 0.60 mm or more",
+      "size": "12oz",
+      "passed": true,
+      "detail": "thinner: none"
+    },
+    {
+      "category": "print",
+      "test": "2INK visible colour islands above the same limits",
+      "size": "12oz",
+      "passed": true,
+      "detail": "143 islands measured, thinner: none; 7 natural gaps between palm fronds are narrower and may close with ink gain"
+    },
+    {
+      "category": "print",
+      "test": "2INK light separation line stays 0.60 mm or more after the cone",
+      "size": "12oz",
+      "passed": true,
+      "detail": "thinnest point 0.628 mm"
+    },
+    {
+      "category": "print",
+      "test": "2INK Arabic phrase is large enough to print cleanly",
+      "size": "12oz",
+      "passed": true,
+      "detail": "32.0 x 5.1 mm (limit: 6 pt, about 2.1 mm)"
+    },
+    {
+      "category": "print",
+      "test": "SAHM_12oz_PRINT_4INK_SPOT.pdf: valid, vector only, text outlined, boxes set",
+      "size": "12oz",
+      "passed": true,
+      "detail": "1 page(s), 17 layers, inks: SAHM Burgundy, SAHM Desert Sand, SAHM Light Sand, SAHM Terracotta"
+    },
+    {
+      "category": "print",
+      "test": "SAHM_12oz_PRINT_CMYK.pdf: valid, vector only, text outlined, boxes set",
+      "size": "12oz",
+      "passed": true,
+      "detail": "1 page(s), 17 layers, inks: "
+    },
+    {
+      "category": "print",
+      "test": "SAHM_12oz_PRINT_2INK_SPOT.pdf: valid, vector only, text outlined, boxes set",
+      "size": "12oz",
+      "passed": true,
+      "detail": "1 page(s), 17 layers, inks: SAHM Burgundy, SAHM Light Sand"
+    },
+    {
+      "category": "print",
+      "test": "SAHM_12oz_SEPARATIONS_2INK_trapped.pdf: valid, vector only, text outlined, boxes set",
+      "size": "12oz",
+      "passed": true,
+      "detail": "3 page(s), 7 layers, inks: SAHM Burgundy, SAHM Light Sand"
+    },
+    {
+      "category": "print",
+      "test": "SAHM_12oz_SEPARATIONS_4INK_trapped.pdf: valid, vector only, text outlined, boxes set",
+      "size": "12oz",
+      "passed": true,
+      "detail": "5 page(s), 13 layers, inks: SAHM Burgundy, SAHM Desert Sand, SAHM Light Sand, SAHM Terracotta"
+    },
+    {
+      "category": "print",
+      "test": "SAHM_12oz_DIELINE_PROVISIONAL.pdf: valid, vector only, text outlined, boxes set",
+      "size": "12oz",
+      "passed": true,
+      "detail": "1 page(s), 8 layers, inks: "
+    },
+    {
+      "category": "print",
+      "test": "4INK plates recombine into the approved artwork",
+      "size": "12oz",
+      "passed": true,
+      "detail": "0.01 % of 1041851 px differ (technical overlay lines included)"
+    },
+    {
+      "category": "print",
+      "test": "2INK plates recombine into the approved artwork",
+      "size": "12oz",
+      "passed": true,
+      "detail": "0.01 % of 1047656 px differ (technical overlay lines included)"
+    }
+  ]
+}

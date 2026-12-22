@@ -1,0 +1,1092 @@
+{
+  "collection": "SAHM - Roots of Najd, V1",
+  "note": "sha256 fingerprint of every file except this one",
+  "files_in_folder": 218,
+  "fingerprints": [
+    {
+      "file": "01_Brand_Assets/Colour/SAHM_NAJD_Palette.ase",
+      "bytes": 760,
+      "sha256": "b738a1e1b95e0841aad855aefd27c6c4bccb57a761e60985e8440b6301b1a87e"
+    },
+    {
+      "file": "01_Brand_Assets/Colour/SAHM_NAJD_Palette.css",
+      "bytes": 193,
+      "sha256": "7166842fa2da3a9bd41e40cc727bacac522dcb3a92c4d95289a3a7edabf09dfa"
+    },
+    {
+      "file": "01_Brand_Assets/Colour/SAHM_NAJD_Palette.json",
+      "bytes": 1793,
+      "sha256": "a0f3c22c513cbce4ae6c0807f1d1f476908ac5481f6a742b7b56c8809aa5a8a1"
+    },
+    {
+      "file": "01_Brand_Assets/Fonts/NotoSansArabic.ttf",
+      "bytes": 844676,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
+    },
+    {
+      "file": "01_Brand_Assets/Fonts/NotoSansArabic_OFL_LICENSE.txt",
+      "bytes": 4380,
+      "sha256": "91053c23e8a0fe5fc9b5fdbe5ff74ceffd66f6f996c123f1a6ca4c23487c1fff"
+    },
+    {
+      "file": "01_Brand_Assets/Fonts/Nunito.ttf",
+      "bytes": 276932,
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
+    },
+    {
+      "file": "01_Brand_Assets/Fonts/Nunito_OFL_LICENSE.txt",
+      "bytes": 4491,
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Full_Logo_Burgundy_PREVIEW-TRACE.png",
+      "bytes": 44734,
+      "sha256": "9a79c21e94e31a23ae78e39b3fdf1c2a3af859988b62700fdf75164278fa0de5"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Full_Logo_Burgundy_PREVIEW-TRACE.svg",
+      "bytes": 2683,
+      "sha256": "7ce9a3512cd57db12033ef34e7b9dc55e36cd3198cf82b1c9183544ba1609811"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Full_Logo_Ivory_PREVIEW-TRACE.svg",
+      "bytes": 2683,
+      "sha256": "1b8c650b02e42356e7f600d40189953c80b62c872664c03ac0506a3916f47a58"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Full_Logo_Ivory_on_Burgundy_PREVIEW-TRACE.png",
+      "bytes": 43484,
+      "sha256": "af390a7862c76c6764faa015785e1433eaf66d5bcfd30a4c084d8966f8dc5332"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Full_Logo_Ivory_on_Burgundy_PREVIEW-TRACE.svg",
+      "bytes": 2746,
+      "sha256": "491fcf57d757b0bb34a0ffbebab1698e25ee510fef676f4f9065697937014823"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Symbol_Burgundy_PREVIEW-TRACE.png",
+      "bytes": 23218,
+      "sha256": "0b6ae25a791d1fa57f3d6cf41b23abc3f7ae5e625324c2407e5a40cb78859999"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Symbol_Burgundy_PREVIEW-TRACE.svg",
+      "bytes": 609,
+      "sha256": "1780041a8c2b9e1baf066767c59b3b7c2373d717110e8c48c46b2e108271a7a5"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Symbol_Ivory_PREVIEW-TRACE.svg",
+      "bytes": 609,
+      "sha256": "408d397f98a97b62e8360a8d90e47a4379ed60b76cc072c86ffae7066e587c9a"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Symbol_Ivory_on_Burgundy_PREVIEW-TRACE.png",
+      "bytes": 20961,
+      "sha256": "5e95cfa3068ff96e868567e8dfe6af11bd7da1ccf68fa6b6dd25b0a2968abe68"
+    },
+    {
+      "file": "01_Brand_Assets/Logo_PREVIEW_ONLY/SAHM_Symbol_Ivory_on_Burgundy_PREVIEW-TRACE.svg",
+      "bytes": 660,
+      "sha256": "6bcfd12c65c2f4aac6b6d268ec972e9136820d7dcd84e6e67458bbb8c68f14e5"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/00_Motif_Library_Overview.png",
+      "bytes": 443557,
+      "sha256": "e46efc7c9bc1d780712c8386b8e892fa8ee912ce3a4b6d84e682ab953699f019"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/01_Hero_Tower.svg",
+      "bytes": 3358,
+      "sha256": "0193e01280668ed40ac486cd341404240af81b1b248db2186cdc5d7458366bfa"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/02_Watch_Tower.svg",
+      "bytes": 1201,
+      "sha256": "8ed383366213bbc71ab3d9e8de55821b0ea3f06a1f2d3e0fc8bd0db1a244549b"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/03_Guest_House_Shuraf.svg",
+      "bytes": 4087,
+      "sha256": "0b0b962e8f72fd4f7eda8e3d90fb08ad50f9e19f620e9abd90ce8e1822d3ba0e"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/04_Lit_House_Furjah.svg",
+      "bytes": 4739,
+      "sha256": "89242736f0c1c2042043bbfc17b624c992a1fa13807a820c7bd7f5a7d898342e"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/05_Palm_Tall.svg",
+      "bytes": 54257,
+      "sha256": "bb8692820c88311e2b7cfad710c50f6910391c21cbc10c88b40c3026b0e36ff5"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/06_Palm_Dates.svg",
+      "bytes": 54084,
+      "sha256": "1bbe5530bcc6ee8c777ccc86c0aaf5a1ba0f9f4f4b51aaa6c01b6f51a50ecc2d"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/07_Palm_Young.svg",
+      "bytes": 33728,
+      "sha256": "4b3a80b6685618b72e30a012b772a4177a352a5188458dc8755d57a0e966988c"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/08_Palm_Leaning.svg",
+      "bytes": 22993,
+      "sha256": "0aa1bda386a139545a29dff9da3a801f34c3ca99856c2eb054a7c6a2133e1110"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/09_Palm_Wind.svg",
+      "bytes": 31712,
+      "sha256": "bbd75dd5123e9fc88a2dc9333058ad1cabd4279cb1d439625fd577e26ec11a73"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/10_Najdi_Door.svg",
+      "bytes": 9261,
+      "sha256": "4d4a67129e80015bc82b73ed4c694e8f9e92d2929f22e4d44ac7fd7734c110eb"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/11_Liwan.svg",
+      "bytes": 6504,
+      "sha256": "a246698fca083fc488914a77c7659f768e4c65aad8a1d44ce9b9e5b284f2e5ae"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/12_Wall_Stair.svg",
+      "bytes": 983,
+      "sha256": "55fb58e2382eb78262a4eb1c335e027bba765116ad002241049abeb1ee772f8d"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/13_Furjah_Pyramid.svg",
+      "bytes": 3042,
+      "sha256": "6f0053a55f298cc8963a36441fecc061c5bae069253c6d807305e68db6cfea9b"
+    },
+    {
+      "file": "02_Original_Illustrations/Motif_Library/14_Triangle_Band_Finjan.svg",
+      "bytes": 3058,
+      "sha256": "9d0228ad7511845603861d241c820c3ec4686186cc2d23c62c762885ba25893f"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_12oz_PANORAMA_360.png",
+      "bytes": 503846,
+      "sha256": "af4c8f4bc02346a407c75b5c862c74e933dbe56a09ba60a6e3d7ff2816ccc520"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_12oz_PANORAMA_360.svg",
+      "bytes": 271171,
+      "sha256": "7bf30661f6b95868278b15f542cc0364de955f920282fb43d72916ddd3bc931c"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_16oz_PANORAMA_360.png",
+      "bytes": 601325,
+      "sha256": "524a18ee20384d51df32ca3e79f801daf0da8c83affaa6c0452f66311751a006"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_16oz_PANORAMA_360.svg",
+      "bytes": 319965,
+      "sha256": "84298475c98cc640c569098ac73319a3771ecf9d5922bc135ebdbdbc53d0251d"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_4oz_PANORAMA_360.png",
+      "bytes": 346371,
+      "sha256": "13a0eb754658d483a1363bcea330d0c78d3b8f598544cbc4b197142414f9598d"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_4oz_PANORAMA_360.svg",
+      "bytes": 156131,
+      "sha256": "d3cf3a360839eb4227ab710e11648b9a7305ba3017d33c7d46ae67c81906f526"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_6oz_PANORAMA_360.png",
+      "bytes": 434835,
+      "sha256": "26ac58c06c28f73ac6a9c132c52a97e82727b0e7f5bc8bfcc54481bfed028956"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_6oz_PANORAMA_360.svg",
+      "bytes": 209428,
+      "sha256": "e01ca61e0706e2de696ee4744ea871ce895124830ecec5ff236d6673f00085e8"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_8oz_PANORAMA_360.png",
+      "bytes": 488184,
+      "sha256": "2f5b3af64e5a683851ca9c3880fb098afd0c1fb736ffba7171250a9a02629f53"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360/SAHM_8oz_PANORAMA_360.svg",
+      "bytes": 241643,
+      "sha256": "902c311a898c0168e3e0e788e2104bd32f4bc4a10b35fe65ca4e9d8e011e1d84"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_12oz_PANORAMA_360_2INK.png",
+      "bytes": 312157,
+      "sha256": "e15a4d82338ca0ad00a409d7cbc7d3ca3d480767463a1f51c3fb3bbf7202feea"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_12oz_PANORAMA_360_2INK.svg",
+      "bytes": 271171,
+      "sha256": "3c8f034707484b60e97c8a03793d41cc6de3d87597f078dd7a3cf91e227c6f52"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_16oz_PANORAMA_360_2INK.png",
+      "bytes": 370990,
+      "sha256": "9e323b4bd02ed644392c16cd531dab34cfe8492cbeb061cdc881cd3994848170"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_16oz_PANORAMA_360_2INK.svg",
+      "bytes": 319965,
+      "sha256": "9ec1306da9bb2cce4f7076637e2ac5e795110445e8c7c5d2da39df890acb90de"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_4oz_PANORAMA_360_2INK.png",
+      "bytes": 214585,
+      "sha256": "ec6bf65e823a6a5e7996cb75dfa3211afd585d3bd26930bf077ed97b5d307907"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_4oz_PANORAMA_360_2INK.svg",
+      "bytes": 156131,
+      "sha256": "34fa74c8b8c5b5b9ab633abcaa5950bf4859dd59c52822beb753b2fe60057676"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_6oz_PANORAMA_360_2INK.png",
+      "bytes": 265975,
+      "sha256": "a542d25b3e26d3ab12bdfb082b6dd69b7fee73522e911dc9be3487fab12edb52"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_6oz_PANORAMA_360_2INK.svg",
+      "bytes": 209428,
+      "sha256": "999a044d03157d03b023335266405bd6054bd06971a35f4d6c98e879008e3de9"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_8oz_PANORAMA_360_2INK.png",
+      "bytes": 299663,
+      "sha256": "a18b7d3f07b699ff3c0e961f1627de0dbea7feb77ab88abf7346afbdb5823286"
+    },
+    {
+      "file": "02_Original_Illustrations/Panorama_360_2-Ink/SAHM_8oz_PANORAMA_360_2INK.svg",
+      "bytes": 241643,
+      "sha256": "ea60ee937b4ccea35a8cd36cd96e42383e7d599025690be35457210d529b9f45"
+    },
+    {
+      "file": "02_Original_Illustrations/Phrases/SAHM_Phrase_Ala_Darbak.svg",
+      "bytes": 8558,
+      "sha256": "26ca3b51120a05dd65277a75eee4966ab59a664e615080b3d7300d1167ae4a06"
+    },
+    {
+      "file": "02_Original_Illustrations/Phrases/SAHM_Phrase_Min_Najd_Lak.svg",
+      "bytes": 10421,
+      "sha256": "51e9936f86e22246aafd617583dfe26c97bd54c00d395878dd5d642fd724aa5e"
+    },
+    {
+      "file": "02_Original_Illustrations/Phrases/SAHM_Phrase_Qahwa_Ala_Tool.svg",
+      "bytes": 14720,
+      "sha256": "3aff7a07bb51a5661de43f74ce4048d5797ef2d2cdcac8c3ac3d82a07688c3b8"
+    },
+    {
+      "file": "03_Cup_4oz/SAHM_4oz_ARTWORK_2INK_layered.svg",
+      "bytes": 484923,
+      "sha256": "ef88f5e2d156a72d3afd246afaad80a71cbc1c2d38b7958512d820a45e50a0e3"
+    },
+    {
+      "file": "03_Cup_4oz/SAHM_4oz_ARTWORK_4INK_layered.svg",
+      "bytes": 484924,
+      "sha256": "f8795b88bad2b1440d04c7d8d4da684ad0b245057a1229481d844160f8aa1571"
+    },
+    {
+      "file": "03_Cup_4oz/SAHM_4oz_ARTWORK_transparent_600dpi.png",
+      "bytes": 480673,
+      "sha256": "55ad42a6452ce69d7aef70699a30c26dae64b002372617ccf390998cb4fdd050"
+    },
+    {
+      "file": "03_Cup_4oz/SAHM_4oz_DIELINE_PROVISIONAL.dxf",
+      "bytes": 2001,
+      "sha256": "baf80b26f8e732cf5a0ab3a18effde7b5e8d7b93337adfa549c9591728bec174"
+    },
+    {
+      "file": "03_Cup_4oz/SAHM_4oz_DIELINE_PROVISIONAL.pdf",
+      "bytes": 102637,
+      "sha256": "3d4c63c572e843861911889638d4ed97c537807f8e9693b8a3555216f4d880fe"
+    },
+    {
+      "file": "03_Cup_4oz/SAHM_4oz_DIELINE_PROVISIONAL.svg",
+      "bytes": 277838,
+      "sha256": "a0bce48c39bed65586f27cc2ff866382652520e5c2c7d5f0ac6ceb97fb4d8712"
+    },
+    {
+      "file": "03_Cup_4oz/SAHM_4oz_SPEC.json",
+      "bytes": 1825,
+      "sha256": "d79292cb4f1104aac7aa50f9b0b99ae59d87e54b2515a575b867f6daf86a3c1c"
+    },
+    {
+      "file": "04_Cup_6oz/SAHM_6oz_ARTWORK_2INK_layered.svg",
+      "bytes": 584209,
+      "sha256": "96c6845f510bbf626a95599ecd9aefb21d55ce82449e5439d6ed8bce0c0a0fda"
+    },
+    {
+      "file": "04_Cup_6oz/SAHM_6oz_ARTWORK_4INK_layered.svg",
+      "bytes": 584210,
+      "sha256": "83df85cedcf0d9e9f54c483bb458546b04438fc86dba07734c4a0e07517aeb31"
+    },
+    {
+      "file": "04_Cup_6oz/SAHM_6oz_ARTWORK_transparent_600dpi.png",
+      "bytes": 659368,
+      "sha256": "3bffb816ae7b4f8da3fb5320b3c0fe6a133a92e0a7636571b80e3b5d8cb2fdfb"
+    },
+    {
+      "file": "04_Cup_6oz/SAHM_6oz_DIELINE_PROVISIONAL.dxf",
+      "bytes": 2007,
+      "sha256": "b47b4fadabb5de41036c4274630ec3078dcb52d841cd0333ea8fb84a8a1d51c9"
+    },
+    {
+      "file": "04_Cup_6oz/SAHM_6oz_DIELINE_PROVISIONAL.pdf",
+      "bytes": 103007,
+      "sha256": "c8affdd1ce7b2b73b1b4336f42fcc0e07d08ea19a2adfb2396f13f61662b340c"
+    },
+    {
+      "file": "04_Cup_6oz/SAHM_6oz_DIELINE_PROVISIONAL.svg",
+      "bytes": 279704,
+      "sha256": "0c34bd5d9b63714d544a1c4db7abff7775fd0131375e9f65d2a5d8f54db6c70d"
+    },
+    {
+      "file": "04_Cup_6oz/SAHM_6oz_SPEC.json",
+      "bytes": 1824,
+      "sha256": "0a233da3627b5e34028636b74dce0b2495d6cb6436f79e5375d6b1c9f1fc8d0a"
+    },
+    {
+      "file": "05_Cup_8oz/SAHM_8oz_ARTWORK_2INK_layered.svg",
+      "bytes": 605494,
+      "sha256": "0842737f2ee7373a3c8c0502fd339e02155e49446f6404ad5c8ddfcd5cc0075f"
+    },
+    {
+      "file": "05_Cup_8oz/SAHM_8oz_ARTWORK_4INK_layered.svg",
+      "bytes": 605495,
+      "sha256": "52f89c4777caaa24d4b76c01fc1dbef146383113747fdd99538d25831e74c96c"
+    },
+    {
+      "file": "05_Cup_8oz/SAHM_8oz_ARTWORK_transparent_600dpi.png",
+      "bytes": 774048,
+      "sha256": "bab1254c44949232aacbcd91b96977e7b51ddb0047a19c0a87f6337b7e63beb3"
+    },
+    {
+      "file": "05_Cup_8oz/SAHM_8oz_DIELINE_PROVISIONAL.dxf",
+      "bytes": 2009,
+      "sha256": "ddbe6691de6a5a7acc8240a9f8a4abad404c606bfd67ca87a33ecd86367b4333"
+    },
+    {
+      "file": "05_Cup_8oz/SAHM_8oz_DIELINE_PROVISIONAL.pdf",
+      "bytes": 104268,
+      "sha256": "b1b4daf4eb175361393077b9fa9493fb7168d45d0a2ef6f543cb4e94e7df0254"
+    },
+    {
+      "file": "05_Cup_8oz/SAHM_8oz_DIELINE_PROVISIONAL.svg",
+      "bytes": 285500,
+      "sha256": "bc3ad50bec660ad46a2d40a3ccea143488491a7d8574d3a11abf341dcb6c7777"
+    },
+    {
+      "file": "05_Cup_8oz/SAHM_8oz_SPEC.json",
+      "bytes": 1825,
+      "sha256": "9ec905c6c1bf4bd6aa063614a7bd814e7a02596149afbc0b25a5e794b3737939"
+    },
+    {
+      "file": "06_Cup_12oz/SAHM_12oz_ARTWORK_2INK_layered.svg",
+      "bytes": 637616,
+      "sha256": "c165c070fe6bc2952183c747764ef83b233f0f5339d0333b1c5e8ad92909594a"
+    },
+    {
+      "file": "06_Cup_12oz/SAHM_12oz_ARTWORK_4INK_layered.svg",
+      "bytes": 637617,
+      "sha256": "f70f2f7dadd81bea56aeddf4d8b006754e0924d235e891497503d21de9e19c23"
+    },
+    {
+      "file": "06_Cup_12oz/SAHM_12oz_ARTWORK_transparent_600dpi.png",
+      "bytes": 940484,
+      "sha256": "9a3017e5268f09aeb471f097373c8f2ba093f8f50bec3fcf38ce96be61c4d890"
+    },
+    {
+      "file": "06_Cup_12oz/SAHM_12oz_DIELINE_PROVISIONAL.dxf",
+      "bytes": 2009,
+      "sha256": "bbda8d2a64da9108f7a1a2342aa865c800226fb658ee4ddf74dbf2a10054aaf1"
+    },
+    {
+      "file": "06_Cup_12oz/SAHM_12oz_DIELINE_PROVISIONAL.pdf",
+      "bytes": 102251,
+      "sha256": "a58dbbe97ab66001d9afe5c0110706b750798cb215434f939835ef69c055d6e6"
+    },
+    {
+      "file": "06_Cup_12oz/SAHM_12oz_DIELINE_PROVISIONAL.svg",
+      "bytes": 280363,
+      "sha256": "c5703f04831983c37206e40102bf4f0daa2f5176268f8538f51dcd634744c0e1"
+    },
+    {
+      "file": "06_Cup_12oz/SAHM_12oz_SPEC.json",
+      "bytes": 1823,
+      "sha256": "da8d8eb1eb94d80d8dfd3a4b8182b73e76d34ea354b773c67afd3053a85c42be"
+    },
+    {
+      "file": "07_Cup_16oz/SAHM_16oz_ARTWORK_2INK_layered.svg",
+      "bytes": 704940,
+      "sha256": "562878e1466e05d64699382128c7603338042ad5a164d713ec4be234d7b47112"
+    },
+    {
+      "file": "07_Cup_16oz/SAHM_16oz_ARTWORK_4INK_layered.svg",
+      "bytes": 704941,
+      "sha256": "d655468e9d0ca4a21623b937156367b823e8935af22add847d3f36dad24c1ea1"
+    },
+    {
+      "file": "07_Cup_16oz/SAHM_16oz_ARTWORK_transparent_600dpi.png",
+      "bytes": 1050189,
+      "sha256": "03834a8cd3eea88e110af24a4ea59de7e004d15ff4ce8f145d28c27ecdbfecfc"
+    },
+    {
+      "file": "07_Cup_16oz/SAHM_16oz_DIELINE_PROVISIONAL.dxf",
+      "bytes": 2009,
+      "sha256": "9bda5421814f3fb6ac0416148060c0049f164164d6ecea3b4690b5f2ef39048b"
+    },
+    {
+      "file": "07_Cup_16oz/SAHM_16oz_DIELINE_PROVISIONAL.pdf",
+      "bytes": 104636,
+      "sha256": "3f1ff2503da1718481f17bfaf36797b2f149f78f2df9094e4e9f096c5a571dad"
+    },
+    {
+      "file": "07_Cup_16oz/SAHM_16oz_DIELINE_PROVISIONAL.svg",
+      "bytes": 289264,
+      "sha256": "b17c8aca934c9fab014365dddf01a0ca7eddc9287b667c707e24525f6212a62b"
+    },
+    {
+      "file": "07_Cup_16oz/SAHM_16oz_SPEC.json",
+      "bytes": 1856,
+      "sha256": "dfb064ed3597418ffcc096bb8f2fbfecde7c1bd61d358d0be5ad442b9280801a"
+    },
+    {
+      "file": "08_Print_Artwork/A_4-Ink_Spot/SAHM_12oz_PRINT_4INK_SPOT.pdf",
+      "bytes": 268666,
+      "sha256": "5c66e6af641d6f6e69f6577daba730d0887c58cdc6e4228f08fa69254852e9a3"
+    },
+    {
+      "file": "08_Print_Artwork/A_4-Ink_Spot/SAHM_16oz_PRINT_4INK_SPOT.pdf",
+      "bytes": 295350,
+      "sha256": "5b38da9cb393256268ca488061bef85b80125e39f283ebb85d541bf82bf5449f"
+    },
+    {
+      "file": "08_Print_Artwork/A_4-Ink_Spot/SAHM_4oz_PRINT_4INK_SPOT.pdf",
+      "bytes": 200887,
+      "sha256": "31b7a31e28e6c6715ea71dbb1e75e58a5142dde102b1004f8d53ccb224e70cc6"
+    },
+    {
+      "file": "08_Print_Artwork/A_4-Ink_Spot/SAHM_6oz_PRINT_4INK_SPOT.pdf",
+      "bytes": 247948,
+      "sha256": "65b21ea28769a4946a202e479cea12e40a69caebcf00077f60868db20888cc6e"
+    },
+    {
+      "file": "08_Print_Artwork/A_4-Ink_Spot/SAHM_8oz_PRINT_4INK_SPOT.pdf",
+      "bytes": 254290,
+      "sha256": "bb10c4b04126889f0af43ab047d568946b831e518fd30f5e6d1e4b30e709cdd2"
+    },
+    {
+      "file": "08_Print_Artwork/B_CMYK/SAHM_12oz_PRINT_CMYK.pdf",
+      "bytes": 268325,
+      "sha256": "c7329dbb83f9112d7b8098618b54a8bb8e6c892a422e2fd70ae7ef591a3ae988"
+    },
+    {
+      "file": "08_Print_Artwork/B_CMYK/SAHM_16oz_PRINT_CMYK.pdf",
+      "bytes": 294989,
+      "sha256": "686295e83e0b55c2dc94ded5490d5bcccf18409e382081fc81ae1c474bb8e378"
+    },
+    {
+      "file": "08_Print_Artwork/B_CMYK/SAHM_4oz_PRINT_CMYK.pdf",
+      "bytes": 200537,
+      "sha256": "6efd4a6619970e27b0ee16b800bf85a8998ae36c3c40b658721cdacc1391a324"
+    },
+    {
+      "file": "08_Print_Artwork/B_CMYK/SAHM_6oz_PRINT_CMYK.pdf",
+      "bytes": 247600,
+      "sha256": "e28149e1a82e0a17376973ce24356688afcf183579f65c392d0e7ffe321fdc83"
+    },
+    {
+      "file": "08_Print_Artwork/B_CMYK/SAHM_8oz_PRINT_CMYK.pdf",
+      "bytes": 253939,
+      "sha256": "400d487ebe1070793a8c736919a4c88294548ece6534807d56909231e5a26a17"
+    },
+    {
+      "file": "08_Print_Artwork/C_2-Ink_Economy/SAHM_12oz_PRINT_2INK_SPOT.pdf",
+      "bytes": 268262,
+      "sha256": "bd40ab93b0a59d55eaf2b394927f93859940b47508e3f20f1a75e9320a5cdf00"
+    },
+    {
+      "file": "08_Print_Artwork/C_2-Ink_Economy/SAHM_16oz_PRINT_2INK_SPOT.pdf",
+      "bytes": 294962,
+      "sha256": "61209e5692b35721fb61af1b5678888e30c85e552f08c83c9f04d1cbe0dd719f"
+    },
+    {
+      "file": "08_Print_Artwork/C_2-Ink_Economy/SAHM_4oz_PRINT_2INK_SPOT.pdf",
+      "bytes": 200492,
+      "sha256": "dde7017b2b27bfc5cbf7ba888352ae4792b6cbfe527a939b4701c038d4fb22f3"
+    },
+    {
+      "file": "08_Print_Artwork/C_2-Ink_Economy/SAHM_6oz_PRINT_2INK_SPOT.pdf",
+      "bytes": 247558,
+      "sha256": "30970b6671ba586331d68575c2ab02957345597e90367a53a5d5cbea238aadb2"
+    },
+    {
+      "file": "08_Print_Artwork/C_2-Ink_Economy/SAHM_8oz_PRINT_2INK_SPOT.pdf",
+      "bytes": 253895,
+      "sha256": "c8dc95085e6b90d4f6c13944d11ee9c420ac6ea7a1efadd4d5fadb58b8256805"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/12oz/SAHM_12oz_2INK_PLATE_Burgundy.svg",
+      "bytes": 359826,
+      "sha256": "be7cdd1cd5f52dad427178d6d9ab9cfaa26aa71e39209bf4a8b8508c3eaf81a0"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/12oz/SAHM_12oz_2INK_PLATE_LightSand.svg",
+      "bytes": 218990,
+      "sha256": "5f9ff57fe254adbf56adae5b5c7d715e89b477ac199bb27cc9e3d6070a051ea0"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/12oz/SAHM_12oz_PLATE_Burgundy.svg",
+      "bytes": 383408,
+      "sha256": "f5852ce22c6a7a45d9f0e12106b94fe48aa234e3ad90c82a3e07c980311d87a7"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/12oz/SAHM_12oz_PLATE_DesertSand.svg",
+      "bytes": 61241,
+      "sha256": "6d4233fafe4b72edb816ad047b463c47e5fd6bdeceba1e7b379378038c22a929"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/12oz/SAHM_12oz_PLATE_LightSand.svg",
+      "bytes": 141940,
+      "sha256": "5f1d6b8a01feedd6ca905c807670b8090470f5986a255e45c86569b74ac2d452"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/12oz/SAHM_12oz_PLATE_Terracotta.svg",
+      "bytes": 95295,
+      "sha256": "4c7bd49074b02693d7b3558f4dc8cca649de4e53d150d68a5b3f44d3c60ebf32"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/16oz/SAHM_16oz_2INK_PLATE_Burgundy.svg",
+      "bytes": 439547,
+      "sha256": "d9ba42f9ae4ac570d8ea2fc6db41d49cc2c2de3b4e49724778db60aa3260a6b2"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/16oz/SAHM_16oz_2INK_PLATE_LightSand.svg",
+      "bytes": 267397,
+      "sha256": "8c7e40b0b47ea1d91cf50bebeffb8a1826546bce37d40fc6a09e56797c4f8e95"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/16oz/SAHM_16oz_PLATE_Burgundy.svg",
+      "bytes": 464016,
+      "sha256": "4a4455d2f9fbc79aa2707060cbc6345280cecf543437e3b5564dfa2925ba1e81"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/16oz/SAHM_16oz_PLATE_DesertSand.svg",
+      "bytes": 83919,
+      "sha256": "65a0ce483274b6031da049d6f96b69095c2869b86635c83b281fd1668945b9ee"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/16oz/SAHM_16oz_PLATE_LightSand.svg",
+      "bytes": 171575,
+      "sha256": "32a97987cbb29fd8bd458bfdd8026aa5c3dcfcc20762ef23fba1584056cd6a22"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/16oz/SAHM_16oz_PLATE_Terracotta.svg",
+      "bytes": 100695,
+      "sha256": "c53f3ba957c78f02e205284289b931aa9c7389c40040563db54ced161c0c4f4f"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/4oz/SAHM_4oz_2INK_PLATE_Burgundy.svg",
+      "bytes": 189293,
+      "sha256": "57d58aa91fed718e70789112d20508788a603d6460d051f16ca86f16b71fb58f"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/4oz/SAHM_4oz_2INK_PLATE_LightSand.svg",
+      "bytes": 113902,
+      "sha256": "3a01f5800b80cba9d72279a805321d5829d97f4ff6d57c97e5c84d5a7e9984a4"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/4oz/SAHM_4oz_PLATE_Burgundy.svg",
+      "bytes": 187309,
+      "sha256": "60f12e6d7a81e49e2e9bf5f6bf5fd0ca30980f915ef439ddd6b322ea29cd4ab8"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/4oz/SAHM_4oz_PLATE_DesertSand.svg",
+      "bytes": 40922,
+      "sha256": "73639fa7046f8936062d07f3b5014e384e6a69d6f02607d3616fa564895d396f"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/4oz/SAHM_4oz_PLATE_LightSand.svg",
+      "bytes": 66475,
+      "sha256": "ba91f2b634cfb71e72492116458ef727753c156f0be4491dcdeff4c3a64dafd4"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/4oz/SAHM_4oz_PLATE_Terracotta.svg",
+      "bytes": 45705,
+      "sha256": "636e27664dad28ead7c64aef07107870999591dee07dd025c87cde676cd57acf"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/6oz/SAHM_6oz_2INK_PLATE_Burgundy.svg",
+      "bytes": 278962,
+      "sha256": "1bac9bf02e6f6514c908683d684203e0ee774572bb6b1356f02a3d594d37b832"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/6oz/SAHM_6oz_2INK_PLATE_LightSand.svg",
+      "bytes": 166550,
+      "sha256": "0077fbff0594ad7082c35d6d957c9c074b71ec67b468e52ad9c1758abd22f38e"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/6oz/SAHM_6oz_PLATE_Burgundy.svg",
+      "bytes": 276293,
+      "sha256": "b1dd27fe0b45ca5290ec67a623ade4411bf865501ff5d0b7fb1fc87ec5c82686"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/6oz/SAHM_6oz_PLATE_DesertSand.svg",
+      "bytes": 57477,
+      "sha256": "4667a04bb92174b82be5f9a1af200fed05f2d64fef05d78ffdd90228c5f8058d"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/6oz/SAHM_6oz_PLATE_LightSand.svg",
+      "bytes": 100332,
+      "sha256": "160197e79a21b309c00ac4939f6185239051b85fdb7bf0a6fc098b8cbd8c9972"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/6oz/SAHM_6oz_PLATE_Terracotta.svg",
+      "bytes": 59796,
+      "sha256": "1fde7cb2cb3c87378b73fb66b826400e1da01f9f4023bb6c2743a40ed983bfb8"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/8oz/SAHM_8oz_2INK_PLATE_Burgundy.svg",
+      "bytes": 317055,
+      "sha256": "5b43847bf54e4b4c6e1978905237d6b9aa5147710d73b06072bcc7b5b268f923"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/8oz/SAHM_8oz_2INK_PLATE_LightSand.svg",
+      "bytes": 205445,
+      "sha256": "aa414102427620c3854ba1144617e5b9adddc96a853a5829c8bae64d9d55eeb6"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/8oz/SAHM_8oz_PLATE_Burgundy.svg",
+      "bytes": 324809,
+      "sha256": "3f9f425d88f7731a2a7d82dbb03c05211dd1867c004b6b261c7c1d244fdaee3e"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/8oz/SAHM_8oz_PLATE_DesertSand.svg",
+      "bytes": 54826,
+      "sha256": "ef640a578d466727c5dfbfbf7ca438381ee82a62846e6282f72be0465ffe432d"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/8oz/SAHM_8oz_PLATE_LightSand.svg",
+      "bytes": 140068,
+      "sha256": "e7518746734f77a59aeba6d1a8d477c96e37c212827ce1c61c1bd0cb3db421e8"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/8oz/SAHM_8oz_PLATE_Terracotta.svg",
+      "bytes": 72978,
+      "sha256": "1467498e0d4ba59abf86dd2224cc764ea140613c07edd82d078f5d3ba76f716a"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_12oz_SEPARATIONS_2INK_trapped.pdf",
+      "bytes": 652680,
+      "sha256": "d211d81eb2dfd94521a832169dbfaff9c1493441bc777017a9b8188b10652ec7"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_12oz_SEPARATIONS_4INK_trapped.pdf",
+      "bytes": 823418,
+      "sha256": "37e9e33b66931e842feb9dfc99241f1aa2f6e234ebc6233f8d17033beb780a8d"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_16oz_SEPARATIONS_2INK_trapped.pdf",
+      "bytes": 755939,
+      "sha256": "5e7f53fb4d31013540ac32a237d2833c985b001e186bcd4b3ab6254995101edf"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_16oz_SEPARATIONS_4INK_trapped.pdf",
+      "bytes": 930517,
+      "sha256": "97ddd2a55b41eed9faae19d860a91cd532328a7c5d3a295d5c1ab982542015db"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_4oz_SEPARATIONS_2INK_trapped.pdf",
+      "bytes": 395968,
+      "sha256": "3d1ba2657f9add96571e93eae9550d591d85726855e83f5905203eb25960c7c0"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_4oz_SEPARATIONS_4INK_trapped.pdf",
+      "bytes": 506247,
+      "sha256": "5dfe90c477a3a1feb50d4e987e942e49ee6cd8efd4ec9f6b5d80d180c2841741"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_6oz_SEPARATIONS_2INK_trapped.pdf",
+      "bytes": 528551,
+      "sha256": "8d61e8f539aed173752781709a1a341c82c76ea27ef9ed45bad657eb1c43bed3"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_6oz_SEPARATIONS_4INK_trapped.pdf",
+      "bytes": 651290,
+      "sha256": "0c2d63632559c547553095f04e4dda2564cb6f21c665a7a95736943ec11e09f9"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_8oz_SEPARATIONS_2INK_trapped.pdf",
+      "bytes": 597762,
+      "sha256": "573d50c880c939029e99b7f67f5baabc3b1e0d01f6e0ef2929b7fe12c703dfa0"
+    },
+    {
+      "file": "08_Print_Artwork/D_Separations/SAHM_8oz_SEPARATIONS_4INK_trapped.pdf",
+      "bytes": 737906,
+      "sha256": "c20dec068ad6603e2ca9cc988d1a0679f70c07508dc4c9c5960cae7f635ea2bf"
+    },
+    {
+      "file": "09_Realistic_Mockups/01_Single_Cup_Sandstone_Sun.jpg",
+      "bytes": 2637020,
+      "sha256": "7c109e3c58ca5a61a6a57c2bf2b67406b4aae3b3f238aa543dced791942e62b9"
+    },
+    {
+      "file": "09_Realistic_Mockups/02_Four_Angles_0-90-180-270.jpg",
+      "bytes": 1210666,
+      "sha256": "6d21673d9ed6ce70e985f439439096d681204f4cf8d10651795c81844eb6311f"
+    },
+    {
+      "file": "09_Realistic_Mockups/03_Five_Sizes_Studio.jpg",
+      "bytes": 1516552,
+      "sha256": "b878d8f4cb3889a8281b275e9f1f577b36d59f6e6c35f9a03ed5dfdd53efebc1"
+    },
+    {
+      "file": "09_Realistic_Mockups/04_Hand_White_Thobe_Najdi_Building.jpg",
+      "bytes": 5955145,
+      "sha256": "d375cb7621c1f7ee4c26d81a73cfeb9f86ee1f0ba7a108f6e50b0c7b269e67ad"
+    },
+    {
+      "file": "09_Realistic_Mockups/05_Car_Morning_Phrase.jpg",
+      "bytes": 5551127,
+      "sha256": "71bb233f08567166a6ae3e3a227ea069a0d880184b527452f72be09ad9120049"
+    },
+    {
+      "file": "09_Realistic_Mockups/05_Car_Morning_Symbol.jpg",
+      "bytes": 5545688,
+      "sha256": "87171d02d784fdb10ae6c93eb05cc510fea52d049715a7ef6424f8e2f176a79b"
+    },
+    {
+      "file": "09_Realistic_Mockups/06_Macro_Print_and_Paper.jpg",
+      "bytes": 2029504,
+      "sha256": "d9947868a22e5b5c3a52bdab3d4ac71bc42a1dc181b2e1c0264eb4b228a02aa8"
+    },
+    {
+      "file": "09_Realistic_Mockups/07_Top_View_Lid_Match.jpg",
+      "bytes": 4352895,
+      "sha256": "f04bc5f7e4b95e9dfeea4d06cd5cbfe8f2d48628abdded286dd709f0e59d7797"
+    },
+    {
+      "file": "10_Interactive_3D/SAHM_Cup_Viewer.html",
+      "bytes": 1440892,
+      "sha256": "80d09a18a8f4dc0a6a71fb25708deb02e30ee71258077283c7a8cf05d6215e86"
+    },
+    {
+      "file": "10_Interactive_3D/source/README.txt",
+      "bytes": 595,
+      "sha256": "a9626a1e77115733276726286fd1f49a8b2c24ff94469ec84605b0d2b3d171d8"
+    },
+    {
+      "file": "10_Interactive_3D/source/THREE_LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "file": "10_Interactive_3D/source/app.js",
+      "bytes": 42031,
+      "sha256": "f04b2d338bbc7d9c4ee002f731dec8b1cc1c05f80777fe0ca191b13856a0538a"
+    },
+    {
+      "file": "10_Interactive_3D/source/index.html",
+      "bytes": 10951,
+      "sha256": "cac471996e5dc63310a3a5efb322f38e44c7d9a44c9ad52dc8da5abdbc4bd2a8"
+    },
+    {
+      "file": "10_Interactive_3D/source/three-entry.js",
+      "bytes": 638,
+      "sha256": "f698a566cf26c659c4f5a4b4a9e59c2cb6dc6247404bf615d78b69534b36e3e2"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/README.txt",
+      "bytes": 2378,
+      "sha256": "459e4d6fd760b5a95f16fc97914bcfdc0c3f9ade034671b9f688bf8ca244c894"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/build_vectors.py",
+      "bytes": 3869,
+      "sha256": "caa77e04e0f16b7bc94c4a8c426ec3f3633f819ad15c19ff82da86b40b822bb5"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/cmyk_builds.json",
+      "bytes": 737,
+      "sha256": "1a30fd1d80e91f5fdd15b451a06762743dd37a3b276f3ba268d31f5d84b72420"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/color.py",
+      "bytes": 4619,
+      "sha256": "9ccd7ce3ae63f425675dd16f08657b86ca6e01dde44068cf8b4185838092b5bc"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/compose.py",
+      "bytes": 16387,
+      "sha256": "14ba5b70be366bfaff55a826d6e7974bdd8cd50bb4fdf1c37df0a1be21c94ee0"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/cupgeo.py",
+      "bytes": 3270,
+      "sha256": "c14d18cba51ec2d26333e24fb68d92549b77a5f8f077eb1cc51b3c5be7524231"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/curvefit.py",
+      "bytes": 5420,
+      "sha256": "204d8c654c49f611ebbb8e48fdaa8893589f1bce3083ac22b2c1139c081ba2d1"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/export.py",
+      "bytes": 22361,
+      "sha256": "0ff01d8ad15cceb9400bc40db2e22a8a6ca1ceb4ee9a220aa93b850265275275"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/flat.py",
+      "bytes": 8955,
+      "sha256": "f7cbbd7569706290574d9df4ccb5de6b1752b31f5483fdcbcfa23f72b5e41cd8"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/logo.py",
+      "bytes": 2170,
+      "sha256": "c991acb8227eb728c1c576889d7d9a98803364d3f8962e9090a6f8d97bee3d35"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/najd.py",
+      "bytes": 26387,
+      "sha256": "640c42679f5b0f703726a2c44f25b24ca901953101ab2d43fa463132b644c543"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/preview.py",
+      "bytes": 3686,
+      "sha256": "ec7710cf8cf0fbe9521410c7d159ff7fd53c9bc6e3023679b78cfb177ab687c4"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/code/textpath.py",
+      "bytes": 2955,
+      "sha256": "017974afd75645b99196a92004be0be8c623d11266a293e37acc9f98f1d1431d"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/factory_cup.json",
+      "bytes": 891,
+      "sha256": "73c2867a1d30fd5c8cb35532cdb3836a8b4d06065cc3238f281c1f05fe1a8857"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/fonts/NotoSansArabic.ttf",
+      "bytes": 844676,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/fonts/NotoSansArabic_OFL_LICENSE.txt",
+      "bytes": 4380,
+      "sha256": "91053c23e8a0fe5fc9b5fdbe5ff74ceffd66f6f996c123f1a6ca4c23487c1fff"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/fonts/Nunito.ttf",
+      "bytes": 276932,
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/fonts/Nunito_OFL_LICENSE.txt",
+      "bytes": 4491,
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+    },
+    {
+      "file": "11_Manufacturer_Guide/Adjustable_Template/requirements.txt",
+      "bytes": 167,
+      "sha256": "bd28a1cba021557f285b3cee3060536b366868bf17761bf82b4b75dbb161e9fe"
+    },
+    {
+      "file": "11_Manufacturer_Guide/SAHM_Manufacturer_Guide_PROVISIONAL.pdf",
+      "bytes": 2260289,
+      "sha256": "c6db2af2219308277780e0cf7c594eaf09d8dad11fc825f4765ed94379c703fc"
+    },
+    {
+      "file": "12_Final_Presentation/SAHM_Roots_of_Najd_Presentation.pdf",
+      "bytes": 9484346,
+      "sha256": "a9e322359c571ae6b535a77e18b93fb5386877d2777f6e525f364e0378cb4c16"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/detail_arcade_12oz.png",
+      "bytes": 52799,
+      "sha256": "d26202c028779f9038ab9a55760f18cb454d190e6dcfadcbad0f6d67866092c2"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/detail_door_6oz.png",
+      "bytes": 84792,
+      "sha256": "22d79b1f883feb2a09503b868e4508ee3d8e2f440d5d19d5f9652b38e717bb8f"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/detail_phrase_4oz.png",
+      "bytes": 74625,
+      "sha256": "5b2bd21d3f7b2db56275ee19956975055cdff1a893a1a94c0e31164bf3025854"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/detail_stair_16oz.png",
+      "bytes": 27120,
+      "sha256": "583e2ea2016826fade75002c9de8454b823356d5ef7fd30362a9d570dfcd4ad2"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/detail_vents_4oz.png",
+      "bytes": 44305,
+      "sha256": "e75c2b2276f1d0d90e1bf534372482787aecad42a6e2f402b5867a6105841c64"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/detail_windows_8oz.png",
+      "bytes": 42122,
+      "sha256": "c7f65ee6c86a45361855da9529c6acc90474de8b5eedaacfefcee54a40cc57aa"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/glue_seam_12oz.png",
+      "bytes": 160065,
+      "sha256": "281d0b95372ff7e699f3b17c8698e7cd818825d805205969959c45ba046ff0d1"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/glue_seam_16oz.png",
+      "bytes": 193680,
+      "sha256": "1795e809adbf6f2476167b8454e066fd767c1c849024422b95b685cb20b4db8c"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/glue_seam_4oz.png",
+      "bytes": 111853,
+      "sha256": "81cd745e9f7c2bb226fa0ea4ad4242610c84e612a49fda26441ee2f4508a4379"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/glue_seam_6oz.png",
+      "bytes": 135610,
+      "sha256": "833613cf33d84c77d840a15dd6715afc8e000bb712a79902df2c4a6e75b490fd"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/glue_seam_8oz.png",
+      "bytes": 149305,
+      "sha256": "64421ba8a398e189326eb1af3ff83bf2b94553260c7ea926e9844f5a5f8a5b33"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/logo_1_sent_image.png",
+      "bytes": 16267,
+      "sha256": "2e4cb5a3354d9297a0faba40937e6525eb75a425941ca7def78511d709844fa9"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/logo_2_from_12oz_file.png",
+      "bytes": 10927,
+      "sha256": "d7a6ebfb3f288c2d00ae01d991968c907eb85c3f34a03f9d8a629ae07fff21a3"
+    },
+    {
+      "file": "13_Quality_Assurance/Evidence/logo_3_overlay.png",
+      "bytes": 16242,
+      "sha256": "1f75b5d926ebc17e554ae8a46bb34af239efc41f98816d1b54a9d006c9846579"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/altered_dimensions_12oz.json",
+      "bytes": 7342,
+      "sha256": "6fbe4cda73dcab8e6dee6c8835ba303ddcb22795c20958a17d3138926920f44c"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/altered_dimensions_8oz.json",
+      "bytes": 7300,
+      "sha256": "1502df64a2b3a4773410f9837440e8b367e78a3aa4f1111f253bd7957459c8ec"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/arabic_phrases.json",
+      "bytes": 6834,
+      "sha256": "7f194a679649cebca5a0f15dfe658e6e6061e41f91d81cb43513cff7481c67a7"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/arabic_reader_control.json",
+      "bytes": 132,
+      "sha256": "a599bec33a073f1bbbb48b518db10680e30b35cbe31384e1c6a5e4578a902231"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/artwork_12oz.json",
+      "bytes": 7342,
+      "sha256": "9b03e0fd6b95b78810e6650ca9e6500ab72fbe681d8ce6c35cc9d6141245ba89"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/artwork_16oz.json",
+      "bytes": 7344,
+      "sha256": "647cf96d19431de463b844d189b7a24777dff26aa60f4fe18f7549cb5cea2aba"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/artwork_4oz.json",
+      "bytes": 7298,
+      "sha256": "2a633f16bfa4415ac08015bff3b54ac13049cced638f7be12f4ce29b7611937b"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/artwork_6oz.json",
+      "bytes": 7301,
+      "sha256": "a8c1d28b6567377ad539f491aeb57687e3c39f3e56a1c59967d4dc2c8a89a9b6"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/artwork_8oz.json",
+      "bytes": 7300,
+      "sha256": "7ba4d12090b44424e1c9778d1e2538cc06344ded4fadb09bee2d019eed53f54e"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/colour_in_pictures.json",
+      "bytes": 1716,
+      "sha256": "37202a1498b203c7d49e413eeba528299f3907d8e1f5a9dfb85bcdb04285ea5e"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/glue_seam.json",
+      "bytes": 1362,
+      "sha256": "e46689cadf9cbb14bf01f35b45c1f8d22a070f1f9e0eb73e7e071d5398339b72"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/logo_against_jpeg.json",
+      "bytes": 1663,
+      "sha256": "f33292ffefa29e29515c4d6a60ebdb308a09dfae870ebe2b28ad6d3769a37ad9"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/print_limits.json",
+      "bytes": 855,
+      "sha256": "504a508bbaf2ba9ae638abfb3a5113edc4d2f967e2f4fcc41e3bec78766b4964"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_desktop.json",
+      "bytes": 4917,
+      "sha256": "27b8f079199740fc4ca1e6edeb88a23f0cb745a776c465c273e9cffd77b817f6"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_ipad.json",
+      "bytes": 4908,
+      "sha256": "30ba0c478f313156a7736b5efb25abbccebd66829c8483810055a87290446e91"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_iphone13.json",
+      "bytes": 4735,
+      "sha256": "cd06769f31f16ac39df136fc039382612d0bf6dfe4e84dcbd09d3829be3fa02e"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_iphoneSE.json",
+      "bytes": 4731,
+      "sha256": "290e625c569f0278f3ec08e459acd8a7da46cbf7e80653acbf0ceb8dd17ae61f"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_motion_touch.json",
+      "bytes": 940,
+      "sha256": "711911766c5886b5367aed8d071ce15801386ad4a8e1e0d5b6ee2c4d8da62b6d"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_no_3d.json",
+      "bytes": 1684,
+      "sha256": "4b84f6fd8a5281be09d336c40720a3775ffb05ce85dd8b1d2abad9c18c1a5bed"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_phone_landscape.json",
+      "bytes": 4734,
+      "sha256": "a734ce6f5afbb806a6c5ff9aae2555481d6d3a8fcc390636bcd815b1611241e5"
+    },
+    {
+      "file": "13_Quality_Assurance/Raw_Results/viewer_pixel.json",
+      "bytes": 4736,
+      "sha256": "baa5e43ac01a7ac5b7023c2941483b238257af82653cdffc004a22807bf98cd0"
+    },
+    {
+      "file": "13_Quality_Assurance/SAHM_Quality_Report.pdf",
+      "bytes": 7182823,
+      "sha256": "f2bcbf6509e9587743e6b277641076f40e300c106319a368eda82671140387d5"
+    },
+    {
+      "file": "README.txt",
+      "bytes": 2423,
+      "sha256": "e8403273302a5a37787d9b1725805989f562f9f962750a9f6d3b036041a9d7cf"
+    }
+  ]
+}

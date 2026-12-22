@@ -1,0 +1,82 @@
+[
+  {
+    "size": "4oz",
+    "version": "4INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99992,
+    "stretch_percent": -0.01,
+    "tilt_on_cup_deg": -0.0
+  },
+  {
+    "size": "4oz",
+    "version": "2INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99992,
+    "stretch_percent": -0.01,
+    "tilt_on_cup_deg": -0.0
+  },
+  {
+    "size": "6oz",
+    "version": "4INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99994,
+    "stretch_percent": 0.009,
+    "tilt_on_cup_deg": 0.0
+  },
+  {
+    "size": "6oz",
+    "version": "2INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99994,
+    "stretch_percent": 0.009,
+    "tilt_on_cup_deg": 0.0
+  },
+  {
+    "size": "8oz",
+    "version": "4INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99992,
+    "stretch_percent": -0.004,
+    "tilt_on_cup_deg": -0.0
+  },
+  {
+    "size": "8oz",
+    "version": "2INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99992,
+    "stretch_percent": -0.004,
+    "tilt_on_cup_deg": -0.0
+  },
+  {
+    "size": "12oz",
+    "version": "4INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99994,
+    "stretch_percent": 0.013,
+    "tilt_on_cup_deg": 0.001
+  },
+  {
+    "size": "12oz",
+    "version": "2INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99994,
+    "stretch_percent": 0.013,
+    "tilt_on_cup_deg": 0.001
+  },
+  {
+    "size": "16oz",
+    "version": "4INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99993,
+    "stretch_percent": 0.003,
+    "tilt_on_cup_deg": -0.001
+  },
+  {
+    "size": "16oz",
+    "version": "2INK",
+    "symbols_on_file": 1,
+    "iou_with_jpeg": 0.99993,
+    "stretch_percent": 0.003,
+    "tilt_on_cup_deg": -0.001
+  }
+]

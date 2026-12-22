@@ -1,0 +1,45 @@
+{
+  "device": "motion (iPhone 13 screen)",
+  "results": [
+    {
+      "test": "drag hint shows first",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "turns by itself when nobody touches it",
+      "pass": true,
+      "detail": "16.1 deg"
+    },
+    {
+      "test": "touch stops the self-turn",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "fling keeps turning after the finger lifts",
+      "pass": true,
+      "detail": "66.2 deg"
+    },
+    {
+      "test": "hint is gone after the first touch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "lid lifts smoothly",
+      "pass": true,
+      "detail": "0.00 0.19 0.43 0.60 0.72 0.80 0.86 0.90 0.93 0.95"
+    },
+    {
+      "test": "drawing stops when nothing moves (saves battery)",
+      "pass": true,
+      "detail": "0 frames in 1.2 s"
+    },
+    {
+      "test": "no errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

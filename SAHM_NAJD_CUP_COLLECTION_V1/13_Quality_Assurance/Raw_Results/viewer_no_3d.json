@@ -1,0 +1,90 @@
+{
+  "device": "nogl",
+  "viewport": {
+    "width": 390,
+    "height": 760
+  },
+  "seconds": 2,
+  "results": [
+    {
+      "test": "page title set",
+      "pass": true,
+      "detail": "كوب سهم ثلاثي الأبعاد"
+    },
+    {
+      "test": "no horizontal overflow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "WebGL really off",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "fallback message visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "3D-only buttons hidden",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "size 4oz switches the flat artwork",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "size 6oz switches the flat artwork",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "size 12oz switches the flat artwork",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "size 16oz switches the flat artwork",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "flat panorama is drawn and changes",
+      "pass": true,
+      "detail": "35402"
+    },
+    {
+      "test": "touch targets at least 44 px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "nothing outside the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no overlapping controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no clipped text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no network requests at all",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

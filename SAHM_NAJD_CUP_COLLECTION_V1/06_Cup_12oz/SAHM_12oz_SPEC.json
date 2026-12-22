@@ -1,0 +1,83 @@
+{
+  "size": "12oz",
+  "provisional": true,
+  "rim_od": 90.0,
+  "base_od": 60.0,
+  "height": 111.0,
+  "rim_roll": 3.4,
+  "board": 0.35,
+  "half_angle_deg": 6.2395,
+  "R_base_edge": 276.028,
+  "R_rim_start": 384.27,
+  "R_trim_inner": 269.028,
+  "R_trim_outer": 398.27,
+  "sweep_visible_deg": 39.1264,
+  "sweep_blank_deg": 40.3412,
+  "glue_underlap": 7.0,
+  "rim_curl_allowance": 14.0,
+  "base_skirt": 7.0,
+  "brim_ml": 429,
+  "drink_en": "Latte",
+  "drink_ar": "لاتيه",
+  "phrase": "قهوة على طول.",
+  "signature_ar": "الليوان",
+  "signature_en": "The liwan",
+  "page_mm": [312.34, 201.05],
+  "objects": 161,
+  "curve_segments": 9528,
+  "area_mm2": {
+    "burg": 8796.3,
+    "terra": 1950.4,
+    "ivory": 1699.6,
+    "clay": 566.7,
+    "light": 17314.5,
+    "sand": 2254.3
+  },
+  "ink_coverage_pct": {
+    "burg": 27.0,
+    "terra": 6.0,
+    "ivory": 5.2,
+    "clay": 1.7,
+    "light": 53.1,
+    "sand": 6.9
+  },
+  "note": "قالب مبدئي — لا يُعتمد للإنتاج قبل مطابقته مع قالب المصنع الفعلي",
+  "trap_mm": 0.4,
+  "separation_fit_check": [
+    {
+      "plate": "light",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 3.224
+    },
+    {
+      "plate": "sand",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 1.294
+    },
+    {
+      "plate": "terra",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 1.576
+    },
+    {
+      "plate": "burg",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 4.911
+    },
+    {
+      "plate": "burg tint",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 0.425
+    },
+    {
+      "plate": "light",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 4.575
+    },
+    {
+      "plate": "burg",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 5.062
+    }
+  ]
+}

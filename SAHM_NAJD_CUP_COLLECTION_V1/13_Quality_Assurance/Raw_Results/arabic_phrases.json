@@ -1,0 +1,236 @@
+[
+  {
+    "file": "03_Cup_4oz/SAHM_4oz_ARTWORK_4INK_layered.svg",
+    "size": "4oz",
+    "phrases_on_file": 1,
+    "label": "phrase قهوة على طول.",
+    "expected": "قهوة على طول.",
+    "iou_vs_browser": 0.98751,
+    "largest_outline_gap_px": 1.4,
+    "largest_outline_gap_mm": 0.028,
+    "upright_after_deg": -8.6,
+    "reader": {
+      "7": "قهوة على طول.",
+      "13": "'قهوة على طول.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "قهوة على طول."
+  },
+  {
+    "file": "03_Cup_4oz/SAHM_4oz_ARTWORK_2INK_layered.svg",
+    "size": "4oz",
+    "phrases_on_file": 1,
+    "label": "phrase قهوة على طول.",
+    "expected": "قهوة على طول.",
+    "iou_vs_browser": 0.98751,
+    "largest_outline_gap_px": 1.4,
+    "largest_outline_gap_mm": 0.028,
+    "upright_after_deg": -8.6,
+    "reader": {
+      "7": "قهوة على طول.",
+      "13": "'قهوة على طول.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "قهوة على طول."
+  },
+  {
+    "file": "04_Cup_6oz/SAHM_6oz_ARTWORK_4INK_layered.svg",
+    "size": "6oz",
+    "phrases_on_file": 1,
+    "label": "phrase من نجد، لك.",
+    "expected": "من نجد، لك.",
+    "iou_vs_browser": 0.98865,
+    "largest_outline_gap_px": 1.0,
+    "largest_outline_gap_mm": 0.024,
+    "upright_after_deg": -8.34,
+    "reader": {
+      "7": "من نجد. لك.",
+      "13": "من نجد. لك.."
+    },
+    "reader_exact": false,
+    "reader_letters_match": true,
+    "read": "من نجد. لك."
+  },
+  {
+    "file": "04_Cup_6oz/SAHM_6oz_ARTWORK_2INK_layered.svg",
+    "size": "6oz",
+    "phrases_on_file": 1,
+    "label": "phrase من نجد، لك.",
+    "expected": "من نجد، لك.",
+    "iou_vs_browser": 0.98865,
+    "largest_outline_gap_px": 1.0,
+    "largest_outline_gap_mm": 0.024,
+    "upright_after_deg": -8.34,
+    "reader": {
+      "7": "من نجد. لك.",
+      "13": "من نجد. لك.."
+    },
+    "reader_exact": false,
+    "reader_letters_match": true,
+    "read": "من نجد. لك."
+  },
+  {
+    "file": "05_Cup_8oz/SAHM_8oz_ARTWORK_4INK_layered.svg",
+    "size": "8oz",
+    "phrases_on_file": 1,
+    "label": "phrase من نجد، لك.",
+    "expected": "من نجد، لك.",
+    "iou_vs_browser": 0.98918,
+    "largest_outline_gap_px": 1.0,
+    "largest_outline_gap_mm": 0.028,
+    "upright_after_deg": -8.94,
+    "reader": {
+      "7": "من نجد. لك.",
+      "13": "من نجد. لك.."
+    },
+    "reader_exact": false,
+    "reader_letters_match": true,
+    "read": "من نجد. لك."
+  },
+  {
+    "file": "05_Cup_8oz/SAHM_8oz_ARTWORK_2INK_layered.svg",
+    "size": "8oz",
+    "phrases_on_file": 1,
+    "label": "phrase من نجد، لك.",
+    "expected": "من نجد، لك.",
+    "iou_vs_browser": 0.98918,
+    "largest_outline_gap_px": 1.0,
+    "largest_outline_gap_mm": 0.028,
+    "upright_after_deg": -8.94,
+    "reader": {
+      "7": "من نجد. لك.",
+      "13": "من نجد. لك.."
+    },
+    "reader_exact": false,
+    "reader_letters_match": true,
+    "read": "من نجد. لك."
+  },
+  {
+    "file": "06_Cup_12oz/SAHM_12oz_ARTWORK_4INK_layered.svg",
+    "size": "12oz",
+    "phrases_on_file": 1,
+    "label": "phrase قهوة على طول.",
+    "expected": "قهوة على طول.",
+    "iou_vs_browser": 0.98855,
+    "largest_outline_gap_px": 1.4,
+    "largest_outline_gap_mm": 0.036,
+    "upright_after_deg": -9.8,
+    "reader": {
+      "7": "قهوة على طول.",
+      "13": "'قهوة على طول.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "قهوة على طول."
+  },
+  {
+    "file": "06_Cup_12oz/SAHM_12oz_ARTWORK_2INK_layered.svg",
+    "size": "12oz",
+    "phrases_on_file": 1,
+    "label": "phrase قهوة على طول.",
+    "expected": "قهوة على طول.",
+    "iou_vs_browser": 0.98855,
+    "largest_outline_gap_px": 1.4,
+    "largest_outline_gap_mm": 0.036,
+    "upright_after_deg": -9.8,
+    "reader": {
+      "7": "قهوة على طول.",
+      "13": "'قهوة على طول.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "قهوة على طول."
+  },
+  {
+    "file": "07_Cup_16oz/SAHM_16oz_ARTWORK_4INK_layered.svg",
+    "size": "16oz",
+    "phrases_on_file": 1,
+    "label": "phrase على دربك.",
+    "expected": "على دربك.",
+    "iou_vs_browser": 0.98679,
+    "largest_outline_gap_px": 1.4,
+    "largest_outline_gap_mm": 0.048,
+    "upright_after_deg": -8.04,
+    "reader": {
+      "7": "على دربك.",
+      "13": "على دريك.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "على دربك."
+  },
+  {
+    "file": "07_Cup_16oz/SAHM_16oz_ARTWORK_2INK_layered.svg",
+    "size": "16oz",
+    "phrases_on_file": 1,
+    "label": "phrase على دربك.",
+    "expected": "على دربك.",
+    "iou_vs_browser": 0.98679,
+    "largest_outline_gap_px": 1.4,
+    "largest_outline_gap_mm": 0.048,
+    "upright_after_deg": -8.04,
+    "reader": {
+      "7": "على دربك.",
+      "13": "على دريك.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "على دربك."
+  },
+  {
+    "file": "02_Original_Illustrations/Phrases/SAHM_Phrase_Min_Najd_Lak.svg",
+    "size": "8oz",
+    "phrases_on_file": 1,
+    "label": "phrase من نجد، لك.",
+    "expected": "من نجد، لك.",
+    "iou_vs_browser": 0.98859,
+    "largest_outline_gap_px": 1.0,
+    "largest_outline_gap_mm": 0.028,
+    "upright_after_deg": 0.0,
+    "reader": {
+      "7": "من نجد. لك.",
+      "13": "من نجد. لك.."
+    },
+    "reader_exact": false,
+    "reader_letters_match": true,
+    "read": "من نجد. لك."
+  },
+  {
+    "file": "02_Original_Illustrations/Phrases/SAHM_Phrase_Qahwa_Ala_Tool.svg",
+    "size": "12oz",
+    "phrases_on_file": 1,
+    "label": "phrase قهوة على طول.",
+    "expected": "قهوة على طول.",
+    "iou_vs_browser": 0.9887,
+    "largest_outline_gap_px": 1.4,
+    "largest_outline_gap_mm": 0.036,
+    "upright_after_deg": -0.02,
+    "reader": {
+      "7": "قهوة على طول.",
+      "13": "'قهوة على طول.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "قهوة على طول."
+  },
+  {
+    "file": "02_Original_Illustrations/Phrases/SAHM_Phrase_Ala_Darbak.svg",
+    "size": "16oz",
+    "phrases_on_file": 1,
+    "label": "phrase على دربك.",
+    "expected": "على دربك.",
+    "iou_vs_browser": 0.98702,
+    "largest_outline_gap_px": 1.0,
+    "largest_outline_gap_mm": 0.035,
+    "upright_after_deg": 0.02,
+    "reader": {
+      "7": "على دربك.",
+      "13": "على دريك.."
+    },
+    "reader_exact": true,
+    "reader_letters_match": true,
+    "read": "على دربك."
+  }
+]

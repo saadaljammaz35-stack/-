@@ -1,0 +1,52 @@
+{
+  "12oz": {
+    "pos": 0.612,
+    "rev": 0.627,
+    "phrase_h": 5.14,
+    "phrase_w": 32.04,
+    "symbol_w": 14.4,
+    "lid": 6.3,
+    "seam": 35.8,
+    "scale": 16.4
+  },
+  "8oz": {
+    "pos": 0.391,
+    "rev": 0.641,
+    "phrase_h": 5.0,
+    "phrase_w": 27.98,
+    "symbol_w": 12.4,
+    "lid": 4.2,
+    "seam": 25.8,
+    "scale": 13.8
+  },
+  "6oz": {
+    "pos": 0.397,
+    "rev": 0.654,
+    "phrase_h": 4.33,
+    "phrase_w": 24.23,
+    "symbol_w": 10.9,
+    "lid": 4.4,
+    "seam": 30.8,
+    "scale": 12.0
+  },
+  "4oz": {
+    "pos": 0.55,
+    "rev": 0.657,
+    "phrase_h": 4.01,
+    "phrase_w": 24.96,
+    "symbol_w": 8.9,
+    "lid": 2.7,
+    "seam": 25.6,
+    "scale": 11.2
+  },
+  "16oz": {
+    "pos": 0.385,
+    "rev": 0.627,
+    "phrase_h": 6.6,
+    "phrase_w": 28.47,
+    "symbol_w": 15.6,
+    "lid": 9.5,
+    "seam": 8.2,
+    "scale": 16.4
+  }
+}

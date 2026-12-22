@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-light="najd">
+<head>
+<meta charset="utf-8">
+<title>كوب سهم ثلاثي الأبعاد</title>
+<meta name="claude:search" content="عارض ثلاثي الأبعاد لأكواب مجموعة «سهم — من نجد» الورقية. تلف الكوب باصبعك، تكبّر، تغيّر المقاس بين خمسة مقاسات، تشيل الغطاء، تبدّل الإضاءة وتحفظ لقطة. ألوانه عنابي ورملي ورسمته بيوت طين ونخيل نجدية. 3D paper coffee cup viewer, packaging mockup, product configurator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Nunito;src:url(data:font/woff2;base64,{{LA}}) format("woff2");font-weight:200 1000;unicode-range:U+0020-007E,U+00B0,U+00D7,U+00B7}
+@font-face{font-family:"Noto Sans Arabic";src:url(data:font/woff2;base64,{{AR}}) format("woff2");font-weight:100 900}
+:root{color-scheme:light;--burg:#531522;--ivory:#F6EFDF;--sand:#C9A47B;--terra:#A65D38;--light:#E5C49A;--ink:#531522;--chip:#F6EFDFD9;--chipInk:#531522;--floor:#C9A47B;--sh:116px;--q:1;--pad:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+html[data-light=ghroob]{--ink:#F6EFDF;--floor:#8E4B31}
+html[data-light=studio]{--floor:#E6D7BC}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--burg);color:var(--ink);font:16px/1.4 Nunito,"Noto Sans Arabic",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px;border-radius:6px}
+#stage{position:relative;background:var(--floor);overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#gl:focus-visible{outline-offset:-6px}
+header{position:absolute;inset-inline:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(14px,env(safe-area-inset-top,0px)) var(--pad) 0;pointer-events:none}
+#logo{height:44px;width:auto;fill:var(--ink)}
+#cap{text-align:left}
+h1{margin:0;font-size:30px;line-height:1.05;font-weight:700}
+#cap p{margin:4px 0 0;font-size:15px}
+.tools{position:absolute;top:50%;transform:translateY(calc(-50% - var(--sh)/2 + 12px));display:grid;gap:14px;justify-items:center}
+#tr{inset-inline-start:var(--pad)}#tl{inset-inline-end:var(--pad)}
+.tools button{display:grid;justify-items:center;gap:3px;width:62px;font-size:13px;line-height:1.25}
+.tools i{width:48px;height:48px;border-radius:50%;background:var(--chip);color:var(--chipInk);display:grid;place-items:center}
+.tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools [aria-pressed=true] i{background:var(--burg);color:var(--ivory)}
+html[data-light=ghroob] .tools [aria-pressed=true] i{background:var(--terra)}
+#sig{position:absolute;bottom:calc(var(--sh) + 6px);left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;white-space:nowrap;font-size:15px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#hint{position:absolute;bottom:calc(var(--sh) + 18px);left:50%;transform:translateX(-50%);margin:0;font-size:15px;white-space:nowrap;transition:opacity .5s;pointer-events:none}
+#hint.off{opacity:0}#sig{transition:opacity .5s}#hint:not(.off)+#sig{opacity:0;pointer-events:none}
+#strip{position:absolute;inset-inline:0;bottom:-1px;height:var(--sh);overflow:hidden;touch-action:pan-y;cursor:ew-resize;direction:ltr}
+#strip i{position:absolute;inset-block:0;left:0;background-repeat:repeat-x;background-size:auto 100%;will-change:transform}
+#mark{position:absolute;left:50%;bottom:calc(var(--sh) - 10px);width:14px;height:11px;margin-left:-7px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}
+#wall{background:var(--burg);color:var(--ivory);padding:2px var(--pad) max(10px,env(safe-area-inset-bottom,0px));display:grid;gap:4px;justify-items:center}
+#angles,#sizes{display:grid;width:min(100%,620px)}
+#angles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#angles button{min-height:44px;font-size:14px;color:var(--light)}
+#angles [aria-pressed=true]{color:var(--ivory);font-weight:700;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px;text-decoration-color:var(--terra)}
+#sizes{grid-template-columns:repeat(5,minmax(0,1fr));direction:ltr}
+#sizes button{display:grid;justify-items:center;align-content:end;gap:4px;min-height:92px;padding:6px 2px 7px;font-size:13px;line-height:1.2;border-radius:4px}
+#sizes b{font-size:15px;font-weight:800}
+#sizes svg{fill:var(--light);display:block}
+#sizes [aria-checked=true]{background:var(--ivory);color:var(--burg)}
+#sizes [aria-checked=true] svg{fill:var(--burg)}
+#note{margin:4px 0 0;font-size:13px;color:var(--light);text-align:center}
+dialog{border:0;padding:0;margin:auto;width:min(92vw,460px);max-height:92vh;background:var(--ivory);color:var(--burg);border-radius:6px;overflow:auto}
+dialog::backdrop{background:#2A0A11CC}
+dialog img{display:block;width:100%;height:auto;max-height:64vh;object-fit:contain;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+dialog p{margin:12px 16px 0;font-size:15px}
+dialog div{display:flex;gap:8px;padding:12px 16px 16px;flex-wrap:wrap}
+dialog button{flex:1 1 0;min-height:48px;display:grid;place-items:center;border-radius:4px;font-weight:700;text-decoration:none;color:inherit;white-space:nowrap}
+#save{background:var(--burg);color:var(--ivory)}#share{background:var(--light)}
+header,.tools span{transition:opacity .35s}.near header,.near .tools span{opacity:0}.near #sig{background:var(--ivory);color:var(--burg);text-decoration:none;border-radius:4px}#zoom{display:none;position:absolute;bottom:calc(var(--sh) + 18px);inset-inline-end:var(--pad);gap:10px;grid-auto-flow:column}#zoom i{width:48px;height:48px;border-radius:50%;background:var(--chip);color:var(--chipInk);display:grid;place-items:center}#zoom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#fail{position:absolute;inset:0;display:none;place-content:center;text-align:center;padding:24px;font-size:18px}
+.nogl #fail{display:grid}.nogl .tools,.nogl #zoom,.nogl #hint,.nogl #sig{display:none}
+@media(min-width:760px){:root{--sh:178px;--pad:max(28px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}h1{font-size:44px}#logo{height:60px}#cap p{font-size:17px}.tools button{width:76px;font-size:14px}.tools i{width:52px;height:52px}#wall{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;gap:0 32px;padding-block:6px 12px}#note{grid-column:1/-1}#zoom{display:grid}}
+@media(max-height:760px){:root{--sh:100px;--q:.84}#sizes button{min-height:78px}}
+@media(max-height:640px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){.tools{gap:10px}.tools i,.tools button{width:44px}.tools i{height:44px}.tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sizes button{min-height:74px}}
+@media(max-width:350px),(max-height:520px) and (orientation:landscape){#sizes button{font-size:12px;padding-inline:0;white-space:nowrap}h1{font-size:26px}}
+@media(max-height:520px) and (orientation:landscape){body{grid-template:minmax(0,1fr)/minmax(0,1fr) 320px}#wall{grid-template-columns:minmax(0,1fr);align-content:center}:root{--sh:60px}#hint{display:none}h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#hint,#sig,header,.tools span{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="gl" tabindex="0" role="img" aria-label="كوب سهم ثلاثي الأبعاد. لفّه بالسحب أو بأسهم الكيبورد"></canvas>
+  <header>
+    <svg id="logo" viewBox="{{LOGOBOX}}" role="img" aria-label="سهم SAHM"><path d="{{LOGO}}"/></svg>
+    <div id="cap"><h1 id="drink"></h1><p id="dims"></p></div>
+  </header>
+  <div class="tools" id="tr">
+    <button id="bLid" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M3 17h18M4.5 17l1-4h13l1 4M7 13l.8-4h8.4l.8 4"/></svg></i><span>شيل الغطاء</span></button>
+    <button id="bInk" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M9 4c3 3.6 4.6 6 4.6 8.200a4.600 4.600 0 0 1-9.200 0C4.400 10 6 7.600 9 4zM16.500 10.500c2 2.500 3.100 4.200 3.100 5.700a3.100 3.100 0 0 1-6 1"/></svg></i><span>4 أحبار</span></button>
+    <button id="bLight"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg></i><span>شمس نجد</span></button>
+  </div>
+  <div class="tools" id="tl">
+    <button id="bSpin" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M20 11.500A8 4 0 1 0 12 16M12 16l-3-2.500M12 16l-3 2.800"/></svg></i><span>دوران</span></button>
+    <button id="bShot"><i><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.400"/></svg></i><span>لقطة</span></button>
+    <button id="bReset"><i><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.200-5.100M7.200 3.500v3.600h3.600"/></svg></i><span>من جديد</span></button>
+  </div>
+  <div id="zoom"><button id="zIn" aria-label="تكبير"><i><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></i></button><button id="zOut" aria-label="تصغير"><i><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></i></button></div>
+  <p id="hint">لف الكوب باصبعك</p>
+  <button id="sig"></button>
+  <div id="strip" role="slider" tabindex="0" aria-label="الرسمة كاملة حول الكوب، اسحبها عشان تلفه" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><i></i></div>
+  <span id="mark"></span>
+  <p id="fail">متصفحك ما يشغّل العرض ثلاثي الأبعاد. الرسمة كاملة تحت، والمقاسات تشتغل عليها.</p>
+</main>
+<section id="wall" aria-label="المقاس والزاوية">
+  <nav id="angles" aria-label="زوايا جاهزة"></nav>
+  <div id="sizes" role="radiogroup" aria-label="المقاس"></div>
+  <p id="note">الأبعاد مبدئية لين يوصل قالب المصنع، وألوان الشاشة للمعاينة فقط.</p>
+</section>
+<dialog id="shot" aria-label="لقطة الكوب"><img alt="لقطة من الكوب"><p></p><div><button id="save">حفظ الصورة</button><button id="share">مشاركة</button><button id="close">رجوع</button></div></dialog>
+<script id="art" type="application/json">{{DATA}}</script>
+<script>{{THREE}}</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>

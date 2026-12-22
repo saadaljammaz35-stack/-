@@ -1,0 +1,52 @@
+{
+  "4oz": {
+    "rim": 62.0,
+    "base": 45.0,
+    "H": 62.0,
+    "roll": 3.0,
+    "t": 0.3,
+    "glue_overlap": 7.0,
+    "rim_curl_allowance": 14.0,
+    "base_skirt": 7.0
+  },
+  "6oz": {
+    "rim": 72.0,
+    "base": 52.0,
+    "H": 79.0,
+    "roll": 3.1,
+    "t": 0.32,
+    "glue_overlap": 7.0,
+    "rim_curl_allowance": 14.0,
+    "base_skirt": 7.0
+  },
+  "8oz": {
+    "rim": 80.0,
+    "base": 56.0,
+    "H": 93.0,
+    "roll": 3.2,
+    "t": 0.33,
+    "glue_overlap": 7.0,
+    "rim_curl_allowance": 14.0,
+    "base_skirt": 7.0
+  },
+  "12oz": {
+    "rim": 90.0,
+    "base": 60.0,
+    "H": 111.0,
+    "roll": 3.4,
+    "t": 0.35,
+    "glue_overlap": 7.0,
+    "rim_curl_allowance": 14.0,
+    "base_skirt": 7.0
+  },
+  "16oz": {
+    "rim": 90.0,
+    "base": 60.0,
+    "H": 135.0,
+    "roll": 3.4,
+    "t": 0.36,
+    "glue_overlap": 7.0,
+    "rim_curl_allowance": 14.0,
+    "base_skirt": 7.0
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "note": "Lab D50 is the colour target. CMYK is provisional (FOGRA39 estimate) until the factory supplies its press profile and board.",
+  "colours": [
+    {
+      "id": "burg",
+      "name_en": "Deep Burgundy",
+      "name_ar": "عنابي عميق",
+      "hex": "#531522",
+      "rgb": [83, 21, 34],
+      "lab_d50": [18.2, 29.8, 8.3],
+      "cmyk_provisional": [0, 100, 44, 78],
+      "printing": "Spot ink 4"
+    },
+    {
+      "id": "ivory",
+      "name_en": "Warm Ivory",
+      "name_ar": "عاجي دافئ",
+      "hex": "#F6EFDF",
+      "rgb": [246, 239, 223],
+      "lab_d50": [94.7, 0.4, 8.6],
+      "cmyk_provisional": [0, 3, 14, 0],
+      "printing": "No ink: bare board"
+    },
+    {
+      "id": "sand",
+      "name_en": "Desert Sand",
+      "name_ar": "رمل الصحراء",
+      "hex": "#C9A47B",
+      "rgb": [201, 164, 123],
+      "lab_d50": [70.0, 9.9, 26.7],
+      "cmyk_provisional": [15, 32, 53, 6],
+      "printing": "Spot ink 2"
+    },
+    {
+      "id": "terra",
+      "name_en": "Terracotta",
+      "name_ar": "تراكوتا",
+      "hex": "#A65D38",
+      "rgb": [166, 93, 56],
+      "lab_d50": [47.7, 28.1, 34.5],
+      "cmyk_provisional": [11, 63, 80, 28],
+      "printing": "Spot ink 3"
+    },
+    {
+      "id": "clay",
+      "name_en": "Clay Brown",
+      "name_ar": "بني الطين",
+      "hex": "#87422F",
+      "rgb": [135, 66, 47],
+      "lab_d50": [36.9, 28.9, 25.7],
+      "cmyk_provisional": [4, 72, 77, 49],
+      "printing": "Terracotta 100% + Burgundy 36%"
+    },
+    {
+      "id": "light",
+      "name_en": "Light Sand",
+      "name_ar": "رمل فاتح",
+      "hex": "#E5C49A",
+      "rgb": [229, 196, 154],
+      "lab_d50": [81.3, 7.7, 25.7],
+      "cmyk_provisional": [0, 19, 41, 5],
+      "printing": "Spot ink 1 (flood)"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "angles 8oz": {
+    "file": "final/angles.png",
+    "symbol_relative_to_sand": "#51070D",
+    "target": "#531522",
+    "deltaE2000": 6.45,
+    "hue_shift_deg": -13.8,
+    "pixels": 4295
+  },
+  "hero 8oz": {
+    "file": "final/hero.png",
+    "symbol_relative_to_sand": "#510814",
+    "target": "#531522",
+    "deltaE2000": 4.51,
+    "hue_shift_deg": -9.0,
+    "pixels": 23993
+  },
+  "sizes 4oz": {
+    "file": "final/sizes.png",
+    "symbol_relative_to_sand": "#510613",
+    "target": "#531522",
+    "deltaE2000": 4.55,
+    "hue_shift_deg": -8.7,
+    "pixels": 1030
+  },
+  "sizes 6oz": {
+    "file": "final/sizes.png",
+    "symbol_relative_to_sand": "#540713",
+    "target": "#531522",
+    "deltaE2000": 5.08,
+    "hue_shift_deg": -10.3,
+    "pixels": 1994
+  },
+  "sizes 8oz": {
+    "file": "final/sizes.png",
+    "symbol_relative_to_sand": "#530913",
+    "target": "#531522",
+    "deltaE2000": 5.16,
+    "hue_shift_deg": -10.9,
+    "pixels": 2743
+  },
+  "sizes 12oz": {
+    "file": "final/sizes.png",
+    "symbol_relative_to_sand": "#530914",
+    "target": "#531522",
+    "deltaE2000": 4.91,
+    "hue_shift_deg": -10.4,
+    "pixels": 3904
+  },
+  "sizes 16oz": {
+    "file": "final/sizes.png",
+    "symbol_relative_to_sand": "#560D16",
+    "target": "#531522",
+    "deltaE2000": 4.86,
+    "hue_shift_deg": -10.6,
+    "pixels": 4776
+  },
+  "hand 12oz": {
+    "file": "hand_comp.png",
+    "symbol_relative_to_sand": "#541D25",
+    "target": "#531522",
+    "deltaE2000": 2.2,
+    "hue_shift_deg": -2.8,
+    "pixels": 20723
+  },
+  "car 16oz": {
+    "file": "car_front.png",
+    "symbol_relative_to_sand": "#5B2429",
+    "target": "#531522",
+    "deltaE2000": 3.77,
+    "hue_shift_deg": -4.3,
+    "pixels": 7634
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "size": "4oz",
+  "provisional": true,
+  "rim_od": 62.0,
+  "base_od": 45.0,
+  "height": 62.0,
+  "rim_roll": 3.0,
+  "board": 0.3,
+  "half_angle_deg": 5.4761,
+  "R_base_edge": 235.774,
+  "R_rim_start": 295.045,
+  "R_trim_inner": 228.774,
+  "R_trim_outer": 309.045,
+  "sweep_visible_deg": 34.3549,
+  "sweep_blank_deg": 35.866,
+  "glue_underlap": 7.0,
+  "rim_curl_allowance": 14.0,
+  "base_skirt": 7.0,
+  "brim_ml": 113,
+  "drink_en": "Espresso",
+  "drink_ar": "إسبريسو",
+  "phrase": "قهوة على طول.",
+  "signature_ar": "الفُرجة",
+  "signature_en": "The furjah",
+  "page_mm": [227.84, 146.43],
+  "objects": 115,
+  "curve_segments": 5656,
+  "area_mm2": {
+    "burg": 4443.7,
+    "terra": 640.9,
+    "ivory": 748.5,
+    "light": 8245.5,
+    "sand": 804.1,
+    "clay": 156.9
+  },
+  "ink_coverage_pct": {
+    "burg": 29.5,
+    "terra": 4.3,
+    "ivory": 5.0,
+    "light": 54.8,
+    "sand": 5.3,
+    "clay": 1.0
+  },
+  "note": "قالب مبدئي — لا يُعتمد للإنتاج قبل مطابقته مع قالب المصنع الفعلي",
+  "trap_mm": 0.4,
+  "separation_fit_check": [
+    {
+      "plate": "light",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 1.471
+    },
+    {
+      "plate": "sand",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 0.743
+    },
+    {
+      "plate": "terra",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 0.788
+    },
+    {
+      "plate": "burg",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 2.685
+    },
+    {
+      "plate": "burg tint",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 0.115
+    },
+    {
+      "plate": "light",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 2.234
+    },
+    {
+      "plate": "burg",
+      "tolerance_mm": 0.006,
+      "area_difference_mm2": 2.814
+    }
+  ]
+}

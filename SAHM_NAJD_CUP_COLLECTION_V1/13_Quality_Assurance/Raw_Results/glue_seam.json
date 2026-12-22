@@ -1,0 +1,72 @@
+{
+  "4oz": {
+    "glue flap right": {
+      "compared": 93021,
+      "differ_percent": 0.077
+    },
+    "bleed end right": {
+      "compared": 34077,
+      "differ_percent": 0.0
+    },
+    "bleed end left": {
+      "compared": 34077,
+      "differ_percent": 0.062
+    }
+  },
+  "6oz": {
+    "glue flap right": {
+      "compared": 120594,
+      "differ_percent": 0.0
+    },
+    "bleed end right": {
+      "compared": 44178,
+      "differ_percent": 0.0
+    },
+    "bleed end left": {
+      "compared": 44178,
+      "differ_percent": 0.007
+    }
+  },
+  "8oz": {
+    "glue flap right": {
+      "compared": 143622,
+      "differ_percent": 0.003
+    },
+    "bleed end right": {
+      "compared": 52614,
+      "differ_percent": 0.0
+    },
+    "bleed end left": {
+      "compared": 52614,
+      "differ_percent": 0.0
+    }
+  },
+  "12oz": {
+    "glue flap right": {
+      "compared": 173316,
+      "differ_percent": 0.0
+    },
+    "bleed end right": {
+      "compared": 63492,
+      "differ_percent": 0.0
+    },
+    "bleed end left": {
+      "compared": 63484,
+      "differ_percent": 0.0
+    }
+  },
+  "16oz": {
+    "glue flap right": {
+      "compared": 212302,
+      "differ_percent": 0.0
+    },
+    "bleed end right": {
+      "compared": 77774,
+      "differ_percent": 0.0
+    },
+    "bleed end left": {
+      "compared": 77760,
+      "differ_percent": 0.0
+    }
+  }
+}
