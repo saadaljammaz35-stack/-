@@ -15,6 +15,8 @@ interface AmountFieldProps {
   readonly hint: string | null;
   readonly onChange: (text: string) => void;
   readonly onBlur: () => void;
+  readonly label?: string;
+  readonly testID?: string;
 }
 
 /**
@@ -28,6 +30,8 @@ export function AmountField({
   hint,
   onChange,
   onBlur,
+  label = t.transfer.amount,
+  testID = 'amount',
 }: AmountFieldProps) {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
@@ -50,7 +54,7 @@ export function AmountField({
         <View style={{ direction: 'ltr', width: inputWidth }}>
           <TextInput
             ref={input}
-            testID="amount"
+            testID={testID}
             value={value}
             onChangeText={onChange}
             onFocus={() => setFocused(true)}
@@ -66,7 +70,7 @@ export function AmountField({
             maxLength={24}
             allowFontScaling={false}
             selectionColor={colors.green}
-            accessibilityLabel={`${t.transfer.amount}، ${symbol(currency)}`}
+            accessibilityLabel={`${label}، ${symbol(currency)}`}
             accessibilityHint={hint ?? undefined}
             aria-invalid={invalid ? true : undefined}
             {...(Platform.OS === 'web' ? { dir: 'ltr' } : null)}

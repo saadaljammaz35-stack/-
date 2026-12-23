@@ -6,6 +6,7 @@ import { AppError } from '../errors.ts';
 import { sha256Bytes, toHex } from '../util/crypto.ts';
 import { newId, newRecoveryCode, newToken, normalizeRecoveryCode } from '../util/ids.ts';
 import { DELETED_PLAYER } from './bank.ts';
+import { retireCharacters } from './retire.ts';
 import { emit, notify } from './events.ts';
 import { me, type UserActor } from './players.ts';
 import { limit } from './rate-limit.ts';
@@ -455,6 +456,7 @@ export async function deleteAccount(deps: Deps, actor: UserActor, password: stri
         .deleteFrom('player_blocks')
         .where((eb) => eb.or([eb('blocker_id', 'in', ids), eb('blocked_id', 'in', ids)]))
         .execute();
+      await retireCharacters(trx, deps, ids);
     }
     await trx
       .updateTable('users')

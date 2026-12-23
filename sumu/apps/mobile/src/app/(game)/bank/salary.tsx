@@ -6,6 +6,7 @@ import { useServerNow } from '../../../lib/clock.ts';
 import { fullDate, until } from '../../../lib/format.ts';
 import { useHome } from '../../../lib/queries.ts';
 import { t } from '../../../strings/index.ts';
+import { Button } from '../../../ui/Button.tsx';
 import { Money } from '../../../ui/Money.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { Card, Detail } from '../../../ui/Rows.tsx';
@@ -26,7 +27,7 @@ export default function Salary() {
           icon="briefcase"
           title={t.bank.noJob}
           body={t.bank.noJobBody}
-          action={{ label: t.bank.browse, onPress: () => router.replace('/start') }}
+          action={{ label: t.bank.browse, onPress: () => router.replace('/jobs?tab=open') }}
         />
       ) : (
         <View style={styles.body}>
@@ -46,7 +47,14 @@ export default function Salary() {
             <Detail label={t.salary.left} value={until(nextSalary.at, now)} strong last />
           </Card>
           <Notice text={t.salary.note} />
-          {home.world.kind === 'demo' ? <Notice tone="warning" text={t.salary.demoNote} /> : null}
+          {home.world.kind === 'demo' ? null : (
+            <Button
+              kind="secondary"
+              icon="briefcase"
+              label={t.jobs.openContract}
+              onPress={() => router.push('/jobs')}
+            />
+          )}
         </View>
       )}
     </Screen>

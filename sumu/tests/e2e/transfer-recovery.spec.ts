@@ -22,7 +22,8 @@ async function expectOneDebit({ sender, receiver }: { sender: Phone; receiver: P
   await sender.shows('home-balance', '30 ر.س');
   await receiver.shows('home-balance', '20 ر.س');
   await sender.tap('home-balance-card');
-  await sender.tap('bank-tile-statement');
+  await sender.tap('bank-tab-more');
+  await sender.tap('bank-statement');
   await expect.poll(() => sender.rows()).toHaveLength(2);
   await Promise.all([sender.close(), receiver.close()]);
 }
@@ -77,12 +78,11 @@ test('انقفل التطبيق والحوالة في الطريق: يفتح ع�
   await sender.context.route('**/v1/transfers', async (route) => {
     if (!isConfirm(route)) return route.fallback();
     await route.fetch();
-    // الرد ما يوصل أبداً.
+    // الرد ما يوصل أبداً، والاعتراض يبقى: إزالته تكمل الطلب المعلّق وتوصل الرد للصفحة القديمة.
   });
   await sender.tap('confirm-transfer');
   await sender.see('transfer-sending');
   await expect(pair.receiver.id('home-balance')).toContainText('20');
-  await sender.context.unroute('**/v1/transfers');
   await sender.reopen();
   await sender.see('receipt');
   await sender.shows('receipt-title', 'تم التحويل');

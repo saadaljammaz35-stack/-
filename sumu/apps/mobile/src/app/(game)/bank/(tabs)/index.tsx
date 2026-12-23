@@ -8,7 +8,6 @@ import { AccountSheet } from '../../../../features/AccountSheet.tsx';
 import { BankCard, useCardWidth } from '../../../../features/BalanceCards.tsx';
 import { EntryRow } from '../../../../features/EntryRow.tsx';
 import { useHidden, useToggleHidden } from '../../../../features/phone.ts';
-import { preview } from '../../../../features/preview.ts';
 import { useServerNow } from '../../../../lib/clock.ts';
 import { spokenMoney } from '../../../../lib/format.ts';
 import { useHome, useRecentEntries } from '../../../../lib/queries.ts';
@@ -36,7 +35,6 @@ export default function BankHome() {
   const [choosing, setChoosing] = useState(false);
   if (home === undefined) return null;
 
-  const demo = home.world.kind === 'demo';
   const entries = recent.data?.items ?? [];
 
   return (
@@ -76,7 +74,7 @@ export default function BankHome() {
         )}
       </View>
       <View style={[styles.content, { paddingHorizontal: margin }]}>
-        <Tiles demo={demo} />
+        <Tiles />
         <SalaryStrip home={home} hidden={hidden} />
         <Section
           title={t.bank.recent}
@@ -133,49 +131,34 @@ const TILE_GAP = 18;
 /** الاسم يتعدى مربعه قليلاً داخل الفراغ بين المربعات. */
 const LABEL_OVER = 7;
 
-interface Tile {
+const TILES: readonly {
   readonly id: string;
   readonly label: string;
   readonly icon: IconName;
-  readonly href?: Href;
-  readonly note?: string;
-}
+  readonly href: Href;
+}[] = [
+  { id: 'transfer', label: t.bank.transfer, icon: 'transfer', href: '/transfer' },
+  { id: 'cards', label: t.bank.cards, icon: 'card', href: '/bank/cards' },
+  { id: 'saving', label: t.bank.saving, icon: 'safe', href: '/bank/savings' },
+  { id: 'manager', label: t.bank.manager, icon: 'bars', href: '/bank/manager' },
+];
 
-/**
- * الأربعة المعتمدة في الصورة 04 تظهر في عالم العرض. في عالم اللعب تحل المسارات المبنية
- * محل ما لم يُبنَ بعد، حتى لا يضغط اللاعب زراً بلا نتيجة.
- */
-function Tiles({ demo }: { readonly demo: boolean }) {
+/** الأربعة المعتمدة في الصورة 04. */
+function Tiles() {
   const router = useRouter();
   const { width, margin, scale } = useLayout();
   const fontSize = Math.max(12.5, 14.5 * Math.min(1.1, scale));
-  // «المستفيدون» أطول كلمة هنا، وعرضها نحو 5.8em. ما نكبّر الاسم لين تنقسم كلمته على سطرين.
+  // «البطاقات» أطول كلمة هنا. ما نكبّر الاسم لين تنقسم كلمته على سطرين.
   const label = (width - margin * 2 - TILE_GAP * 3) / 4 + LABEL_OVER * 2;
   const wordFits = label / (fontSize * 5.8);
-  const tiles: readonly Tile[] = demo
-    ? [
-        { id: 'transfer', label: t.bank.transfer, icon: 'transfer', href: '/transfer' },
-        { id: 'cards', label: t.bank.cards, icon: 'card', note: t.bank.notBuilt.cards },
-        { id: 'saving', label: t.bank.saving, icon: 'safe', note: t.bank.notBuilt.saving },
-        { id: 'manager', label: t.bank.manager, icon: 'bars', note: t.bank.notBuilt.manager },
-      ]
-    : [
-        { id: 'transfer', label: t.bank.transfer, icon: 'transfer', href: '/transfer' },
-        { id: 'statement', label: t.bank.statement, icon: 'history', href: '/bank/transactions' },
-        { id: 'beneficiaries', label: t.bank.beneficiaries, icon: 'person', href: '/transfer/add' },
-        { id: 'transfers', label: t.bank.transfers, icon: 'receipt', href: '/transfer/history' },
-      ];
   return (
     <View style={styles.tiles}>
-      {tiles.map(({ id, label, icon, href, note }) => (
+      {TILES.map(({ id, label: name, icon, href }) => (
         <Press
           key={id}
           testID={`bank-tile-${id}`}
-          accessibilityLabel={label}
-          onPress={() => {
-            if (href !== undefined) router.push(href);
-            else preview.set({ title: t.preview.title, body: note ?? '' });
-          }}
+          accessibilityLabel={name}
+          onPress={() => router.push(href)}
           style={styles.tile}
         >
           <View style={[styles.tileBox, { height: 71 * Math.min(1.2, scale) }]}>
@@ -189,7 +172,7 @@ function Tiles({ demo }: { readonly demo: boolean }) {
             maxFontSizeMultiplier={Math.max(1, Math.min(1.3, wordFits))}
             style={[styles.tileLabel, { fontSize, width: label, maxWidth: label }]}
           >
-            {label}
+            {name}
           </Txt>
         </Press>
       ))}
@@ -211,7 +194,7 @@ function SalaryStrip({ home, hidden }: { readonly home: HomeDto; readonly hidden
     return (
       <Press
         testID="no-job-strip"
-        onPress={() => router.push('/start')}
+        onPress={() => router.push('/jobs?tab=open')}
         accessibilityLabel={`${t.bank.noJob} ${t.bank.noJobBody}`}
         style={styles.salary}
       >

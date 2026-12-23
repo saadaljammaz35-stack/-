@@ -7,9 +7,10 @@
  *   3) فحص المتاح بعد القفل.
  *   4) إدراج القيود. الأرصدة يحدّثها مشغّل القاعدة، والتوازن يُفحص عند الاعتماد.
  */
+import { randomUUID } from 'node:crypto';
 import type { EntryKind } from '@sumu/contracts';
 import type { CurrencyCode } from '@sumu/economy';
-import type { SystemAccountKind } from '../db/schema.ts';
+import type { OwnedAccountKind, SystemAccountKind } from '../db/schema.ts';
 import { json } from '../db/tx.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { AppError, invariant } from '../errors.ts';
@@ -18,6 +19,8 @@ import { newId, newReference } from '../util/ids.ts';
 export interface PostingInput {
   readonly accountId: string;
   readonly amountMinor: bigint;
+  /** عملة هذا الطرف إن خالفت عملة المعاملة. كل عملة تتوازن وحدها. */
+  readonly currency?: CurrencyCode;
   /** كيف تظهر الحركة لصاحب هذا الحساب. */
   readonly entryKind: EntryKind | 'system';
   readonly subject?: string | null;
@@ -50,6 +53,21 @@ export interface PostResult {
   readonly duplicate: boolean;
 }
 
+/** تقبل السالب بطبيعتها: الإصدار، وذمم القروض، وتسوية العملات. */
+const OVERDRAWN: ReadonlySet<string> = new Set(['issuance', 'lending', 'clearing']);
+/** لها صاحب، فالنقص فيها رفض مفهوم وليس خللاً. */
+const OWNED: ReadonlySet<string> = new Set(['customer', 'company', 'bank', 'club', 'fund']);
+/** ميزانيات اقتصاد النظام. */
+const FUNDED: ReadonlySet<string> = new Set([
+  'market',
+  'training_budget',
+  'prizes',
+  'insurance',
+  'treasury',
+]);
+/** دفعة التمويل: 10 ملايين ريال، حتى لا يتكرر القيد مع كل عملية. */
+const FUNDING_CHUNK = 1_000_000_000n;
+
 export async function post(trx: Trx, deps: Deps, input: PostInput): Promise<PostResult> {
   const { worldId, currency, postings } = input;
   invariant(postings.length >= 2, 'a transaction needs at least two postings');
@@ -57,8 +75,13 @@ export async function post(trx: Trx, deps: Deps, input: PostInput): Promise<Post
     postings.every((posting) => posting.amountMinor !== 0n),
     'zero posting',
   );
+  const sums = new Map<CurrencyCode, bigint>();
+  for (const posting of postings) {
+    const code = posting.currency ?? currency;
+    sums.set(code, (sums.get(code) ?? 0n) + posting.amountMinor);
+  }
   invariant(
-    postings.reduce((sum, posting) => sum + posting.amountMinor, 0n) === 0n,
+    [...sums.values()].every((sum) => sum === 0n),
     'transaction is not balanced',
   );
 
@@ -82,8 +105,10 @@ export async function post(trx: Trx, deps: Deps, input: PostInput): Promise<Post
   if (inserted === undefined) return loadPosted(trx, worldId, input.dedupeKey);
 
   const net = new Map<string, bigint>();
-  for (const { accountId, amountMinor } of postings) {
-    net.set(accountId, (net.get(accountId) ?? 0n) + amountMinor);
+  const currencyOf = new Map<string, CurrencyCode>();
+  for (const posting of postings) {
+    net.set(posting.accountId, (net.get(posting.accountId) ?? 0n) + posting.amountMinor);
+    currencyOf.set(posting.accountId, posting.currency ?? currency);
   }
   const locked = await trx
     .selectFrom('ledger_accounts')
@@ -95,27 +120,51 @@ export async function post(trx: Trx, deps: Deps, input: PostInput): Promise<Post
     .execute();
   invariant(locked.length === net.size, 'posting references an unknown account');
   for (const account of locked) {
-    invariant(account.currency === currency, 'posting currency differs from its account');
+    invariant(
+      account.currency === currencyOf.get(account.id),
+      'posting currency differs from its account',
+    );
     const available = account.balance_minor - account.held_minor;
-    if (account.kind === 'issuance' || available + (net.get(account.id) ?? 0n) >= 0n) continue;
-    if (account.kind === 'customer') {
+    const missing = -(available + (net.get(account.id) ?? 0n));
+    if (missing <= 0n || OVERDRAWN.has(account.kind)) continue;
+    if (OWNED.has(account.kind)) {
       throw new AppError('INSUFFICIENT_FUNDS', { availableMinor: available.toString() });
     }
-    throw new Error(`system account ${account.kind} cannot cover ${input.kind}`);
+    if (!FUNDED.has(account.kind)) {
+      throw new Error(`system account ${account.kind} cannot cover ${input.kind}`);
+    }
+    // ميزانيات اقتصاد النظام تُموَّل من الإصدار بقيد مستقل يظهر في لوحة الإدارة، فلا يُخلق مال صامت.
+    const amount = missing > FUNDING_CHUNK ? missing : FUNDING_CHUNK;
+    await post(trx, deps, {
+      worldId,
+      kind: 'budget_top_up',
+      dedupeKey: `fund:${account.kind}:${inserted.id}`,
+      currency: account.currency,
+      occurredAt: input.occurredAt,
+      metadata: { budget: account.kind, for: input.kind },
+      postings: [
+        {
+          accountId: await systemAccountId(trx, worldId, 'issuance', account.currency),
+          amountMinor: -amount,
+          entryKind: 'system',
+        },
+        { accountId: account.id, amountMinor: amount, entryKind: 'system' },
+      ],
+    });
   }
 
   const rows = await trx
     .insertInto('ledger_postings')
     .values(
-      postings.map(({ accountId, amountMinor, entryKind, subject, counterpartyId }) => ({
+      postings.map((posting) => ({
         world_id: worldId,
         transaction_id: inserted.id,
-        account_id: accountId,
-        currency,
-        amount_minor: amountMinor,
-        entry_kind: entryKind,
-        subject: subject ?? null,
-        counterparty_id: counterpartyId ?? null,
+        account_id: posting.accountId,
+        currency: posting.currency ?? currency,
+        amount_minor: posting.amountMinor,
+        entry_kind: posting.entryKind,
+        subject: posting.subject ?? null,
+        counterparty_id: posting.counterpartyId ?? null,
         posted_at: postedAt,
       })),
     )
@@ -200,14 +249,50 @@ export async function systemAccountId(
   kind: SystemAccountKind,
   currency: CurrencyCode,
 ): Promise<string> {
-  const row = await db
-    .selectFrom('ledger_accounts')
-    .select('id')
-    .where('world_id', '=', worldId)
-    .where('kind', '=', kind)
-    .where('currency', '=', currency)
-    .executeTakeFirstOrThrow();
-  return row.id;
+  const find = () =>
+    db
+      .selectFrom('ledger_accounts')
+      .select('id')
+      .where('world_id', '=', worldId)
+      .where('kind', '=', kind)
+      .where('currency', '=', currency)
+      .executeTakeFirst();
+  const existing = await find();
+  if (existing !== undefined) return existing.id;
+  // أول استعمال لنوع أو عملة في هذا العالم. الفهرس الفريد يحسم السباق.
+  const now = new Date();
+  await db
+    .insertInto('ledger_accounts')
+    .values({
+      id: randomUUID(),
+      world_id: worldId,
+      currency,
+      kind,
+      created_at: now,
+      updated_at: now,
+    })
+    .onConflict((oc) => oc.doNothing())
+    .execute();
+  const created = await find();
+  invariant(created !== undefined, `system account ${kind} is missing`);
+  return created.id;
+}
+
+/** حساب دفتري جديد له صاحب. يبدأ صفراً دائماً. */
+export async function openLedgerAccount(
+  trx: Trx,
+  deps: Deps,
+  worldId: string,
+  kind: OwnedAccountKind,
+  currency: CurrencyCode,
+): Promise<string> {
+  const id = newId(deps);
+  const now = deps.clock.now();
+  await trx
+    .insertInto('ledger_accounts')
+    .values({ id, world_id: worldId, currency, kind, created_at: now, updated_at: now })
+    .execute();
+  return id;
 }
 
 /** يحجز جزءاً من المتاح. الحجز لا يحرّك الدفتري، وتحويله لحركة نهائية لا يخصمه مرتين. */

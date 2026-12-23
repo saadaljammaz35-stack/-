@@ -101,8 +101,7 @@ export default function Inbox() {
 }
 
 function bodyOf(item: NotificationDto, hidden: boolean, spoken: boolean): string | null {
-  if (item.kind === 'welcome' || item.kind === 'security') return t.inbox.bodies[item.kind];
-  if (item.amountMinor === null || item.currency === null) return null;
+  if (item.amountMinor === null || item.currency === null) return t.inbox.bodies[item.kind] ?? null;
   if (hidden) return spoken ? t.common.hiddenSpoken : t.common.hidden;
   return spoken
     ? spokenMoney(item.amountMinor, item.currency)

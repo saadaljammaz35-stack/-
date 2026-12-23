@@ -1,5 +1,7 @@
-import type { EntryKind, ErrorCode, NotificationDto } from '@sumu/contracts';
+import type { ErrorCode } from '@sumu/contracts';
 import { counted } from '../lib/format.ts';
+import { incomeStrings } from './income.ts';
+import { categories, entryKinds, noticeBodies, noticeTitles } from './kinds.ts';
 
 const APPS = { one: 'تطبيق واحد', two: 'تطبيقين', few: 'تطبيقات', many: 'تطبيق' };
 const UNREAD = {
@@ -33,6 +35,11 @@ export const ar = {
     loading: 'جاري التحميل',
     loadMore: 'عرض أقدم',
     showAll: 'عرض الكل',
+    more: 'زيادة',
+    less: 'نقص',
+    all: 'الكل',
+    confirm: 'تأكيد',
+    today: 'اليوم',
     hidden: '••••',
     hiddenSpoken: 'مخفي',
     offline: 'ما فيه اتصال. اللي تشوفه من آخر تحديث، والتأكيد متوقف لين يرجع الاتصال',
@@ -147,7 +154,6 @@ export const ar = {
     task: 'أجرّب مهمة',
     taskBody: (reward: string) => `مهمة قصيرة بلا أي تكلفة، ومكافأتها ${reward}.`,
     taskDone: 'خلّصت المهمة التدريبية ووصلتك مكافأتها.',
-    building: 'قيد البناء، يفتح في المرحلة الثانية',
     skip: 'أتصفح الجوال أول',
     again: 'تلقى هالصفحة في جوالك تحت «يومك في سُمُوّ».',
   },
@@ -247,17 +253,8 @@ export const ar = {
     empty: 'ما عندك تنبيهات للحين',
     emptyBody: 'هنا توصلك الحوالات والمكافآت وتنبيهات حسابك.',
     unread: 'غير مقروء',
-    titles: {
-      welcome: () => 'حيّاك في سُمُوّ',
-      task_reward: () => 'وصلتك مكافأة المهمة',
-      transfer_in: (name) => `وصلتك حوالة من ${name ?? 'لاعب'}`,
-      transfer_out: (name) => `تم تحويلك إلى ${name ?? 'لاعب'}`,
-      security: () => 'تنبيه أمني على حسابك',
-    } satisfies Readonly<Record<NotificationDto['kind'], (subject: string | null) => string>>,
-    bodies: {
-      welcome: 'رصيدك صفر وحسابك جاهز. جرّب أول مهمة وخذ أول دخل لك.',
-      security: 'فيه تغيير على دخول حسابك. راجع أجهزتك المسجلة.',
-    },
+    titles: noticeTitles,
+    bodies: noticeBodies,
   },
 
   bank: {
@@ -285,12 +282,7 @@ export const ar = {
     noEntriesBody: 'أول مهمة تخلّصها ينزل دخلها هنا بمصدره ومرجعه.',
     goTask: 'روح للمهمة',
     nav: { home: 'الرئيسية', accounts: 'الحسابات', finance: 'التمويل', more: 'المزيد' },
-    notBuilt: {
-      cards: 'بطاقتك العادية صدرت مع حسابك. إدارتها وتجميدها ينبنون في المرحلة الثانية.',
-      saving: 'الأهداف الادخارية تنبني في المرحلة الثانية.',
-      manager: 'المدير المالي ينبني في المرحلة الثانية.',
-      finance: 'التمويل ينبني في المرحلة الرابعة.',
-    },
+    notBuilt: { finance: 'التمويل ينبني في المرحلة الرابعة.' },
   },
 
   salary: {
@@ -301,7 +293,6 @@ export const ar = {
     next: 'موعد الصرف القادم',
     left: 'الباقي',
     note: 'الراتب ينزل في الموعد نفسه لكل المدن، بتوقيت الرياض، سواء كنت داخل اللعبة أو خارجها.',
-    demoNote: 'في عالم العرض هذا الراتب للعرض. الصرف اليومي ينبني في المرحلة الثانية.',
   },
 
   accounts: {
@@ -336,18 +327,8 @@ export const ar = {
     openReceipt: 'عرض الإيصال',
     reversedBy: 'عُكست بالعملية',
     reversalOf: 'عكس للعملية',
-    kinds: {
-      opening: () => 'الرصيد الافتتاحي',
-      task_reward: () => 'مكافأة مهمة',
-      transfer_in: (name) => `حوالة من ${name ?? 'لاعب'}`,
-      transfer_out: (name) => `حوالة إلى ${name ?? 'لاعب'}`,
-      transfer_fee: () => 'رسوم التحويل',
-      salary: () => 'إيداع الراتب',
-      rent_income: (subject) => (subject === null ? 'إيجار' : `إيجار ${subject}`),
-      property_purchase: (subject) => (subject === null ? 'شراء عقار' : `شراء ${subject}`),
-      reversal: () => 'عكس عملية',
-      compensation: () => 'تعويض من النظام',
-    } satisfies Readonly<Record<EntryKind, (subject: string | null) => string>>,
+    kinds: entryKinds,
+    categories,
   },
 
   transfer: {
@@ -612,6 +593,8 @@ export const ar = {
     body: 'يمكن الرابط قديم، أو الصفحة تخص حساب ثاني.',
     action: 'رجوع للرئيسية',
   },
+
+  ...incomeStrings,
 
   crash: {
     title: 'صار خلل في الشاشة',

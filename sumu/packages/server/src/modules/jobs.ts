@@ -8,7 +8,12 @@ import { sql } from 'kysely';
 import { json, transact } from '../db/tx.ts';
 import type { Deps, Trx } from '../deps.ts';
 import { newId } from '../util/ids.ts';
+import { autoCollectBatch, notifyFull } from './freelance.ts';
+import { notifyEnded } from './membership.ts';
 import { reconcile } from './monitoring.ts';
+import { payrollBatch } from './payroll.ts';
+import { autoSaveBatch, matureBatch } from './savings.ts';
+import { finishCourses } from './study.ts';
 
 const LEASE_MS = 60_000;
 
@@ -26,7 +31,31 @@ type Handler = (
   job: { payload: Record<string, unknown>; runAt: Date; worldId: string | null },
 ) => Promise<void>;
 
+/**
+ * عمل يُنجز على دفعات صغيرة. إذا بقي شيء نطلب جولة لاحقة فوراً بمفتاح مشتق من هذه المهمة،
+ * فتبقى الأقفال قصيرة ويتوزع الحمل على العمّال.
+ */
+function batches(kind: string, batch: (trx: Trx, deps: Deps) => Promise<boolean>): Handler {
+  return async (trx, deps, { payload, runAt }) => {
+    if (!(await batch(trx, deps))) return;
+    const round = Number(payload['round'] ?? 0) + 1;
+    await enqueue(trx, deps, {
+      kind: kind as JobKind,
+      dedupeKey: `${kind}:${runAt.toISOString()}:${round}`,
+      runAt,
+      payload: { round },
+    });
+  };
+}
+
 const HANDLERS = {
+  'payroll.run': batches('payroll.run', payrollBatch),
+  'freelance.auto': batches('freelance.auto', autoCollectBatch),
+  'freelance.full': batches('freelance.full', notifyFull),
+  'study.finish': batches('study.finish', (trx, deps) => finishCourses(trx, deps)),
+  'savings.auto': batches('savings.auto', autoSaveBatch),
+  'deposits.mature': batches('deposits.mature', matureBatch),
+  'memberships.ended': async (trx, deps) => notifyEnded(trx, deps),
   'ledger.reconcile': async (trx, deps) => {
     await reconcile(trx, deps);
   },
@@ -98,7 +127,14 @@ export async function enqueue(db: Trx | Deps['db'], deps: Deps, input: JobInput)
   return inserted !== undefined;
 }
 
-const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
+export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
+  { kind: 'payroll.run', everyMinutes: 1 },
+  { kind: 'study.finish', everyMinutes: 1 },
+  { kind: 'freelance.auto', everyMinutes: 15 },
+  { kind: 'freelance.full', everyMinutes: 5 },
+  { kind: 'savings.auto', everyMinutes: 5 },
+  { kind: 'deposits.mature', everyMinutes: 5 },
+  { kind: 'memberships.ended', everyMinutes: 5 },
   { kind: 'ledger.reconcile', everyMinutes: 15 },
   { kind: 'demo.purge', everyMinutes: 30 },
   { kind: 'housekeeping', everyMinutes: 360 },

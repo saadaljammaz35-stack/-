@@ -23,7 +23,10 @@ import { newId, randomDigits } from '../util/ids.ts';
 import { isReservedName, searchKey } from '../util/text.ts';
 import { primaryAccount } from './bank.ts';
 import { emit, notify } from './events.ts';
+import { freelanceSummary } from './freelance.ts';
 import { once } from './idempotency.ts';
+import { membershipAt } from './membership.ts';
+import { payClock, periodDue } from './payroll.ts';
 import { setting } from './settings.ts';
 import { assignTask } from './tasks.ts';
 
@@ -316,7 +319,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     .selectAll()
     .where('id', '=', actor.characterId)
     .executeTakeFirstOrThrow();
-  const [profile, [city], account, phone, contract, task, unread, payrollAt, payrollZone] =
+  const [profile, [city], account, phone, contract, task, unread, clock, freelance, member] =
     await Promise.all([
       me(db, deps, actor),
       cities(db, { id: character.city_id }),
@@ -328,9 +331,11 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
         .executeTakeFirstOrThrow(),
       db
         .selectFrom('employment_contracts')
-        .select(['job_title', 'employer_name', 'daily_wage_minor', 'currency'])
+        .selectAll()
         .where('character_id', '=', actor.characterId)
         .where('status', '=', 'active')
+        .orderBy('slot')
+        .limit(1)
         .executeTakeFirst(),
       db
         .selectFrom('task_assignments as a')
@@ -348,10 +353,12 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
         .where('character_id', '=', actor.characterId)
         .where('read_at', 'is', null)
         .executeTakeFirstOrThrow(),
-      setting(db, 'payroll.at', now),
-      setting(db, 'payroll.time_zone', now),
+      payClock(db, now),
+      freelanceSummary(db, deps, actor.characterId),
+      membershipAt(db, actor.characterId, now),
     ]);
   const { kind } = profile.world;
+  const payday = nextDailyOccurrence(now, clock.at, clock.zone);
   return {
     serverTime: now.toISOString(),
     lastSeq: Number(character.event_seq),
@@ -369,9 +376,9 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
       : null,
     nextSalary: contract
       ? {
-          amountMinor: contract.daily_wage_minor.toString(),
+          amountMinor: (await periodDue(db, contract, clock, payday)).dueMinor.toString(),
           currency: contract.currency,
-          at: nextDailyOccurrence(now, payrollAt.value, payrollZone.value).toISOString(),
+          at: payday.toISOString(),
         }
       : null,
     task: task
@@ -383,6 +390,8 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
           status: task.status,
         }
       : null,
+    freelance,
+    member: member?.tier ?? null,
     unreadNotifications: Number(unread.count),
     phone: phoneDto(phone, kind),
     modules: MODULES.map((module) => ({ id: module.id, status: moduleStatus(module, kind) })),

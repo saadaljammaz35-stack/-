@@ -32,6 +32,8 @@ export interface TestWorld {
   readonly db: Kysely<DB>;
   readonly clock: TestClock;
   readonly api: (token?: string | null) => ApiClient;
+  /** طلب خام بترويسات حرة، لاختبار ما يحاول العميل قوله للخادم. */
+  readonly fetch: (path: string, init?: RequestInit) => Promise<Response>;
   readonly player: (name?: string, balanceMinor?: bigint) => Promise<TestPlayer>;
   readonly balance: (player: TestPlayer) => Promise<bigint>;
   readonly fund: (player: TestPlayer, amountMinor: bigint) => Promise<void>;
@@ -87,11 +89,20 @@ export function useWorld(overrides: Partial<ServerConfig> = {}): TestWorld {
     if (state.db !== undefined) {
       const drift = await state.db.selectFrom('ledger_drift').selectAll().execute();
       const unbalanced = await state.db.selectFrom('ledger_unbalanced').selectAll().execute();
+      const failed = await state.db
+        .selectFrom('jobs')
+        .select(['kind', 'last_error'])
+        .where('last_error', 'is not', null)
+        // اختباران يزرعان عطلاً مقصوداً لفحص الإعادة وشاشة الإدارة.
+        .where('last_error', 'not like', '%unknown job kind%')
+        .where('last_error', '!=', 'انقطاع')
+        .execute();
       const supply = await state.db.selectFrom('money_supply').select('imbalance_minor').execute();
       await state.db.destroy();
       await admin(`drop database ${database} with (force)`);
       expect(drift).toEqual([]);
       expect(unbalanced).toEqual([]);
+      expect(failed).toEqual([]);
       expect(supply.every((row) => row.imbalance_minor === 0n)).toBe(true);
     }
   });
@@ -113,6 +124,7 @@ export function useWorld(overrides: Partial<ServerConfig> = {}): TestWorld {
     },
     clock,
     api,
+    fetch: async (path, init) => state.app!.fetch(new Request(`http://sumu.test${path}`, init)),
     async player(name = 'لاعب', balanceMinor = 0n) {
       counter += 1;
       const username = `player_${counter}`;

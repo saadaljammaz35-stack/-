@@ -1,5 +1,6 @@
 export * from './client.ts';
 export * from './errors.ts';
+export * from './income.ts';
 export * from './modules.ts';
 export * from './routes.ts';
 export * from './types.ts';
@@ -9,6 +10,7 @@ export {
   DisplayName,
   ENTRY_KINDS,
   NOTIFICATION_KINDS,
+  PLAYER_EVENTS,
   Password,
   Username,
 } from './schemas.ts';

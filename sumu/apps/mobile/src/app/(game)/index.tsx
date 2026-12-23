@@ -7,6 +7,7 @@ import { AppTile, GRID_MARGIN } from '../../features/AppTile.tsx';
 import { HomeCard } from '../../features/BalanceCards.tsx';
 import { changePhone, useToggleHidden } from '../../features/phone.ts';
 import { moduleOf, preview } from '../../features/preview.ts';
+import { IncomeNow } from '../../features/IncomeNow.tsx';
 import { useOpenModule } from '../../features/PreviewSheet.tsx';
 import { useServerNow } from '../../lib/clock.ts';
 import { connection } from '../../lib/connection.ts';
@@ -72,7 +73,7 @@ export default function Home() {
           width={width - (margin + 1) * 2}
           onToggle={toggle}
           onOpen={() => router.push('/bank')}
-          onFindJob={() => router.push('/start')}
+          onFindJob={() => router.push('/jobs?tab=open')}
         />
         {online ? null : <LastUpdate at={query.dataUpdatedAt} />}
         {featured.length > 0 ? (
@@ -80,6 +81,7 @@ export default function Home() {
         ) : (
           <NextStep home={home} />
         )}
+        {home.world.kind === 'demo' ? null : <IncomeNow home={home} hidden={hidden} />}
       </View>
       <Apps home={home} />
       <View style={[styles.stack, styles.day, { paddingHorizontal: margin + 1 }]}>

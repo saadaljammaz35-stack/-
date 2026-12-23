@@ -1,5 +1,6 @@
 import { CURRENCIES, SETTINGS } from '@sumu/economy';
 import type { Deps, Trx } from '../deps.ts';
+import { openJobMarket } from '../modules/careers.ts';
 import { newId } from '../util/ids.ts';
 import type { MatchShipmentPayload, SystemAccountKind } from './schema.ts';
 import { json, transact } from './tx.ts';
@@ -197,6 +198,12 @@ export async function ensureReferenceData(deps: Deps): Promise<void> {
       .returning('id')
       .executeTakeFirst();
     if (world !== undefined) await openWorldInstitutions(trx, deps, world.id);
+    const { id } = await trx
+      .selectFrom('worlds')
+      .select('id')
+      .where('code', '=', PLAY_WORLD)
+      .executeTakeFirstOrThrow();
+    await openJobMarket(trx, deps, id);
   });
 }
 

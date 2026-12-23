@@ -69,6 +69,19 @@ async function tour(phone: Phone, options: Tour): Promise<string[]> {
   await go('/city', 'city', 'city');
   await go('/about', 'about', 'about');
   await go('/settings', 'settings', 'settings');
+  await go('/freelance', 'freelance', 'freelance');
+  await go('/membership', 'membership', 'membership');
+  await go('/jobs?tab=open', 'jobs-open', 'jobs');
+  await go('/jobs?tab=mine', 'jobs-mine', 'jobs');
+  await phone.tap('open-contract');
+  await look('contract', 'contract');
+  await go('/study', 'study', 'study');
+  await go('/bank/cards', 'cards', 'cards');
+  await go('/bank/savings', 'savings', 'savings');
+  await go('/bank/manager', 'manager', 'manager');
+  await go('/bank/new-account', 'new-account', 'new-account');
+  await go('/contracts', 'contracts', 'contracts');
+  await go('/documents', 'documents', 'documents');
   return found;
 }
 
@@ -114,6 +127,19 @@ async function firstDay(phone: Phone, options: Tour): Promise<string[]> {
   await look('bank-new', 'bank');
   await phone.tap('bank-tile-transfer');
   await look('transfer-empty', 'transfer');
+  await phone.page.goto(`${url()}/freelance`);
+  await phone.tap('start-freelance');
+  await look('freelance-new', 'freelance-ready');
+  await phone.tap('upgrade-skill');
+  await look('upgrade-sheet', 'upgrade-sheet');
+  await phone.page.goto(`${url()}/jobs`);
+  await look('jobs-new', 'job-search');
+  await phone.tap('opening-باريستا');
+  await look('opening-locked', 'opening');
+  await phone.page.goto(`${url()}/bank/manager`);
+  await look('manager-new', 'net-worth');
+  await phone.page.goto(url());
+  await look('home-income', 'home-freelance-ready');
   return found;
 }
 

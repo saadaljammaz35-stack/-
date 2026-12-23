@@ -1,4 +1,4 @@
-import type { HomeDto, NotificationDto } from '@sumu/contracts';
+import { type HomeDto, type NotificationDto, PLAYER_EVENTS } from '@sumu/contracts';
 import { addNetworkStateListener } from 'expo-network';
 import { AppState } from 'react-native';
 import { t } from '../strings/index.ts';
@@ -93,7 +93,7 @@ export function startRealtime(characterId: string): () => void {
       const missed = await api('events', { query: { after: known } });
       known = missed.lastSeq;
       const types = missed.resync
-        ? (['balance', 'notification', 'task', 'profile'] as const)
+        ? PLAYER_EVENTS
         : [...new Set(missed.events.map((event) => event.type))];
       await refresh(...types);
       if (types.includes('notification')) await announce(false);
@@ -141,13 +141,31 @@ export function startRealtime(characterId: string): () => void {
   };
 }
 
+const QUIET: ReadonlySet<NotificationDto['kind']> = new Set([
+  'welcome',
+  'task_reward',
+  'transfer_out',
+  'post_like',
+  'new_follower',
+]);
+const ALARMS: ReadonlySet<NotificationDto['kind']> = new Set([
+  'security',
+  'salary_partial',
+  'company_trouble',
+  'outbid',
+  'loan_late',
+  'flight_cancelled',
+  'service_refused',
+  'fine',
+]);
+
 function banner(item: NotificationDto): void {
   const phone = queryClient.getQueryData<HomeDto>(keys.home)?.phone;
-  // حوالتك أنت تظهر نتيجتها في شاشتها، ومكافأة المهمة تظهر في شاشة المهمة.
-  if (item.kind !== 'transfer_in' && item.kind !== 'security') return;
+  // اللي سويته بيدك تظهر نتيجته في شاشته، والإعجاب والمتابعة ينتظرونك في الوارد بلا مقاطعة.
+  if (QUIET.has(item.kind)) return;
   if (item.kind === 'transfer_in' && phone?.notifyTransfers === false) return;
   showToast({
-    tone: item.kind === 'security' ? 'warning' : 'success',
+    tone: ALARMS.has(item.kind) ? 'warning' : 'success',
     title: t.inbox.titles[item.kind](item.subject),
     // القسم 7: معاينة التنبيه لا تكشف المبلغ عند تفعيل الخصوصية.
     ...(item.amountMinor === null || item.currency === null || phone?.hideBalances === true

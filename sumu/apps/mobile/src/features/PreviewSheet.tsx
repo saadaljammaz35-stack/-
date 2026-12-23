@@ -6,7 +6,8 @@ import { t } from '../strings/index.ts';
 import { Button } from '../ui/Button.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Txt } from '../ui/Txt.tsx';
-import { moduleOf, moduleRoute, preview, type PreviewInfo } from './preview.ts';
+import { moduleOf, preview, type PreviewInfo } from './preview.ts';
+import { moduleRoute } from './routes.ts';
 
 export function PreviewSheet() {
   const info = useStore(preview);

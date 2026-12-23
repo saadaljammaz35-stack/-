@@ -194,8 +194,8 @@ test('الحظر يمنع التحويل، والحذف يخفي المستفي�
 
   await other.openTransfer();
   await other.addBeneficiary(senderNo);
-  await other.page.goto(`${url()}/bank`);
-  await other.tap('bank-tile-beneficiaries');
+  await other.page.goto(`${url()}/bank/more`);
+  await other.tap('bank-beneficiaries');
   await other.tap(`saved-${senderNo}`);
   await other.tap('block-player');
   await other.tap('confirm-action');
@@ -207,7 +207,8 @@ test('الحظر يمنع التحويل، والحذف يخفي المستفي�
   await sender.see('recipient-problem');
   await expect(sender.id('review-transfer')).toBeDisabled();
   await sender.tap('back');
-  await sender.tap('bank-tile-beneficiaries');
+  await sender.tap('bank-tab-more');
+  await sender.tap('bank-beneficiaries');
   await sender.tap(`saved-${otherNo}`);
   await sender.fill('nickname', 'جاري القديم');
   await sender.tap('save-nickname');
@@ -217,7 +218,7 @@ test('الحظر يمنع التحويل، والحذف يخفي المستفي�
   await sender.tap('confirm-action');
   await expect(sender.page.getByTestId(`saved-${otherNo}`)).toHaveCount(0);
   await sender.tap('back');
-  await sender.tap('bank-tile-transfers');
+  await sender.tap('bank-transfers');
   await sender.see('transfer-history');
   await expect.poll(() => sender.rows('transfer-row')).toHaveLength(1);
 

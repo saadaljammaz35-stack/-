@@ -1,11 +1,13 @@
 import { colors, space } from '@sumu/ui';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { accountTypeName } from '../../../../features/BalanceCards.tsx';
+import { ManageAccount } from '../../../../features/ManageAccount.tsx';
 import { copyText } from '../../../../features/copy.ts';
 import { useHidden } from '../../../../features/phone.ts';
 import { dateOnly } from '../../../../lib/format.ts';
 import { useAccounts } from '../../../../lib/queries.ts';
 import { t } from '../../../../strings/index.ts';
+import { Button } from '../../../../ui/Button.tsx';
 import { Icon } from '../../../../ui/Icon.tsx';
 import { Money } from '../../../../ui/Money.tsx';
 import { Notice } from '../../../../ui/Notice.tsx';
@@ -19,6 +21,7 @@ import { Txt } from '../../../../ui/Txt.tsx';
 const grouped = (accountNo: string) => accountNo.replace(/(.{4})(?=.)/g, '$1 ');
 
 export default function Accounts() {
+  const router = useRouter();
   const query = useAccounts();
   const hidden = useHidden();
   return (
@@ -43,7 +46,7 @@ export default function Accounts() {
             <View key={account.id} style={styles.account}>
               <View style={styles.head}>
                 <Txt v="heading" w="bold" c="inkStrong" accessibilityRole="header">
-                  {`${accountTypeName(account)}، ${account.bank.name}`}
+                  {`${account.name}، ${account.bank.name}`}
                 </Txt>
                 <Txt v="label" c={account.status === 'open' ? 'greenLink' : 'warning'} w="semibold">
                   {account.primary && account.status === 'open'
@@ -95,8 +98,26 @@ export default function Accounts() {
                   </View>
                 </Press>
               </Card>
+              {account.status === 'open' ? <ManageAccount account={account} /> : null}
             </View>
           ))}
+          <View style={styles.actions}>
+            <Button
+              testID="new-account"
+              icon="plus"
+              label={t.extraAccount.title}
+              onPress={() => router.push('/bank/new-account')}
+            />
+            {query.data.accounts.length > 1 ? (
+              <Button
+                testID="move-money"
+                kind="secondary"
+                icon="swap"
+                label={t.extraAccount.move}
+                onPress={() => router.push('/bank/move')}
+              />
+            ) : null}
+          </View>
           <Notice text={t.accounts.explain} />
         </View>
       )}
@@ -107,6 +128,7 @@ export default function Accounts() {
 const styles = StyleSheet.create({
   list: { gap: space.xl, paddingTop: space.sm },
   account: { gap: space.md },
+  actions: { gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   number: { paddingVertical: 10 },
   numberLabel: { fontSize: 15 },

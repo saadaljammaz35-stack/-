@@ -5,7 +5,7 @@ import { Icon } from './Icon.tsx';
 import { Press } from './Press.tsx';
 import { Txt } from './Txt.tsx';
 
-type Kind = 'primary' | 'secondary' | 'danger' | 'quiet';
+type Kind = 'primary' | 'secondary' | 'danger' | 'quiet' | 'light';
 
 export interface ButtonProps {
   readonly label: string;
@@ -24,6 +24,8 @@ const LOOK: Readonly<Record<Kind, { back: string; text: string; border?: string 
   secondary: { back: colors.surface, text: colors.greenDeep, border: colors.greenDeep },
   danger: { back: colors.danger, text: colors.surface },
   quiet: { back: 'transparent', text: colors.greenLink },
+  /** فوق البطاقة الخضراء. */
+  light: { back: colors.offWhite, text: colors.greenDeep },
 };
 
 export function Button({

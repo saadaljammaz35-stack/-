@@ -1,35 +1,15 @@
 import { z } from './zod.ts';
-import type { ErrorCode } from './errors.ts';
+import { byId, cursor, Ok, route, type RouteDef } from './define.ts';
+import { incomeRoutes } from './income.ts';
 import * as s from './schemas.ts';
 
 /**
  * جدول المسارات. منه يُبنى الخادم وعميل الجوال ولوحة الإدارة وملف OpenAPI.
  * `idempotent` = يلزم ترويسة Idempotency-Key، وإعادة الطلب نفسه تعيد النتيجة الأصلية.
  */
-export type RouteAuth = 'none' | 'user' | 'player' | 'admin';
+export type { RouteAuth, RouteDef } from './define.ts';
 
-export interface RouteDef {
-  readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  readonly path: `/v1/${string}` | `/admin/v1/${string}`;
-  readonly auth: RouteAuth;
-  readonly summary: string;
-  readonly idempotent?: true;
-  readonly params?: z.ZodObject;
-  readonly query?: z.ZodObject;
-  readonly body?: z.ZodType;
-  readonly response: z.ZodType;
-  readonly errors?: readonly ErrorCode[];
-}
-
-const route = <const R extends RouteDef>(definition: R): R => definition;
-const Ok = z.object({ ok: z.literal(true) });
-const byId = z.object({ id: s.Id });
-const cursor = z.object({
-  cursor: z.string().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(30),
-});
-
-export const playerRoutes = {
+const coreRoutes = {
   health: route({
     method: 'GET', path: '/v1/health', auth: 'none', summary: 'حالة الخدمة',
     response: z.object({ ok: z.boolean(), serverTime: s.Instant, apiVersion: z.string() }),
@@ -249,6 +229,10 @@ export const adminRoutes = {
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
 
+export const playerRoutes = { ...coreRoutes, ...incomeRoutes } as const satisfies Record<
+  string,
+  RouteDef
+>;
 export const routes = { ...playerRoutes, ...adminRoutes } as const;
 export type RouteName = keyof typeof routes;
 export type PlayerRouteName = keyof typeof playerRoutes;

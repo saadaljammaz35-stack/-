@@ -67,6 +67,7 @@ export default function TransferScreen() {
     beneficiaryId: selected?.available === true ? selected.id : null,
     minor: parsed.ok ? parsed.minor : null,
     currency,
+    balanceMinor: account?.availableMinor,
   });
 
   // رجوع الاتصال يعيد حساب العرض بلا تدخل من اللاعب.

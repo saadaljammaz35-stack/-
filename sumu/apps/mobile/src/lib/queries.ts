@@ -1,4 +1,11 @@
-import type { EntryKind, PlayerEventDto } from '@sumu/contracts';
+import type {
+  EntryKind,
+  PlayerEventDto,
+  RouteInput,
+  RouteName,
+  RouteOutput,
+  routes,
+} from '@sumu/contracts';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api } from './api.ts';
 import { reached } from './connection.ts';
@@ -17,6 +24,24 @@ export const keys = {
   sessions: ['sessions'],
   startOptions: ['start-options'],
 } as const;
+
+type ReadName = {
+  [N in RouteName]: (typeof routes)[N]['method'] extends 'GET' ? N : never;
+}[RouteName];
+
+/** قراءة أي مورد باسم مساره. المفتاح هو الاسم نفسه، فتحديثه من جدول الأحداث بالأسفل. */
+export function useRead<N extends ReadName>(
+  name: N,
+  input: RouteInput<N>,
+  options: { readonly enabled?: boolean; readonly every?: number } = {},
+) {
+  return useQuery<RouteOutput<N>>({
+    queryKey: [name, input],
+    enabled: options.enabled ?? true,
+    refetchInterval: options.every ?? false,
+    queryFn: ({ signal }) => api(name, input, { signal }),
+  });
+}
 
 export function useHome() {
   return useQuery({
@@ -146,12 +171,41 @@ export function useStartOptions() {
   });
 }
 
+/** كل إشارة من الخادم والموارد اللي تتأثر بها. اسم المسار هو مفتاح قراءته. */
+const names = (...list: readonly RouteName[]): (readonly string[])[] => list.map((name) => [name]);
 const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string[])[]>> = {
-  balance: [keys.home, keys.bank, keys.transfers, keys.beneficiaries],
+  balance: [
+    keys.home,
+    keys.bank,
+    keys.transfers,
+    keys.beneficiaries,
+    ...names('finance', 'savings', 'cards', 'cardCharges'),
+  ],
   notification: [keys.home, keys.inbox],
   task: [keys.home, keys.tasks],
   profile: [keys.home],
   phone: [keys.home],
+  freelance: [keys.home, ...names('freelance')],
+  career: [keys.home, ...names('careers', 'contract', 'payslips')],
+  study: names('study', 'careers'),
+  cards: names('cards', 'cardCharges'),
+  savings: names('savings', 'finance'),
+  membership: [keys.home, ...names('membership', 'freelance')],
+  market: [],
+  company: [],
+  property: [],
+  auction: [],
+  banking: [],
+  stocks: [],
+  travel: [],
+  garage: [],
+  government: [],
+  court: [],
+  contest: [],
+  social: [],
+  message: [],
+  club: [],
+  store: [],
 };
 
 export async function refresh(...types: PlayerEventDto['type'][]): Promise<void> {

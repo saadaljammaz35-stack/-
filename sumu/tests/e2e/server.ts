@@ -92,6 +92,7 @@ export default async function setup(): Promise<() => Promise<void>> {
   }
   process.env['E2E_URL'] = url;
   process.env['E2E_ADMIN_PASSWORD'] = password;
+  process.env['E2E_DATABASE_URL'] = databaseUrl;
 
   return async () => {
     await Promise.all(

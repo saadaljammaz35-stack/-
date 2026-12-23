@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { json, setFee } from '../testing/fixtures.ts';
 import { rejection, type TestPlayer, useWorld } from '../testing/index.ts';
-import { runDueJobs } from './jobs.ts';
+import { RECURRING, runDueJobs } from './jobs.ts';
 import { startDemo } from './demo.ts';
 import { reconcile } from './monitoring.ts';
 
@@ -274,7 +274,7 @@ describe('العامل', () => {
   it('عاملان معاً ينفذان كل مهمة مرة واحدة', async () => {
     const before = await world.db.selectFrom('reconciliation_runs').select('id').execute();
     const processed = await Promise.all(['w1', 'w2', 'w3'].map((id) => runDueJobs(world.deps, id)));
-    expect(processed.reduce((sum, value) => sum + value, 0)).toBe(3);
+    expect(processed.reduce((sum, value) => sum + value, 0)).toBe(RECURRING.length);
     const after = await world.db.selectFrom('reconciliation_runs').select('id').execute();
     expect(after.length - before.length).toBe(1);
     expect(await runDueJobs(world.deps, 'w1')).toBe(0);

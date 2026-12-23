@@ -4,9 +4,9 @@
  */
 import { randomUUID } from 'node:crypto';
 import { parseAmountInput } from '@sumu/economy';
-import { startDemo } from '@sumu/server';
+import { runDueJobs, startDemo } from '@sumu/server';
 import { json, setFee } from '../../packages/server/src/testing/fixtures.ts';
-import { rejection, useWorld } from '@sumu/server/testing';
+import { rejection, type TestPlayer, useWorld } from '@sumu/server/testing';
 import { describe, expect, it } from 'vitest';
 import acceptance from '../../docs/spec/qa/acceptance.json' with { type: 'json' };
 
@@ -350,14 +350,93 @@ const DONE: Record<string, () => Promise<void>> = {
       'NOT_FOUND',
     );
   },
+
+  'PAY-01': async () => {
+    const player = await world.player('سلطان');
+    await signContract(player, 39_000n, '2026-07-10T18:00:00Z');
+    world.clock.set('2026-07-11T18:00:00Z');
+    await Promise.all([runDueJobs(world.deps, 'a', 500), runDueJobs(world.deps, 'b', 500)]);
+    await runDueJobs(world.deps, 'a', 500);
+    expect(await world.balance(player)).toBe(39_000n);
+    const { payslips } = await player.api('payslips', {});
+    expect(payslips.map(({ dueMinor, paidMinor }) => [dueMinor, paidMinor])).toEqual([
+      ['39000', '39000'],
+    ]);
+  },
+
+  'VIP-01': async () => {
+    const player = await world.player('العنود');
+    const once = () => ({ idempotencyKey: randomUUID() });
+    await player.api('startFreelance', {});
+    await player.api('startTrial', { body: { tier: 'diamond' } }, once());
+    await player.api('autoCollect', { body: { on: true } });
+    const start = world.clock.now().getTime();
+    await world.db
+      .updateTable('memberships')
+      .set({ ends_at: new Date(start + 2 * 3_600_000) })
+      .where('character_id', '=', player.characterId)
+      .execute();
+    world.clock.advance({ hours: 7 });
+    await Promise.all([runDueJobs(world.deps, 'a', 500), runDueJobs(world.deps, 'b', 500)]);
+    expect(await world.balance(player)).toBe(10_000n);
+    const station = await player.api('freelance', {});
+    expect(station).toMatchObject({ readyMinor: '20000', readyCycles: 4, full: true });
+    // ساعة التوقف ما تتعوض: الجمع اليدوي يعطي الجاهز فقط، والإنتاج يرجع من لحظته.
+    await player.api('collectFreelance', {}, once());
+    expect(await world.balance(player)).toBe(30_000n);
+    expect((await player.api('freelance', {})).readyMinor).toBe('0');
+  },
+
+  'TIME-01': async () => {
+    const player = await world.player('مشاري');
+    await signContract(player, 39_000n, '2026-07-20T18:00:00Z');
+    await player.api('startFreelance', {});
+    // اللاعب في لندن وجهازه مقدّم يومين: كل المواعيد من ساعة الخادم.
+    await world.db
+      .updateTable('characters')
+      .set({ city_id: 'london' })
+      .where('id', '=', player.characterId)
+      .execute();
+    world.clock.set('2026-07-20T18:30:00Z');
+    const lying = { Date: new Date(Date.UTC(2026, 6, 22)).toUTCString(), 'X-Timezone': '+14:00' };
+    const response = await world.fetch('/v1/freelance', {
+      headers: { Authorization: `Bearer ${player.token}`, ...lying },
+    });
+    expect(((await response.json()) as { readyMinor: string }).readyMinor).toBe('0');
+    const home = await player.api('home', {});
+    expect(home.nextSalary?.at).toBe('2026-07-21T18:00:00.000Z');
+    world.clock.set('2026-07-21T17:59:59Z');
+    await runDueJobs(world.deps, 'a', 500);
+    expect(await world.balance(player)).toBe(0n);
+    world.clock.set('2026-07-21T18:00:00Z');
+    await runDueJobs(world.deps, 'a', 500);
+    expect(await world.balance(player)).toBe(39_000n);
+  },
 };
+
+async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: string) {
+  world.clock.set(from);
+  const now = world.clock.now();
+  await world.db
+    .insertInto('employment_contracts')
+    .values({
+      id: randomUUID(),
+      world_id: player.me.world.id,
+      character_id: player.characterId,
+      employer_name: 'متجر الحي',
+      job_title: 'بائع',
+      daily_wage_minor: dailyWageMinor,
+      currency: 'SAR',
+      starts_at: now,
+      paid_through: now,
+      created_at: now,
+    })
+    .execute();
+}
 
 /** حالات أنظمتها في مراحل لاحقة. منطقها الحسابي الخالص مغطى في economy.qa.test.ts حيث أمكن. */
 const LATER: Record<string, string> = {
-  'PAY-01': 'المرحلة 2: الرواتب',
-  'PAY-02': 'المرحلة 2: التعثر',
-  'VIP-01': 'المرحلة 2: العمل الحر (الحساب نفسه مختبر في packages/economy)',
-  'TIME-01': 'المرحلة 2: الرواتب والإنتاج (حساب 18:00 UTC مختبر في packages/economy)',
+  'PAY-02': 'المرحلة 3: رواتب شركات اللاعبين',
   'INV-01': 'المرحلة 3: المخزون',
   'AUC-01': 'المرحلة 3: المزادات',
   'BANK-01': 'المرحلة 4: تصفية البنوك',

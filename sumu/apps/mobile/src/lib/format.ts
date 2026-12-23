@@ -129,3 +129,46 @@ export function until(iso: string, now: Date): string {
   if (hours === 0) return counted(Math.max(1, rest), MINUTES);
   return rest === 0 ? counted(hours, HOURS) : `${counted(hours, HOURS)} و${counted(rest, MINUTES)}`;
 }
+
+/** عدّاد حي: ‎11:28:40 أو ‎32:10. */
+export function countdown(iso: string, now: Date): string {
+  const total = Math.max(0, Math.ceil((new Date(iso).getTime() - now.getTime()) / 1_000));
+  const hours = Math.floor(total / 3_600);
+  const minutes = Math.floor((total % 3_600) / 60);
+  const rest = pad(total % 60);
+  return ltr(hours > 0 ? `${hours}:${pad(minutes)}:${rest}` : `${minutes}:${rest}`);
+}
+
+/** مدة بالكلام من ثوانٍ: «20 دقيقة»، «4 ساعات و30 دقيقة»، «يومين». */
+export function duration(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return 'أقل من دقيقة';
+  const days = Math.floor(minutes / 1_440);
+  const hours = Math.floor((minutes % 1_440) / 60);
+  const rest = minutes % 60;
+  const parts = [
+    days === 0 ? null : counted(days, DAYS),
+    hours === 0 ? null : counted(hours, HOURS),
+    rest === 0 || days > 0 ? null : counted(rest, MINUTES),
+  ].filter((part) => part !== null);
+  return parts.join(' و');
+}
+
+const trimmed = (value: number, digits: number) => String(Number(value.toFixed(digits)));
+
+/** من جزء بالمليون إلى نسبة: ‎87%. */
+export const percent = (ppm: number, digits = 0): string =>
+  ltr(`${trimmed(ppm / 10_000, digits)}%`);
+
+/** من نقاط الأساس إلى نسبة: 50 ← ‎0.5%. */
+export const bps = (value: number): string => percent(value * 100, 2);
+
+/** معامل مضاعفة: ‎×1.99. */
+export const factor = (ppm: number): string => ltr(`×${trimmed(ppm / 1_000_000, 2)}`);
+
+/** ساعة من اليوم: «9 ص». */
+export const hourOf = (hour: number): string =>
+  `${hour % 12 === 0 ? 12 : hour % 12} ${hour % 24 < 12 ? 'ص' : 'م'}`;
+
+/** أيام معدودة: «يوم»، «يومين»، «5 أيام». */
+export const days = (value: number): string => counted(value, DAYS);

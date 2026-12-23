@@ -51,7 +51,8 @@ test.describe('أول إثبات نجاح (القسم 38)', () => {
 
     for (const phone of [salem, noura]) {
       await phone.tap('home-balance-card');
-      await phone.tap('bank-tile-statement');
+      await phone.tap('bank-tab-more');
+      await phone.tap('bank-statement');
       await phone.see('transactions');
     }
     await expect.poll(() => salem.rows()).toHaveLength(2);

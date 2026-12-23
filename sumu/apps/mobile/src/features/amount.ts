@@ -24,6 +24,8 @@ interface QuoteInput {
   readonly beneficiaryId: string | null;
   readonly minor: bigint | null;
   readonly currency: CurrencyCode;
+  /** رصيد المصدر: إذا تغيّر من جهاز ثاني فالعرض السابق ما عاد صحيح. */
+  readonly balanceMinor: string | undefined;
 }
 
 /** يحوّل رفض الخادم إلى سبب قرب الحقل المعني مع الحل (القسم 8). */
@@ -75,7 +77,13 @@ function refusal(error: unknown, currency: CurrencyCode): QuoteState {
  * عرض التكلفة من الخادم. يُطلب بعد توقف الكتابة وعند اكتمال المدخلات فقط،
  * وأي تغيير يلغي العرض السابق فوراً حتى لا تبقى أرقام قديمة على الشاشة.
  */
-export function useQuote({ fromAccountId, beneficiaryId, minor, currency }: QuoteInput): {
+export function useQuote({
+  fromAccountId,
+  beneficiaryId,
+  minor,
+  currency,
+  balanceMinor,
+}: QuoteInput): {
   readonly state: QuoteState;
   readonly retry: () => void;
 } {
@@ -83,7 +91,9 @@ export function useQuote({ fromAccountId, beneficiaryId, minor, currency }: Quot
   const [attempt, setAttempt] = useState(0);
   const complete =
     fromAccountId !== undefined && beneficiaryId !== null && minor !== null && minor > 0n;
-  const key = complete ? `${fromAccountId}|${beneficiaryId}|${minor}|${attempt}` : '';
+  const key = complete
+    ? `${fromAccountId}|${beneficiaryId}|${minor}|${balanceMinor ?? ''}|${attempt}`
+    : '';
   const latest = useRef(key);
   latest.current = key;
 

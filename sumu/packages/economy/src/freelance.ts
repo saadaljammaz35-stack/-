@@ -193,3 +193,34 @@ export function storageFullAtMs(state: FreelanceState, capacityMs: number): numb
   const room = capacityMs - state.storedMs - state.progressMs;
   return room <= 0 ? null : state.settledAtMs + room;
 }
+
+/* ---------- أسعار الترقيات (مقترحة للمعايرة) ---------- */
+
+export type UpgradeKind = 'speed' | 'storage' | 'skill' | 'equipment';
+export const UPGRADE_KINDS = ['speed', 'storage', 'skill', 'equipment'] as const;
+
+export const UPGRADE_LIMITS: Readonly<Record<UpgradeKind, number>> = {
+  speed: FREELANCE.speed.steps,
+  storage: FREELANCE.storage.steps,
+  skill: FREELANCE.skill.maxLevel,
+  equipment: FREELANCE.equipment.maxLevel,
+};
+
+/** سعر الترقية رقم n بالريال = a·n + b·n². منحنى تدريجي بلا كسور، وقيمه في جدول الإعدادات. */
+export interface UpgradePrices {
+  readonly speed: readonly [number, number];
+  readonly storage: readonly [number, number];
+  readonly skill: readonly [number, number];
+  readonly equipment: readonly [number, number];
+}
+
+/** سعر الوصول إلى `level` من المستوى الذي قبله، أو null إذا وصل الحد المعتمد. */
+export function upgradePriceMinor(
+  prices: UpgradePrices,
+  kind: UpgradeKind,
+  level: number,
+): bigint | null {
+  if (level < 1 || level > UPGRADE_LIMITS[kind]) return null;
+  const [a, b] = prices[kind];
+  return BigInt(a * level + b * level * level) * 100n;
+}

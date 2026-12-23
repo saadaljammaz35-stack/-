@@ -1,12 +1,19 @@
-import type { AdminRoleDto, EntryKind, ModuleId } from '@sumu/contracts';
-import type { CurrencyCode } from '@sumu/economy';
+import type {
+  AdminRoleDto,
+  EntryKind,
+  ModuleId,
+  NotificationDto,
+  PlayerEventDto,
+} from '@sumu/contracts';
+import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
+import type { IncomeTables } from './income-tables.ts';
 
 /** أنواع الجداول كما في db/migrations. الأعداد الكبيرة bigint والتواقيت Date. */
 type Json<T> = ColumnType<T, unknown, unknown>;
 type Defaulted<T> = Generated<T>;
 
-export interface DB {
+export interface DB extends IncomeTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {
@@ -110,7 +117,7 @@ export interface DB {
     id: string;
     world_id: string;
     currency: CurrencyCode;
-    kind: SystemAccountKind | 'customer';
+    kind: SystemAccountKind | OwnedAccountKind;
     balance_minor: Defaulted<bigint>;
     held_minor: Defaulted<bigint>;
     version: Defaulted<bigint>;
@@ -140,6 +147,8 @@ export interface DB {
     label: string;
     last4: string;
     is_free_basic: Defaulted<boolean>;
+    daily_limit_minor: Defaulted<bigint>;
+    cancelled_at: Date | null;
     status: Defaulted<'active' | 'frozen' | 'cancelled'>;
     issued_at: Date;
     updated_at: Date;
@@ -303,13 +312,25 @@ export interface DB {
     starts_at: Date;
     ends_at: Date | null;
     created_at: Date;
+    opening_id: string | null;
+    company_id: string | null;
+    field: Defaulted<FieldId>;
+    kind: Defaulted<EmploymentKind>;
+    shift_start: Defaulted<number>;
+    shift_end: Defaulted<number>;
+    allowance_minor: Defaulted<bigint>;
+    slot: Defaulted<'main' | 'side'>;
+    /** آخر صرف مكتمل. كل ما بعده مستحق، وبه تُسترجع الفترات الفائتة بالترتيب. */
+    paid_through: Defaulted<Date>;
+    paid_days: Defaulted<number>;
+    ended_reason: string | null;
   };
   notifications: {
     id: string;
     world_id: string;
     character_id: string;
     event_key: string;
-    kind: 'welcome' | 'task_reward' | 'transfer_in' | 'transfer_out' | 'security';
+    kind: NotificationKind;
     subject: string | null;
     amount_minor: bigint | null;
     currency: CurrencyCode | null;
@@ -389,8 +410,23 @@ export interface DB {
   };
 }
 
-export type SystemAccountKind = 'issuance' | 'treasury' | 'training_budget' | 'fees' | 'market';
-export type PlayerEventType = 'balance' | 'notification' | 'task' | 'profile' | 'phone';
+/** لكل عالم وعملة حساب واحد من كل نوع. */
+export type SystemAccountKind =
+  | 'issuance'
+  | 'treasury'
+  | 'training_budget'
+  | 'fees'
+  | 'market'
+  | 'deposits'
+  | 'lending'
+  | 'clearing'
+  | 'prizes'
+  | 'insurance'
+  | 'escrow';
+/** حسابات لها صاحب: لاعب أو شركة أو بنك لاعب أو نادٍ أو صندوق. */
+export type OwnedAccountKind = 'customer' | 'company' | 'bank' | 'club' | 'fund';
+export type PlayerEventType = PlayerEventDto['type'];
+export type NotificationKind = NotificationDto['kind'];
 
 export interface ShipmentFacts {
   readonly orderNo: string;

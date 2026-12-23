@@ -2,13 +2,14 @@
  * عالم العرض: عالم مستقل لكل زائر بالقيم الظاهرة في الصور المعتمدة، ينتهي من تلقاء نفسه.
  * معزول بالكامل: لا حساب فيه يصل لعالم اللعب، ولا تختلط أرقامه بالعرض النقدي للاعبين.
  */
-import { civilAt, instantOf, RIYADH } from '@sumu/economy';
+import { civilAt, instantOf, lastDailyOccurrence, RIYADH } from '@sumu/economy';
 import { openWorldInstitutions } from '../db/reference-data.ts';
 import { transact } from '../db/tx.ts';
 import type { Deps } from '../deps.ts';
 import { newId } from '../util/ids.ts';
 import { type Device, type OpenedSession, openSession } from './auth.ts';
 import { post, type PostingInput, systemAccountId } from './ledger.ts';
+import { openJobMarket } from './careers.ts';
 import { insertCharacter } from './players.ts';
 import { limit } from './rate-limit.ts';
 import { setting } from './settings.ts';
@@ -47,6 +48,7 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
       })
       .execute();
     await openWorldInstitutions(trx, deps, worldId);
+    await openJobMarket(trx, deps, worldId);
 
     const addUser = async () => {
       const userId = newId(deps);
@@ -107,6 +109,9 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
         daily_wage_minor: 39_000n,
         currency: 'SAR',
         starts_at: dayOne(10),
+        // راتب اليوم الأول ظاهر في السجل، والصرف القادم من التاسعة التي بعده.
+        paid_through: lastDailyOccurrence(now, '21:00', RIYADH),
+        paid_days: 1,
         created_at: now,
       })
       .execute();

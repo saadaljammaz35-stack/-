@@ -138,6 +138,67 @@ export const ENTRY_KINDS = [
   'property_purchase',
   'reversal',
   'compensation',
+  // الدخل والوقت
+  'freelance_income',
+  'freelance_upgrade',
+  'work_bonus',
+  'end_of_service',
+  'course_fee',
+  'card_fee',
+  'cashback',
+  'savings_in',
+  'savings_out',
+  'deposit_open',
+  'deposit_principal',
+  'deposit_profit',
+  'own_transfer',
+  'refund',
+  // الاقتصاد المترابط
+  'market_purchase',
+  'market_sale',
+  'property_sale',
+  'rent_paid',
+  'maintenance',
+  'construction',
+  'company_capital',
+  'company_payout',
+  'dividend',
+  'inventory_order',
+  'inventory_sale',
+  'shipping',
+  'store_sales',
+  'wages',
+  'operating_cost',
+  'government_fee',
+  'auction_purchase',
+  'auction_sale',
+  'auction_fee',
+  // توسعة العالم
+  'loan_in',
+  'loan_payment',
+  'late_fee',
+  'loan_out',
+  'loan_return',
+  'insurance_payout',
+  'stock_buy',
+  'stock_sell',
+  'currency_out',
+  'currency_in',
+  'flight_ticket',
+  'flight_sales',
+  'vehicle_purchase',
+  'vehicle_sale',
+  'fine',
+  'support_payment',
+  'settlement_in',
+  'settlement_out',
+  'bank_fee',
+  // المنافسة والمجتمع
+  'prize',
+  'club_expense',
+  'club_income',
+  'referral_reward',
+  'ad_income',
 ] as const;
 export const EntryKind = z.enum(ENTRY_KINDS);
 
@@ -266,7 +327,13 @@ export const TaskOutcome = z
   })
   .meta({ id: 'TaskOutcome' });
 
-export const NOTIFICATION_KINDS = ['welcome', 'task_reward', 'transfer_in', 'transfer_out', 'security'] as const;
+export const NOTIFICATION_KINDS = [
+  'welcome', 'task_reward', 'transfer_in', 'transfer_out', 'security',
+  'salary', 'salary_partial', 'freelance_full', 'job_offer', 'course_done', 'goal_reached', 'deposit_matured', 'membership_ended',
+  'order_arrived', 'sold', 'rent_in', 'offer_in', 'offer_accepted', 'offer_rejected', 'partner_invite', 'company_active', 'company_trouble', 'employee_joined', 'dividend', 'outbid', 'auction_won', 'auction_sold', 'auction_unsold', 'construction_done',
+  'loan_due', 'loan_late', 'loan_closed', 'bank_opened', 'insured', 'trade_filled', 'flight_landed', 'flight_cancelled', 'service_done', 'service_refused', 'case_update', 'fine',
+  'prize', 'new_follower', 'post_reply', 'post_like', 'message', 'match_result', 'referral', 'system',
+] as const;
 export const Notification = z
   .object({
     id: Id,
@@ -280,6 +347,8 @@ export const Notification = z
         z.object({ type: z.literal('transfer'), id: Id }),
         z.object({ type: z.literal('tasks') }),
         z.object({ type: z.literal('sessions') }),
+        /** شاشة وحدة بعينها، ومورد داخلها إن وُجد. */
+        z.object({ type: z.literal('module'), id: z.enum(MODULE_IDS), ref: z.string().max(80).optional() }),
       ])
       .nullable(),
     readAt: Instant.nullable(),
@@ -318,14 +387,25 @@ export const Home = z
     job: z.object({ title: z.string(), employer: z.string(), dailyWageMinor: Minor, currency: Currency }).nullable(),
     nextSalary: z.object({ amountMinor: Minor, currency: Currency, at: Instant }).nullable(),
     task: z.object({ id: Id, title: z.string(), rewardMinor: Minor, currency: Currency, status: Task.shape.status }).nullable(),
+    freelance: z
+      .object({ readyMinor: Minor, perHourMinor: Minor, currency: Currency, full: z.boolean(), fullAt: Instant.nullable(), cycleEndsAt: Instant.nullable(), usedPpm: z.number() })
+      .nullable(),
+    member: z.enum(['silver', 'gold', 'diamond']).nullable(),
     unreadNotifications: z.number().int(),
     phone: PhoneSettings,
     modules: z.array(z.object({ id: ModuleIdSchema, status: z.enum(['live', 'preview', 'hidden']) })),
   })
   .meta({ id: 'Home', description: 'لقطة الرئيسية. لا تعيد السجل الكامل.' });
 
+export const PLAYER_EVENTS = [
+  'balance', 'notification', 'task', 'profile', 'phone',
+  'freelance', 'career', 'study', 'cards', 'savings', 'membership',
+  'market', 'company', 'property', 'auction',
+  'banking', 'stocks', 'travel', 'garage', 'government', 'court',
+  'contest', 'social', 'message', 'club', 'store',
+] as const;
 export const PlayerEvent = z
-  .object({ seq: z.number().int(), type: z.enum(['balance', 'notification', 'task', 'profile', 'phone']), at: Instant })
+  .object({ seq: z.number().int(), type: z.enum(PLAYER_EVENTS), at: Instant })
   .meta({ id: 'PlayerEvent', description: 'إشارة تحديث بلا مبالغ. العميل يعيد طلب المورد المتأثر.' });
 
 /* ---------- الإدارة ---------- */
