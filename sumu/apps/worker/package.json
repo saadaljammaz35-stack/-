@@ -1,0 +1,14 @@
+{
+  "name": "@sumu/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --watch src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sumu/server": "workspace:*"
+  }
+}

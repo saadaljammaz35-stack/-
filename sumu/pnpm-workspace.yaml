@@ -1,0 +1,16 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# React Native وGradle أكثر استقراراً مع مجلد اعتماديات مسطّح (توصية Expo عند ظهور تعارض).
+nodeLinker: hoisted
+
+# سكربتات البناء المسموح لها بالعمل أثناء التثبيت. أي حزمة أخرى تبقى محجوبة.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  # تعيد وصلات مكتبات PostgreSQL المضمّنة بعد التنزيل (scripts/hydrate-symlinks.js في الحزمة نفسها).
+  - '@embedded-postgres/darwin-arm64'
+  - '@embedded-postgres/darwin-x64'
+  - '@embedded-postgres/linux-arm64'
+  - '@embedded-postgres/linux-x64'

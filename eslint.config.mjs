@@ -109,6 +109,8 @@ const config = [
       '**/build/**',
       '**/*.d.ts',
       '**/.expo/**',
+      // SUMU is a self-contained workspace with its own lint config and CI workflow.
+      'sumu/**',
     ],
   },
   {

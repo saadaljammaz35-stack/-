@@ -1,0 +1,57 @@
+import type { Server } from 'node:http';
+import { serve } from '@hono/node-server';
+import { getConnInfo } from '@hono/node-server/conninfo';
+import { createApp, ensureReferenceData } from '@sumu/server';
+import { createDeps, createPool, loadConfig } from '@sumu/server/node';
+import { Hono } from 'hono';
+import manifest from '../package.json' with { type: 'json' };
+import { startRealtime } from './realtime.ts';
+import { serveBuild } from './static.ts';
+
+const config = loadConfig(manifest.version);
+const pool = createPool(config.databaseUrl, config.poolSize);
+const deps = createDeps(pool, config);
+pool.on('error', (error) => deps.log.error('db.idle_client_failed', { message: error.message }));
+
+await ensureReferenceData(deps);
+
+const api = createApp(deps, {
+  clientIp: (c) => {
+    const direct = getConnInfo(c).remote.address ?? 'unknown';
+    if (config.trustedProxies === 0) return direct;
+    const chain = (c.req.header('x-forwarded-for') ?? '')
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    return chain.at(-config.trustedProxies) ?? direct;
+  },
+});
+
+const app = new Hono();
+const { ADMIN_PANEL_DIR: panel, WEB_APP_DIR: web } = process.env;
+if (panel) serveBuild(app, '/panel', panel);
+if (web) serveBuild(app, '', web);
+app.route('/', api);
+
+const server = serve({ fetch: app.fetch, port: config.port, hostname: config.host }, ({ port }) => {
+  deps.log.info('api.started', { port, env: config.env, version: config.version });
+}) as Server;
+const realtime = startRealtime(server, deps, config.databaseUrl);
+
+let stopping = false;
+async function stop(signal: string): Promise<void> {
+  if (stopping) return;
+  stopping = true;
+  deps.log.info('api.stopping', { signal });
+  await realtime.close();
+  await new Promise<void>((resolve) => {
+    server.close(() => resolve());
+    // الطلبات الجارية تكمل، والاتصالات الخاملة تُغلق.
+    server.closeIdleConnections();
+    setTimeout(resolve, 10_000).unref();
+  });
+  await deps.db.destroy();
+  process.exit(0);
+}
+process.on('SIGTERM', () => void stop('SIGTERM'));
+process.on('SIGINT', () => void stop('SIGINT'));

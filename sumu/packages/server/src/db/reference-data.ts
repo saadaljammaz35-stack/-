@@ -1,0 +1,245 @@
+import { CURRENCIES, SETTINGS } from '@sumu/economy';
+import type { Deps, Trx } from '../deps.ts';
+import { newId } from '../util/ids.ts';
+import type { MatchShipmentPayload, SystemAccountKind } from './schema.ts';
+import { json, transact } from './tx.ts';
+
+export const PLAY_WORLD = 'main';
+export const SUMU_BANK = 'sumu';
+
+/** مقترح: تكلفة معيشة تجريبية لليوم بعملة المدينة، للعرض قبل الاختيار. لا تُخصم في المرحلة الأولى. */
+const COUNTRIES = [
+  { code: 'SA', name_ar: 'السعودية', currency: 'SAR' },
+  { code: 'AE', name_ar: 'الإمارات', currency: 'AED' },
+  { code: 'GB', name_ar: 'المملكة المتحدة', currency: 'GBP' },
+] as const;
+
+const CITIES = [
+  [
+    'riyadh',
+    'SA',
+    'الرياض',
+    'Asia/Riyadh',
+    12_000n,
+    'شركات كبرى ووظائف حكومية وتقنية وتجارة',
+    true,
+  ],
+  ['jeddah', 'SA', 'جدة', 'Asia/Riyadh', 11_500n, 'ميناء وتجارة وسياحة وضيافة', false],
+  ['dammam', 'SA', 'الدمام', 'Asia/Riyadh', 10_500n, 'طاقة وصناعة ونقل بحري', false],
+  ['dubai', 'AE', 'دبي', 'Asia/Dubai', 18_000n, 'مال وطيران وعقار وسياحة', false],
+  ['london', 'GB', 'لندن', 'Europe/London', 6_500n, 'بنوك وإعلام وتعليم', false],
+] as const;
+
+export const TRAINING_TASK = 'training_store_order';
+
+const TRAINING_PAYLOAD: MatchShipmentPayload = {
+  scenarios: {
+    a: {
+      order: { orderNo: '2071', destination: 'حي النرجس', items: 'قهوة سعودية ×2، دلة ×1' },
+      options: [
+        {
+          id: 'a1',
+          code: 'ش-118',
+          orderNo: '2017',
+          destination: 'حي النرجس',
+          items: 'قهوة سعودية ×2، دلة ×1',
+        },
+        {
+          id: 'a2',
+          code: 'ش-204',
+          orderNo: '2071',
+          destination: 'حي النرجس',
+          items: 'قهوة سعودية ×2، دلة ×1',
+        },
+        {
+          id: 'a3',
+          code: 'ش-331',
+          orderNo: '2071',
+          destination: 'حي الياسمين',
+          items: 'قهوة سعودية ×2، دلة ×1',
+        },
+      ],
+      answer: 'a2',
+    },
+    b: {
+      order: { orderNo: '4518', destination: 'حي الملقا', items: 'تمر سكري ×3' },
+      options: [
+        {
+          id: 'b1',
+          code: 'ش-402',
+          orderNo: '4518',
+          destination: 'حي الملقا',
+          items: 'تمر سكري ×3',
+        },
+        {
+          id: 'b2',
+          code: 'ش-419',
+          orderNo: '4581',
+          destination: 'حي الملقا',
+          items: 'تمر سكري ×3',
+        },
+        { id: 'b3', code: 'ش-477', orderNo: '4518', destination: 'حي الملز', items: 'تمر سكري ×3' },
+      ],
+      answer: 'b1',
+    },
+    c: {
+      order: { orderNo: '3309', destination: 'حي الربوة', items: 'بخور ×1، عود ×2' },
+      options: [
+        {
+          id: 'c1',
+          code: 'ش-560',
+          orderNo: '3309',
+          destination: 'حي الروضة',
+          items: 'بخور ×1، عود ×2',
+        },
+        {
+          id: 'c2',
+          code: 'ش-588',
+          orderNo: '3390',
+          destination: 'حي الربوة',
+          items: 'بخور ×1، عود ×2',
+        },
+        {
+          id: 'c3',
+          code: 'ش-592',
+          orderNo: '3309',
+          destination: 'حي الربوة',
+          items: 'بخور ×1، عود ×2',
+        },
+      ],
+      answer: 'c3',
+    },
+  },
+};
+
+/** يجهّز البيانات المرجعية وعالم اللعب. آمن للتكرار، ويعمل مع كل تشغيل. */
+export async function ensureReferenceData(deps: Deps): Promise<void> {
+  const now = deps.clock.now();
+  await transact(deps, async (trx) => {
+    await trx
+      .insertInto('currencies')
+      .values(
+        Object.values(CURRENCIES).map(({ code, exponent, nameAr, symbolAr }) => ({
+          code,
+          exponent,
+          name_ar: nameAr,
+          symbol_ar: symbolAr,
+        })),
+      )
+      .onConflict((oc) => oc.column('code').doNothing())
+      .execute();
+    await trx
+      .insertInto('countries')
+      .values([...COUNTRIES])
+      .onConflict((oc) => oc.column('code').doNothing())
+      .execute();
+    await trx
+      .insertInto('cities')
+      .values(
+        CITIES.map(
+          ([id, country_code, name_ar, time_zone, cost, opportunities_ar, start], sort) => ({
+            id,
+            country_code,
+            name_ar,
+            time_zone,
+            living_cost_daily_minor: cost,
+            opportunities_ar,
+            is_start_city: start,
+            sort,
+          }),
+        ),
+      )
+      .onConflict((oc) => oc.column('id').doNothing())
+      .execute();
+    await trx
+      .insertInto('task_definitions')
+      .values({
+        id: TRAINING_TASK,
+        version: 1,
+        title_ar: 'طلب متجر الحي',
+        summary_ar: 'طابق الشحنة مع رقم الطلب ووجهته',
+        kind: 'match_shipment',
+        reward_key: 'task.training_reward_minor',
+        repeat_rule: 'once',
+        payload: json(TRAINING_PAYLOAD),
+        created_at: now,
+      })
+      .onConflict((oc) => oc.columns(['id', 'version']).doNothing())
+      .execute();
+    await trx
+      .insertInto('economy_settings')
+      .values(
+        Object.entries(SETTINGS).map(([key, { value, status, source }]) => ({
+          key,
+          version: 1,
+          value: json(value),
+          status,
+          effective_from: new Date(0),
+          reason: `الإصدار الأول: ${source}`,
+          created_at: now,
+        })),
+      )
+      .onConflict((oc) => oc.columns(['key', 'version']).doNothing())
+      .execute();
+
+    const world = await trx
+      .insertInto('worlds')
+      .values({
+        id: newId(deps),
+        kind: 'play',
+        code: PLAY_WORLD,
+        name_ar: 'عالم سُمُوّ',
+        base_currency: 'SAR',
+        started_at: now,
+        created_at: now,
+      })
+      .onConflict((oc) => oc.column('code').doNothing())
+      .returning('id')
+      .executeTakeFirst();
+    if (world !== undefined) await openWorldInstitutions(trx, deps, world.id);
+  });
+}
+
+const SYSTEM_ACCOUNTS: readonly SystemAccountKind[] = [
+  'issuance',
+  'treasury',
+  'training_budget',
+  'fees',
+  'market',
+];
+
+/** بنك سُمُوّ وحسابات النظام لعالم جديد. */
+export async function openWorldInstitutions(
+  trx: Trx,
+  deps: Deps,
+  worldId: string,
+): Promise<{ bankId: string }> {
+  const now = deps.clock.now();
+  const bankId = newId(deps);
+  await trx
+    .insertInto('banks')
+    .values({
+      id: bankId,
+      world_id: worldId,
+      code: SUMU_BANK,
+      name_ar: 'بنك سمو',
+      kind: 'system',
+      status: 'open',
+      created_at: now,
+    })
+    .execute();
+  await trx
+    .insertInto('ledger_accounts')
+    .values(
+      SYSTEM_ACCOUNTS.map((kind) => ({
+        id: newId(deps),
+        world_id: worldId,
+        currency: 'SAR' as const,
+        kind,
+        created_at: now,
+        updated_at: now,
+      })),
+    )
+    .execute();
+  return { bankId };
+}

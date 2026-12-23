@@ -1,0 +1,24 @@
+{
+  "name": "@sumu/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "وحدات الخادم المستقلة. لا تعتمد على بيئة تشغيل محددة: يستضيفها apps/api وapps/worker والمعاينة.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.0",
+    "@sumu/contracts": "workspace:*",
+    "@sumu/economy": "workspace:*",
+    "hono": "^4.13.0",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.0",
+    "zod": "^4.6.0"
+  }
+}

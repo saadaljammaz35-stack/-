@@ -1,0 +1,36 @@
+node_modules/
+dist/
+build/
+.expo/
+.expo-shared/
+.turbo/
+coverage/
+*.log
+.DS_Store
+
+# أسرار وإعدادات محلية
+.env
+.env.*
+!.env.example
+*.pem
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# قاعدة التطوير المحلية ومخرجات الاختبار
+.data/
+test-results/
+playwright-report/
+.cache/
+
+# مشاريع أصلية مولّدة بأمر expo prebuild
+apps/mobile/ios/
+apps/mobile/android/
+expo-env.d.ts
+
+# نص المواصفات والصور المرجعية يبقيان خارج المستودع العام: فيهما فكرة اللعبة كاملة وشعارات لجهات حقيقية.
+# للمتابعة من جلسة جديدة أرفق ملف SUMU-Claude-Kit.zip وفك محتواه هنا (docs/DECISIONS.md، القرار س-01).
+docs/spec/*
+!docs/spec/qa/

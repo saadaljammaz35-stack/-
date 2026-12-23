@@ -1,0 +1,410 @@
+import type { AdminRoleDto, EntryKind, ModuleId } from '@sumu/contracts';
+import type { CurrencyCode } from '@sumu/economy';
+import type { ColumnType, Generated } from 'kysely';
+
+/** أنواع الجداول كما في db/migrations. الأعداد الكبيرة bigint والتواقيت Date. */
+type Json<T> = ColumnType<T, unknown, unknown>;
+type Defaulted<T> = Generated<T>;
+
+export interface DB {
+  currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
+  countries: { code: string; name_ar: string; currency: CurrencyCode };
+  cities: {
+    id: string;
+    country_code: string;
+    name_ar: string;
+    time_zone: string;
+    living_cost_daily_minor: bigint;
+    opportunities_ar: string;
+    is_start_city: boolean;
+    sort: number;
+  };
+  worlds: {
+    id: string;
+    kind: 'play' | 'demo';
+    code: string;
+    name_ar: string;
+    base_currency: CurrencyCode;
+    started_at: Date;
+    expires_at: Date | null;
+    created_at: Date;
+  };
+  users: {
+    id: string;
+    login_name: string | null;
+    password_hash: string | null;
+    recovery_hash: string | null;
+    origin: 'player' | 'dev' | 'demo';
+    status: Defaulted<'active' | 'suspended' | 'deleted'>;
+    suspended_until: Date | null;
+    created_at: Date;
+    updated_at: Date;
+    deleted_at: Date | null;
+  };
+  sessions: {
+    id: string;
+    user_id: string;
+    world_id: string;
+    token_hash: Uint8Array;
+    device_name: string;
+    platform: 'ios' | 'android' | 'web' | 'unknown';
+    created_at: Date;
+    last_seen_at: Date;
+    expires_at: Date;
+    revoked_at: Date | null;
+  };
+  characters: {
+    id: string;
+    world_id: string;
+    user_id: string;
+    public_no: string;
+    display_name: string;
+    search_name: string;
+    avatar: string;
+    story_age: number;
+    difficulty: 'easy' | 'medium' | 'hard';
+    experience: Defaulted<number>;
+    city_id: string;
+    searchable: Defaulted<boolean>;
+    status: Defaulted<'active' | 'deleted'>;
+    event_seq: Defaulted<bigint>;
+    created_at: Date;
+    updated_at: Date;
+  };
+  phone_settings: {
+    character_id: string;
+    world_id: string;
+    layout: Json<{ apps: ModuleId[]; other: ModuleId[]; removed?: ModuleId[] } | null>;
+    hide_balances: Defaulted<boolean>;
+    haptics: Defaulted<boolean>;
+    sounds: Defaulted<boolean>;
+    notify_transfers: Defaulted<boolean>;
+    notify_rewards: Defaulted<boolean>;
+    welcome_done_at: Date | null;
+    updated_at: Date;
+  };
+  player_blocks: { world_id: string; blocker_id: string; blocked_id: string; created_at: Date };
+  idempotency_keys: {
+    actor_id: string;
+    scope: string;
+    key: string;
+    world_id: string;
+    request_hash: Uint8Array;
+    outcome: Json<{
+      ok?: unknown;
+      error?: { code: string; details: Record<string, unknown> };
+    } | null>;
+    created_at: Date;
+  };
+  rate_limits: { bucket: string; window_start: Date; hits: number };
+  banks: {
+    id: string;
+    world_id: string;
+    code: string;
+    name_ar: string;
+    kind: 'system' | 'private' | 'player';
+    status: 'open' | 'restricted' | 'closed';
+    created_at: Date;
+  };
+  ledger_accounts: {
+    id: string;
+    world_id: string;
+    currency: CurrencyCode;
+    kind: SystemAccountKind | 'customer';
+    balance_minor: Defaulted<bigint>;
+    held_minor: Defaulted<bigint>;
+    version: Defaulted<bigint>;
+    created_at: Date;
+    updated_at: Date;
+  };
+  bank_accounts: {
+    id: string;
+    world_id: string;
+    bank_id: string;
+    character_id: string;
+    ledger_account_id: string;
+    account_no: string;
+    name: string;
+    type: 'current' | 'savings';
+    is_primary: Defaulted<boolean>;
+    status: Defaulted<'open' | 'frozen' | 'closed'>;
+    opened_at: Date;
+    closed_at: Date | null;
+  };
+  cards: {
+    id: string;
+    world_id: string;
+    character_id: string;
+    bank_account_id: string;
+    product: string;
+    label: string;
+    last4: string;
+    is_free_basic: Defaulted<boolean>;
+    status: Defaulted<'active' | 'frozen' | 'cancelled'>;
+    issued_at: Date;
+    updated_at: Date;
+  };
+  ledger_transactions: {
+    id: string;
+    world_id: string;
+    reference: string;
+    kind: string;
+    dedupe_key: string;
+    reversal_of: string | null;
+    occurred_at: Date;
+    posted_at: Date;
+    metadata: Json<Record<string, unknown>>;
+    xid: Generated<string>;
+  };
+  ledger_postings: {
+    id: Generated<bigint>;
+    world_id: string;
+    transaction_id: string;
+    account_id: string;
+    currency: CurrencyCode;
+    amount_minor: bigint;
+    balance_after_minor: Generated<bigint>;
+    account_version: Generated<bigint>;
+    entry_kind: EntryKind | 'system';
+    subject: string | null;
+    counterparty_id: string | null;
+    posted_at: Date;
+  };
+  ledger_holds: {
+    id: string;
+    world_id: string;
+    account_id: string;
+    amount_minor: bigint;
+    reason: string;
+    source_key: string;
+    status: Defaulted<'active' | 'captured' | 'released'>;
+    expires_at: Date;
+    created_at: Date;
+    closed_at: Date | null;
+  };
+  ledger_drift: {
+    account_id: string;
+    world_id: string;
+    kind: string;
+    currency: CurrencyCode;
+    stored_minor: bigint;
+    computed_minor: bigint;
+    stored_held_minor: bigint;
+    computed_held_minor: bigint;
+  };
+  ledger_unbalanced: {
+    transaction_id: string;
+    world_id: string;
+    reference: string;
+    currency: CurrencyCode;
+    sum_minor: bigint;
+  };
+  money_supply: {
+    world_kind: 'play' | 'demo';
+    currency: CurrencyCode;
+    issued_minor: bigint;
+    players_minor: bigint;
+    system_minor: bigint;
+    imbalance_minor: bigint;
+  };
+  beneficiaries: {
+    id: string;
+    world_id: string;
+    owner_id: string;
+    target_id: string;
+    nickname: string | null;
+    sort: Defaulted<number>;
+    created_at: Date;
+    last_used_at: Date | null;
+    removed_at: Date | null;
+  };
+  transfer_quotes: {
+    id: string;
+    world_id: string;
+    sender_id: string;
+    receiver_id: string;
+    from_account_id: string;
+    to_account_id: string;
+    beneficiary_id: string | null;
+    currency: CurrencyCode;
+    amount_minor: bigint;
+    fee_minor: bigint;
+    fee_version: number;
+    balance_before_minor: bigint;
+    status: Defaulted<'open' | 'used'>;
+    expires_at: Date;
+    created_at: Date;
+  };
+  transfers: {
+    id: string;
+    world_id: string;
+    request_key: string;
+    quote_id: string;
+    sender_id: string;
+    receiver_id: string;
+    from_account_id: string;
+    to_account_id: string;
+    currency: CurrencyCode;
+    amount_minor: bigint;
+    fee_minor: bigint;
+    status: 'posted' | 'rejected';
+    reference: string;
+    transaction_id: string | null;
+    rejection_code: string | null;
+    created_at: Date;
+    posted_at: Date | null;
+  };
+  task_definitions: {
+    id: string;
+    version: number;
+    title_ar: string;
+    summary_ar: string;
+    kind: 'match_shipment';
+    reward_key: string;
+    repeat_rule: 'once';
+    payload: Json<MatchShipmentPayload>;
+    active: Defaulted<boolean>;
+    created_at: Date;
+  };
+  task_assignments: {
+    id: string;
+    world_id: string;
+    character_id: string;
+    task_id: string;
+    task_version: number;
+    period_key: string;
+    scenario: string;
+    reward_minor: bigint;
+    currency: CurrencyCode;
+    status: Defaulted<'available' | 'accepted' | 'completed'>;
+    attempts: Defaulted<number>;
+    accepted_at: Date | null;
+    completed_at: Date | null;
+    reward_transaction_id: string | null;
+    created_at: Date;
+  };
+  task_submissions: {
+    id: string;
+    world_id: string;
+    assignment_id: string;
+    option_id: string;
+    correct: boolean;
+    created_at: Date;
+  };
+  employment_contracts: {
+    id: string;
+    world_id: string;
+    character_id: string;
+    employer_name: string;
+    job_title: string;
+    daily_wage_minor: bigint;
+    currency: CurrencyCode;
+    status: Defaulted<'active' | 'ended'>;
+    starts_at: Date;
+    ends_at: Date | null;
+    created_at: Date;
+  };
+  notifications: {
+    id: string;
+    world_id: string;
+    character_id: string;
+    event_key: string;
+    kind: 'welcome' | 'task_reward' | 'transfer_in' | 'transfer_out' | 'security';
+    subject: string | null;
+    amount_minor: bigint | null;
+    currency: CurrencyCode | null;
+    link: Json<Record<string, string> | null>;
+    read_at: Date | null;
+    created_at: Date;
+  };
+  player_events: {
+    world_id: string;
+    character_id: string;
+    seq: bigint;
+    type: PlayerEventType;
+    created_at: Date;
+  };
+  economy_settings: {
+    key: string;
+    version: number;
+    value: Json<unknown>;
+    status: 'approved' | 'proposed';
+    effective_from: Date;
+    created_by: string | null;
+    reason: string | null;
+    created_at: Date;
+  };
+  jobs: {
+    id: string;
+    kind: string;
+    dedupe_key: string;
+    world_id: string | null;
+    payload: Json<Record<string, unknown>>;
+    status: Defaulted<'queued' | 'running' | 'done' | 'dead'>;
+    run_at: Date;
+    attempts: Defaulted<number>;
+    max_attempts: Defaulted<number>;
+    locked_by: string | null;
+    locked_until: Date | null;
+    last_error: string | null;
+    created_at: Date;
+    started_at: Date | null;
+    finished_at: Date | null;
+  };
+  worker_heartbeats: { worker_id: string; seen_at: Date };
+  reconciliation_runs: {
+    id: string;
+    checked_at: Date;
+    accounts: number;
+    drifted: number;
+    unbalanced: number;
+    details: Json<Record<string, unknown>>;
+  };
+  admin_users: {
+    id: string;
+    login_name: string;
+    display_name: string;
+    password_hash: string;
+    roles: AdminRoleDto[];
+    origin: 'admin' | 'dev';
+    status: Defaulted<'active' | 'disabled'>;
+    created_at: Date;
+  };
+  admin_sessions: {
+    id: string;
+    admin_id: string;
+    token_hash: Uint8Array;
+    created_at: Date;
+    expires_at: Date;
+    revoked_at: Date | null;
+  };
+  audit_log: {
+    id: Generated<bigint>;
+    admin_id: string | null;
+    action: string;
+    target: string | null;
+    reason: string | null;
+    details: Json<Record<string, unknown>>;
+    created_at: Date;
+  };
+}
+
+export type SystemAccountKind = 'issuance' | 'treasury' | 'training_budget' | 'fees' | 'market';
+export type PlayerEventType = 'balance' | 'notification' | 'task' | 'profile' | 'phone';
+
+export interface ShipmentFacts {
+  readonly orderNo: string;
+  readonly destination: string;
+  readonly items: string;
+}
+
+export interface MatchShipmentPayload {
+  readonly scenarios: Record<
+    string,
+    {
+      readonly order: ShipmentFacts;
+      readonly options: readonly (ShipmentFacts & { readonly id: string; readonly code: string })[];
+      readonly answer: string;
+    }
+  >;
+}

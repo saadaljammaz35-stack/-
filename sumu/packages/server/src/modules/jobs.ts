@@ -1,0 +1,220 @@
+/**
+ * المهام المجدولة. كل حدث له مفتاح فريد من نوعه ومورده وفترته، فلا يتكرر تنفيذه مع عدة عمّال.
+ *
+ * العامل يأخذ المهمة بعقد إيجار مؤقت. إن توقف قبل إكمالها استعادها عامل آخر بعد انتهاء العقد.
+ * أثر المهمة وإقفالها يُعتمدان في معاملة واحدة.
+ */
+import { sql } from 'kysely';
+import { json, transact } from '../db/tx.ts';
+import type { Deps, Trx } from '../deps.ts';
+import { newId } from '../util/ids.ts';
+import { reconcile } from './monitoring.ts';
+
+const LEASE_MS = 60_000;
+
+export interface JobInput {
+  readonly kind: JobKind;
+  readonly dedupeKey: string;
+  readonly runAt: Date;
+  readonly worldId?: string;
+  readonly payload?: Record<string, unknown>;
+}
+
+type Handler = (
+  trx: Trx,
+  deps: Deps,
+  job: { payload: Record<string, unknown>; runAt: Date; worldId: string | null },
+) => Promise<void>;
+
+const HANDLERS = {
+  'ledger.reconcile': async (trx, deps) => {
+    await reconcile(trx, deps);
+  },
+  'demo.purge': async (trx, deps) => {
+    const now = deps.clock.now();
+    const expired = await trx
+      .selectFrom('worlds')
+      .select('id')
+      .where('kind', '=', 'demo')
+      .where('expires_at', '<=', now)
+      .limit(50)
+      .execute();
+    for (const { id } of expired) await sql`select purge_demo_world(${id}, ${now})`.execute(trx);
+  },
+  housekeeping: async (trx, deps) => {
+    const ago = (days: number) => new Date(deps.clock.now().getTime() - days * 86_400_000);
+    await trx.deleteFrom('rate_limits').where('window_start', '<', ago(1)).execute();
+    await trx.deleteFrom('player_events').where('created_at', '<', ago(14)).execute();
+    await trx.deleteFrom('idempotency_keys').where('created_at', '<', ago(90)).execute();
+    await trx
+      .deleteFrom('sessions')
+      .where((eb) => eb.or([eb('expires_at', '<', ago(30)), eb('revoked_at', '<', ago(30))]))
+      .execute();
+    await trx
+      .deleteFrom('transfer_quotes')
+      .where('status', '=', 'open')
+      .where('expires_at', '<', ago(7))
+      .where(({ not, exists, selectFrom }) =>
+        not(
+          exists(
+            selectFrom('transfers')
+              .select('transfers.id')
+              .whereRef('transfers.quote_id', '=', 'transfer_quotes.id'),
+          ),
+        ),
+      )
+      .execute();
+    await trx
+      .deleteFrom('jobs')
+      .where('status', '=', 'done')
+      .where('finished_at', '<', ago(14))
+      .execute();
+    await trx
+      .deleteFrom('reconciliation_runs')
+      .where('checked_at', '<', ago(30))
+      .where('drifted', '=', 0)
+      .where('unbalanced', '=', 0)
+      .execute();
+  },
+} satisfies Record<string, Handler>;
+
+export type JobKind = keyof typeof HANDLERS;
+
+export async function enqueue(db: Trx | Deps['db'], deps: Deps, input: JobInput): Promise<boolean> {
+  const inserted = await db
+    .insertInto('jobs')
+    .values({
+      id: newId(deps),
+      kind: input.kind,
+      dedupe_key: input.dedupeKey,
+      world_id: input.worldId ?? null,
+      payload: json(input.payload ?? {}),
+      run_at: input.runAt,
+      created_at: deps.clock.now(),
+    })
+    .onConflict((oc) => oc.column('dedupe_key').doNothing())
+    .returning('id')
+    .executeTakeFirst();
+  return inserted !== undefined;
+}
+
+const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
+  { kind: 'ledger.reconcile', everyMinutes: 15 },
+  { kind: 'demo.purge', everyMinutes: 30 },
+  { kind: 'housekeeping', everyMinutes: 360 },
+];
+
+/** يضمن وجود مهمة الفترة الحالية لكل عمل دوري. تكرار النداء من عدة عمّال لا يكرر المهمة. */
+async function scheduleRecurring(deps: Deps): Promise<void> {
+  const now = deps.clock.now().getTime();
+  for (const { kind, everyMinutes } of RECURRING) {
+    const slot = Math.floor(now / (everyMinutes * 60_000)) * everyMinutes * 60_000;
+    await enqueue(deps.db, deps, {
+      kind,
+      dedupeKey: `${kind}:${new Date(slot).toISOString()}`,
+      runAt: new Date(slot),
+    });
+  }
+}
+
+async function claim(deps: Deps, workerId: string) {
+  const now = deps.clock.now();
+  return transact(deps, async (trx) => {
+    const job = await trx
+      .selectFrom('jobs')
+      .select(['id', 'kind', 'payload', 'run_at', 'world_id', 'attempts', 'max_attempts'])
+      .where((eb) =>
+        eb.or([
+          eb.and([eb('status', '=', 'queued'), eb('run_at', '<=', now)]),
+          eb.and([eb('status', '=', 'running'), eb('locked_until', '<', now)]),
+        ]),
+      )
+      .orderBy('run_at')
+      .limit(1)
+      .forUpdate()
+      .skipLocked()
+      .executeTakeFirst();
+    if (job === undefined) return null;
+    await trx
+      .updateTable('jobs')
+      .set({
+        status: 'running',
+        attempts: job.attempts + 1,
+        locked_by: workerId,
+        locked_until: new Date(now.getTime() + LEASE_MS),
+        started_at: now,
+      })
+      .where('id', '=', job.id)
+      .execute();
+    return { ...job, attempts: job.attempts + 1 };
+  });
+}
+
+/** ينفّذ ما حان وقته حتى الفراغ أو بلوغ الحد. يعيد عدد المهام التي عالجها هذا العامل. */
+export async function runDueJobs(deps: Deps, workerId: string, max = 50): Promise<number> {
+  await deps.db
+    .insertInto('worker_heartbeats')
+    .values({ worker_id: workerId, seen_at: deps.clock.now() })
+    .onConflict((oc) => oc.column('worker_id').doUpdateSet({ seen_at: deps.clock.now() }))
+    .execute();
+  await scheduleRecurring(deps);
+  let processed = 0;
+  while (processed < max) {
+    const job = await claim(deps, workerId);
+    if (job === null) break;
+    processed += 1;
+    const handler = HANDLERS[job.kind as JobKind] as Handler | undefined;
+    try {
+      if (handler === undefined) throw new Error(`unknown job kind ${job.kind}`);
+      await transact(deps, async (trx) => {
+        // إن سُحب العقد لعامل آخر أثناء التنفيذ فلا نعتمد شيئاً.
+        const owned = await trx
+          .selectFrom('jobs')
+          .select('id')
+          .where('id', '=', job.id)
+          .where('status', '=', 'running')
+          .where('locked_by', '=', workerId)
+          .where('attempts', '=', job.attempts)
+          .forUpdate()
+          .executeTakeFirst();
+        if (owned === undefined) return;
+        await handler(trx, deps, {
+          payload: job.payload,
+          runAt: job.run_at,
+          worldId: job.world_id,
+        });
+        await trx
+          .updateTable('jobs')
+          .set({
+            status: 'done',
+            locked_by: null,
+            locked_until: null,
+            last_error: null,
+            finished_at: deps.clock.now(),
+          })
+          .where('id', '=', job.id)
+          .execute();
+      });
+    } catch (error) {
+      const dead = job.attempts >= job.max_attempts;
+      const message = error instanceof Error ? error.message.slice(0, 500) : 'unknown error';
+      deps.log.error('job.failed', { kind: job.kind, attempts: job.attempts, dead, message });
+      await deps.db
+        .updateTable('jobs')
+        .set({
+          status: dead ? 'dead' : 'queued',
+          run_at: new Date(
+            deps.clock.now().getTime() + Math.min(3_600_000, 2 ** job.attempts * 5_000),
+          ),
+          locked_by: null,
+          locked_until: null,
+          last_error: message,
+          finished_at: dead ? deps.clock.now() : null,
+        })
+        .where('id', '=', job.id)
+        .where('locked_by', '=', workerId)
+        .execute();
+    }
+  }
+  return processed;
+}

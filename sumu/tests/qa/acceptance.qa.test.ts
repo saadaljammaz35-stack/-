@@ -1,0 +1,380 @@
+/**
+ * حالات docs/spec/qa/acceptance.json. كل اختبار يحمل معرّف الحالة نفسه، والحالات التي تحتاج أنظمة
+ * مراحل لاحقة تُسجَّل todo صراحة. الاختبار الأخير يضمن ألا تسقط حالة من الملف بصمت.
+ */
+import { randomUUID } from 'node:crypto';
+import { parseAmountInput } from '@sumu/economy';
+import { startDemo } from '@sumu/server';
+import { json, setFee } from '../../packages/server/src/testing/fixtures.ts';
+import { rejection, useWorld } from '@sumu/server/testing';
+import { describe, expect, it } from 'vitest';
+import acceptance from '../../docs/spec/qa/acceptance.json' with { type: 'json' };
+
+const world = useWorld();
+const DEVICE = { name: 'اختبار', platform: 'unknown' } as const;
+
+const DONE: Record<string, () => Promise<void>> = {
+  'REG-01': async () => {
+    const session = await world.api()('register', {
+      body: { username: 'reg_one', password: 'nakhla-4-roof', device: DEVICE },
+    });
+    const api = world.api(session.token);
+    const idempotencyKey = randomUUID();
+    const input = { body: { displayName: 'سعود', avatar: 'falcon', cityId: 'riyadh' } } as const;
+    const [first, second] = await Promise.all([
+      api('createCharacter', input, { idempotencyKey }),
+      api('createCharacter', input, { idempotencyKey }),
+    ]);
+    expect(second.character?.id).toBe(first.character?.id);
+    const { accounts } = await api('bankAccounts', {});
+    expect(accounts).toHaveLength(1);
+    expect(accounts[0]).toMatchObject({ ledgerMinor: '0', availableMinor: '0', primary: true });
+    const characterId = first.character!.id;
+    const cards = await world.db
+      .selectFrom('cards')
+      .select('is_free_basic')
+      .where('character_id', '=', characterId)
+      .execute();
+    expect(cards).toEqual([{ is_free_basic: true }]);
+    const characters = await world.db
+      .selectFrom('characters')
+      .select('id')
+      .where('user_id', '=', session.me.user.id)
+      .execute();
+    expect(characters).toHaveLength(1);
+  },
+
+  'REG-02': async () => {
+    const player = await world.player('ليان');
+    const [task] = (await player.api('tasks', {})).tasks;
+    expect(task!.rewardMinor).toBe('5000');
+    await player.api('acceptTask', { params: { id: task!.id } });
+    const answer = await json.answerOf(world.db, task!.id);
+    const wrong = task!.options.find((option) => option.id !== answer)!;
+
+    const failed = await player.api('submitTask', {
+      params: { id: task!.id },
+      body: { optionId: wrong.id },
+    });
+    expect(failed.correct).toBe(false);
+    expect(failed.differences.length).toBeGreaterThan(0);
+    expect(failed.reward).toBeNull();
+    expect(await world.balance(player)).toBe(0n);
+
+    const passed = await player.api('submitTask', {
+      params: { id: task!.id },
+      body: { optionId: answer },
+    });
+    expect(passed.reward).toMatchObject({
+      amountMinor: '5000',
+      balanceMinor: '5000',
+      firstTime: true,
+    });
+    const again = await player.api('submitTask', {
+      params: { id: task!.id },
+      body: { optionId: answer },
+    });
+    expect(again.reward).toMatchObject({ entryId: passed.reward!.entryId, firstTime: false });
+
+    expect(await world.balance(player)).toBe(5_000n);
+    const { items } = await player.api('bankTransactions', { query: {} });
+    expect(items.map((item) => [item.kind, item.amountMinor])).toEqual([['task_reward', '5000']]);
+  },
+
+  'TX-01': async () => {
+    const a = await world.player('فيصل', 5_000n);
+    const b = await world.player('هند');
+    const sent = await world.transfer(a, b, 2_000n);
+    // إعادة فتح التطبيق = جلسة جديدة بلا أي ذاكرة محلية.
+    const reopen = async (username: string) =>
+      world.api(
+        (
+          await world.api()('login', {
+            body: { username, password: 'nakhla-4-roof', device: DEVICE },
+          })
+        ).token,
+      );
+    const [apiA, apiB] = [await reopen(a.username), await reopen(b.username)];
+    expect(await world.balance({ ...a, api: apiA })).toBe(3_000n);
+    expect(await world.balance({ ...b, api: apiB })).toBe(2_000n);
+    const [forA, forB] = [
+      await apiA('transfer', { params: { id: sent.id } }),
+      await apiB('transfer', { params: { id: sent.id } }),
+    ];
+    expect(forA.reference).toBe(sent.reference);
+    expect(forB.reference).toBe(sent.reference);
+    expect([forA.direction, forB.direction]).toEqual(['sent', 'received']);
+    expect(
+      (await apiA('bankTransactions', { query: { kind: 'transfer_out' } })).items,
+    ).toHaveLength(1);
+    expect((await apiB('bankTransactions', { query: {} })).items).toHaveLength(1);
+  },
+
+  'TX-02': async () => {
+    const demo = await startDemo(world.deps, 'tx-02', DEVICE);
+    const api = world.api(demo.token);
+    const { accounts } = await api('bankAccounts', {});
+    expect(accounts[0]).toMatchObject({ availableMinor: '3675000', last4: '4826' });
+    const { items } = await api('bankTransactions', { query: {} });
+    expect(items.map((item) => [item.kind, item.amountMinor, item.balanceAfterMinor])).toEqual([
+      ['salary', '39000', '3675000'],
+      ['rent_income', '36000', '3636000'],
+      ['property_purchase', '-6400000', '3600000'],
+      ['opening', '10000000', '10000000'],
+    ]);
+  },
+
+  'TX-03': async () => {
+    const a = await world.player('أنس', 3_675_000n);
+    const b = await world.player('بدر');
+    const quote = await world.quote(a, b, 100_000n);
+    expect(quote).toMatchObject({
+      feeMinor: '0',
+      balanceBeforeMinor: '3675000',
+      balanceAfterMinor: '3575000',
+    });
+    expect(await world.balance(a)).toBe(3_675_000n);
+    expect(await world.balance(b)).toBe(0n);
+    expect((await a.api('transfers', { query: {} })).items).toHaveLength(0);
+  },
+
+  'TX-04': async () => {
+    const a = await world.player('تركي', 3_675_000n);
+    const b = await world.player('جواهر');
+    const quote = await world.quote(a, b, 100_000n);
+    const idempotencyKey = randomUUID();
+    const confirm = () =>
+      a.api('confirmTransfer', { body: { quoteId: quote.id } }, { idempotencyKey });
+    const [first, second] = await Promise.all([confirm(), confirm()]);
+    const third = await confirm();
+    expect(new Set([first.id, second.id, third.id]).size).toBe(1);
+    expect(await world.balance(a)).toBe(3_575_000n);
+    expect(await world.balance(b)).toBe(100_000n);
+    const posted = await world.db
+      .selectFrom('ledger_transactions')
+      .select('id')
+      .where('dedupe_key', '=', `transfer:${quote.id}`)
+      .execute();
+    expect(posted).toHaveLength(1);
+    for (const player of [a, b]) {
+      const { items } = await player.api('notifications', { query: {} });
+      expect(items.filter((item) => item.kind.startsWith('transfer'))).toHaveLength(1);
+    }
+  },
+
+  'TX-05': async () => {
+    const a = await world.player('ثامر', 3_675_000n);
+    const b = await world.player('حصة');
+    await setFee(world, { flatMinor: '250', bps: 0 });
+    try {
+      const sent = await world.transfer(a, b, 100_000n);
+      expect(sent).toMatchObject({ feeMinor: '250', totalDebitMinor: '100250' });
+      expect(await world.balance(a)).toBe(3_574_750n);
+      expect(await world.balance(b)).toBe(100_000n);
+      const fees = await world.db
+        .selectFrom('ledger_postings as p')
+        .innerJoin('ledger_accounts as l', 'l.id', 'p.account_id')
+        .innerJoin('transfers as t', 't.transaction_id', 'p.transaction_id')
+        .select('p.amount_minor')
+        .where('t.id', '=', sent.id)
+        .where('l.kind', '=', 'fees')
+        .execute();
+      expect(fees).toEqual([{ amount_minor: 250n }]);
+      // المستلم لا يرى رسوم المرسل.
+      expect((await b.api('transfer', { params: { id: sent.id } })).feeMinor).toBeNull();
+    } finally {
+      await setFee(world, { flatMinor: '0', bps: 0 });
+    }
+  },
+
+  'TX-06': async () => {
+    const a = await world.player('خالد', 100_000n);
+    const b = await world.player('دانة');
+    const quotes = [await world.quote(a, b, 80_000n), await world.quote(a, b, 80_000n)];
+    const results = await Promise.allSettled(
+      quotes.map((quote) =>
+        a.api('confirmTransfer', { body: { quoteId: quote.id } }, { idempotencyKey: randomUUID() }),
+      ),
+    );
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const failed = results.find((result) => result.status === 'rejected');
+    expect(failed?.reason).toMatchObject({ code: 'INSUFFICIENT_FUNDS' });
+    expect(await world.balance(a)).toBe(20_000n);
+    expect(await world.balance(b)).toBe(80_000n);
+    const rows = await world.db
+      .selectFrom('transfers')
+      .select(['status', 'transaction_id'])
+      .where('sender_id', '=', a.characterId)
+      .orderBy('status')
+      .execute();
+    expect(rows.map((row) => [row.status, row.transaction_id === null])).toEqual([
+      ['posted', false],
+      ['rejected', true],
+    ]);
+  },
+
+  'TX-07': async () => {
+    const a = await world.player('راكان', 100_000n);
+    const [b, c] = [await world.player('زياد'), await world.player('سارة')];
+    const idempotencyKey = randomUUID();
+    const original = await world.quote(a, b, 10_000n);
+    await a.api('confirmTransfer', { body: { quoteId: original.id } }, { idempotencyKey });
+    for (const other of [await world.quote(a, b, 20_000n), await world.quote(a, c, 10_000n)]) {
+      const refused = await rejection(
+        a.api('confirmTransfer', { body: { quoteId: other.id } }, { idempotencyKey }),
+      );
+      expect(refused.code).toBe('IDEMPOTENCY_CONFLICT');
+    }
+    expect(await world.balance(a)).toBe(90_000n);
+    expect(await world.balance(c)).toBe(0n);
+  },
+
+  'TX-08': async () => {
+    const a = await world.player('شهد', 50_000n);
+    const b = await world.player('صالح');
+    const quote = await world.quote(a, b, 15_000n);
+    const idempotencyKey = randomUUID();
+    expect(await a.api('transferByKey', { params: { key: idempotencyKey } })).toEqual({
+      state: 'unknown',
+      transfer: null,
+    });
+    // اعتُمدت الحوالة وضاع ردها: العميل لا يملك إلا مرجع طلبه.
+    await a.api('confirmTransfer', { body: { quoteId: quote.id } }, { idempotencyKey });
+    const reopened = world.api(
+      (
+        await world.api()('login', {
+          body: { username: a.username, password: 'nakhla-4-roof', device: DEVICE },
+        })
+      ).token,
+    );
+    const looked = await reopened('transferByKey', { params: { key: idempotencyKey } });
+    expect(looked.state).toBe('posted');
+    const resent = await reopened(
+      'confirmTransfer',
+      { body: { quoteId: quote.id } },
+      { idempotencyKey },
+    );
+    expect(resent).toEqual(looked.transfer);
+    expect(await world.balance(a)).toBe(35_000n);
+  },
+
+  'TX-09': async () => {
+    const a = await world.player('ضاري', 100_000n);
+    const b = await world.player('طلال');
+    const quote = await world.quote(a, b, 10_000n);
+    await setFee(world, { flatMinor: '300', bps: 0 });
+    try {
+      world.clock.advance({ minutes: 5 });
+      const refused = await rejection(
+        a.api('confirmTransfer', { body: { quoteId: quote.id } }, { idempotencyKey: randomUUID() }),
+      );
+      expect(refused.code).toBe('QUOTE_CHANGED');
+      const fresh = refused.details['freshQuote'] as {
+        id: string;
+        feeMinor: string;
+        totalDebitMinor: string;
+      };
+      expect(fresh).toMatchObject({ feeMinor: '300', totalDebitMinor: '10300' });
+      expect(await world.balance(a)).toBe(100_000n);
+      // الموافقة الجديدة طلب جديد بمفتاح جديد.
+      await a.api(
+        'confirmTransfer',
+        { body: { quoteId: fresh.id } },
+        { idempotencyKey: randomUUID() },
+      );
+      expect(await world.balance(a)).toBe(89_700n);
+    } finally {
+      await setFee(world, { flatMinor: '0', bps: 0 });
+    }
+  },
+
+  'TX-10': async () => {
+    expect(parseAmountInput('١٬٠٠٠٫٠٠')).toEqual({ ok: true, minor: 100_000n });
+    expect(parseAmountInput('1,000.00')).toEqual({ ok: true, minor: 100_000n });
+    for (const text of ['-1', '0', '1.001']) expect(parseAmountInput(text).ok).toBe(false);
+    // والخادم يرفضها مستقلاً عن الواجهة.
+    const a = await world.player('عبدالله', 100_000n);
+    const b = await world.player('غادة');
+    const { id: beneficiaryId } = await a.api('addBeneficiary', { body: { publicNo: b.publicNo } });
+    for (const amountMinor of ['-100', '0', '1.5', '١٠٠', '1e3', '']) {
+      const refused = await rejection(
+        a.api('quoteTransfer', {
+          body: { fromAccountId: a.accountId, beneficiaryId, amountMinor, currency: 'SAR' },
+        }),
+      );
+      expect(refused.code, amountMinor).toBe('VALIDATION');
+    }
+  },
+
+  'TX-11': async () => {
+    const a = await world.player('فاطمة', 10_000n);
+    const [b, outsider] = [await world.player('قاسم'), await world.player('كوثر', 5_000n)];
+    const sent = await world.transfer(a, b, 4_000n);
+    const { items } = await a.api('bankTransactions', { query: { kind: 'transfer_out' } });
+    for (const attempt of [
+      outsider.api('transfer', { params: { id: sent.id } }),
+      outsider.api('bankTransaction', { params: { id: items[0]!.id } }),
+    ]) {
+      const refused = await rejection(attempt);
+      expect(refused).toMatchObject({ code: 'NOT_FOUND', details: {} });
+    }
+    expect(
+      (await outsider.api('bankTransactions', { query: { accountId: a.accountId } })).items,
+    ).toEqual([]);
+
+    // حساب من عالم العرض لا يُرى ولا يُستعمل من عالم اللعب، والعكس.
+    const demo = await startDemo(world.deps, 'tx-11', DEVICE);
+    const demoApi = world.api(demo.token);
+    const [demoAccount] = (await demoApi('bankAccounts', {})).accounts;
+    const demoFriend = (await demoApi('beneficiaries', {})).beneficiaries[0]!;
+    expect(
+      (
+        await rejection(
+          outsider.api('addBeneficiary', { body: { publicNo: demoFriend.player.publicNo } }),
+        )
+      ).code,
+    ).toBe('NOT_FOUND');
+    const mine = await outsider.api('addBeneficiary', { body: { publicNo: a.publicNo } });
+    const crossing = await rejection(
+      outsider.api('quoteTransfer', {
+        body: {
+          fromAccountId: demoAccount!.id,
+          beneficiaryId: mine.id,
+          amountMinor: '100',
+          currency: 'SAR',
+        },
+      }),
+    );
+    expect(crossing.code).toBe('NOT_FOUND');
+    expect((await rejection(demoApi('transfer', { params: { id: sent.id } }))).code).toBe(
+      'NOT_FOUND',
+    );
+  },
+};
+
+/** حالات أنظمتها في مراحل لاحقة. منطقها الحسابي الخالص مغطى في economy.qa.test.ts حيث أمكن. */
+const LATER: Record<string, string> = {
+  'PAY-01': 'المرحلة 2: الرواتب',
+  'PAY-02': 'المرحلة 2: التعثر',
+  'VIP-01': 'المرحلة 2: العمل الحر (الحساب نفسه مختبر في packages/economy)',
+  'TIME-01': 'المرحلة 2: الرواتب والإنتاج (حساب 18:00 UTC مختبر في packages/economy)',
+  'INV-01': 'المرحلة 3: المخزون',
+  'AUC-01': 'المرحلة 3: المزادات',
+  'BANK-01': 'المرحلة 4: تصفية البنوك',
+  'FLT-01': 'المرحلة 4: الرحلات',
+  'EVT-01': 'المرحلة 5: الفعاليات',
+};
+
+describe('qa/acceptance.json', () => {
+  for (const testCase of acceptance.cases) {
+    const title = `${testCase.id}: ${testCase.when} ← ${testCase.then}`;
+    const run = DONE[testCase.id];
+    if (run !== undefined) it(title, run);
+    else it.todo(`${title} (${LATER[testCase.id] ?? 'بلا مرحلة!'})`);
+  }
+
+  it('كل حالة في الملف إما مختبرة أو مؤجلة لمرحلة مسماة', () => {
+    const ids = acceptance.cases.map((testCase) => testCase.id).sort();
+    expect([...Object.keys(DONE), ...Object.keys(LATER)].sort()).toEqual(ids);
+  });
+});

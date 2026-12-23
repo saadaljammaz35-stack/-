@@ -1,0 +1,113 @@
+{
+  "id": "SUMU-design-1",
+  "note": "المبالغ في هذا الملف بالريال الافتراضي ما عدا أسعار العضويات المستهدفة. ملف اختبار التحويلات يستخدم الهللات. الصيغ الوسطية المقترحة في النص تخضع للمعايرة.",
+  "world": {
+    "time_scale": 1,
+    "payroll_zone": "Asia/Riyadh",
+    "payroll_at": "21:00",
+    "global_auction_weekday": "Friday",
+    "global_auction_at": "21:00",
+    "daily_event_at": "21:00",
+    "rank_refresh_sec": 300,
+    "default_difficulty": "medium"
+  },
+  "player": {
+    "story_age": 18,
+    "cash": 0,
+    "debt": 0,
+    "experience": 0,
+    "job": null,
+    "assets": [],
+    "free_initial_account": true,
+    "free_basic_card": true
+  },
+  "bank": {
+    "capital": 100000000,
+    "credit_required": "excellent",
+    "deposit_coverage_per_customer_per_bank": 500000
+  },
+  "employment": {
+    "offline_min_pct": 30,
+    "offline_max_pct": 90,
+    "active_max_pct": 100,
+    "supports_offline_payroll": true
+  },
+  "freelance": {
+    "base_pay": 50,
+    "speed": {
+      "initial_sec": 3600,
+      "per_step_sec": -48,
+      "steps": 50,
+      "min_sec": 1200
+    },
+    "storage": {
+      "initial_sec": 14400,
+      "per_step_sec": 1440,
+      "steps": 50,
+      "max_sec": 86400
+    },
+    "skill": {
+      "max_level": 100,
+      "max_factor": 100
+    },
+    "equipment": {
+      "max_level": 75,
+      "max_factor": 2
+    },
+    "hq": {
+      "max_active": 1,
+      "min_factor": 1,
+      "max_factor": 5
+    },
+    "fixed_branch_cap": null,
+    "auto_collect_requires_vip": true
+  },
+  "vip_target_prices_SAR": {
+    "silver": {
+      "monthly": "9.99",
+      "annual": "99.00"
+    },
+    "gold": {
+      "monthly": "19.99",
+      "annual": "199.00"
+    },
+    "diamond": {
+      "monthly": "39.99",
+      "annual": "399.00"
+    }
+  },
+  "flight_class_order": [
+    "اقتصادية",
+    "أعمال",
+    "فرست كلاس",
+    "طيارة خاصة"
+  ],
+  "sample_RUH_LON_minutes": [
+    30,
+    20,
+    10,
+    3
+  ],
+  "events": {
+    "daily": {
+      "pool": 20000000,
+      "slots": 100,
+      "first": 5000000
+    },
+    "weekly": {
+      "pool": 50000000,
+      "slots": 500,
+      "first": 10000000
+    },
+    "monthly": {
+      "pool": 500000000,
+      "slots": 1000,
+      "first": 100000000
+    },
+    "yearly": {
+      "pool": 25000000000,
+      "slots": 10000,
+      "first": 5000000000
+    }
+  }
+}

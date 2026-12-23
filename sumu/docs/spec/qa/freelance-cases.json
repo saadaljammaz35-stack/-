@@ -1,0 +1,252 @@
+{
+  "note": "كل تجربة مستقلة. ابدأ بمخزن فارغ دون ترقية أو تحصيل يدوي وسط الفترة. قيم الأرباح هنا بالريال الافتراضي.",
+  "cases": [
+    {
+      "input": {
+        "elapsed_minutes": 0,
+        "speed_steps": 0,
+        "storage_steps": 0,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 3600,
+        "capacity_sec": 14400,
+        "full_cycles": 0,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 0,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 59,
+        "speed_steps": 0,
+        "storage_steps": 0,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 3600,
+        "capacity_sec": 14400,
+        "full_cycles": 0,
+        "cycle_remainder_sec": 3540,
+        "claimable_riyals": 0,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 60,
+        "speed_steps": 0,
+        "storage_steps": 0,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 3600,
+        "capacity_sec": 14400,
+        "full_cycles": 1,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 50,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 240,
+        "speed_steps": 0,
+        "storage_steps": 0,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 3600,
+        "capacity_sec": 14400,
+        "full_cycles": 4,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 200,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 300,
+        "speed_steps": 0,
+        "storage_steps": 0,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 3600,
+        "capacity_sec": 14400,
+        "full_cycles": 4,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 200,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 300,
+        "speed_steps": 0,
+        "storage_steps": 0,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": true
+      },
+      "expected": {
+        "cycle_sec": 3600,
+        "capacity_sec": 14400,
+        "full_cycles": 5,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 0,
+        "auto_deposited_riyals": 250
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 1440,
+        "speed_steps": 0,
+        "storage_steps": 0,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": true
+      },
+      "expected": {
+        "cycle_sec": 3600,
+        "capacity_sec": 14400,
+        "full_cycles": 24,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 0,
+        "auto_deposited_riyals": 1200
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 181,
+        "speed_steps": 25,
+        "storage_steps": 25,
+        "skill_factor": 1,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 2400,
+        "capacity_sec": 50400,
+        "full_cycles": 4,
+        "cycle_remainder_sec": 1260,
+        "claimable_riyals": 200,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 1440,
+        "speed_steps": 50,
+        "storage_steps": 50,
+        "skill_factor": 100,
+        "equipment_factor": 1,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 1200,
+        "capacity_sec": 86400,
+        "full_cycles": 72,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 360000,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 1440,
+        "speed_steps": 50,
+        "storage_steps": 50,
+        "skill_factor": 100,
+        "equipment_factor": 2,
+        "hq_factor": 1,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 1200,
+        "capacity_sec": 86400,
+        "full_cycles": 72,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 720000,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 1440,
+        "speed_steps": 50,
+        "storage_steps": 50,
+        "skill_factor": 100,
+        "equipment_factor": 2,
+        "hq_factor": 5,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 1200,
+        "capacity_sec": 86400,
+        "full_cycles": 72,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 3600000,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 2880,
+        "speed_steps": 50,
+        "storage_steps": 50,
+        "skill_factor": 100,
+        "equipment_factor": 2,
+        "hq_factor": 5,
+        "active_vip_auto": false
+      },
+      "expected": {
+        "cycle_sec": 1200,
+        "capacity_sec": 86400,
+        "full_cycles": 72,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 3600000,
+        "auto_deposited_riyals": 0
+      }
+    },
+    {
+      "input": {
+        "elapsed_minutes": 43200,
+        "speed_steps": 50,
+        "storage_steps": 50,
+        "skill_factor": 100,
+        "equipment_factor": 2,
+        "hq_factor": 5,
+        "active_vip_auto": true
+      },
+      "expected": {
+        "cycle_sec": 1200,
+        "capacity_sec": 86400,
+        "full_cycles": 2160,
+        "cycle_remainder_sec": 0,
+        "claimable_riyals": 0,
+        "auto_deposited_riyals": 108000000
+      }
+    }
+  ]
+}

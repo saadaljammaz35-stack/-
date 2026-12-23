@@ -1,0 +1,13 @@
+{
+  "name": "@sumu/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "رموز التصميم المشتركة (ألوان ومسافات وخطوط) ومصادر الرسوم.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

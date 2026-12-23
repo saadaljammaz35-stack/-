@@ -1,0 +1,13 @@
+{
+  "name": "@sumu/economy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "منطق الاقتصاد الخالص: النقود والوقت والعمل الحر وتوزيع الجوائز. بلا أي اعتماديات خارجية.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
