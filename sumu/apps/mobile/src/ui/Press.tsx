@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   type PressableProps,
   type StyleProp,
@@ -14,6 +15,18 @@ export interface PressProps extends Omit<PressableProps, 'style' | 'children'> {
   readonly children?: ReactNode;
 }
 
+/** المتصفح يقرأ الحالة من سمات aria وحدها، و«محدد» عنده للتبويبات فقط. الجوال يقرأ accessibilityState. */
+function ariaState({ accessibilityRole: role, accessibilityState: state }: PressableProps) {
+  if (Platform.OS !== 'web' || state === undefined) return null;
+  const { checked, selected, busy } = state;
+  return {
+    'aria-busy': busy,
+    ...(role === 'radio' || role === 'switch' ? { 'aria-checked': checked ?? false } : {}),
+    ...(role === 'tab' ? { 'aria-selected': selected ?? false } : {}),
+    ...(role === undefined || role === 'button' ? { 'aria-pressed': selected } : {}),
+  };
+}
+
 /** سطح قابل للمس: دور واضح لقارئ الشاشة، وأثر هادئ عند الضغط. */
 export function Press({ style, dim = 0.62, disabled, children, ...rest }: PressProps) {
   return (
@@ -21,6 +34,7 @@ export function Press({ style, dim = 0.62, disabled, children, ...rest }: PressP
       accessibilityRole="button"
       disabled={disabled}
       {...rest}
+      {...ariaState(rest)}
       style={({ pressed }) => [styles.base, style, pressed && !disabled && { opacity: dim }]}
     >
       {children}

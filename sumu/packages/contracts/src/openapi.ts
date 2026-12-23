@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { ERRORS } from './errors.ts';
 import { routes, type RouteDef } from './routes.ts';
 import { ErrorBody } from './schemas.ts';

@@ -41,6 +41,8 @@ export interface ClientOptions {
   readonly token: () => string | null;
   readonly timeoutMs?: number;
   readonly onUnauthenticated?: () => void;
+  /** ما وصل رد: انقطاع أو انتهاء مهلة. لا يُستدعى إذا أُلغي الطلب من التطبيق نفسه. */
+  readonly onUnreachable?: () => void;
   /** الجلسة صحيحة لكن الحساب موقوف. لا يُستدعى عند محاولة الدخول نفسها. */
   readonly onSuspended?: () => void;
 }
@@ -99,6 +101,7 @@ export function createClient(options: ClientOptions): ApiClient {
       status = response.status;
       text = await response.text();
     } catch (cause) {
+      if (call.signal?.aborted !== true) options.onUnreachable?.();
       throw new NetworkError({ cause });
     } finally {
       clearTimeout(timer);

@@ -4,8 +4,8 @@ import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
 import { type Href, LocaleProvider, SplashScreen, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { rememberLink, takeLink } from '../lib/deep-link.ts';
@@ -74,11 +74,16 @@ function Navigator({ stage }: { readonly stage: Exclude<Stage, 'loading'> }) {
   const router = useRouter();
   const entry = ENTRY[stage];
 
+  // من بدأ وهو داخل حسابه فتح له الموجّه رابطه من نفسه. المحفوظ لمن احتاج يدخل أول.
+  const inside = useRef(stage === 'play');
   useEffect(() => {
-    if (stage !== 'play') return;
+    if (stage !== 'play') {
+      inside.current = false;
+      return;
+    }
     const path = takeLink();
-    // على الويب والروابط المفتوحة داخل الحساب يكون التوجيه حصل من نفسه.
-    if (path !== null && Platform.OS !== 'web') router.push(path as Href);
+    if (path !== null && !inside.current) router.push(path as Href);
+    inside.current = true;
   }, [stage, router]);
 
   return (

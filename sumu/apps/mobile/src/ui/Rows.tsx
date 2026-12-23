@@ -2,6 +2,7 @@ import { colors, type IconName, radius, space } from '@sumu/ui';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon } from './Icon.tsx';
+import { Inset } from './inset.ts';
 import { Press } from './Press.tsx';
 import { Toggle } from './Toggle.tsx';
 import { Txt } from './Txt.tsx';
@@ -61,7 +62,7 @@ export function Card({
 }) {
   return (
     <View testID={testID} style={[styles.card, tone === 'mint' ? styles.mint : styles.plain]}>
-      {children}
+      <Inset value={34}>{children}</Inset>
     </View>
   );
 }

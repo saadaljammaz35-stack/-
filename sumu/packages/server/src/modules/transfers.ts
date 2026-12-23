@@ -88,8 +88,19 @@ function beneficiaryDto(row: BeneficiaryRow): BeneficiaryDto {
   };
 }
 
+/** من حظرته أنت يختفي من قائمتك، ويرجع بمكانه لو ألغيت الحظر. ومن حظرك يبقى «غير متاح» بلا سبب معلن. */
 export async function listBeneficiaries(deps: Deps, actor: PlayerActor): Promise<BeneficiaryDto[]> {
   const rows = await beneficiariesQuery(deps.db, actor.characterId)
+    .where(({ not, exists, selectFrom }) =>
+      not(
+        exists(
+          selectFrom('player_blocks as mine')
+            .select('mine.blocker_id')
+            .where('mine.blocker_id', '=', actor.characterId)
+            .whereRef('mine.blocked_id', '=', 'b.target_id'),
+        ),
+      ),
+    )
     .orderBy('b.sort')
     .orderBy('b.last_used_at', (order) => order.desc().nullsLast())
     .orderBy('b.created_at', 'desc')

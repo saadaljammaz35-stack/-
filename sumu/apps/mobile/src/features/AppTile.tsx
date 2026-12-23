@@ -11,16 +11,25 @@ export const GRID_COLUMNS = 4;
 /** هامش الشبكة أصغر من هامش المحتوى لتقع مراكز الأيقونات كما في الصورة 03. */
 export const GRID_MARGIN = 12;
 
-export function useGrid(): { readonly cell: number; readonly icon: number; readonly row: number } {
+/** عرض أطول كلمة في أسماء التطبيقات («التنبيهات») عند الحجم الأساسي. */
+const LONGEST_WORD = 62;
+
+interface Grid {
+  readonly cell: number;
+  readonly icon: number;
+  readonly row: number;
+  /** أقصى تكبير للاسم: يكبر مع خط الجهاز ما دامت أطول كلمة في سطر واحد غير مقسومة. */
+  readonly labelScale: number;
+}
+
+export function useGrid(): Grid {
   const { width, scale, fontScale } = useLayout();
   const cell = (width - GRID_MARGIN * 2) / GRID_COLUMNS;
   const icon = Math.min(80, 63.5 * scale);
-  // الاسم قد يأخذ سطرين مع تكبير الخط، فيزيد ارتفاع الصف معه بدل أن يتداخل.
-  return {
-    cell,
-    icon,
-    row: icon + 29 + 22 * Math.max(1, fontScale) * (fontScale > 1.25 ? 1.7 : 1),
-  };
+  const labelScale = Math.max(1, Math.min(1.5, (cell - 4) / LONGEST_WORD));
+  // الصف يتسع لاسم من سطرين بحجمه الحالي، فلا يلمس الأيقونة اللي تحته.
+  const grown = Math.min(labelScale, Math.max(1, fontScale));
+  return { cell, icon, row: icon + 7.5 + 44 * grown, labelScale };
 }
 
 export function AppGlyph({ id, size }: { readonly id: ModuleId; readonly size: number }) {
@@ -36,8 +45,15 @@ export function AppGlyph({ id, size }: { readonly id: ModuleId; readonly size: n
 }
 
 export function AppLabel({ id }: { readonly id: ModuleId }) {
+  const { labelScale } = useGrid();
   return (
-    <Txt w="semibold" center numberOfLines={2} maxFontSizeMultiplier={1.5} style={styles.label}>
+    <Txt
+      w="semibold"
+      center
+      numberOfLines={2}
+      maxFontSizeMultiplier={labelScale}
+      style={styles.label}
+    >
       {moduleOf(id).name}
     </Txt>
   );

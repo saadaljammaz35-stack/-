@@ -3,7 +3,7 @@
  * لذلك ضياع رسالة أو انقطاع الاتصال لا يضيع شيئاً: العميل يطلب ما بعد آخر رقم يعرفه.
  *
  * البروتوكول: أول رسالة من العميل {"token": "..."}، والرد {"type":"ready","seq":n}،
- * ثم {"type":"seq","seq":n} عند كل جديد. الإغلاق 4401 جلسة منتهية، و4403 حساب موقوف.
+ * ثم {"type":"seq","seq":n} عند كل جديد. النص ping يرجع {"type":"pong"} ليكتشف العميل الاتصال الميت. الإغلاق 4401 جلسة منتهية، و4403 حساب موقوف.
  */
 import type { Server } from 'node:http';
 import { AppError, authenticate, type Deps, PLAYER_CHANNEL } from '@sumu/server';
@@ -54,6 +54,9 @@ export function startRealtime(server: Server, deps: Deps, databaseUrl: string): 
       .select('event_seq')
       .where('id', '=', characterId)
       .executeTakeFirstOrThrow();
+    socket.on('message', (data) => {
+      if (data.toString() === 'ping') socket.send('{"type":"pong"}');
+    });
     socket.send(JSON.stringify({ type: 'ready', seq: Number(seq) }));
   }
 

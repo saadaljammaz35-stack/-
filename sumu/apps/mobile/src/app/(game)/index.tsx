@@ -1,6 +1,6 @@
 import type { HomeDto, ModuleId } from '@sumu/contracts';
 import { colors, radius, space } from '@sumu/ui';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { AppTile, GRID_MARGIN } from '../../features/AppTile.tsx';
@@ -36,12 +36,14 @@ export default function Home() {
   const toggle = useToggleHidden();
   const greet = home?.world.kind === 'play' && !home.phone.welcomeDone;
   const greeted = useRef(false);
+  const focused = useIsFocused();
   // أول دخول: رسالة «وش ودّك تبدأ فيه؟» مرة واحدة، ويرجع لها من «يومك في سُمُوّ».
+  // من فتح شاشة داخلية من رابط يشوف وجهته أول، والرسالة تنتظره في الرئيسية.
   useEffect(() => {
-    if (!greet || greeted.current) return;
+    if (!greet || !focused || greeted.current) return;
     greeted.current = true;
     router.push('/start');
-  }, [greet, router]);
+  }, [greet, focused, router]);
   if (home === undefined) return null;
 
   const hidden = home.phone.hideBalances;
@@ -100,10 +102,12 @@ function LastUpdate({ at }: { readonly at: number }) {
 /** الشعار يميناً، ويساره المدينة ثم التنبيهات ثم اللاعب (الصورة 03). */
 function Header({ home }: { readonly home: HomeDto }) {
   const router = useRouter();
-  const { margin, scale } = useLayout();
+  const { margin, scale, narrow } = useLayout();
   const { city, character, unreadNotifications: unread } = home;
+  const demo = home.world.kind === 'demo';
+  const round = [styles.round, narrow && styles.roundNarrow];
   return (
-    <View style={[styles.header, { paddingHorizontal: margin + 1 }]}>
+    <View style={[styles.header, narrow && styles.headerNarrow, { paddingHorizontal: margin + 1 }]}>
       <Press
         testID="open-about"
         accessibilityLabel={t.home.openAbout}
@@ -112,7 +116,7 @@ function Header({ home }: { readonly home: HomeDto }) {
       >
         <Logo width={86 * Math.min(1.15, scale)} />
       </Press>
-      {home.world.kind === 'demo' ? (
+      {demo ? (
         <Press
           testID="demo-tag"
           accessibilityLabel={`${t.home.demo}، ${t.home.demoBody}`}
@@ -133,8 +137,8 @@ function Header({ home }: { readonly home: HomeDto }) {
         style={styles.city}
       >
         <View style={styles.cityRow}>
-          <Icon name="pin" size={20} color={colors.ink} />
-          <Txt numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.cityName}>
+          {narrow && demo ? null : <Icon name="pin" size={20} color={colors.ink} />}
+          <Txt numberOfLines={1} maxFontSizeMultiplier={narrow ? 1 : 1.3} style={styles.cityName}>
             {city.name}
           </Txt>
         </View>
@@ -143,7 +147,7 @@ function Header({ home }: { readonly home: HomeDto }) {
         testID="open-inbox"
         accessibilityLabel={t.home.openInbox(unread)}
         onPress={() => router.push('/inbox')}
-        style={styles.round}
+        style={round}
       >
         <View style={styles.bell}>
           <Icon name="bell" size={23} color={colors.ink} />
@@ -154,7 +158,7 @@ function Header({ home }: { readonly home: HomeDto }) {
         testID="open-profile"
         accessibilityLabel={`${t.home.openProfile}، ${character.displayName}`}
         onPress={() => router.push('/profile')}
-        style={styles.round}
+        style={round}
       >
         <LetterCircle
           name={character.displayName}
@@ -201,7 +205,11 @@ function Featured({ ids }: { readonly ids: readonly ModuleId[] }) {
               c="inkStrong"
               center
               maxFontSizeMultiplier={1.4}
-              style={{ fontSize: 15.5 * Math.min(1.1, scale), lineHeight: 24, marginTop: 7 }}
+              style={{
+                fontSize: Math.max(13, 15.5 * Math.min(1.1, scale)),
+                lineHeight: 24,
+                marginTop: 7,
+              }}
             >
               {name}
             </Txt>
@@ -385,6 +393,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
   },
+  headerNarrow: { gap: 2 },
   logo: { paddingVertical: 4 },
   demo: {
     borderRadius: 8,
@@ -396,6 +405,7 @@ const styles = StyleSheet.create({
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityName: { fontSize: 15.5, flexShrink: 1 },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  roundNarrow: { width: 44 },
   bell: {
     width: 41,
     height: 41,

@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { spokenMoney, when } from '../lib/format.ts';
 import { t } from '../strings/index.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { useLayout } from '../ui/layout.ts';
 import { Money } from '../ui/Money.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Txt } from '../ui/Txt.tsx';
@@ -22,9 +23,21 @@ interface EntryRowProps {
 /** صف عملية: يفتح تفاصيلها ومرجعها. الوارد أخضر بإشارة موجبة، والصادر بلون النص. */
 export function EntryRow({ entry, hidden, now, showTime = false, last = false }: EntryRowProps) {
   const router = useRouter();
+  const { cramped } = useLayout();
   const incoming = !entry.amountMinor.startsWith('-');
   const title = entryTitle(entry);
   const time = when(entry.occurredAt, now);
+  const value = (
+    <Money
+      minor={entry.amountMinor}
+      currency={entry.currency}
+      sign="always"
+      hidden={hidden}
+      size={19.5}
+      showCurrency={false}
+      color={incoming ? colors.positive : colors.inkStrong}
+    />
+  );
   return (
     <Press
       testID="entry-row"
@@ -47,16 +60,9 @@ export function EntryRow({ entry, hidden, now, showTime = false, last = false }:
               {time}
             </Txt>
           ) : null}
+          {cramped ? value : null}
         </View>
-        <Money
-          minor={entry.amountMinor}
-          currency={entry.currency}
-          sign="always"
-          hidden={hidden}
-          size={19.5}
-          showCurrency={false}
-          color={incoming ? colors.positive : colors.inkStrong}
-        />
+        {cramped ? null : value}
       </View>
     </Press>
   );

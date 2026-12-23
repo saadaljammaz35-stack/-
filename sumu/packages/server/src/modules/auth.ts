@@ -6,6 +6,7 @@ import { AppError } from '../errors.ts';
 import { sha256Bytes, toHex } from '../util/crypto.ts';
 import { newId, newRecoveryCode, newToken, normalizeRecoveryCode } from '../util/ids.ts';
 import { DELETED_PLAYER } from './bank.ts';
+import { emit, notify } from './events.ts';
 import { me, type UserActor } from './players.ts';
 import { limit } from './rate-limit.ts';
 import { setting } from './settings.ts';
@@ -173,12 +174,55 @@ export async function login(
     throw new AppError('BAD_CREDENTIALS');
   if (user.origin === 'dev' && deps.config.env === 'production')
     throw new AppError('BAD_CREDENTIALS');
-  await assertNotSuspended(deps.db, deps.clock.now(), user);
-  return openSession(deps.db, deps, {
-    userId: user.id,
-    worldId: await playWorldId(deps.db),
-    device: input.device,
+  const now = deps.clock.now();
+  await assertNotSuspended(deps.db, now, user);
+  return transact(deps, async (trx) => {
+    const elsewhere = await trx
+      .selectFrom('sessions')
+      .select('id')
+      .where('user_id', '=', user.id)
+      .where('revoked_at', 'is', null)
+      .where('expires_at', '>', now)
+      .limit(1)
+      .executeTakeFirst();
+    const session = await openSession(trx, deps, {
+      userId: user.id,
+      worldId: await playWorldId(trx),
+      device: input.device,
+    });
+    if (elsewhere !== undefined) await announceAccess(trx, deps, user.id, { notice: true });
+    return session;
   });
+}
+
+/**
+ * تغيّر على الدخول يوصل كل الأجهزة المفتوحة فوراً. الجهاز اللي انتهت جلسته يسأل الخادم فيخرج،
+ * والبقية يوصلها تنبيه أمني يفتح قائمة الأجهزة.
+ */
+async function announceAccess(
+  trx: Trx,
+  deps: Deps,
+  userId: string,
+  { notice }: { readonly notice: boolean },
+): Promise<void> {
+  const characters = await trx
+    .selectFrom('characters')
+    .select(['id', 'world_id'])
+    .where('user_id', '=', userId)
+    .where('status', '=', 'active')
+    .execute();
+  for (const { id: characterId, world_id: worldId } of characters) {
+    if (notice) {
+      await notify(trx, deps, {
+        worldId,
+        characterId,
+        eventKey: `security:${newId(deps)}`,
+        kind: 'security',
+        link: { type: 'sessions' },
+      });
+    }
+    await emit(trx, deps, worldId, [{ characterId, types: [notice ? 'notification' : 'profile'] }]);
+  }
 }
 
 async function revokeSessions(
@@ -194,6 +238,7 @@ async function revokeSessions(
     .where('revoked_at', 'is', null);
   if (exceptSessionId !== undefined) query = query.where('id', '<>', exceptSessionId);
   await query.execute();
+  await announceAccess(trx, deps, userId, { notice: true });
 }
 
 export async function recover(
@@ -305,14 +350,17 @@ export async function revokeSession(
   actor: UserActor,
   sessionId: string,
 ): Promise<void> {
-  const { numUpdatedRows } = await deps.db
-    .updateTable('sessions')
-    .set({ revoked_at: deps.clock.now() })
-    .where('id', '=', sessionId)
-    .where('user_id', '=', actor.userId)
-    .where('revoked_at', 'is', null)
-    .executeTakeFirst();
-  if (numUpdatedRows === 0n) throw new AppError('NOT_FOUND');
+  await transact(deps, async (trx) => {
+    const { numUpdatedRows } = await trx
+      .updateTable('sessions')
+      .set({ revoked_at: deps.clock.now() })
+      .where('id', '=', sessionId)
+      .where('user_id', '=', actor.userId)
+      .where('revoked_at', 'is', null)
+      .executeTakeFirst();
+    if (numUpdatedRows === 0n) throw new AppError('NOT_FOUND');
+    await announceAccess(trx, deps, actor.userId, { notice: false });
+  });
 }
 
 async function verifyOwnPassword(
@@ -362,11 +410,14 @@ export async function newRecoveryCodeFor(
 ): Promise<{ recoveryCode: string }> {
   await verifyOwnPassword(deps, actor, password);
   const recoveryCode = newRecoveryCode(deps.random);
-  await deps.db
-    .updateTable('users')
-    .set({ recovery_hash: recoveryHash(recoveryCode), updated_at: deps.clock.now() })
-    .where('id', '=', actor.userId)
-    .execute();
+  await transact(deps, async (trx) => {
+    await trx
+      .updateTable('users')
+      .set({ recovery_hash: recoveryHash(recoveryCode), updated_at: deps.clock.now() })
+      .where('id', '=', actor.userId)
+      .execute();
+    await announceAccess(trx, deps, actor.userId, { notice: true });
+  });
   return { recoveryCode };
 }
 

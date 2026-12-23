@@ -280,11 +280,18 @@ async function playerRow(db: DbOrTrx, publicNo: string): Promise<PlayerRow> {
   return found(await playersQuery(db).where('c.public_no', '=', publicNo).executeTakeFirst());
 }
 
+/** قرارات الإدارة على اللاعب كما تظهر في خطه الزمني. المنفّذ وسببه في سجل الإدارة وحده. */
+const DECISIONS: Readonly<Record<string, string>> = {
+  'player.suspended': 'الإدارة أوقفت الحساب',
+  'player.active': 'الإدارة فعّلت الحساب',
+  'player.compensate': 'نزل له تعويض ببلاغ',
+};
+
 /** خط زمني للدعم: ماذا حدث ومتى وبأي مرجع. المبالغ والأرصدة لا تظهر إلا لصلاحية المال. */
 export async function playerDetails(deps: Deps, actor: AdminActor, publicNo: string) {
   const row = await playerRow(deps.db, publicNo);
   const money = actor.permissions.has('balances.read');
-  const [transfers, tasks, accounts] = await Promise.all([
+  const [transfers, tasks, decisions, accounts] = await Promise.all([
     deps.db
       .selectFrom('transfers')
       .select(['created_at', 'status', 'reference', 'sender_id', 'rejection_code'])
@@ -308,6 +315,14 @@ export async function playerDetails(deps: Deps, actor: AdminActor, publicNo: str
       .where('a.status', '=', 'completed')
       .limit(50)
       .execute(),
+    deps.db
+      .selectFrom('audit_log')
+      .select(['created_at', 'action', 'details'])
+      .where('target', '=', publicNo)
+      .where('action', 'in', Object.keys(DECISIONS))
+      .orderBy('id', 'desc')
+      .limit(50)
+      .execute(),
     money ? listAccounts(deps.db, row.id) : Promise.resolve<BankAccountDto[] | null>(null),
   ]);
   const timeline = [
@@ -327,6 +342,12 @@ export async function playerDetails(deps: Deps, actor: AdminActor, publicNo: str
       type: 'task.completed',
       title: `أكمل مهمة: ${item.title_ar}`,
       reference: item.reference,
+    })),
+    ...decisions.map((item) => ({
+      at: item.created_at,
+      type: item.action,
+      title: DECISIONS[item.action] ?? item.action,
+      reference: (item.details['reference'] as string | undefined) ?? null,
     })),
     { at: row.created_at, type: 'created', title: 'أنشأ شخصيته', reference: null },
   ];

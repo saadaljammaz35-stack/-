@@ -1,0 +1,108 @@
+import type { AdminMeDto } from '@sumu/contracts';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { api, auth, can, useToken } from './api.ts';
+import { label } from './labels.ts';
+import { Audit } from './pages/Audit.tsx';
+import { Jobs } from './pages/Jobs.tsx';
+import { Ledger } from './pages/Ledger.tsx';
+import { Login } from './pages/Login.tsx';
+import { Overview } from './pages/Overview.tsx';
+import { Player } from './pages/Player.tsx';
+import { Players } from './pages/Players.tsx';
+import { Settings } from './pages/Settings.tsx';
+import { linkTo, navigate, usePath } from './router.ts';
+import { Button, Loading, Problem } from './ui.tsx';
+
+interface Page {
+  readonly path: string;
+  readonly title: string;
+  readonly permission: string;
+  readonly render: (me: AdminMeDto) => ReactNode;
+}
+
+const PAGES: readonly Page[] = [
+  {
+    path: '/',
+    title: 'الحالة',
+    permission: 'overview',
+    render: (me) => <Overview me={me} />,
+  },
+  { path: '/players', title: 'اللاعبون', permission: 'players.read', render: () => <Players /> },
+  { path: '/ledger', title: 'الدفتر', permission: 'ledger.read', render: () => <Ledger /> },
+  { path: '/jobs', title: 'المهام', permission: 'jobs.read', render: (me) => <Jobs me={me} /> },
+  {
+    path: '/settings',
+    title: 'الإعدادات',
+    permission: 'settings.read',
+    render: (me) => <Settings me={me} />,
+  },
+  { path: '/audit', title: 'السجل', permission: 'audit.read', render: () => <Audit /> },
+];
+
+export function App() {
+  const token = useToken();
+  const me = useQuery({
+    queryKey: ['me', token],
+    queryFn: () => api('adminMe', {}),
+    enabled: token !== null,
+    staleTime: Infinity,
+  });
+  if (token === null) return <Login />;
+  if (me.isError) return <Problem error={me.error} onRetry={() => void me.refetch()} />;
+  if (me.data === undefined) return <Loading />;
+  return <Shell me={me.data} />;
+}
+
+function Shell({ me }: { readonly me: AdminMeDto }) {
+  const path = usePath();
+  const client = useQueryClient();
+  // يظهر لكل دور ما يملكه فقط، والخادم يتحقق من كل طلب بنفسه.
+  const pages = PAGES.filter(({ permission }) => can(me, permission));
+  const publicNo = /^\/players\/(\d{7})$/.exec(path)?.[1];
+  const current =
+    pages.find((page) => page.path === path) ??
+    (publicNo === undefined ? pages[0] : pages.find((page) => page.path === '/players'));
+
+  return (
+    <div className="shell">
+      <header className="top">
+        <strong>إدارة سُمُوّ</strong>
+        <nav aria-label="أقسام الإدارة">
+          {pages.map((page) => (
+            <a
+              key={page.path}
+              {...linkTo(page.path)}
+              aria-current={page === current ? 'page' : undefined}
+            >
+              {page.title}
+            </a>
+          ))}
+        </nav>
+        <span className="who">
+          {me.name}، {me.roles.map(label).join(' و')}
+        </span>
+        <Button
+          kind="plain"
+          onClick={() => {
+            void api('adminLogout', {}).catch(() => undefined);
+            client.clear();
+            auth.set(null);
+            navigate('/');
+          }}
+        >
+          خروج
+        </Button>
+      </header>
+      <main>
+        {current === undefined ? (
+          <p className="empty">حسابك ما له أقسام في اللوحة. كلّم المالك يعطيك دور.</p>
+        ) : publicNo === undefined ? (
+          current.render(me)
+        ) : (
+          <Player key={publicNo} me={me} publicNo={publicNo} />
+        )}
+      </main>
+    </div>
+  );
+}

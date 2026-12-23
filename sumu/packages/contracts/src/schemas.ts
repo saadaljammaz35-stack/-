@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { MODULE_IDS } from './modules.ts';
 
 /** المبالغ نصوص عشرية صحيحة من الوحدة الصغرى. JSON لا يعرف bigint والأرقام العائمة ممنوعة. */

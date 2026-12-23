@@ -1,4 +1,5 @@
 import type { HomeDto, NotificationDto } from '@sumu/contracts';
+import { addNetworkStateListener } from 'expo-network';
 import { AppState } from 'react-native';
 import { t } from '../strings/index.ts';
 import { api, token } from './api.ts';
@@ -12,8 +13,11 @@ import { readJson, writeJson } from './storage.ts';
 import { showToast } from './toast.ts';
 
 const DELAYS = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000] as const;
+/** نبضة على الاتصال الهادئ. بلا رد خلال المهلة يكون الاتصال ميتاً حتى لو الجهاز ما بلّغ. */
+const BEAT_MS = 20_000;
+const BEAT_PATIENCE_MS = 6_000;
 
-type Message = { readonly type: 'ready' | 'seq'; readonly seq: number };
+type Message = { readonly type: 'ready' | 'seq'; readonly seq: number } | { readonly type: 'pong' };
 
 /**
  * المزامنة (القسم 29): إشارة من الخادم بأن فيه جديداً، ثم نجلب ما فات بعد آخر رقم نعرفه.
@@ -23,6 +27,7 @@ export function startRealtime(characterId: string): () => void {
   const seenKey = `sumu.seen.${characterId}`;
   let socket: WebSocket | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let beat: ReturnType<typeof setTimeout> | undefined;
   let attempts = 0;
   let known: number | null = null;
   let catching = false;
@@ -39,15 +44,31 @@ export function startRealtime(characterId: string): () => void {
       const message = JSON.parse(String(event.data)) as Message;
       attempts = 0;
       reached();
-      void catchUp(message.seq);
+      keepAlive(next);
+      if (message.type !== 'pong') void catchUp(message.seq);
     };
     next.onclose = (event) => {
       if (socket !== next) return;
       socket = null;
+      clearTimeout(beat);
       // 4401 و4403: الجلسة انتهت أو أُوقف الحساب. أول طلب HTTP يخبر اللاعب بالسبب الصحيح.
       if (event.code === 4401 || event.code === 4403) void api('me', {}).catch(() => undefined);
       else retry();
     };
+  };
+
+  const keepAlive = (current: WebSocket) => {
+    clearTimeout(beat);
+    beat = setTimeout(() => {
+      current.send('ping');
+      beat = setTimeout(() => {
+        if (socket !== current) return;
+        socket = null;
+        current.close();
+        void askServer();
+        retry();
+      }, BEAT_PATIENCE_MS);
+    }, BEAT_MS);
   };
 
   const retry = () => {
@@ -103,6 +124,7 @@ export function startRealtime(characterId: string): () => void {
       void refresh('balance', 'notification');
     } else if (state === 'background') {
       clearTimeout(timer);
+      clearTimeout(beat);
       const current = socket;
       socket = null;
       current?.close();
@@ -112,6 +134,7 @@ export function startRealtime(characterId: string): () => void {
   return () => {
     stopped = true;
     clearTimeout(timer);
+    clearTimeout(beat);
     watch.remove();
     socket?.close();
     socket = null;
@@ -134,7 +157,17 @@ function banner(item: NotificationDto): void {
   });
 }
 
-/** عند الانقطاع نسأل عن الخادم بهدوء، وأول رد يرجّع الاتصال ويحدّث الشاشات. */
+/** سؤال واحد خفيف يحسم حالة الاتصال: الرد يثبتها مع ساعة الخادم، وغيابه يعلن الانقطاع. */
+const askServer = () =>
+  api('health', {}).then(
+    ({ serverTime }) => reached(serverTime),
+    () => undefined,
+  );
+
+/**
+ * حالة الاتصال تتغير بدليل واحد فقط: طلب وصل أو ما وصل. تغيّر الشبكة في الجهاز يعجّل بالسؤال،
+ * وعند الانقطاع نسأل بهدوء لين يرد الخادم ثم تتحدث الشاشات.
+ */
 export function watchConnection(): () => void {
   let timer: ReturnType<typeof setInterval> | undefined;
   let wasOnline = connection.get().online;
@@ -148,16 +181,14 @@ export function watchConnection(): () => void {
       void queryClient.invalidateQueries();
     } else {
       timer = setInterval(() => {
-        if (AppState.currentState !== 'background') {
-          void api('health', {})
-            .then(({ serverTime }) => reached(serverTime))
-            .catch(() => undefined);
-        }
+        if (AppState.currentState !== 'background') void askServer();
       }, 4_000);
     }
   });
+  const network = addNetworkStateListener(() => void askServer());
   return () => {
     stop();
     clearInterval(timer);
+    network.remove();
   };
 }

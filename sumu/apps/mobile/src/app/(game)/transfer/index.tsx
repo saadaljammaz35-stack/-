@@ -105,7 +105,9 @@ export default function TransferScreen() {
                 : null));
 
   const review = () => {
-    if (quote.status !== 'ready') return;
+    if (quote.status !== 'ready' || account === undefined) return;
+    // نثبّت الحساب مع العرض، فتجديده بعد انتهائه يكون من نفس الحساب.
+    editDraft({ fromAccountId: account.id });
     reviewed.set(quote.quote);
     router.push('/transfer/review');
   };

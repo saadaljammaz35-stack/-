@@ -1,7 +1,7 @@
 import type { HomeDto } from '@sumu/contracts';
 import { colors, type IconName, radius } from '@sumu/ui';
 import { type Href, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSelectedAccount } from '../../../../features/account.ts';
 import { AccountSheet } from '../../../../features/AccountSheet.tsx';
@@ -129,6 +129,10 @@ export default function BankHome() {
   );
 }
 
+const TILE_GAP = 18;
+/** الاسم يتعدى مربعه قليلاً داخل الفراغ بين المربعات. */
+const LABEL_OVER = 7;
+
 interface Tile {
   readonly id: string;
   readonly label: string;
@@ -143,7 +147,11 @@ interface Tile {
  */
 function Tiles({ demo }: { readonly demo: boolean }) {
   const router = useRouter();
-  const { scale } = useLayout();
+  const { width, margin, scale } = useLayout();
+  const fontSize = Math.max(12.5, 14.5 * Math.min(1.1, scale));
+  // «المستفيدون» أطول كلمة هنا، وعرضها نحو 5.6em. ما نكبّر الاسم لين تنقسم كلمته على سطرين.
+  const label = (width - margin * 2 - TILE_GAP * 3) / 4 + LABEL_OVER * 2;
+  const wordFits = label / (fontSize * 5.6);
   const tiles: readonly Tile[] = demo
     ? [
         { id: 'transfer', label: t.bank.transfer, icon: 'transfer', href: '/transfer' },
@@ -178,8 +186,8 @@ function Tiles({ demo }: { readonly demo: boolean }) {
             c="inkStrong"
             center
             numberOfLines={2}
-            maxFontSizeMultiplier={1.3}
-            style={{ fontSize: 14.5 * Math.min(1.1, scale), lineHeight: 22 }}
+            maxFontSizeMultiplier={Math.max(1, Math.min(1.3, wordFits))}
+            style={[styles.tileLabel, { fontSize, width: label, maxWidth: label }]}
           >
             {label}
           </Txt>
@@ -192,8 +200,14 @@ function Tiles({ demo }: { readonly demo: boolean }) {
 /** بلا وظيفة: دعوة لتصفح الفرص بلا وعد براتب (القسم 7). */
 function SalaryStrip({ home, hidden }: { readonly home: HomeDto; readonly hidden: boolean }) {
   const router = useRouter();
+  const { narrow, cramped, fontScale } = useLayout();
   const { nextSalary } = home;
   if (nextSalary === null) {
+    const browse = (
+      <Txt w="bold" c="greenLink">
+        {t.bank.browse}
+      </Txt>
+    );
     return (
       <Press
         testID="no-job-strip"
@@ -203,14 +217,26 @@ function SalaryStrip({ home, hidden }: { readonly home: HomeDto; readonly hidden
       >
         <View style={styles.salaryRow}>
           <StripIcon icon="briefcase" />
-          <StripText title={t.bank.noJob} body={t.bank.noJobBody} />
-          <Txt w="bold" c="greenLink">
-            {t.bank.browse}
-          </Txt>
+          <StripText title={t.bank.noJob} body={t.bank.noJobBody}>
+            {cramped ? browse : null}
+          </StripText>
+          {cramped ? null : browse}
         </View>
       </Press>
     );
   }
+  const value = (
+    <Money
+      minor={nextSalary.amountMinor}
+      currency={nextSalary.currency}
+      decimals="auto"
+      hidden={hidden}
+      size={23}
+      currencySize={19}
+      currencyWeight="bold"
+      color={colors.greenDarker}
+    />
+  );
   return (
     <Press
       testID="salary-strip"
@@ -222,18 +248,11 @@ function SalaryStrip({ home, hidden }: { readonly home: HomeDto; readonly hidden
     >
       <View style={styles.salaryRow}>
         <StripIcon icon="briefcase" />
-        <StripText title={t.bank.nextSalary} body={t.bank.salaryDaily} />
-        <View style={styles.salaryLine} />
-        <Money
-          minor={nextSalary.amountMinor}
-          currency={nextSalary.currency}
-          decimals="auto"
-          hidden={hidden}
-          size={23}
-          currencySize={19}
-          currencyWeight="bold"
-          color={colors.greenDarker}
-        />
+        <StripText title={t.bank.nextSalary} body={t.bank.salaryDaily}>
+          {cramped ? value : null}
+        </StripText>
+        {narrow || fontScale > 1.2 ? null : <View style={styles.salaryLine} />}
+        {cramped ? null : value}
       </View>
     </Press>
   );
@@ -247,7 +266,15 @@ function StripIcon({ icon }: { readonly icon: IconName }) {
   );
 }
 
-function StripText({ title, body }: { readonly title: string; readonly body: string }) {
+function StripText({
+  title,
+  body,
+  children,
+}: {
+  readonly title: string;
+  readonly body: string;
+  readonly children?: ReactNode;
+}) {
   return (
     <View style={styles.salaryText}>
       <Txt w="bold" c="inkStrong" style={styles.salaryTitle}>
@@ -256,6 +283,7 @@ function StripText({ title, body }: { readonly title: string; readonly body: str
       <Txt v="label" c="inkSoft">
         {body}
       </Txt>
+      {children}
     </View>
   );
 }
@@ -264,8 +292,9 @@ const styles = StyleSheet.create({
   flush: { paddingHorizontal: 0 },
   card: { alignItems: 'center' },
   content: { gap: 22, paddingTop: 22 },
-  tiles: { flexDirection: 'row', gap: 18 },
+  tiles: { flexDirection: 'row', gap: TILE_GAP },
   tile: { flex: 1, justifyContent: 'flex-start', gap: 7 },
+  tileLabel: { lineHeight: 22, marginHorizontal: -LABEL_OVER },
   tileBox: {
     borderRadius: radius.tile,
     backgroundColor: colors.mintTile,

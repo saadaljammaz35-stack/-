@@ -77,6 +77,29 @@ describe('الحساب والجلسات', () => {
     ).toBe('BAD_CREDENTIALS');
   });
 
+  it('أي تغيير على الدخول ينبّه اللاعب، والدخول من جهازه الوحيد ما يزعجه', async () => {
+    const player = await world.player('حريص');
+    const notices = async (api = player.api) =>
+      (await api('notifications', { query: {} })).items.filter(({ kind }) => kind === 'security');
+    expect(await notices()).toEqual([]);
+    const { token } = await world.api()('login', {
+      body: { username: player.username, password: PASSWORD, device: DEVICE },
+    });
+    const [notice] = await notices();
+    expect(notice).toMatchObject({ link: { type: 'sessions' }, amountMinor: null, readAt: null });
+    const second = world.api(token);
+    await second('changePassword', {
+      body: { currentPassword: PASSWORD, newPassword: 'another-roof-9' },
+    });
+    expect(await notices(second)).toHaveLength(2);
+
+    await second('logout', {});
+    const { token: again } = await world.api()('login', {
+      body: { username: player.username, password: 'another-roof-9', device: DEVICE },
+    });
+    expect(await notices(world.api(again))).toHaveLength(2);
+  });
+
   it('رمز الاستعادة يعمل مرة ويتبدل', async () => {
     const session = await register('forgetful');
     const body = { username: 'forgetful', newPassword: 'fresh-roof-77', device: DEVICE };
@@ -227,6 +250,21 @@ describe('الشخصية', () => {
       layout: phone.layout,
     });
   });
+
+  it('عالم العرض يقدر يرتب شاشته مع أنها بلا أيقونة إعدادات', async () => {
+    const { token } = await world.api()('startDemo', {
+      body: { device: { name: 'جوال', platform: 'android' } },
+    });
+    const visitor = world.api(token);
+    const { phone } = await visitor('home', {});
+    expect(phone.layout.apps).not.toContain('settings');
+    const [first, second, ...rest] = phone.layout.apps;
+    const apps = [second!, first!, ...rest];
+    await visitor('updatePhone', {
+      body: { layout: { apps, other: phone.layout.other, removed: [] } },
+    });
+    expect((await visitor('home', {})).phone.layout.apps).toEqual(apps);
+  });
 });
 
 describe('البحث والحظر', () => {
@@ -255,6 +293,21 @@ describe('البحث والحظر', () => {
     ]);
     await target.api('unblock', { params: { publicNo: seeker.publicNo } });
     expect(await find(target.publicNo)).toEqual([target.publicNo]);
+  });
+
+  it('من تحظره يختفي من مستفيدينك ويرجع بعد إلغاء الحظر، وهو يشوفك غير متاح', async () => {
+    const a = await world.player('سلطان');
+    const b = await world.player('نوف');
+    await a.api('addBeneficiary', { body: { publicNo: b.publicNo } });
+    await b.api('addBeneficiary', { body: { publicNo: a.publicNo } });
+    const list = async (player: typeof a) =>
+      (await player.api('beneficiaries', {})).beneficiaries.map(({ available }) => available);
+    await a.api('block', { body: { publicNo: b.publicNo } });
+    expect(await list(a)).toEqual([]);
+    expect(await list(b)).toEqual([false]);
+    await a.api('unblock', { params: { publicNo: b.publicNo } });
+    expect(await list(a)).toEqual([true]);
+    expect(await list(b)).toEqual([true]);
   });
 
   it('الحظر بعد العرض يمنع التأكيد', async () => {

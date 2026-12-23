@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type { z } from './zod.ts';
 import type * as s from './schemas.ts';
 
 export type CityDto = z.output<typeof s.City>;
@@ -25,5 +25,7 @@ export type AvatarKeyDto = z.output<typeof s.AvatarKey>;
 export type AdminRoleDto = z.output<typeof s.AdminRole>;
 export type AdminMeDto = z.output<typeof s.AdminMe>;
 export type AdminOverviewDto = z.output<typeof s.AdminOverview>;
+export type AdminPlayerDetailsDto = z.output<typeof s.AdminPlayerDetails>;
+export type AdminJobDto = z.output<typeof s.AdminJob>;
 export type LedgerCheckDto = z.output<typeof s.LedgerCheck>;
 export type AdminSettingDto = z.output<typeof s.AdminSetting>;

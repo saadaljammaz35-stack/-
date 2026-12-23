@@ -1,6 +1,6 @@
 import { defaultLayout, type ModuleId, type PhoneLayout } from '@sumu/contracts';
 import { colors, motion, space } from '@sumu/ui';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -75,7 +75,14 @@ function Board({
       return { apps: change(current.apps), other: change(current.other) };
     });
 
+  /** المتصفح يرسل ضغطة بعد إفلات السحب. ما نعتبرها اختياراً. */
+  const dragged = useRef(false);
+  const touch = () => {
+    dragged.current = false;
+  };
+
   const press = (id: ModuleId) => {
+    if (dragged.current) return;
     if (picked === null) {
       setPicked(id);
       setMessage(t.arrange.picked(moduleOf(id).name));
@@ -119,6 +126,7 @@ function Board({
   );
 
   const lift = useCallback(() => {
+    dragged.current = true;
     setPicked(null);
     setMessage(t.arrange.hint);
     tick();
@@ -212,6 +220,7 @@ function Board({
             x={x}
             y={y}
             picked={picked === id}
+            onTouch={touch}
             onPress={() => press(id)}
             onLift={lift}
             onHover={hover}
@@ -240,6 +249,7 @@ function Tile({
   x,
   y,
   picked,
+  onTouch,
   onPress,
   onLift,
   onHover,
@@ -249,6 +259,7 @@ function Tile({
   readonly x: number;
   readonly y: number;
   readonly picked: boolean;
+  readonly onTouch: () => void;
   readonly onPress: () => void;
   readonly onLift: () => void;
   readonly onHover: (id: ModuleId, x: number, y: number) => void;
@@ -311,6 +322,7 @@ function Tile({
           testID={`tile-${id}`}
           accessibilityLabel={onRemove === undefined ? `${name}، ${t.arrange.pinned}` : name}
           accessibilityState={{ selected: picked }}
+          onPressIn={onTouch}
           onPress={onPress}
           style={[styles.press, { width: cell, height: row }]}
         >

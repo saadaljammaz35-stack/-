@@ -11,7 +11,7 @@ export const colors = {
   ink: '#192F34',
   inkStrong: '#11201F',
   inkSoft: '#56686A',
-  inkFaint: '#728183',
+  inkFaint: '#617072',
 
   green: '#075247',
   greenDeep: '#014937',

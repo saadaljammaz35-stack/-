@@ -8,6 +8,7 @@ import {
   type TextProps,
   type TextStyle,
 } from 'react-native';
+import { browserText } from './layout.ts';
 
 export type Variant = keyof typeof sizes;
 export type Weight = keyof typeof fonts;
@@ -32,25 +33,29 @@ export function Txt({
   c = 'ink',
   center = false,
   latin = false,
+  allowFontScaling = true,
+  maxFontSizeMultiplier = 2,
   style,
   ref,
   ...rest
 }: TxtProps) {
+  const look: StyleProp<TextStyle> = [
+    styles.base,
+    sizes[v],
+    { fontFamily: fonts[w], color: colors[c] },
+    center && styles.center,
+    latin && styles.latin,
+    latin && !center && styles.latinStart,
+    style,
+  ];
   return (
     <Text
       ref={ref}
-      maxFontSizeMultiplier={2}
+      allowFontScaling={allowFontScaling}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...(Platform.OS === 'web' ? { dir: latin ? 'ltr' : 'rtl' } : null)}
       {...rest}
-      style={[
-        styles.base,
-        sizes[v],
-        { fontFamily: fonts[w], color: colors[c] },
-        center && styles.center,
-        latin && styles.latin,
-        latin && !center && styles.latinStart,
-        style,
-      ]}
+      style={allowFontScaling ? [look, browserText(look, maxFontSizeMultiplier)] : look}
     />
   );
 }

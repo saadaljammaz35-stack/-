@@ -9,6 +9,7 @@ import { useTransfers } from '../../../lib/queries.ts';
 import { t } from '../../../strings/index.ts';
 import { AvatarImage } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
+import { useLayout } from '../../../ui/layout.ts';
 import { Money } from '../../../ui/Money.tsx';
 import { Press } from '../../../ui/Press.tsx';
 import { Screen } from '../../../ui/Screen.tsx';
@@ -82,6 +83,18 @@ function Row({
     ? t.transfers.sent(other.displayName)
     : t.transfers.received(other.displayName);
   const time = when(transfer.postedAt ?? transfer.createdAt, now);
+  const { cramped } = useLayout();
+  const value = (
+    <Money
+      minor={sent && !rejected ? `-${amountMinor}` : amountMinor}
+      currency={currency}
+      sign={rejected ? 'never' : 'always'}
+      hidden={hidden}
+      size={18}
+      showCurrency={false}
+      color={rejected ? colors.inkFaint : sent ? colors.inkStrong : colors.positive}
+    />
+  );
   return (
     <Press
       testID="transfer-row"
@@ -105,16 +118,9 @@ function Row({
           <Txt v="label" c={rejected ? 'danger' : 'inkSoft'}>
             {rejected ? `${t.transfers.rejected} • ${time}` : time}
           </Txt>
+          {cramped ? value : null}
         </View>
-        <Money
-          minor={sent && !rejected ? `-${amountMinor}` : amountMinor}
-          currency={currency}
-          sign={rejected ? 'never' : 'always'}
-          hidden={hidden}
-          size={18}
-          showCurrency={false}
-          color={rejected ? colors.inkFaint : sent ? colors.inkStrong : colors.positive}
-        />
+        {cramped ? null : value}
       </View>
     </Press>
   );

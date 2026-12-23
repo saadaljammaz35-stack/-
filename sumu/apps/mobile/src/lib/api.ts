@@ -13,15 +13,11 @@ export function whenSessionEnds(handler: (reason: 'expired' | 'suspended') => vo
 
 export const api = createClient({
   fetch: async (request) => {
-    try {
-      const response = await fetch(request);
-      reached();
-      return response;
-    } catch (error) {
-      if (!request.signal.aborted) lost();
-      throw error;
-    }
+    const response = await fetch(request);
+    reached();
+    return response;
   },
+  onUnreachable: lost,
   baseUrl: server.get,
   token: token.get,
   timeoutMs: 12_000,

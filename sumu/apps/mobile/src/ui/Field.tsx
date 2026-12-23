@@ -2,6 +2,7 @@ import { colors, fonts, type IconName, radius, size } from '@sumu/ui';
 import { type ReactNode, useId, useState } from 'react';
 import { Platform, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { Icon } from './Icon.tsx';
+import { browserText } from './layout.ts';
 import { Txt } from './Txt.tsx';
 
 export interface FieldProps extends Omit<TextInputProps, 'style'> {
@@ -64,7 +65,7 @@ export function Field({
               setFocused(false);
               onBlur?.(event);
             }}
-            style={styles.input}
+            style={[styles.input, browserText(styles.input, 1.6)]}
           />
         </View>
         {trailing}

@@ -17,6 +17,24 @@ const TYPES: Record<string, string> = {
   '.map': 'application/json; charset=utf-8',
 };
 
+/** كل شي من نفس الخادم: لا نصوص برمجية خارجية، ولا تضمين داخل موقع آخر. */
+const HEADERS = {
+  'content-security-policy': [
+    "default-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self' ws: wss:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; '),
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+};
+
 /** يقدّم نسخة مبنية من واجهة (نسخة الويب من الجوال أو لوحة الإدارة) تحت مسار، مع رجوع لصفحتها الرئيسية. */
 export function serveBuild(app: Hono, prefix: string, dir: string): void {
   app.get(`${prefix}/*`, async (c, next) => {
@@ -30,6 +48,7 @@ export function serveBuild(app: Hono, prefix: string, dir: string): void {
       const body = await readFile(file);
       const hashed = /[.-][0-9a-f]{16,}\.|\/assets\//.test(file);
       return c.body(new Uint8Array(body), 200, {
+        ...HEADERS,
         'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
         'cache-control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
       });

@@ -15,6 +15,7 @@
     "phone:web": "pnpm --filter @sumu/mobile web",
     "phone:build-web": "pnpm --filter @sumu/mobile export:web",
     "admin:build": "pnpm --filter @sumu/admin build",
+    "build:web": "node scripts/web-apps.ts",
     "db:migrate": "node scripts/db.ts migrate",
     "db:seed": "node scripts/db.ts seed",
     "db:reset": "node scripts/db.ts reset",
@@ -35,7 +36,9 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm openapi:check && pnpm test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.0",
+    "@playwright/test": "1.63.0",
     "@sumu/contracts": "workspace:*",
     "@sumu/economy": "workspace:*",
     "@sumu/server": "workspace:*",

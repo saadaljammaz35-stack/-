@@ -1,4 +1,5 @@
 import {
+  defaultLayout,
   type AvatarKeyDto,
   type CharacterDto,
   type CityDto,
@@ -433,10 +434,19 @@ export async function updatePhone(
   patch: PhonePatch,
 ): Promise<PhoneSettingsDto> {
   const now = deps.clock.now();
+  const { kind } = await deps.db
+    .selectFrom('worlds')
+    .select('kind')
+    .where('id', '=', actor.worldId)
+    .executeTakeFirstOrThrow();
   if (patch.layout) {
     const placed = [...patch.layout.apps, ...patch.layout.other];
-    const pinned = MODULES.filter((module) => module.pinned).map((module) => module.id);
-    if (new Set(placed).size !== placed.length || pinned.some((id) => !placed.includes(id))) {
+    // المثبّت هو ما كان في الترتيب الأصلي لعالم اللاعب: شاشة العرض مثلاً بلا أيقونة إعدادات.
+    const base = defaultLayout(kind);
+    const pinned = MODULES.filter(
+      ({ id, pinned }) => pinned === true && [...base.apps, ...base.other].includes(id),
+    );
+    if (new Set(placed).size !== placed.length || pinned.some(({ id }) => !placed.includes(id))) {
       throw new AppError('VALIDATION', { field: 'layout' });
     }
   }
@@ -461,11 +471,6 @@ export async function updatePhone(
       .returningAll()
       .executeTakeFirstOrThrow();
     await emit(trx, deps, actor.worldId, [{ characterId: actor.characterId, types: ['phone'] }]);
-    const { kind } = await trx
-      .selectFrom('worlds')
-      .select('kind')
-      .where('id', '=', actor.worldId)
-      .executeTakeFirstOrThrow();
     return phoneDto(row, kind);
   });
 }

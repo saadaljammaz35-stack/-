@@ -12,6 +12,8 @@ import { Txt } from '../ui/Txt.tsx';
 
 const ON_CARD = colors.offWhite;
 const CARD_SOFT = 'rgba(253, 248, 242, 0.86)';
+/** البطاقة تصغر مع الشاشة، والنص الصغير يوقف عند هذا الحد ليبقى مقروءاً. */
+const SMALLEST = 12.5;
 
 /** «4826 ••••»: الأرقام يميناً والنقاط يساراً كما في الصورة 04. */
 export const maskedNo = (last4: string) => `${last4} ••••`;
@@ -109,6 +111,7 @@ export function BankCard({
             hidden={hidden}
             size={33.5 * s}
             currencySize={17 * s}
+            fixed
             room={196 * s}
             gap={8 * s}
             color={ON_CARD}
@@ -165,9 +168,16 @@ export function HomeCard({
   readonly width: number;
 }) {
   const s = width / 372;
-  const line = { fontSize: 14.5 * s, lineHeight: 23 * s, color: ON_CARD };
+  const small = Math.max(SMALLEST, 14.5 * s);
+  const line = { fontSize: small, lineHeight: small * 1.6, color: ON_CARD };
+  const bottom = 12 * s;
   return (
-    <Surface source={cardArt.home} width={width} height={140 * s} round={24 * Math.min(1.2, s)}>
+    <Surface
+      source={cardArt.home}
+      width={width}
+      height={Math.max(120, 140 * s)}
+      round={24 * Math.min(1.2, s)}
+    >
       <Press
         testID="home-balance-card"
         onPress={onOpen}
@@ -181,7 +191,7 @@ export function HomeCard({
         pointerEvents="box-none"
         style={[
           StyleSheet.absoluteFill,
-          { paddingHorizontal: 22 * s, paddingTop: 9 * s, paddingBottom: 12 * s },
+          { paddingHorizontal: 22 * s, paddingTop: 9 * s, paddingBottom: bottom },
         ]}
       >
         <View style={styles.top} pointerEvents="box-none">
@@ -199,6 +209,7 @@ export function HomeCard({
             hidden={hidden}
             size={34 * s}
             currencySize={17 * s}
+            fixed
             room={190 * s}
             gap={8 * s}
             color={ON_CARD}
@@ -206,7 +217,7 @@ export function HomeCard({
           />
         </View>
         <View style={styles.grow} pointerEvents="none" />
-        <View style={styles.meta} pointerEvents="box-none">
+        <View style={[styles.meta, { alignItems: 'flex-end' }]} pointerEvents="box-none">
           <Txt w="medium" allowFontScaling={false} pointerEvents="none" style={line}>
             {t.home.day(home.world.day)}
           </Txt>
@@ -214,7 +225,19 @@ export function HomeCard({
             •
           </Txt>
           {home.job === null ? (
-            <Press onPress={onFindJob} hitSlop={8} style={styles.metaLink}>
+            <Press
+              testID="find-job"
+              onPress={onFindJob}
+              style={[
+                styles.metaLink,
+                // النص مكانه مع بقية السطر، ومساحة اللمس كاملة وتنتهي عند حافة البطاقة.
+                {
+                  paddingBottom: bottom,
+                  marginBottom: -bottom,
+                  marginTop: small * 1.6 + bottom - 44,
+                },
+              ]}
+            >
               <Txt w="semibold" allowFontScaling={false} style={[line, styles.underline]}>
                 {t.home.lookingForJob}
               </Txt>
@@ -243,6 +266,10 @@ export function SourceStrip({
   readonly width: number;
 }) {
   const s = width / 393;
+  const small = (size: number) => {
+    const fontSize = Math.max(SMALLEST, size * s);
+    return { fontSize, lineHeight: fontSize * 1.55 };
+  };
   return (
     <Surface source={cardArt.transfer} width={width} height={125 * s} round={18 * Math.min(1.2, s)}>
       <Press
@@ -254,11 +281,7 @@ export function SourceStrip({
         style={styles.fill}
       >
         <View style={[styles.fill, { paddingHorizontal: 21 * s, paddingVertical: 12 * s }]}>
-          <Txt
-            w="medium"
-            allowFontScaling={false}
-            style={{ fontSize: 15 * s, lineHeight: 24 * s, color: ON_CARD }}
-          >
+          <Txt w="medium" allowFontScaling={false} style={[small(15), { color: ON_CARD }]}>
             {t.bank.balance}
           </Txt>
           <Money
@@ -267,24 +290,17 @@ export function SourceStrip({
             hidden={hidden}
             size={30 * s}
             currencySize={17 * s}
+            fixed
             room={190 * s}
             gap={8 * s}
             color={ON_CARD}
           />
           <View style={styles.grow} />
           <View style={[styles.meta, { gap: 14 * s }]}>
-            <Txt
-              w="medium"
-              allowFontScaling={false}
-              style={{ fontSize: 15.5 * s, lineHeight: 24 * s, color: CARD_SOFT }}
-            >
+            <Txt w="medium" allowFontScaling={false} style={[small(15.5), { color: CARD_SOFT }]}>
               {maskedNo(account.last4)}
             </Txt>
-            <Txt
-              w="medium"
-              allowFontScaling={false}
-              style={{ fontSize: 13 * s, lineHeight: 22 * s, color: ON_CARD }}
-            >
+            <Txt w="medium" allowFontScaling={false} style={[small(13), { color: ON_CARD }]}>
               {accountTypeName(account)}
             </Txt>
             {onChoose === undefined ? null : (
@@ -309,6 +325,6 @@ const styles = StyleSheet.create({
   eye: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   account: { alignSelf: 'flex-start', alignItems: 'flex-start', minHeight: 44 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  metaLink: { minHeight: 30 },
+  metaLink: { minHeight: 44, justifyContent: 'flex-end' },
   underline: { textDecorationLine: 'underline' },
 });

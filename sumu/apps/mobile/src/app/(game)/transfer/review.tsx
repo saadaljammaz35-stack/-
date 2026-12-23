@@ -50,7 +50,7 @@ function ReviewQuote({ quote }: { readonly quote: TransferQuoteDto }) {
 
   const renew = async () => {
     const { fromAccountId, beneficiaryId } = draft.get();
-    if (beneficiaryId === null) {
+    if (fromAccountId === null || beneficiaryId === null) {
       router.replace('/transfer');
       return;
     }
@@ -60,7 +60,7 @@ function ReviewQuote({ quote }: { readonly quote: TransferQuoteDto }) {
       reviewed.set(
         await api('quoteTransfer', {
           body: {
-            fromAccountId: fromAccountId ?? '',
+            fromAccountId,
             beneficiaryId,
             amountMinor: quote.amountMinor,
             currency,
