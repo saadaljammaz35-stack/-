@@ -12,7 +12,7 @@ export const GRID_COLUMNS = 4;
 export const GRID_MARGIN = 12;
 
 /** عرض أطول كلمة في أسماء التطبيقات («التنبيهات») عند الحجم الأساسي. */
-const LONGEST_WORD = 62;
+const LONGEST_WORD = 60;
 
 interface Grid {
   readonly cell: number;
@@ -93,7 +93,7 @@ export function AppTile({
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 14.5, lineHeight: 22, marginTop: 7, paddingHorizontal: 2 },
+  label: { fontSize: 14, lineHeight: 21, marginTop: 8, paddingHorizontal: 2 },
   badge: {
     position: 'absolute',
     top: -6,

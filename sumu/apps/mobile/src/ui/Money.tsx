@@ -11,7 +11,7 @@ import { Txt, type Weight } from './Txt.tsx';
 
 const DOTS = '••••••';
 /** عرض «ر.س» بوحدة em. بقية العملات أقصر. */
-const SYMBOL_WIDTH = 2;
+const SYMBOL_WIDTH = 2.26;
 
 interface MoneyProps extends FormatOptions {
   readonly minor: string;

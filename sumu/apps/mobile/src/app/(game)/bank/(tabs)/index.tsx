@@ -149,9 +149,9 @@ function Tiles({ demo }: { readonly demo: boolean }) {
   const router = useRouter();
   const { width, margin, scale } = useLayout();
   const fontSize = Math.max(12.5, 14.5 * Math.min(1.1, scale));
-  // «المستفيدون» أطول كلمة هنا، وعرضها نحو 5.6em. ما نكبّر الاسم لين تنقسم كلمته على سطرين.
+  // «المستفيدون» أطول كلمة هنا، وعرضها نحو 5.8em. ما نكبّر الاسم لين تنقسم كلمته على سطرين.
   const label = (width - margin * 2 - TILE_GAP * 3) / 4 + LABEL_OVER * 2;
-  const wordFits = label / (fontSize * 5.6);
+  const wordFits = label / (fontSize * 5.8);
   const tiles: readonly Tile[] = demo
     ? [
         { id: 'transfer', label: t.bank.transfer, icon: 'transfer', href: '/transfer' },

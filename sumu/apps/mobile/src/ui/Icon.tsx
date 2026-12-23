@@ -15,7 +15,7 @@ export const Icon = memo(function Icon({
   name,
   size = 24,
   color = colors.ink,
-  weight = 1.75,
+  weight = 1.6,
 }: IconProps) {
   const shape: IconShape = icons[name];
   return (

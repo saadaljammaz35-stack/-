@@ -247,6 +247,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+    // خط مكبّر على شاشة ضيقة: الرابط ينزل تحت العنوان بدل ما يطلع من الشاشة.
+    flexWrap: 'wrap',
+    alignContent: 'center',
+    columnGap: 12,
   },
   sectionTitle: { fontSize: 19.5, lineHeight: 30, flexShrink: 1 },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 5 },

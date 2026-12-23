@@ -1,16 +1,42 @@
 /**
  * أيقونات تطبيقات الجوال. رسوم أصلية بالكامل على شبكة 64×64.
  * الصورة المرجعية 03 حددت الموضع والإيقاع اللوني فقط، ولا يُستعمل منها أي شعار لجهة حقيقية.
+ *
+ * النظام واحد في كل الأيقونات، ومأخوذ من شعار سُمُوّ نفسه: جسم عاجي ولمسة ذهبية واحدة على لون عميق،
+ * وتحته خطوط كثبان خفيفة هي نفس خطوط بطاقة البنك. الظل ناعم بلا لمعة (القسم 4).
  */
 import type { ModuleId } from '../../packages/contracts/src/modules.ts';
 import { LOGO_ACCENT } from '../../packages/ui/src/logo.ts';
 
-const SQUIRCLE = 'M0 22C0 5.5 5.5 0 22 0H42C58.5 0 64 5.5 64 22V42C64 58.5 58.5 64 42 64H22C5.5 64 0 58.5 0 42Z';
+export type Mode = 'light' | 'night';
+
+const SQUIRCLE =
+  'M0 22C0 5.5 5.5 0 22 0H42C58.5 0 64 5.5 64 22V42C64 58.5 58.5 64 42 64H22C5.5 64 0 58.5 0 42Z';
+
+/** ثلاث درجات من الأعلى للأسفل، ثم درجة القطع الداكنة داخل الرسم. */
+type Ground = readonly [top: string, middle: string, bottom: string, deep: string];
+
+const GROUNDS = {
+  emerald: ['#0C7D62', '#05543F', '#02382C', '#04402F'],
+  forest: ['#1E9A5B', '#0D7340', '#07502C', '#0A5C34'],
+  navy: ['#26568C', '#133760', '#081D38', '#0E2B4D'],
+  midnight: ['#1B3A5E', '#0C2039', '#040D1A', '#0A1B30'],
+  azure: ['#3AA0EE', '#1674CB', '#0C509A', '#0F5CAF'],
+  cyan: ['#33CBE3', '#0FA3C2', '#067A98', '#066C87'],
+  teal: ['#37AFA6', '#158580', '#085B5C', '#0A6263'],
+  turquoise: ['#2CCDBF', '#0FA097', '#067571', '#07706C'],
+  plum: ['#7F4FCF', '#532C9D', '#30156A', '#3D1E7E'],
+  violet: ['#A68BF7', '#7A58DE', '#5434B4', '#5A3ABB'],
+  wine: ['#C0566A', '#8D3147', '#5B1A2D', '#6E2236'],
+  amber: ['#EDB65E', '#CD862C', '#985A12', '#8A4F0D'],
+  graphite: ['#5B6E6E', '#364545', '#1D2828', '#263333'],
+  sand: ['#F8E9CB', '#EBD3A4', '#D3B173', '#3E2614'],
+  mint: ['#D9F7EC', '#B5EBDA', '#86D4BD', '#0A5F55'],
+} as const satisfies Record<string, Ground>;
 
 interface IconArt {
-  readonly background: string | readonly [string, string];
-  /** للخلفيات الفاتحة حتى لا تذوب في الورق. */
-  readonly border?: true;
+  /** «paper» أرضية بيضاء في المظهر الفاتح وداكنة في الليلي. */
+  readonly ground: keyof typeof GROUNDS | 'paper';
   readonly glyph: string;
 }
 
@@ -19,7 +45,16 @@ const stroke = (d: string, color: string, width: number, extra = '') =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
 const box = (x: number, y: number, w: number, h: number, r: number, color: string, extra = '') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"${extra}/>`;
-const dot = (x: number, y: number, r: number, color: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+const dot = (x: number, y: number, r: number, color: string) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+/** طبقة لها ظلها الخاص، فتنفصل عن التي تحتها. */
+const lift = (content: string) => `<g filter="url(#shade)">${content}</g>`;
+
+const IVORY = 'url(#ivory)';
+const GOLD = 'url(#gold)';
+/** لون الأيقونة الأساسي على الأرضية البيضاء، ويتفتح في الليلي. */
+const MAIN = 'url(#main)';
+const DEEP = 'var(--deep)';
 
 const PLANE =
   'M0-18C2-18 3.1-15.4 3.1-12.6V-5.4L17.5 4.2V8.2L3.1 3.8V11.2L7.4 14.6V17.4L0 15.2L-7.4 17.4V14.6L-3.1 11.2V3.8L-17.5 8.2V4.2L-3.1-5.4V-12.6C-3.1-15.4-2-18 0-18Z';
@@ -27,14 +62,13 @@ const SEEN =
   'M1334.6 311L1334.6 576C1334.6 640.8 1288.2 684.7 1224 684.7L902 684.7C883 684.7 870 672 870 653L870 594.9L900 594.9C918 594.9 930.5 583.4 930.5 565L930.5 518.1L1040 455.6L1040 567C1040 572.8 1038.4 588.8 1037.7 595L1052 595C1068.9 595 1079.4 583.6 1079.4 567L1078.4 445.1L1187.6 383.4L1187.9 567C1187.9 575.4 1186.8 586.5 1186 595L1200 595C1217 595 1227 583.4 1227 567L1224.9 372.6Z';
 
 function awning(): string {
-  const width = 36 / 5;
+  const width = 38 / 5;
   return Array.from({ length: 5 }, (_value, index) => {
-    const top = (i: number) => 18.5 + (27 / 5) * i;
-    const foot = (i: number) => 14 + width * i;
-    const color = index % 2 === 0 ? '#FFFFFF' : '#B9DDF6';
+    const top = (i: number) => 17.5 + (29 / 5) * i;
+    const foot = (i: number) => 13 + width * i;
     return fill(
-      `M${top(index)} 15H${top(index + 1)}L${foot(index + 1)} 26A${width / 2} ${width / 2} 0 0 1 ${foot(index)} 26Z`,
-      color,
+      `M${top(index)} 14H${top(index + 1)}L${foot(index + 1)} 25.4A${width / 2} ${width / 2} 0 0 1 ${foot(index)} 25.4Z`,
+      index % 2 === 0 ? IVORY : '#9ED0F7',
     );
   }).join('');
 }
@@ -47,212 +81,383 @@ function ring(cx: number, cy: number, r: number, from: number, to: number) {
   return `M${at(from)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${at(to)}`;
 }
 
+const windows = (xs: readonly number[], ys: readonly number[], w: number, h: number, color: string) =>
+  ys.flatMap((y) => xs.map((x) => box(x, y, w, h, 0.7, color))).join('');
+
 export const APP_ICONS: Readonly<Record<ModuleId, IconArt>> = {
   city_market: {
-    background: ['#1C82D3', '#0F63AE'],
+    ground: 'azure',
     glyph:
-      fill('M18.5 31H45.5V48A2 2 0 0 1 43.5 50H20.5A2 2 0 0 1 18.5 48Z', '#FFFFFF') +
-      box(22.5, 35, 10, 7.5, 1.4, '#1670BD') + box(36, 35, 6.5, 15, 1.4, '#F2C15F') + awning(),
+      lift(fill('M17.5 28H46.5V48.5A2.5 2.5 0 0 1 44 51H20A2.5 2.5 0 0 1 17.5 48.5Z', IVORY)) +
+      box(21.5, 34.5, 11.5, 8.6, 1.6, DEEP) +
+      box(36.6, 34.5, 6.6, 16.5, 1.6, GOLD) +
+      lift(awning()),
   },
   real_estate: {
-    background: ['#12994C', '#087237'],
+    ground: 'forest',
     glyph:
-      box(16, 19, 18, 31, 2.2, '#FFFFFF') + box(35.5, 29, 13, 21, 2.2, '#C5EBD3') +
-      [23.5, 30, 36.5].map((y) => box(20, y, 3.6, 4, 0.8, '#0C8541') + box(26.4, y, 3.6, 4, 0.8, '#0C8541')).join('') +
-      [33.5, 39.5].map((y) => box(40.2, y, 3.6, 3.6, 0.8, '#0C8541')).join('') + box(22.4, 43.4, 5.2, 6.6, 1, '#0C8541') +
-      fill('M42 11.5A6 6 0 0 1 48 17.5C48 21.6 42 27 42 27C42 27 36 21.6 36 17.5A6 6 0 0 1 42 11.5Z', '#F0BE5C') + dot(42, 17.5, 2.2, '#0C8541'),
+      lift(box(33, 27.5, 16, 24, 2.4, '#A9DDBD')) +
+      windows([37, 42.6], [32.4, 38.4, 44.4], 3.4, 3.4, DEEP) +
+      lift(box(14.5, 18, 20.5, 33.5, 2.6, IVORY)) +
+      windows([18.6, 26.6], [23, 29.6, 36.2], 4.2, 4, DEEP) +
+      box(21.6, 43, 6.4, 8.5, 1.2, DEEP) +
+      lift(
+        fill('M44 9.5A7.4 7.4 0 0 1 51.4 16.9C51.4 22 44 28.6 44 28.6C44 28.6 36.6 22 36.6 16.9A7.4 7.4 0 0 1 44 9.5Z', GOLD),
+      ) +
+      dot(44, 16.8, 2.7, DEEP),
   },
   aviation: {
-    background: ['#0E6A45', '#053A27'],
+    ground: 'emerald',
     glyph:
-      stroke('M11.5 47.5C22 41 42 41 52.5 47.5', '#D9AE58', 2.6) +
-      `<g transform="translate(33 27.5) rotate(45) scale(1.02)">${fill(PLANE, '#FFFFFF')}</g>`,
+      stroke('M10.5 49C21 41.6 43 41.6 53.5 49', GOLD, 2.8) +
+      lift(`<g transform="translate(32.6 27) rotate(45) scale(1.12)">${fill(PLANE, IVORY)}</g>`),
   },
   main_bank: {
-    background: ['#035A4B', '#013D31'],
-    glyph:
-      `<g transform="translate(14.6 14.4) scale(0.0735) translate(-866 -224)">${fill(SEEN, '#FDF8F2')}${fill(LOGO_ACCENT, '#E2B05C')}</g>`,
+    ground: 'emerald',
+    glyph: lift(
+      `<g transform="translate(12.9 12.6) scale(0.0808) translate(-866 -224)">${fill(SEEN, '#FFFBF3')}${fill(LOGO_ACCENT, '#E6B863')}</g>`,
+    ),
   },
   identity: {
-    background: '#FFFFFF', border: true,
+    ground: 'paper',
     glyph:
-      box(11.5, 17, 41, 30, 5.5, '#0B6B52') + fill('M11.5 22.5A5.5 5.5 0 0 1 17 17H47A5.5 5.5 0 0 1 52.5 22.5V24H11.5Z', '#074D3B') +
-      dot(22.4, 31.4, 3.9, '#FFFFFF') + fill('M15.8 42.6C15.8 38.8 18.6 36.8 22.4 36.8C26.2 36.8 29 38.8 29 42.6Z', '#FFFFFF') +
-      stroke('M34.5 31H46.5M34.5 36.4H46.5', '#CDE9DB', 2.6) + stroke('M34.5 41.8H41', '#E2B05C', 2.6),
+      lift(box(10, 15.5, 44, 33, 6, MAIN)) +
+      fill('M10 21.5A6 6 0 0 1 16 15.5H48A6 6 0 0 1 54 21.5V23.6H10Z', '#FFFFFF', ' opacity="0.16"') +
+      dot(21.8, 31.2, 4.3, IVORY) +
+      fill('M14.4 43.6C14.4 39.2 17.6 37 21.8 37C26 37 29.2 39.2 29.2 43.6Z', IVORY) +
+      box(35, 28.4, 13.4, 9.4, 2.2, GOLD) +
+      stroke('M35 33H48.4M39.6 28.4V37.8M43.8 28.4V37.8', '#8B5A14', 0.9, ' opacity="0.7"') +
+      stroke('M35.8 42.8H47.4', '#FFFFFF', 2.2, ' opacity="0.55"'),
   },
   contracts: {
-    background: ['#3A9E9A', '#22797A'],
+    ground: 'teal',
     glyph:
-      fill('M20 12.5H37L45.5 21V49A2.5 2.5 0 0 1 43 51.5H20A2.5 2.5 0 0 1 17.5 49V15A2.5 2.5 0 0 1 20 12.5Z', '#FFFFFF') +
-      fill('M37 12.5L45.5 21H39.5A2.5 2.5 0 0 1 37 18.5Z', '#B5DEDB') + stroke('M23 26.5H40M23 32H36', '#8FC6C3', 2.4) +
-      stroke('M23.5 44C25.5 38.4 28 37.6 28.6 40.6C29.1 43.2 31 43.6 32.4 41.2C33.6 39.2 35.2 40.2 36 41.6C36.8 42.9 38.4 42.8 40 42', '#C9912F', 2.5),
+      lift(
+        fill('M19 11.5H36.5L46 21V49.5A3 3 0 0 1 43 52.5H19A3 3 0 0 1 16 49.5V14.5A3 3 0 0 1 19 11.5Z', IVORY),
+      ) +
+      fill('M36.5 11.5L46 21H39.5A3 3 0 0 1 36.5 18Z', '#B9D9D5') +
+      stroke('M22 22.5H32M22 28.6H39.5', '#8DBDB8', 2.5) +
+      stroke('M21.6 41.4C23.6 35 26.6 34.2 27 37.8C27.4 40.8 29.4 41 30.8 38.4', DEEP, 2.4) +
+      lift(fill('M38.4 45L36.6 54.4L42 51.6L47.4 54.4L45.6 45Z', '#B07A28') + dot(42, 41.6, 7, GOLD)) +
+      stroke('M38.9 41.7L41.2 43.9L45.2 39.6', '#7A4C0C', 1.9),
   },
   documents: {
-    background: '#FFFFFF', border: true,
+    ground: 'paper',
     glyph:
-      fill('M12 20.5A3.5 3.5 0 0 1 15.5 17H24.5L28.5 21H48.5A3.5 3.5 0 0 1 52 24.5V46H12Z', '#0B7A4B') +
-      box(17, 22.5, 30, 18, 2, '#D5F0E0') + stroke('M21.5 26.6H36', '#7FC9A0', 2.2) +
-      fill('M11 31H53L50.6 47.2A3.5 3.5 0 0 1 47.1 50H16.9A3.5 3.5 0 0 1 13.4 47.2Z', '#18AE6B') +
-      stroke('M27 40.6L30.6 44L37.4 37', '#FFFFFF', 3),
+      lift(fill('M11 20A4 4 0 0 1 15 16H24.6L29 20.6H49A4 4 0 0 1 53 24.6V44H11Z', 'var(--mainDeep)')) +
+      lift(box(16.5, 20.5, 31, 20, 2.4, '#F4FBF7')) +
+      stroke('M21.5 25.6H38', '#9CCDB6', 2.3) +
+      lift(fill('M9.6 30.6H54.4L51.8 47.6A4 4 0 0 1 47.8 51H16.2A4 4 0 0 1 12.2 47.6Z', MAIN)) +
+      dot(32, 40.8, 6.8, GOLD) +
+      stroke('M28.9 41L31.2 43.2L35.2 38.8', '#FFFFFF', 2.2),
   },
   stocks: {
-    background: ['#0D2B4B', '#04101F'],
+    ground: 'midnight',
     glyph:
-      [[17, 31, 45, '#3FC5A5'], [26.5, 27, 41, '#6FA9DC'], [36, 31, 43, '#3FC5A5'], [45.5, 22, 37, '#6FA9DC']].map(([x, y, end, color]) =>
-        stroke(`M${x} ${Number(y) - 4}V${Number(end) + 4}`, String(color), 1.6) + box(Number(x) - 2.9, Number(y), 5.8, Number(end) - Number(y), 1.4, String(color))).join('') +
-      stroke('M12.5 36L22 26.5L31 30L50 14.5', '#FFFFFF', 2.6) + dot(50, 14.5, 3.4, '#E7B55C'),
+      [
+        [16.6, 34, 46, '#48D0AE'],
+        [26.8, 29, 42, IVORY],
+        [37, 33, 45, '#48D0AE'],
+        [47.2, 25, 39, IVORY],
+      ]
+        .map(
+          ([x, y, end, color]) =>
+            stroke(`M${x} ${Number(y) - 4.4}V${Number(end) + 4.4}`, String(color).startsWith('url') ? '#FBF5E9' : String(color), 1.7) +
+            box(Number(x) - 3.3, Number(y), 6.6, Number(end) - Number(y), 1.7, String(color)),
+        )
+        .join('') +
+      lift(stroke('M11.5 32.5L21.8 22.4L31.4 26.2L49 12.6', '#EDC374', 3.1) + fill('M42.6 10.4L52.6 9.6L50.4 19.4Z', '#EDC374')),
   },
   storefront: {
-    background: ['#D3F6EA', '#B4EBDA'],
+    ground: 'mint',
     glyph:
-      stroke('M24 26V21.5A8 8 0 0 1 40 21.5V26', '#0A5550', 3.4) +
-      fill('M18.6 24H45.4A2.4 2.4 0 0 1 47.8 26.1L50 47.6A3 3 0 0 1 47 51H17A3 3 0 0 1 14 47.6L16.2 26.1A2.4 2.4 0 0 1 18.6 24Z', '#0A5F58') +
-      fill('M14.6 42H49.4L50 47.6A3 3 0 0 1 47 51H17A3 3 0 0 1 14 47.6Z', '#E2B05C') + dot(24, 30, 1.9, '#D3F6EA') + dot(40, 30, 1.9, '#D3F6EA'),
+      stroke('M23 27V21.4A9 9 0 0 1 41 21.4V27', DEEP, 3.8) +
+      lift(
+        fill(
+          'M17.4 23.6H46.6A2.8 2.8 0 0 1 49.4 26.1L51.6 48.3A3.4 3.4 0 0 1 48.2 52H15.8A3.4 3.4 0 0 1 12.4 48.3L14.6 26.1A2.8 2.8 0 0 1 17.4 23.6Z',
+          'url(#bag)',
+        ),
+      ) +
+      fill('M13.2 41.4H50.8L51.6 48.3A3.4 3.4 0 0 1 48.2 52H15.8A3.4 3.4 0 0 1 12.4 48.3Z', GOLD) +
+      dot(23, 30.2, 2.2, '#D9F7EC') +
+      dot(41, 30.2, 2.2, '#D9F7EC'),
   },
   company_hub: {
-    background: '#FFFFFF', border: true,
+    ground: 'paper',
     glyph:
-      stroke('M32 27V33.5M18.5 39V36A2.5 2.5 0 0 1 21 33.5H43A2.5 2.5 0 0 1 45.5 36V39', '#9CC7DA', 2.6) +
-      box(24, 12.5, 16, 15, 3.4, '#0B6E9C') + box(28, 16.6, 3.2, 3.2, 0.7, '#D7EEF8') + box(33, 16.6, 3.2, 3.2, 0.7, '#D7EEF8') + box(28, 21.4, 8.2, 2.8, 0.7, '#D7EEF8') +
-      box(12, 38, 13, 13, 3.2, '#17A2B8') + box(39, 38, 13, 13, 3.2, '#D9A441') + box(27, 39.5, 10, 10, 2.8, '#0B6E9C'),
+      lift(box(11.5, 29, 14, 23, 2.4, '#5DB1EA')) +
+      lift(box(38.5, 24, 14, 28, 2.4, '#3E93D8')) +
+      windows([15, 19.8], [33.6, 39.2, 44.8], 2.7, 2.7, '#E9F5FF') +
+      windows([42, 46.8], [28.8, 34.4, 40, 45.6], 2.7, 2.7, '#E9F5FF') +
+      lift(fill('M22.5 19.4L32 11.6L41.5 19.4V52H22.5Z', 'url(#tower)')) +
+      fill('M22.5 19.4L32 11.6L41.5 19.4V21.4H22.5Z', GOLD) +
+      windows([26.2, 30.6, 35], [25.4, 31, 36.6], 2.8, 2.8, '#D9EEFF') +
+      box(29, 43.6, 6, 8.4, 1, '#D9EEFF'),
   },
   shipments: {
-    background: ['#22CBE0', '#07A6BF'],
+    ground: 'cyan',
     glyph:
-      fill('M32 13L50 21.6L32 30.2L14 21.6Z', '#FFFFFF') + fill('M14 21.6L32 30.2V51.5L15.4 43.6A2.4 2.4 0 0 1 14 41.4Z', '#DDF6FA') +
-      fill('M50 21.6L32 30.2V51.5L48.6 43.6A2.4 2.4 0 0 0 50 41.4Z', '#A9E6F0') + fill('M23.4 17.1L41.4 25.7V33L37.4 34.9V27.6L19.4 19Z', '#0A5566'),
+      lift(
+        fill('M32 11.4L51.6 20.8L32 30.2L12.4 20.8Z', '#FFFFFF') +
+          fill('M12.4 20.8L32 30.2V53L14 44.4A2.8 2.8 0 0 1 12.4 41.9Z', '#EFE9DC') +
+          fill('M51.6 20.8L32 30.2V53L50 44.4A2.8 2.8 0 0 0 51.6 41.9Z', '#CFC6B3'),
+      ) +
+      fill('M22.2 16.1L41.8 25.5V34.4L37 36.7V27.8L17.4 18.4Z', GOLD) +
+      stroke('M17.6 38.4L23.6 41.3', '#0E8AA6', 2.4),
   },
   second_bank: {
-    background: ['#14365C', '#071A30'],
+    ground: 'navy',
     glyph:
-      stroke('M14 42.5A18 18 0 0 1 50 42.5', '#FFFFFF', 3.2) + stroke('M21.5 42.5A10.5 10.5 0 0 1 42.5 42.5', '#E2B05C', 3.2) +
-      fill('M28 42.5A4 4 0 0 1 36 42.5Z', '#E2B05C') + stroke('M10.5 42.5H53.5', '#FFFFFF', 3) + stroke('M22 49.5H42', '#7C9CC0', 2.8),
+      lift(stroke('M12.6 42.5A19.4 19.4 0 0 1 51.4 42.5', '#FFFBF3', 3.8)) +
+      stroke('M20.6 42.5A11.4 11.4 0 0 1 43.4 42.5', '#8FB1D6', 3.4) +
+      fill('M26 42.5A6 6 0 0 1 38 42.5Z', GOLD) +
+      stroke('M10 42.7H54', '#FFFBF3', 3.4) +
+      stroke('M19 49.8H45', '#8FB1D6', 3),
   },
   health: {
-    background: '#FFFFFF', border: true,
+    ground: 'paper',
     glyph:
-      fill('M32 51C15 39.4 11.4 30.4 13.4 23.4C15.8 15.2 26.4 14 32 22.4C37.6 14 48.2 15.2 50.6 23.4C52.6 30.4 49 39.4 32 51Z', '#19AFA9') +
-      stroke('M12.8 33H23.6L27.4 25.4L33.8 40.4L37.6 33H51.2', '#FFFFFF', 3),
+      lift(
+        fill(
+          'M32 53C13.4 40.4 9.4 30.6 11.6 22.8C14.2 13.8 25.8 12.6 32 21.8C38.2 12.6 49.8 13.8 52.4 22.8C54.6 30.6 50.6 40.4 32 53Z',
+          'url(#heart)',
+        ),
+      ) + stroke('M11.6 33.4H23L27.4 24.6L34 41.4L38.2 33.4H52.4', '#FFFFFF', 3.3),
   },
   news: {
-    background: '#FFFFFF', border: true,
+    ground: 'paper',
     glyph:
-      fill('M42 24H49A2.5 2.5 0 0 1 51.5 26.5V46A4.5 4.5 0 0 1 47 50.5H42Z', '#1769A8') +
-      fill('M12.5 17A3 3 0 0 1 15.5 14H42A3 3 0 0 1 45 17V46A4.5 4.5 0 0 0 47 50.5H17A4.5 4.5 0 0 1 12.5 46Z', '#2F9AE3') +
-      box(17, 19, 11.5, 10.5, 1.8, '#FFFFFF') + stroke('M33 20.6H40.4M33 27.6H40.4M17.6 35H40.4M17.6 40.6H40.4', '#D6ECFB', 2.5) + stroke('M17.6 46H30', '#F3C465', 2.5),
+      lift(fill('M42 22H50A3 3 0 0 1 53 25V46.6A4.9 4.9 0 0 1 48 51.5H42Z', '#0F5CAF')) +
+      lift(
+        fill('M11 16A3.5 3.5 0 0 1 14.5 12.5H42.5A3.5 3.5 0 0 1 46 16V46.6A4.9 4.9 0 0 0 48 51.5H16A5 5 0 0 1 11 46.5Z', 'url(#sky)'),
+      ) +
+      box(16, 18, 13, 12, 2, IVORY) +
+      stroke('M33.4 20H41M33.4 27.6H41M16.4 35.6H41M16.4 41.2H41', '#DCEEFD', 2.6) +
+      stroke('M16.4 46.6H29', '#F3CB7A', 2.7),
   },
   hospitality: {
-    background: ['#F7E2B8', '#EBC886'],
+    ground: 'sand',
     glyph:
-      stroke('M38.4 28.6C46 27.4 48.8 33.4 47.4 39.4C46.7 42.4 44.8 45 42.6 46.2', '#3A2413', 3.2) +
-      fill('M27 30.6C22 29.4 18 26.6 11.4 26.8C16.2 28.8 18.8 34.4 25.4 37Z', '#3A2413') +
-      fill('M27.4 27.6H37.8C37.8 30.4 38.6 32 40.2 33.8C44.6 38.6 44.4 44 41.6 48.6H23.6C20.8 44 20.6 38.6 25 33.8C26.6 32 27.4 30.4 27.4 27.6Z', '#3A2413') +
-      fill('M26.8 26C27.4 21.6 31 20.6 32.6 17.4C34.2 20.6 37.8 21.6 38.4 26Z', '#3A2413') + dot(32.6, 14.6, 2, '#3A2413') + box(20.8, 48.4, 23.6, 3, 1.5, '#3A2413') +
-      stroke('M23.2 40.6C28.6 42.4 36.6 42.4 42 40.6', '#E0AA4C', 2.4),
+      stroke('M39 28.4C47.4 27 50.4 33.6 48.8 40.2C48 43.4 46 46.2 43.4 47.6', '#4A2C16', 3.5) +
+      lift(
+        fill('M26.4 30.4C21 29.2 16.6 26.2 9.6 26.4C14.8 28.6 17.6 34.8 24.8 37.6Z', 'url(#coffee)') +
+          fill(
+            'M26.8 27.2H38.2C38.2 30.2 39 32 40.8 34C45.6 39.2 45.4 45 42.4 50H22.6C19.6 45 19.4 39.2 24.2 34C26 32 26.8 30.2 26.8 27.2Z',
+            'url(#coffee)',
+          ) +
+          fill('M26.2 25.6C26.8 20.8 30.8 19.6 32.5 16.2C34.2 19.6 38.2 20.8 38.8 25.6Z', 'url(#coffee)'),
+      ) +
+      dot(32.5, 13.2, 2.3, '#B9791F') +
+      box(19.6, 49.6, 25.8, 3.2, 1.6, '#4A2C16') +
+      stroke('M22.2 41C28 43 37 43 42.8 41', '#E8B65C', 2.6) +
+      stroke('M27 26.6H38', '#E8B65C', 2),
   },
   booking: {
-    background: '#FFFFFF', border: true,
+    ground: 'paper',
     glyph:
-      box(13, 16, 38, 35, 5.5, '#E5F2F4') + fill('M13 21.5A5.5 5.5 0 0 1 18.5 16H45.5A5.5 5.5 0 0 1 51 21.5V26H13Z', '#E4574F') +
-      stroke('M22.5 12.5V19M41.5 12.5V19', '#8E2F2A', 3.4) +
-      [31.6, 38.4, 45.2].map((y, row) => [20, 28, 36, 44].map((x, column) => row === 1 && column === 2 ? '' : dot(x, y, 1.9, '#8FBAC1')).join('')).join('') +
-      dot(36, 38.4, 5.6, '#1A8FA0') + stroke('M33.4 38.6L35.3 40.4L38.8 36.6', '#FFFFFF', 1.9),
+      lift(box(11.5, 14.5, 41, 38, 6.5, IVORY)) +
+      fill('M11.5 21A6.5 6.5 0 0 1 18 14.5H46A6.5 6.5 0 0 1 52.5 21V26H11.5Z', 'url(#rose)') +
+      stroke('M22 10.6V18M42 10.6V18', 'var(--ring)', 3.6) +
+      [32.6, 39.6, 46.6]
+        .map((y, row) =>
+          [19.4, 27.8, 36.2, 44.6]
+            .map((x, column) => (row >= 1 && column >= 2 ? '' : dot(x, y, 2.1, '#C9BDA7')))
+            .join(''),
+        )
+        .join('') +
+      lift(dot(41, 42.4, 7.4, GOLD)) +
+      stroke('M37.6 42.6L40 44.9L44.4 40.1', '#FFFFFF', 2.4),
   },
   road_transport: {
-    background: '#F2F0E4', border: true,
+    ground: 'forest',
     glyph:
-      stroke('M20.5 46V50M43.5 46V50', '#26352B', 4.6) + box(15.5, 13, 33, 34, 7, '#3E9F48') + box(19.5, 20.5, 25, 13.5, 3, '#E4F5E3') +
-      stroke('M32 20.5V34', '#3E9F48', 2) + box(24, 15.6, 16, 2.6, 1.3, '#BFE6BF') + dot(22.4, 40.6, 2.5, '#F6CF6B') + dot(41.6, 40.6, 2.5, '#F6CF6B') + stroke('M28.5 41H35.5', '#2C7A36', 2.6),
+      stroke('M20 47V51.4M44 47V51.4', '#063B20', 5) +
+      lift(box(13.5, 11.5, 37, 37, 8, IVORY)) +
+      box(18, 20, 28, 14.6, 3.2, DEEP) +
+      stroke('M32 20V34.6', '#F5EEDF', 2.2) +
+      box(24, 14.6, 16, 2.8, 1.4, '#9CCBAE') +
+      dot(21, 41.6, 3, GOLD) +
+      dot(43, 41.6, 3, GOLD) +
+      stroke('M28.4 42H35.6', '#9CCBAE', 2.8),
   },
   rival_airline: {
-    background: ['#1CC4B7', '#0B958E'],
+    ground: 'turquoise',
     glyph:
-      fill('M19 47L31.6 17.4A5 5 0 0 1 36.2 14.4H46.4A2 2 0 0 1 48.4 16.7L43.6 47Z', '#FFFFFF') +
-      fill('M27.7 26.6H46.8L45.7 33.6H24.7Z', '#0C7F7A') + fill('M23.6 36.2H45.3L44.9 38.9H22.5Z', '#F1C25F') + stroke('M11.5 51H52.5', '#FFFFFF', 2.8),
+      lift(fill('M17 47.6L30.8 15.4A5.6 5.6 0 0 1 36 12H47.4A2.2 2.2 0 0 1 49.6 14.6L44.4 47.6Z', IVORY)) +
+      fill('M26.6 25.4H47.9L46.7 33H23.3Z', DEEP) +
+      fill('M22.1 35.8H46.2L45.7 39.2H20.7Z', GOLD) +
+      stroke('M10.5 51.6H53.5', '#FFFBF3', 3.2),
   },
   telecom: {
-    background: ['#6A2BB8', '#3C1282'],
+    ground: 'plum',
     glyph:
-      stroke('M32 29L25 51.5M32 29L39 51.5M28.6 40H35.4M26.7 46.2H37.3', '#FFFFFF', 2.8) + dot(32, 24.6, 3.9, '#F2C15F') +
-      stroke('M24.6 32.2A10.8 10.8 0 0 1 24.6 17M39.4 32.2A10.8 10.8 0 0 0 39.4 17', '#FFFFFF', 2.8) +
-      stroke('M19 36.4A17.4 17.4 0 0 1 19 12.8M45 36.4A17.4 17.4 0 0 0 45 12.8', '#BFA0EC', 2.8),
+      stroke('M23.6 32.6A12 12 0 0 1 23.6 15.8M40.4 32.6A12 12 0 0 0 40.4 15.8', '#EDC374', 3.2) +
+      stroke('M17.4 37.4A19.4 19.4 0 0 1 17.4 11M46.6 37.4A19.4 19.4 0 0 0 46.6 11', '#A585E2', 3.2) +
+      lift(
+        stroke('M32 29L24.4 53M32 29L39.6 53M28.2 41H35.8M26.2 47.4H37.8', '#FFFBF3', 3.2) + dot(32, 24.2, 4.7, IVORY),
+      ),
   },
   delivery: {
-    background: ['#14CC78', '#04A35A'],
+    ground: 'forest',
     glyph:
-      fill('M37 12.5A13 13 0 0 1 50 25.5C50 35.2 37 50.5 37 50.5C37 50.5 24 35.2 24 25.5A13 13 0 0 1 37 12.5Z', '#063A27') +
-      dot(37, 25.3, 5.4, '#FFFFFF') + stroke('M11 23H18.5M8.8 31H20.5M14.5 39H25', '#063A27', 3.2),
+      stroke('M9.5 23H18M8 31.6H19M13.6 40.2H23.6', '#BDE9CD', 3.6) +
+      lift(
+        fill('M38 10.6A14.4 14.4 0 0 1 52.4 25C52.4 35.8 38 52.6 38 52.6C38 52.6 23.6 35.8 23.6 25A14.4 14.4 0 0 1 38 10.6Z', IVORY),
+      ) +
+      dot(38, 24.8, 6.4, GOLD),
   },
   groceries: {
-    background: ['#35B577', '#1C8D56'],
+    ground: 'amber',
     glyph:
-      fill('M36.4 25.4C35.4 18.4 39.6 13.6 47 13.4C47.6 20.8 43.6 25.4 36.4 25.4Z', '#C9EE9E') + dot(27.6, 21.4, 6, '#FFD27A') +
-      fill('M13.8 26.5H50.2A2 2 0 0 1 52.2 28.8L51.6 32H12.4L11.8 28.8A2 2 0 0 1 13.8 26.5Z', '#FFFFFF') +
-      fill('M14.4 33.6H49.6L47 48.4A3 3 0 0 1 44 51H20A3 3 0 0 1 17 48.4Z', '#FFFFFF') + stroke('M24.8 38.4V46M32 38.4V46M39.2 38.4V46', '#239A60', 2.7),
+      lift(fill('M36.6 25.6C35.2 17 40.4 11.4 49 11.2C49.8 20 45 25.6 36.6 25.6Z', '#5FB56A') + dot(26.6, 20.6, 7.4, '#D9533F')) +
+      lift(
+        fill('M12.6 25.4H51.4A2.6 2.6 0 0 1 54 28.4L53.2 33H10.8L10 28.4A2.6 2.6 0 0 1 12.6 25.4Z', IVORY) +
+          fill('M13 34.6H51L48 49.6A3.6 3.6 0 0 1 44.4 52.6H19.6A3.6 3.6 0 0 1 16 49.6Z', IVORY),
+      ) +
+      stroke('M24 39.4V47.4M32 39.4V47.4M40 39.4V47.4', '#CD862C', 3),
   },
   extra_account: {
-    background: ['#5B2AC0', '#37128A'],
+    ground: 'plum',
     glyph:
-      fill('M12.5 26A5 5 0 0 1 17.5 21H42.5A3 3 0 0 1 45.5 24V27H12.5Z', '#B79BF0') + box(12.5, 24.6, 38, 26, 5, '#FFFFFF') + box(38, 33.6, 12.5, 8.6, 3.6, '#DCCBFA') + dot(43, 37.9, 1.9, '#4A1DA8') +
-      dot(46.2, 18.6, 8.2, '#19D3A0') + stroke('M46.2 14.9V22.3M42.5 18.6H49.9', '#0A4A39', 2.7),
+      fill('M11 25.6A5.6 5.6 0 0 1 16.6 20H42.8A3.6 3.6 0 0 1 46.4 23.6V28H11Z', '#B79BEE') +
+      lift(box(11, 24, 41, 28, 5.6, IVORY)) +
+      box(38.6, 33.4, 13.4, 9.6, 4, '#D9CCF3') +
+      dot(44, 38.2, 2.2, DEEP) +
+      lift(dot(46, 17.4, 9, GOLD)) +
+      stroke('M46 13.2V21.6M41.8 17.4H50.2', '#FFFFFF', 2.8),
   },
   portfolio: {
-    background: ['#A585FA', '#7A54E0'],
+    ground: 'violet',
     glyph:
-      fill('M30.4 17.4V33.6H46.6A16.2 16.2 0 1 1 30.4 17.4Z', '#FFFFFF') + fill('M34.6 13A16.2 16.2 0 0 1 50.8 29.2H34.6Z', '#FFD98A') +
-      stroke('M22 38.4L27.4 43.2L36.6 38.6', '#8E69EE', 2.6),
+      lift(fill('M29.8 16.6V34.2H47.4A17.6 17.6 0 1 1 29.8 16.6Z', IVORY)) +
+      lift(fill('M34.6 11.6A17.6 17.6 0 0 1 52.2 29.2H34.6Z', GOLD)) +
+      stroke('M20.6 39.6L26.6 44.8L36.8 39.8', '#8B6BE6', 3),
   },
   installments: {
-    background: ['#FFEBDD', '#FFD2BC'],
+    ground: 'wine',
     glyph:
-      [111, 201, 291].map((from) => stroke(ring(32, 32, 16, from, from + 48), '#EFA98D', 7)).join('') +
-      stroke(ring(32, 32, 16, 21, 69), '#B5452C', 7) + dot(32, 32, 4.4, '#B5452C'),
+      lift([111, 201, 291].map((from) => stroke(ring(32, 32, 17, from, from + 48), '#FFF6EC', 8)).join('')) +
+      lift(stroke(ring(32, 32, 17, 21, 69), '#EBC072', 8)) +
+      dot(32, 32, 4.8, '#FFF6EC'),
   },
   tasks: {
-    background: ['#E6F6EC', '#C9EAD6'],
+    ground: 'forest',
     glyph:
-      box(16, 15, 32, 37, 5.5, '#0B6B52') + box(25, 11, 14, 8, 3.4, '#E2B05C') +
-      [27, 35.4, 43.8].map((y) => stroke(`M21.4 ${y}L23.6 ${y + 2}L27.2 ${y - 2.2}`, '#FFFFFF', 2.3) + stroke(`M32 ${y}H42.4`, '#A9D8C0', 2.6)).join(''),
+      lift(box(14, 14, 36, 39, 6, IVORY)) +
+      lift(box(23.6, 9.4, 16.8, 9.2, 4, GOLD)) +
+      [27.4, 36, 44.6]
+        .map(
+          (y, row) =>
+            stroke(`M19.8 ${y}L22.4 ${y + 2.4}L26.8 ${y - 2.6}`, row === 2 ? '#C9BDA7' : '#1E9A5B', 2.8) +
+            stroke(`M32 ${y}H44`, row === 2 ? '#DDD3C0' : '#B9CDBF', 2.9),
+        )
+        .join(''),
   },
   jobs: {
-    background: ['#E2EEF9', '#C6DDF1'],
+    ground: 'navy',
     glyph:
-      stroke('M25 21V18.5A3 3 0 0 1 28 15.5H36A3 3 0 0 1 39 18.5V21', '#174A77', 3.2) + box(12.5, 21, 39, 28, 5, '#1D5B90') + fill('M12.5 32C24 38 40 38 51.5 32V26A5 5 0 0 0 46.5 21H17.5A5 5 0 0 0 12.5 26Z', '#174A77') + box(28.6, 32, 6.8, 6.6, 1.8, '#E2B05C'),
+      stroke('M24.4 21V18A4 4 0 0 1 28.4 14H35.6A4 4 0 0 1 39.6 18V21', '#CFC6B3', 3.6) +
+      lift(box(10.5, 20.4, 43, 31, 5.6, IVORY)) +
+      fill('M10.5 33C24 39.4 40 39.4 53.5 33V26A5.6 5.6 0 0 0 47.9 20.4H16.1A5.6 5.6 0 0 0 10.5 26Z', '#FFFFFF') +
+      stroke('M10.5 33.4C24 39.8 40 39.8 53.5 33.4', '#C4B99F', 1.6) +
+      lift(box(27.6, 32.6, 8.8, 8.4, 2.2, GOLD)),
   },
   study: {
-    background: ['#EEE8FB', '#D9CDF5'],
+    ground: 'violet',
     glyph:
-      fill('M20 31V41.5C20 45.6 25.6 48.6 32 48.6C38.4 48.6 44 45.6 44 41.5V31L32 37Z', '#6A4FB0') + fill('M32 15L55 26.5L32 38L9 26.5Z', '#47308A') + stroke('M49.4 29.5V40.6', '#E2B05C', 2.6) + dot(49.4, 42.4, 2.8, '#E2B05C'),
+      fill('M18.6 31V42.6C18.6 47.2 25 50.6 32 50.6C39 50.6 45.4 47.2 45.4 42.6V31L32 37.6Z', '#CFC1F4') +
+      lift(fill('M32 12.6L57 25.4L32 38.2L7 25.4Z', IVORY)) +
+      stroke('M51 28.6V41.4', '#EDC374', 2.9) +
+      dot(51, 43.6, 3.4, GOLD),
   },
   freelance: {
-    background: ['#E1F5EE', '#BFE7D8'],
+    ground: 'graphite',
     glyph:
-      box(15.5, 17, 33, 24, 4, '#0E5F54') + box(19, 20.5, 26, 17, 1.6, '#D8F3E8') + fill('M10.5 43.5H53.5V45.5A4 4 0 0 1 49.5 49.5H14.5A4 4 0 0 1 10.5 45.5Z', '#0A473F') +
-      stroke('M27.6 25L23.6 29L27.6 33M36.4 25L40.4 29L36.4 33', '#0E5F54', 2.5) + stroke('M33.6 24L30.4 34', '#C9912F', 2.5),
+      lift(box(13, 14, 38, 27, 4.6, IVORY)) +
+      box(17, 18, 30, 19, 2, DEEP) +
+      lift(fill('M8.4 43.4H55.6V45.6A5 5 0 0 1 50.6 50.6H13.4A5 5 0 0 1 8.4 45.6Z', '#D9CFBB')) +
+      box(27, 43.4, 10, 2.4, 1.2, '#A99E88') +
+      lift(fill('M34.6 19.4L25.4 29.2H31L28.8 36.2L38.6 26.2H32.8Z', GOLD)),
   },
   transactions: {
-    background: '#FFFFFF', border: true,
+    ground: 'paper',
     glyph:
-      fill('M17 15A3 3 0 0 1 20 12H44A3 3 0 0 1 47 15V52L42 48.6L37 52L32 48.6L27 52L22 48.6L17 52Z', '#014937') +
-      stroke('M23 21.5H34M23 28.5H30M23 35.5H33', '#A9D8C0', 2.6) + stroke('M39.6 21.5H41M38 28.5H41M39.6 35.5H41', '#FFFFFF', 2.6) + stroke('M23 42H41', '#E2B05C', 2.6),
+      lift(
+        fill('M15.5 14A3.5 3.5 0 0 1 19 10.5H45A3.5 3.5 0 0 1 48.5 14V54L43 50.2L37.5 54L32 50.2L26.5 54L21 50.2L15.5 54Z', MAIN),
+      ) +
+      stroke('M22 20.6H34.6M22 28.2H30.4M22 35.8H33.4', '#FFFFFF', 2.8, ' opacity="0.62"') +
+      stroke('M40.8 20.6H42M39 28.2H42M40.8 35.8H42', '#FFFFFF', 2.8) +
+      stroke('M22 43.2H42', '#EDC374', 2.9),
   },
   notifications: {
-    background: ['#FDF3DE', '#F6E0B4'],
+    ground: 'amber',
     glyph:
-      fill('M32 13A3 3 0 0 1 35 16V16.8C41 18.2 45 23.4 45 30V37.4L48.6 42.4A2.2 2.2 0 0 1 46.8 45.8H17.2A2.2 2.2 0 0 1 15.4 42.4L19 37.4V30C19 23.4 23 18.2 29 16.8V16A3 3 0 0 1 32 13Z', '#A97420') + fill('M26.6 47.6H37.4A5.4 5.4 0 0 1 26.6 47.6Z', '#7D5312'),
+      lift(
+        fill('M26 48.4H38A6 6 0 0 1 26 48.4Z', '#7A4709') +
+          fill(
+            'M32 10.6A3.5 3.5 0 0 1 35.5 14.1V15C42.2 16.6 46.6 22.4 46.6 29.6V37.8L50.8 43.4A2.5 2.5 0 0 1 48.8 47.2H15.2A2.5 2.5 0 0 1 13.2 43.4L17.4 37.8V29.6C17.4 22.4 21.8 16.6 28.5 15V14.1A3.5 3.5 0 0 1 32 10.6Z',
+            IVORY,
+          ),
+      ) + stroke('M23.4 30.4C23.4 25.6 26 22.4 29.6 21.2', '#D9BE8C', 2.6),
   },
   settings: {
-    background: ['#EDF2F0', '#D3DEDA'],
+    ground: 'graphite',
     glyph:
-      stroke('M14 21H50M14 32H50M14 43H50', '#7C9891', 3.4) + dot(39, 21, 5.4, '#014937') + dot(23, 32, 5.4, '#014937') + dot(36, 43, 5.4, '#C9912F') +
-      dot(39, 21, 2, '#EDF2F0') + dot(23, 32, 2, '#EDF2F0') + dot(36, 43, 2, '#EDF2F0'),
+      stroke('M12.5 20H51.5M12.5 32H51.5M12.5 44H51.5', '#A9B8B5', 3.6) +
+      lift(dot(40, 20, 6.4, IVORY) + dot(22.6, 32, 6.4, GOLD) + dot(37, 44, 6.4, IVORY)) +
+      dot(40, 20, 2.3, DEEP) +
+      dot(22.6, 32, 2.3, '#7A4C0C') +
+      dot(37, 44, 2.3, DEEP),
   },
 };
 
-export function appIcon(id: ModuleId, size: number): string {
-  const { background, border, glyph } = APP_ICONS[id];
-  const paint = typeof background === 'string' ? background : 'url(#b)';
-  const defs = typeof background === 'string' ? '' : `<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${background[0]}"/><stop offset="1" stop-color="${background[1]}"/></linearGradient>`;
-  const edge = border ? `<path d="${SQUIRCLE}" transform="translate(0.5 0.5) scale(0.984375)" fill="none" stroke="#DCE4E1" stroke-width="1"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64"><defs>${defs}<clipPath id="c"><path d="${SQUIRCLE}"/></clipPath></defs><g clip-path="url(#c)"><rect width="64" height="64" fill="${paint}"/>${glyph}</g>${edge}</svg>`;
+const PAPER: Readonly<Record<Mode, Ground>> = {
+  light: ['#FFFFFF', '#FCFAF6', '#F1EBDF', '#04402F'],
+  night: ['#2B403B', '#1C2E2A', '#111F1C', '#0B1916'],
+};
+const MODE = {
+  light: { main: ['#128A6C', '#064B3B'], mainDeep: '#04402F', ring: '#6E2236', edge: '#E3DCCF' },
+  night: { main: ['#3CC79C', '#128262'], mainDeep: '#0C5D47', ring: '#EBC9CF', edge: '#34504A' },
+} as const;
+
+const linear = (id: string, from: string, to: string) =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
+
+export function appIcon(id: ModuleId, size: number, mode: Mode = 'light'): string {
+  const { ground, glyph } = APP_ICONS[id];
+  const paper = ground === 'paper';
+  const [top, middle, bottom, deep] = paper ? PAPER[mode] : GROUNDS[ground];
+  const look = MODE[mode];
+  const pale = paper ? mode === 'light' : ground === 'sand' || ground === 'mint';
+  const defs = [
+    `<linearGradient id="ground" x1="0.1" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="0.52" stop-color="${middle}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`,
+    linear('ivory', '#FFFFFF', '#EBE2D0'),
+    linear('gold', '#F6D793', '#C48B33'),
+    linear('main', look.main[0], look.main[1]),
+    linear('bag', '#0F7A6C', '#07493F'),
+    linear('tower', '#1D7ACB', '#0B4A8C'),
+    linear('heart', '#2CC7BC', '#0D8C88'),
+    linear('sky', '#3FA5F0', '#1569BC'),
+    linear('coffee', '#6B4122', '#2E1A0C'),
+    linear('rose', '#D0637A', '#93344A'),
+    `<filter id="shade" filterUnits="userSpaceOnUse" x="0" y="0" width="64" height="66"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1"/><feOffset dy="1.3" result="soft"/><feFlood flood-color="#02110D" flood-opacity="${pale ? 0.2 : 0.34}"/><feComposite in2="soft" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+    `<clipPath id="shape"><path d="${SQUIRCLE}"/></clipPath>`,
+  ].join('');
+  const line = pale ? '#8A6A34' : '#FFFFFF';
+  const dunes = [
+    'M-2 50C12 43 22 45 34 50C46 55 56 53 66 47',
+    'M-2 55C12 48 24 51 36 55.4C47 59.4 57 57.4 66 52',
+    'M-2 60C14 53.4 26 57 38 60.6C49 63.8 58 62 66 57',
+  ]
+    .map((d) => stroke(d, line, 0.7, ` opacity="${pale ? 0.16 : 0.13}"`))
+    .join('');
+  // حافة خفيفة تفصل الأيقونة عن خلفية الشاشة في المظهرين.
+  const edge = paper
+    ? `<path d="${SQUIRCLE}" transform="translate(0.45 0.45) scale(0.986)" fill="none" stroke="${look.edge}" stroke-width="0.9"/>`
+    : `<path d="${SQUIRCLE}" transform="translate(0.4 0.4) scale(0.9875)" fill="none" stroke="#FFFFFF" stroke-opacity="${mode === 'night' ? 0.16 : 0.1}" stroke-width="0.8"/>`;
+  const art = glyph
+    .replaceAll('var(--deep)', deep)
+    .replaceAll('var(--mainDeep)', look.mainDeep)
+    .replaceAll('var(--ring)', look.ring);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64"><defs>${defs}</defs><g clip-path="url(#shape)"><rect width="64" height="64" fill="url(#ground)"/>${dunes}${art}</g>${edge}</svg>`;
 }

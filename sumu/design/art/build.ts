@@ -2,7 +2,8 @@
  * يرسم كل أصول الجوال من مصادرها المتجهة: `pnpm art`.
  * المخرجات محفوظة في المستودع حتى لا يحتاج بناء التطبيق لهذه الخطوة.
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { LOGO_ACCENT, LOGO_BODY } from '../../packages/ui/src/logo.ts';
@@ -31,13 +32,15 @@ async function card(name: string, art: { svg: string; width: number; height: num
       .webp({ quality: 88, effort: 6, smartSubsample: true })
       .toFile(join(images, `${name}${suffix}.webp`));
   }
+  // حزمة الويب ما تختار الكثافة بنفسها، فلها نسخة وحدة بأعلى دقة.
+  await copyFile(join(images, `${name}@3x.webp`), join(images, `${name}.web.webp`));
 }
 await card('bank-card', bankCard(), 395);
 await card('transfer-strip', transferStrip(), 393);
 await card('home-card', homeCard(), 374);
 
 for (const id of Object.keys(APP_ICONS) as (keyof typeof APP_ICONS)[]) {
-  await sharp(Buffer.from(appIcon(id, 216))).webp({ lossless: true, effort: 6 }).toFile(join(icons, `${id}.webp`));
+  await sharp(Buffer.from(appIcon(id, 256))).webp({ quality: 94, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(icons, `${id}.webp`));
 }
 for (const key of AVATAR_KEYS) {
   await sharp(Buffer.from(avatar(key, 288))).webp({ lossless: true, effort: 6 }).toFile(join(avatars, `${key}.webp`));
@@ -91,4 +94,6 @@ export const cardArt = {
 };
 `,
 );
+// Metro يحفظ بصمة الصورة مع تحويلها ولا ينتبه لنسخ الكثافات، فذاكرته القديمة تطلّع روابط لملفات مالها وجود.
+await rm(join(tmpdir(), 'metro-cache'), { recursive: true, force: true });
 console.log('الأصول جاهزة في apps/mobile/assets');

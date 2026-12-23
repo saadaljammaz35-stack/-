@@ -382,7 +382,7 @@ function YourDay({ home }: { readonly home: HomeDto }) {
 
 const styles = StyleSheet.create({
   flush: { paddingHorizontal: 0 },
-  stack: { gap: space.md, paddingTop: space.xs },
+  stack: { gap: space.lg, paddingTop: space.sm },
   grow: { flex: 1 },
   header: {
     width: '100%',
@@ -433,7 +433,8 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: 'center',
     paddingHorizontal: 6,
-    paddingVertical: 11,
+    paddingTop: 13,
+    paddingBottom: 12,
   },
   featuredText: { fontSize: 13.5, lineHeight: 20 },
   next: {
@@ -448,7 +449,7 @@ const styles = StyleSheet.create({
   nextIcon: { width: 56, height: 56 },
   nextText: { flex: 1, gap: 1 },
   nextTitle: { fontSize: 17 },
-  apps: { paddingTop: space.lg },
+  apps: { paddingTop: space.xl },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
