@@ -797,6 +797,86 @@
         }
       }
     },
+    "/v1/auth/recovery-code": {
+      "post": {
+        "operationId": "newRecoveryCode",
+        "summary": "إصدار رمز استعادة جديد بكلمة المرور. الرمز القديم يتعطل فوراً",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recoveryCode": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "recoveryCode"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد\nBAD_CREDENTIALS: اسم المستخدم أو كلمة المرور غير صحيحة",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: طلبات كثيرة ورا بعض. هدّ شوي وجرّب بعد لحظات",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/auth/delete-account": {
       "post": {
         "operationId": "deleteAccount",
@@ -6061,6 +6141,12 @@
               "null"
             ]
           },
+          "entryId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "createdAt": {
             "$ref": "#/$defs/Instant"
           },
@@ -6087,6 +6173,7 @@
           "feeMinor",
           "totalDebitMinor",
           "rejectionCode",
+          "entryId",
           "createdAt",
           "postedAt"
         ],

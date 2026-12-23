@@ -41,6 +41,8 @@ export interface ClientOptions {
   readonly token: () => string | null;
   readonly timeoutMs?: number;
   readonly onUnauthenticated?: () => void;
+  /** الجلسة صحيحة لكن الحساب موقوف. لا يُستدعى عند محاولة الدخول نفسها. */
+  readonly onSuspended?: () => void;
 }
 
 export interface CallOptions {
@@ -115,7 +117,8 @@ export function createClient(options: ClientOptions): ApiClient {
     const error = (payload as { error?: Record<string, unknown> } | null)?.error;
     if (error === undefined && status >= 500) throw new NetworkError();
     const code = isErrorCode(error?.['code']) ? error['code'] : 'INTERNAL';
-    if (code === 'UNAUTHENTICATED') options.onUnauthenticated?.();
+    if (token !== null && code === 'UNAUTHENTICATED') options.onUnauthenticated?.();
+    if (token !== null && code === 'ACCOUNT_SUSPENDED') options.onSuspended?.();
     throw new ApiError(
       code,
       status,

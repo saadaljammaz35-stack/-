@@ -76,6 +76,11 @@ export const playerRoutes = {
     body: z.object({ currentPassword: z.string().min(1).max(128), newPassword: s.Password }),
     response: Ok, errors: ['BAD_CREDENTIALS', 'WEAK_PASSWORD'],
   }),
+  newRecoveryCode: route({
+    method: 'POST', path: '/v1/auth/recovery-code', auth: 'user', summary: 'إصدار رمز استعادة جديد بكلمة المرور. الرمز القديم يتعطل فوراً',
+    body: z.object({ password: z.string().min(1).max(128) }),
+    response: z.object({ recoveryCode: z.string() }), errors: ['BAD_CREDENTIALS', 'RATE_LIMITED'],
+  }),
   deleteAccount: route({
     method: 'POST', path: '/v1/auth/delete-account', auth: 'user', summary: 'حذف البيانات الشخصية مع بقاء تاريخ الدفتر بلا هوية',
     body: z.object({ password: z.string().min(1).max(128), confirm: z.literal('احذف حسابي') }),

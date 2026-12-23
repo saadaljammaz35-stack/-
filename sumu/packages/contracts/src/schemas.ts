@@ -220,6 +220,8 @@ export const Transfer = z
     feeMinor: Minor.nullable(),
     totalDebitMinor: Minor.nullable(),
     rejectionCode: z.string().nullable(),
+    /** حركة هذا الطرف في كشف حسابه، ليفتحها «عرض العملية». */
+    entryId: z.string().nullable(),
     createdAt: Instant,
     postedAt: Instant.nullable(),
   })

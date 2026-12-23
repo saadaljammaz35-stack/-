@@ -70,6 +70,7 @@ export function createHandlers(deps: Deps): Handlers {
       await auth.changePassword(deps, actor, body);
       return ok;
     },
+    newRecoveryCode: ({ body }, { actor }) => auth.newRecoveryCodeFor(deps, actor, body.password),
     deleteAccount: async ({ body }, { actor }) => {
       await auth.deleteAccount(deps, actor, body.password);
       return ok;

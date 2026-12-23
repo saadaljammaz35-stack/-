@@ -37,19 +37,13 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
 
 /** قراءة لحظة كوقت مدني في منطقة معينة. */
 export function civilAt(instant: Date, timeZone: string): CivilDateTime {
-  const parts: Record<string, number> = {};
-  for (const { type, value } of formatterFor(timeZone).formatToParts(instant)) {
-    if (type !== 'literal') parts[type] = Number(value);
-  }
-  return {
-    year: parts['year'] ?? 0,
-    month: parts['month'] ?? 0,
-    day: parts['day'] ?? 0,
-    // بعض المحركات تعيد 24 لمنتصف الليل رغم h23.
-    hour: (parts['hour'] ?? 0) % 24,
-    minute: parts['minute'] ?? 0,
-    second: parts['second'] ?? 0,
-  };
+  // نقرأ الأرقام بترتيب en-US الثابت (شهر، يوم، سنة، ساعة، دقيقة، ثانية) بدل formatToParts،
+  // لأن محركات الجوال تختلف في دعمها.
+  const [month = 0, day = 0, year = 0, hour = 0, minute = 0, second = 0] = (
+    formatterFor(timeZone).format(instant).match(/\d+/g) ?? []
+  ).map(Number);
+  // بعض المحركات تعيد 24 لمنتصف الليل رغم h23.
+  return { year, month, day, hour: hour % 24, minute, second };
 }
 
 function asUtcMillis(civil: CivilDateTime): number {

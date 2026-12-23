@@ -101,6 +101,27 @@ describe('الحساب والجلسات', () => {
     ).toBe('BAD_RECOVERY_CODE');
   });
 
+  it('رمز جديد من الإعدادات يحتاج كلمة المرور ويعطّل القديم', async () => {
+    const { token, recoveryCode: old } = await register('new_code');
+    const api = world.api(token);
+    expect(
+      (await rejection(api('newRecoveryCode', { body: { password: 'not-my-roof-1' } }))).code,
+    ).toBe('BAD_CREDENTIALS');
+    const { recoveryCode } = await api('newRecoveryCode', { body: { password: PASSWORD } });
+    expect(recoveryCode).not.toBe(old);
+    const recover = (code: string) =>
+      world.api()('recover', {
+        body: {
+          username: 'new_code',
+          recoveryCode: code,
+          newPassword: 'third-roof-77',
+          device: DEVICE,
+        },
+      });
+    expect((await rejection(recover(old))).code).toBe('BAD_RECOVERY_CODE');
+    expect((await recover(recoveryCode)).me.user.username).toBe('new_code');
+  });
+
   it('الجلسة تنتهي بوقتها', async () => {
     const session = await register('sleepy');
     world.clock.advance({ hours: 24 * 61 });

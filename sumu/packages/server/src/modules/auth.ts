@@ -354,6 +354,22 @@ export async function changePassword(
   });
 }
 
+/** رمز استعادة جديد لمن أضاع رمزه وهو مسجّل الدخول. الرمز السابق يتعطل بنفس الحفظ. */
+export async function newRecoveryCodeFor(
+  deps: Deps,
+  actor: UserActor,
+  password: string,
+): Promise<{ recoveryCode: string }> {
+  await verifyOwnPassword(deps, actor, password);
+  const recoveryCode = newRecoveryCode(deps.random);
+  await deps.db
+    .updateTable('users')
+    .set({ recovery_hash: recoveryHash(recoveryCode), updated_at: deps.clock.now() })
+    .where('id', '=', actor.userId)
+    .execute();
+  return { recoveryCode };
+}
+
 /**
  * حذف البيانات الشخصية: يُمحى اسم الدخول وكلمة المرور ورمز الاستعادة والاسم المستعار والأجهزة.
  * القيود تبقى باسم «لاعب سابق»، فلا يختل دفتر الطرف الآخر.

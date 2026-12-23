@@ -612,6 +612,16 @@ async function transferDto(
     party(db, row.world_id, row.to_account_id),
   ]);
   const sent = row.sender_id === actor.characterId;
+  const entry =
+    row.transaction_id === null
+      ? undefined
+      : await db
+          .selectFrom('ledger_postings')
+          .select('id')
+          .where('transaction_id', '=', row.transaction_id)
+          .where('account_id', '=', (sent ? from : to).ledgerAccountId)
+          .where('entry_kind', '=', sent ? 'transfer_out' : 'transfer_in')
+          .executeTakeFirst();
   return {
     id: row.id,
     direction: sent ? 'sent' : 'received',
@@ -624,6 +634,7 @@ async function transferDto(
     feeMinor: sent ? row.fee_minor.toString() : null,
     totalDebitMinor: sent ? (row.amount_minor + row.fee_minor).toString() : null,
     rejectionCode: row.rejection_code,
+    entryId: entry?.id.toString() ?? null,
     createdAt: row.created_at.toISOString(),
     postedAt: row.posted_at?.toISOString() ?? null,
   };

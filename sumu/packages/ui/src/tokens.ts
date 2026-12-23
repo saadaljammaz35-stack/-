@@ -45,15 +45,6 @@ export const colors = {
 } as const;
 
 /** دوائر الحروف للمستفيدين. اللون تعريف بصري للاعب وليس حالة. */
-export const letterCircles = [
-  '#D1E6D3',
-  '#E9E0C8',
-  '#C1CFDE',
-  '#E3D5E6',
-  '#F0D9BF',
-  '#CFE4EA',
-] as const;
-
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, margin: 19 } as const;
 export const radius = { sm: 10, field: 13, chip: 14, tile: 18, card: 22, sheet: 26 } as const;
 export const size = { touch: 44, button: 54, field: 54 } as const;
@@ -76,12 +67,6 @@ export const fonts = {
 
 /** القسم 36: حركة هادئة بين 160 و240 مللي ثانية. */
 export const motion = { quick: 160, normal: 200, calm: 240 } as const;
-
-export function letterCircleColor(seed: string): string {
-  let sum = 0;
-  for (const char of seed) sum = (sum * 31 + char.charCodeAt(0)) % 9973;
-  return letterCircles[sum % letterCircles.length]!;
-}
 
 /** أول حرف ظاهر من الاسم، مع تجاوز «ال» حتى لا تصير كل الدوائر ألفاً. */
 export function initialOf(name: string): string {

@@ -42,6 +42,17 @@ describe('معيار النجاح الأول (القسم 38)', () => {
       ['transfer_in', '2000', 'سعد'],
     ]);
     expect(mine[0]!.reference).toBe(theirs[0]!.reference);
+
+    // الإيصال واحد عند الطرفين، وكل طرف يفتح منه حركته هو. الرسوم والخصم للمرسل فقط.
+    const receipt = await second.api('transfer', { params: { id: sent.id } });
+    expect(sent.entryId).toBe(mine[0]!.id);
+    expect(receipt).toMatchObject({
+      reference: sent.reference,
+      direction: 'received',
+      entryId: theirs[0]!.id,
+      feeMinor: null,
+      totalDebitMinor: null,
+    });
   });
 });
 
