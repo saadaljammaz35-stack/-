@@ -1,5 +1,11 @@
 /** حذف الحساب يوقف كل ما يعمل باسم الشخصية بعدها. القيود والعقود السابقة تبقى كما هي. */
+import { attempt, lockFor } from '../db/lock.ts';
 import type { Deps, Trx } from '../deps.ts';
+import { withdrawBids } from './auctions.ts';
+import { controls, LIVE } from './companies.ts';
+import { closeCompany } from './company-pay.ts';
+import { withdraw, withdrawOffers } from './listings.ts';
+import { returnToMarket } from './property.ts';
 
 export async function retireCharacters(
   trx: Trx,
@@ -39,4 +45,56 @@ export async function retireCharacters(
     .set({ auto_minor: null, auto_every: null, next_auto_at: null })
     .where('character_id', 'in', ids)
     .execute();
+  for (const id of ids) await releaseAssets(trx, deps, id);
+}
+
+/** العروض والمزايدات تنفك، والشركة اللي يسيطر عليها تنقفل بحقوق عمالها، والعقار يرجع للسوق. */
+async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
+  const listed = await trx
+    .selectFrom('listings')
+    .selectAll()
+    .where('seller_kind', '=', 'character')
+    .where('seller_id', '=', id)
+    .where('status', '=', 'open')
+    .forUpdate()
+    .execute();
+  for (const row of listed) await withdraw(trx, deps, row);
+  await withdrawOffers(trx, deps, id);
+  await withdrawBids(trx, deps, id);
+  const companies = await trx
+    .selectFrom('company_shares as s')
+    .innerJoin('companies as c', 'c.id', 's.company_id')
+    .select('c.id')
+    .where('s.holder_kind', '=', 'character')
+    .where('s.holder_id', '=', id)
+    .where('c.status', 'in', LIVE)
+    .execute();
+  for (const { id: companyId } of companies) {
+    if (!(await controls(trx, id, companyId))) continue;
+    await attempt(
+      trx,
+      async () => {
+        await lockFor(trx, 'company', companyId);
+        const company = await trx
+          .selectFrom('companies')
+          .selectAll()
+          .where('id', '=', companyId)
+          .forUpdate()
+          .executeTakeFirstOrThrow();
+        await closeCompany(trx, deps, company);
+      },
+      // شركة عليها ذمم أو أصول محجوزة تكمل مسارها النظامي بدون مالكها.
+      () => undefined,
+    );
+  }
+  const owned = await trx
+    .selectFrom('properties')
+    .selectAll()
+    .where('owner_kind', '=', 'character')
+    .where('owner_id', '=', id)
+    .where('locked_by', 'is', null)
+    .orderBy('id')
+    .forUpdate()
+    .execute();
+  for (const row of owned) await returnToMarket(trx, deps, row, 'حذف الحساب');
 }

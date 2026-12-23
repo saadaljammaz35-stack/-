@@ -9,8 +9,10 @@ import type { Deps } from '../deps.ts';
 import { newId } from '../util/ids.ts';
 import { type Device, type OpenedSession, openSession } from './auth.ts';
 import { post, type PostingInput, systemAccountId } from './ledger.ts';
+import { openWeekly } from './auctions.ts';
 import { openJobMarket } from './careers.ts';
 import { insertCharacter } from './players.ts';
+import { openStudio, stockProperties } from './property.ts';
 import { limit } from './rate-limit.ts';
 import { setting } from './settings.ts';
 
@@ -49,6 +51,8 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
       .execute();
     await openWorldInstitutions(trx, deps, worldId);
     await openJobMarket(trx, deps, worldId);
+    await stockProperties(trx, deps, worldId, ['riyadh']);
+    await openWeekly(trx, deps, worldId);
 
     const addUser = async () => {
       const userId = newId(deps);
@@ -137,6 +141,14 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
         ],
       });
     }
+    await openStudio(trx, deps, {
+      worldId,
+      characterId: visitor.characterId,
+      priceMinor: 6_400_000n,
+      rentMinor: 36_000n,
+      boughtAt: dayOne(13, 20),
+      paidThrough: dayOne(18),
+    });
     return openSession(trx, deps, { userId, worldId, device, maxExpiresAt: expiresAt });
   });
 }

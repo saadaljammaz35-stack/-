@@ -15,6 +15,7 @@ import {
   equipmentFactor,
   type FreelanceState,
   hqFactor,
+  hqScore,
   potentialDailyPayMinor,
   settleFreelance,
   skillFactor,
@@ -36,6 +37,7 @@ import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
 import { membershipAt } from './membership.ts';
 import type { PlayerActor } from './players.ts';
+import { factsOf } from './property-value.ts';
 import { setting } from './settings.ts';
 import { pay, receive } from './wallet.ts';
 
@@ -346,12 +348,41 @@ export async function freelanceSummary(db: DbOrTrx, deps: Deps, characterId: str
   };
 }
 
+/** دخل اليوم بجمع متواصل: الآن، ولو كان هذا العقار هو المقر. */
+export async function hqOutlook(db: DbOrTrx, characterId: string, scorePpm: bigint) {
+  const row = await profile(db, characterId);
+  const levels: Levels = row ?? START;
+  const day = ({ payMinor, cycleMs }: CycleTerms) =>
+    potentialDailyPayMinor(payMinor, cycleMs / 1_000);
+  return {
+    dayNowMinor: day(termsOf(levels)),
+    dayAfterMinor: day(termsOf({ ...levels, hq_score_ppm: scorePpm })),
+    label: row?.hq_label ?? null,
+  };
+}
+
 /* ---------- الأفعال ---------- */
+
+/** مقر اختاره اللاعب قبل ما يبدأ العمل الحر. */
+async function chosenHq(trx: Trx, characterId: string, now: Date) {
+  const row = await trx
+    .selectFrom('properties')
+    .selectAll()
+    .where('owner_kind', '=', 'character')
+    .where('owner_id', '=', characterId)
+    .where('use', '=', 'hq')
+    .executeTakeFirst();
+  return row === undefined
+    ? { hq_score_ppm: null, hq_label: null }
+    : { hq_score_ppm: hqScore(factsOf(row, now)).scorePpm, hq_label: row.title };
+}
 
 export async function start(deps: Deps, actor: PlayerActor): Promise<FreelanceDto> {
   await transact(deps, async (trx) => {
     const now = deps.clock.now();
-    const terms = termsOf(START);
+    const hq = await chosenHq(trx, actor.characterId, now);
+    const levels: Levels = { ...START, hq_score_ppm: hq.hq_score_ppm };
+    const terms = termsOf(levels);
     const state = beginCycle(now.getTime(), terms);
     const inserted = await trx
       .insertInto('freelance_profiles')
@@ -361,7 +392,8 @@ export async function start(deps: Deps, actor: PlayerActor): Promise<FreelanceDt
         settled_at: now,
         cycle_ms: BigInt(terms.cycleMs),
         cycle_pay_minor: terms.payMinor,
-        full_at: fullAt(state, START, false),
+        ...hq,
+        full_at: fullAt(state, levels, false),
         started_at: now,
         updated_at: now,
       })

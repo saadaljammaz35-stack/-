@@ -1,6 +1,8 @@
 import { CURRENCIES, SETTINGS } from '@sumu/economy';
 import type { Deps, Trx } from '../deps.ts';
+import { openWeekly } from '../modules/auctions.ts';
 import { openJobMarket } from '../modules/careers.ts';
+import { stockProperties } from '../modules/property.ts';
 import { newId } from '../util/ids.ts';
 import type { MatchShipmentPayload, SystemAccountKind } from './schema.ts';
 import { json, transact } from './tx.ts';
@@ -204,6 +206,8 @@ export async function ensureReferenceData(deps: Deps): Promise<void> {
       .where('code', '=', PLAY_WORLD)
       .executeTakeFirstOrThrow();
     await openJobMarket(trx, deps, id);
+    await stockProperties(trx, deps, id);
+    await openWeekly(trx, deps, id);
   });
 }
 

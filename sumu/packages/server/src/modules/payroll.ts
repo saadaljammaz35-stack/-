@@ -17,9 +17,12 @@ import { attempt } from '../db/lock.ts';
 import type { DB } from '../db/schema.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { newId } from '../util/ids.ts';
+import { book } from './books.ts';
+import { addClaim } from './claims.ts';
 import { emit, notify } from './events.ts';
 import { addExperience, completedCourses, experienceOf } from './experience.ts';
-import { productivityOf } from './productivity.ts';
+import { accountOf, company as firm, settle } from './party.ts';
+import { productivityOf, workplaceOf } from './productivity.ts';
 import { setting } from './settings.ts';
 import { receive } from './wallet.ts';
 
@@ -88,43 +91,107 @@ export async function periodDue(
   };
 }
 
-/** يصرف فترة واحدة من صاحب عمل تابع للنظام، ويكتب كشفها. */
-async function payPeriod(
+interface EmployerPayment {
+  readonly amountMinor: bigint;
+  readonly kind: 'salary' | 'end_of_service';
+  readonly dedupeKey: string;
+  readonly occurredAt?: Date;
+  readonly metadata?: Record<string, unknown>;
+}
+
+interface Paid {
+  readonly paidMinor: bigint;
+  readonly transactionId: string | null;
+  readonly entryId: string | null;
+}
+
+/** يدفع من جهة النظام كاملاً، أو من خزينة الشركة بقدر المتاح فيها. */
+async function payFromEmployer(
+  trx: Trx,
+  deps: Deps,
+  contract: ContractRow,
+  input: EmployerPayment,
+): Promise<Paid> {
+  const nothing = { paidMinor: 0n, transactionId: null, entryId: null };
+  if (input.amountMinor === 0n) return nothing;
+  if (contract.company_id === null) {
+    const moved = await receive(trx, deps, {
+      owner: { worldId: contract.world_id, characterId: contract.character_id },
+      currency: contract.currency,
+      entryKind: input.kind,
+      subject: contract.employer_name,
+      from: { system: 'market' },
+      ...input,
+    });
+    return {
+      paidMinor: input.amountMinor,
+      transactionId: moved.transactionId,
+      entryId: moved.entryId,
+    };
+  }
+  const treasury = await accountOf(trx, contract.world_id, firm(contract.company_id));
+  const amountMinor =
+    treasury.availableMinor < input.amountMinor ? treasury.availableMinor : input.amountMinor;
+  if (amountMinor <= 0n) return nothing;
+  const moved = await settle(trx, deps, {
+    worldId: contract.world_id,
+    currency: contract.currency,
+    from: firm(contract.company_id),
+    to: { kind: 'character', id: contract.character_id },
+    fromKind: 'wages',
+    toKind: input.kind,
+    subject: contract.job_title,
+    toSubject: contract.employer_name,
+    ...input,
+    amountMinor,
+  });
+  return {
+    paidMinor: amountMinor,
+    transactionId: moved.transactionId,
+    entryId: moved.toEntry.id,
+  };
+}
+
+/** مهلة الشركة قبل تدخل الخزانة. */
+export async function graceEnd(db: DbOrTrx, now: Date): Promise<Date> {
+  const { value } = await setting(db, 'wages.policy', now);
+  return new Date(now.getTime() + value.graceHours * 3_600_000);
+}
+
+/** يصرف فترة واحدة ويكتب كشفها. الناقص على الشركة يصير ذمة مستقلة باسم العامل. */
+export async function payPeriod(
   trx: Trx,
   deps: Deps,
   contract: ContractRow,
   due: PeriodDue,
   key: string,
-): Promise<void> {
+  /** نصيب العامل عند التوزيع النسبي. بدونه يُصرف كامل المستحق إن توفر. */
+  share?: { readonly payMinor: bigint; readonly payrollId: string },
+): Promise<bigint> {
   const owner = { worldId: contract.world_id, characterId: contract.character_id };
-  const [points, done] = await Promise.all([
+  const [points, done, workplace] = await Promise.all([
     experienceOf(trx, contract.character_id),
     completedCourses(trx, contract.character_id),
+    workplaceOf(trx, contract),
   ]);
-  const { productivityPpm } = productivityOf(contract, points, done, due.tasksDone);
-  const moved =
-    due.dueMinor === 0n
-      ? null
-      : await receive(trx, deps, {
-          owner,
-          currency: contract.currency,
-          amountMinor: due.dueMinor,
-          kind: 'salary',
-          entryKind: 'salary',
-          subject: contract.employer_name,
-          dedupeKey: `salary:${contract.id}:${key}`,
-          occurredAt: due.endsAt,
-          metadata: { period: key, tasks: due.tasksDone },
-          from: { system: 'market' },
-        });
+  const { productivityPpm } = productivityOf(contract, points, done, due.tasksDone, workplace);
+  const paid = await payFromEmployer(trx, deps, contract, {
+    amountMinor: share?.payMinor ?? due.dueMinor,
+    kind: 'salary',
+    dedupeKey: `salary:${contract.id}:${key}`,
+    occurredAt: due.endsAt,
+    metadata: { period: key, tasks: due.tasksDone },
+  });
+  const entryId = newId(deps);
+  const shortMinor = due.dueMinor - paid.paidMinor;
   await trx
     .insertInto('payroll_entries')
     .values({
-      id: newId(deps),
+      id: entryId,
       world_id: contract.world_id,
       contract_id: contract.id,
       character_id: contract.character_id,
-      company_id: null,
+      company_id: contract.company_id,
       period_key: key,
       starts_at: due.startsAt,
       ends_at: due.endsAt,
@@ -132,25 +199,54 @@ async function payPeriod(
       allowance_minor: due.allowanceMinor,
       bonus_minor: due.bonusMinor,
       due_minor: due.dueMinor,
-      paid_minor: due.dueMinor,
+      paid_minor: paid.paidMinor,
       productivity_ppm: productivityPpm,
       tasks_done: due.tasksDone,
-      status: 'paid',
-      transaction_id: moved?.transactionId ?? null,
+      status: shortMinor > 0n ? 'partial' : 'paid',
+      transaction_id: paid.transactionId,
       created_at: deps.clock.now(),
     })
     .execute();
-  if (moved !== null) {
+  if (contract.company_id !== null) {
+    await book(
+      trx,
+      { worldId: contract.world_id, companyId: contract.company_id, branchId: contract.branch_id },
+      due.endsAt,
+      'wages',
+      -due.dueMinor,
+    );
+  }
+  if (contract.company_id !== null && shortMinor > 0n) {
+    await addClaim(
+      trx,
+      deps,
+      { id: contract.company_id, world_id: contract.world_id },
+      {
+        kind: 'wages',
+        subject: `راتب ${contract.job_title}`,
+        amountMinor: shortMinor,
+        creditor: { kind: 'character', id: contract.character_id },
+        dueAt: await graceEnd(trx, deps.clock.now()),
+        payrollEntryId: entryId,
+        payrollId: share?.payrollId ?? null,
+      },
+    );
+  }
+  if (due.dueMinor > 0n) {
     await notify(trx, deps, {
       ...owner,
       eventKey: `salary:${contract.id}:${key}`,
-      kind: 'salary',
+      kind: shortMinor > 0n ? 'salary_partial' : 'salary',
       subject: contract.employer_name,
-      amountMinor: due.dueMinor,
+      amountMinor: paid.paidMinor,
       currency: contract.currency,
-      link: { type: 'entry', id: moved.entryId },
+      link:
+        paid.entryId === null
+          ? { type: 'module', id: 'jobs' }
+          : { type: 'entry', id: paid.entryId },
     });
   }
+  return paid.paidMinor;
 }
 
 /** يصرف كل فترة فاتت من مؤشر العقد إلى آخر موعد. العقد مقفل من المستدعي. */
@@ -211,17 +307,33 @@ export async function settleFinal(
     await payPeriod(trx, deps, contract, due, `${due.key}:final`);
   }
   const bonus = endOfServiceMinor(contract.daily_wage_minor, contract.paid_days);
-  if (bonus > 0n) {
-    await receive(trx, deps, {
-      owner: { worldId: contract.world_id, characterId: contract.character_id },
-      currency: contract.currency,
-      amountMinor: bonus,
-      kind: 'end_of_service',
-      entryKind: 'end_of_service',
-      subject: contract.employer_name,
-      dedupeKey: `end-of-service:${contract.id}`,
-      from: { system: 'market' },
-    });
+  const paid = await payFromEmployer(trx, deps, contract, {
+    amountMinor: bonus,
+    kind: 'end_of_service',
+    dedupeKey: `end-of-service:${contract.id}`,
+  });
+  if (contract.company_id !== null) {
+    await book(
+      trx,
+      { worldId: contract.world_id, companyId: contract.company_id, branchId: contract.branch_id },
+      now,
+      'wages',
+      -bonus,
+    );
+  }
+  if (contract.company_id !== null && paid.paidMinor < bonus) {
+    await addClaim(
+      trx,
+      deps,
+      { id: contract.company_id, world_id: contract.world_id },
+      {
+        kind: 'wages',
+        subject: `نهاية خدمة ${contract.job_title}`,
+        amountMinor: bonus - paid.paidMinor,
+        creditor: { kind: 'character', id: contract.character_id },
+        dueAt: await graceEnd(trx, now),
+      },
+    );
   }
 }
 

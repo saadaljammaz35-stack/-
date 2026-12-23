@@ -7,13 +7,14 @@ import type {
 } from '@sumu/contracts';
 import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
+import type { EconomyTables } from './economy-tables.ts';
 import type { IncomeTables } from './income-tables.ts';
 
 /** أنواع الجداول كما في db/migrations. الأعداد الكبيرة bigint والتواقيت Date. */
 type Json<T> = ColumnType<T, unknown, unknown>;
 type Defaulted<T> = Generated<T>;
 
-export interface DB extends IncomeTables {
+export interface DB extends IncomeTables, EconomyTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {
@@ -314,6 +315,7 @@ export interface DB extends IncomeTables {
     created_at: Date;
     opening_id: string | null;
     company_id: string | null;
+    branch_id: string | null;
     field: Defaulted<FieldId>;
     kind: Defaulted<EmploymentKind>;
     shift_start: Defaulted<number>;

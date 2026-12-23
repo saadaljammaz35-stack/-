@@ -45,6 +45,51 @@ export interface DepositProduct {
   readonly profitBps: number;
 }
 
+/** قواعد الراتب عند عجز الشركة (القسم 15). */
+export interface WagesPolicy {
+  /** مهلة الشركة قبل تدخل الخزانة. */
+  readonly graceHours: number;
+  /** نسبة ما تغطيه الخزانة من الباقي وسقفها لكل شركة وفترة. */
+  readonly coverBps: number;
+  readonly coverCapMinor: string;
+  readonly fineBps: number;
+  readonly restructureDays: number;
+  readonly bankruptcyDays: number;
+}
+
+export interface CompanyPolicy {
+  readonly minCapitalMinor: string;
+  readonly draftHours: number;
+  readonly proposalHours: number;
+  readonly prepareMinutes: number;
+  /** ما يرجع من قيمة التجهيزات عند إغلاق فرع. */
+  readonly equipmentResaleBps: number;
+}
+
+export interface MarketPolicy {
+  /** رسوم المنصة على بيع اللاعب للاعب. */
+  readonly feeBps: number;
+  readonly offerHours: number;
+  readonly deliveryMinor: string;
+  readonly deliveryMinutes: number;
+  /** سعر البيع الفوري للمقتنيات من سعر السوق. */
+  readonly resaleBps: number;
+}
+
+export interface PropertyPolicy {
+  /** رسوم نقل الملكية على المشتري. */
+  readonly registryBps: number;
+  readonly leaseDays: number;
+}
+
+export interface AuctionPolicy {
+  readonly feeBps: number;
+  readonly incrementBps: number;
+  /** مزايدة قبل النهاية بهذه الثواني تمدد المزاد بقدرها. */
+  readonly extendSeconds: number;
+  readonly weeklyLots: number;
+}
+
 function define<T>(value: T, status: SettingStatus, source: string, label: string): SettingDef<T> {
   return { value, status, source, label };
 }
@@ -150,6 +195,55 @@ export const SETTINGS = {
     'منتجات الودائع',
   ),
   'deposits.min_minor': define('100000', 'proposed', '§10', 'أقل مبلغ للوديعة'),
+  'wages.policy': define<WagesPolicy>(
+    {
+      graceHours: 6,
+      coverBps: 10_000,
+      coverCapMinor: '200000000',
+      fineBps: 500,
+      restructureDays: 5,
+      bankruptcyDays: 12,
+    },
+    'proposed',
+    '§15 يطلب إعدادات للمهلة والغرامة وسقف التغطية؛ المقادير مقترحة',
+    'تعثر رواتب الشركات',
+  ),
+  'company.policy': define<CompanyPolicy>(
+    {
+      minCapitalMinor: '500000',
+      draftHours: 48,
+      proposalHours: 24,
+      prepareMinutes: 10,
+      equipmentResaleBps: 5_000,
+    },
+    'proposed',
+    '§18 و§19',
+    'تأسيس الشركات وتصويتها وفروعها',
+  ),
+  'market.policy': define<MarketPolicy>(
+    {
+      feeBps: 200,
+      offerHours: 24,
+      deliveryMinor: '1500',
+      deliveryMinutes: 20,
+      resaleBps: 6_000,
+    },
+    'proposed',
+    '§20',
+    'سوق المدينة وسوق اللاعبين',
+  ),
+  'property.policy': define<PropertyPolicy>(
+    { registryBps: 250, leaseDays: 7 },
+    'proposed',
+    '§22',
+    'رسوم نقل العقار ومدة الإيجار',
+  ),
+  'auction.policy': define<AuctionPolicy>(
+    { feeBps: 500, incrementBps: 200, extendSeconds: 60, weeklyLots: 6 },
+    'proposed',
+    '§22: الموعد الأسبوعي الجمعة 21:00 معتمد، والرسوم وأقل زيادة مقترحة',
+    'المزادات',
+  ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;
 

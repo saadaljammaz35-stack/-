@@ -198,6 +198,18 @@ export async function chargeCard(
   const now = deps.clock.now();
   const card = await cardFor(trx, input.owner, input.cardId);
   if (card.status === 'frozen') throw new AppError('CARD_FROZEN');
+  // البطاقة تدفع بعملة حسابها، والدفع بعملة ثانية يحتاج حساباً فيها.
+  if (input.currency !== undefined) {
+    const { currency } = await trx
+      .selectFrom('bank_accounts as b')
+      .innerJoin('ledger_accounts as l', 'l.id', 'b.ledger_account_id')
+      .select('l.currency')
+      .where('b.id', '=', card.account_id)
+      .executeTakeFirstOrThrow();
+    if (currency !== input.currency) {
+      throw new AppError('CURRENCY_MISMATCH', { currency: input.currency });
+    }
+  }
   const dayKey = cardDayKey(now);
   const day = await trx
     .insertInto('card_days')

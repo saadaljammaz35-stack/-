@@ -8,12 +8,20 @@ import { sql } from 'kysely';
 import { json, transact } from '../db/tx.ts';
 import type { Deps, Trx } from '../deps.ts';
 import { newId } from '../util/ids.ts';
+import { closeAuctions, openWeeklies } from './auctions.ts';
+import { openPrepared, tickBranches } from './branches.ts';
+import { closeProposals, expireDrafts } from './companies.ts';
+import { companyDays, troubledCompanies } from './company-pay.ts';
 import { autoCollectBatch, notifyFull } from './freelance.ts';
+import { expireOffers } from './listings.ts';
+import { finishRuns } from './manufacturing.ts';
 import { notifyEnded } from './membership.ts';
 import { reconcile } from './monitoring.ts';
 import { payrollBatch } from './payroll.ts';
+import { propertyRounds, restockWorlds } from './property.ts';
 import { autoSaveBatch, matureBatch } from './savings.ts';
 import { finishCourses } from './study.ts';
+import { arriveShipments } from './supply.ts';
 
 const LEASE_MS = 60_000;
 
@@ -56,6 +64,19 @@ const HANDLERS = {
   'savings.auto': batches('savings.auto', autoSaveBatch),
   'deposits.mature': batches('deposits.mature', matureBatch),
   'memberships.ended': async (trx, deps) => notifyEnded(trx, deps),
+  'business.open': batches('business.open', openPrepared),
+  'business.tick': batches('business.tick', tickBranches),
+  'business.day': batches('business.day', companyDays),
+  'business.claims': batches('business.claims', troubledCompanies),
+  'companies.drafts': batches('companies.drafts', expireDrafts),
+  'companies.proposals': batches('companies.proposals', closeProposals),
+  'shipments.arrive': batches('shipments.arrive', arriveShipments),
+  'production.finish': batches('production.finish', finishRuns),
+  'property.rounds': batches('property.rounds', propertyRounds),
+  'property.restock': async (trx, deps) => restockWorlds(trx, deps),
+  'market.expire': batches('market.expire', expireOffers),
+  'auctions.close': batches('auctions.close', closeAuctions),
+  'auctions.weekly': async (trx, deps) => openWeeklies(trx, deps),
   'ledger.reconcile': async (trx, deps) => {
     await reconcile(trx, deps);
   },
@@ -135,6 +156,19 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'savings.auto', everyMinutes: 5 },
   { kind: 'deposits.mature', everyMinutes: 5 },
   { kind: 'memberships.ended', everyMinutes: 5 },
+  { kind: 'business.open', everyMinutes: 1 },
+  { kind: 'business.tick', everyMinutes: 15 },
+  { kind: 'business.day', everyMinutes: 1 },
+  { kind: 'business.claims', everyMinutes: 5 },
+  { kind: 'companies.drafts', everyMinutes: 5 },
+  { kind: 'companies.proposals', everyMinutes: 1 },
+  { kind: 'shipments.arrive', everyMinutes: 1 },
+  { kind: 'production.finish', everyMinutes: 1 },
+  { kind: 'property.rounds', everyMinutes: 5 },
+  { kind: 'property.restock', everyMinutes: 60 },
+  { kind: 'market.expire', everyMinutes: 1 },
+  { kind: 'auctions.close', everyMinutes: 1 },
+  { kind: 'auctions.weekly', everyMinutes: 60 },
   { kind: 'ledger.reconcile', everyMinutes: 15 },
   { kind: 'demo.purge', everyMinutes: 30 },
   { kind: 'housekeeping', everyMinutes: 360 },

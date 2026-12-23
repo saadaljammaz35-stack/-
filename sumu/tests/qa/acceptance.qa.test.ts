@@ -5,12 +5,16 @@
 import { randomUUID } from 'node:crypto';
 import { parseAmountInput } from '@sumu/economy';
 import { runDueJobs, startDemo } from '@sumu/server';
+import { once, setupOf, useBusiness } from '../../packages/server/src/testing/business.ts';
 import { json, setFee } from '../../packages/server/src/testing/fixtures.ts';
 import { rejection, type TestPlayer, useWorld } from '@sumu/server/testing';
 import { describe, expect, it } from 'vitest';
 import acceptance from '../../docs/spec/qa/acceptance.json' with { type: 'json' };
 
 const world = useWorld();
+const { work, shopWith, shortCompany } = useBusiness(world);
+const sum = (values: readonly string[]) =>
+  values.reduce((total, value) => total + BigInt(value), 0n);
 const DEVICE = { name: 'اختبار', platform: 'unknown' } as const;
 
 const DONE: Record<string, () => Promise<void>> = {
@@ -412,6 +416,196 @@ const DONE: Record<string, () => Promise<void>> = {
     await runDueJobs(world.deps, 'a', 500);
     expect(await world.balance(player)).toBe(39_000n);
   },
+  'PAY-02': async () => {
+    const { owner, workers, company } = await shortCompany(600_000n);
+    const start = await Promise.all(workers.map((player) => world.balance(player)));
+    world.clock.advance({ minutes: 11 });
+    await Promise.all([work('w1'), work('w2')]);
+    const got = async () =>
+      Promise.all(
+        workers.map(async (player, index) => (await world.balance(player)) - start[index]!),
+      );
+    expect(await got()).toEqual([300_000n, 300_000n]);
+    let view = await owner.api('company', { params: { id: company.id } });
+    expect(
+      sum(view.claims.filter((claim) => claim.kind === 'wages').map((claim) => claim.leftMinor)),
+    ).toBe(400_000n);
+    expect(view.trouble).toMatchObject({ stage: 'grace' });
+    const slip = (await workers[0]!.api('payslips', {})).payslips[0]!;
+    expect(slip).toMatchObject({ dueMinor: '500000', paidMinor: '300000', status: 'partial' });
+    // التوظيف والتوسع موقفين مع الذمم.
+    expect(
+      (
+        await rejection(
+          owner.api(
+            'openBranch',
+            {
+              params: { id: company.id },
+              body: { name: 'فرع ثاني', districtId: 'riyadh_olaya', setupMinor: setupOf('food') },
+            },
+            once(),
+          ),
+        )
+      ).code,
+    ).toBe('COMPANY_BLOCKED');
+
+    world.clock.advance({ hours: 6, minutes: 1 });
+    await Promise.all([work('w1'), work('w2')]);
+    expect(await got()).toEqual([500_000n, 500_000n]);
+    view = await owner.api('company', { params: { id: company.id } });
+    const left = (kind: string) =>
+      sum(view.claims.filter((claim) => claim.kind === kind).map((claim) => claim.leftMinor));
+    expect([left('wages'), left('treasury'), left('fine')]).toEqual([0n, 400_000n, 20_000n]);
+
+    const treasury = async () =>
+      (
+        await world.db
+          .selectFrom('ledger_accounts')
+          .select('balance_minor')
+          .where('world_id', '=', owner.me.world.id)
+          .where('kind', '=', 'treasury')
+          .where('currency', '=', 'SAR')
+          .executeTakeFirstOrThrow()
+      ).balance_minor;
+    const held = await treasury();
+    await owner.api(
+      'injectCapital',
+      { params: { id: company.id }, body: { amountMinor: '1000000' } },
+      once(),
+    );
+    const paid = await owner.api('payClaims', { params: { id: company.id } }, once());
+    expect(paid.leftMinor).toBe('0');
+    expect((await treasury()) - held).toBe(420_000n);
+    expect(await got()).toEqual([500_000n, 500_000n]);
+    view = await owner.api('company', { params: { id: company.id } });
+    expect(view).toMatchObject({ trouble: null, claims: [] });
+    await work();
+    expect(await got()).toEqual([500_000n, 500_000n]);
+  },
+
+  'INV-01': async () => {
+    const owner = await world.player('صاحب متجر', 50_000_000n);
+    const { branch, company } = await shopWith(owner, 'watch', 1);
+    const buyers = [
+      await world.player('مشتري أ', 90_000_000n),
+      await world.player('مشتري ب', 90_000_000n),
+    ];
+    const good = await buyers[0]!.api('marketGood', { params: { id: 'watch' } });
+    const store = good.stores.find((item) => item.branchId === branch.id)!;
+    expect(store.left).toBe(1);
+    const cash = BigInt((await owner.api('company', { params: { id: company.id } })).cashMinor);
+    const results = await Promise.allSettled(
+      buyers.map((buyer) =>
+        buyer.api(
+          'buyGood',
+          {
+            body: {
+              goodId: 'watch',
+              quantity: 1,
+              unitMinor: store.priceMinor,
+              branchId: branch.id,
+              delivery: false,
+            },
+          },
+          once(),
+        ),
+      ),
+    );
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const failed = results.find((result) => result.status === 'rejected')!;
+    expect((failed as PromiseRejectedResult).reason).toMatchObject({ code: 'SOLD_OUT' });
+    const view = await owner.api('company', { params: { id: company.id } });
+    expect(BigInt(view.cashMinor)).toBe(cash + BigInt(store.priceMinor));
+    const row = await world.db
+      .selectFrom('stock_items')
+      .select('quantity')
+      .where('branch_id', '=', branch.id)
+      .where('good_id', '=', 'watch')
+      .executeTakeFirst();
+    expect(row?.quantity ?? 0).toBe(0);
+  },
+
+  'AUC-01': async () => {
+    const seller = await world.player('صاحب المزاد', 900_000_000n);
+    const [first, second] = [
+      await world.player('مزايد أول', 900_000_000n),
+      await world.player('مزايد ثاني', 900_000_000n),
+    ];
+    const { items } = await seller.api('properties', { query: { cityId: 'riyadh' } });
+    const target = items.find((item) => item.type === 'apartment')!;
+    await seller.api(
+      'buyProperty',
+      { params: { id: target.id }, body: { priceMinor: target.priceMinor! } },
+      once(),
+    );
+    const lot = await seller.api(
+      'createAuction',
+      {
+        body: {
+          kind: 'property',
+          assetId: target.id,
+          startMinor: '10000000',
+          reserveMinor: '10000000',
+          hours: 2,
+        },
+      },
+      once(),
+    );
+    // ممنوع بيعه خارج المزاد.
+    expect(
+      (
+        await rejection(
+          seller.api(
+            'sellProperty',
+            { params: { id: target.id }, body: { priceMinor: '100' } },
+            once(),
+          ),
+        )
+      ).code,
+    ).toBe('ASSET_BUSY');
+    expect(
+      (
+        await rejection(
+          seller.api(
+            'bid',
+            { params: { id: lot.id }, body: { amountMinor: lot.nextMinor } },
+            once(),
+          ),
+        )
+      ).code,
+    ).toBe('OWN_LISTING');
+    await first.api('bid', { params: { id: lot.id }, body: { amountMinor: '10000000' } }, once());
+    expect(await world.balance(first)).toBe(900_000_000n - 10_500_000n);
+    expect(
+      (
+        await rejection(
+          second.api('bid', { params: { id: lot.id }, body: { amountMinor: '10000001' } }, once()),
+        )
+      ).code,
+    ).toBe('BID_TOO_LOW');
+    await second.api('bid', { params: { id: lot.id }, body: { amountMinor: '12000000' } }, once());
+    expect(await world.balance(first)).toBe(900_000_000n);
+
+    const before = await world.balance(seller);
+    world.clock.advance({ hours: 2, minutes: 1 });
+    await Promise.all([work('w1'), work('w2')]);
+    await work('w3');
+    const closed = await second.api('auction', { params: { id: lot.id } });
+    expect(closed).toMatchObject({ status: 'sold', topMinor: '12000000', leading: true });
+    expect(await world.balance(seller)).toBe(before + 12_000_000n);
+    expect(await world.balance(second)).toBe(900_000_000n - 12_600_000n);
+    expect((await second.api('myProperties', {})).items.map((item) => item.id)).toEqual([
+      target.id,
+    ]);
+    expect((await seller.api('myProperties', {})).items).toEqual([]);
+    const holds = await world.db
+      .selectFrom('ledger_holds')
+      .select('id')
+      .where('status', '=', 'active')
+      .where('reason', '=', 'auction')
+      .execute();
+    expect(holds).toEqual([]);
+  },
 };
 
 async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: string) {
@@ -436,9 +630,6 @@ async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: st
 
 /** حالات أنظمتها في مراحل لاحقة. منطقها الحسابي الخالص مغطى في economy.qa.test.ts حيث أمكن. */
 const LATER: Record<string, string> = {
-  'PAY-02': 'المرحلة 3: رواتب شركات اللاعبين',
-  'INV-01': 'المرحلة 3: المخزون',
-  'AUC-01': 'المرحلة 3: المزادات',
   'BANK-01': 'المرحلة 4: تصفية البنوك',
   'FLT-01': 'المرحلة 4: الرحلات',
   'EVT-01': 'المرحلة 5: الفعاليات',

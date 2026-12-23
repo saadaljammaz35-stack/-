@@ -6,6 +6,7 @@ import {
   periodProductivityPpm,
   type ProductivityFactors,
 } from '@sumu/economy';
+import type { DbOrTrx } from '../deps.ts';
 import { type ExperienceMap, trainingShare } from './experience.ts';
 import type { ContractRow } from './payroll.ts';
 
@@ -17,6 +18,34 @@ export interface Workplace {
 }
 
 export const SYSTEM_WORKPLACE: Workplace = { manager: 0.7, equipment: 0.6, satisfaction: 0.75 };
+
+/** بيئة العمل في شركة لاعب: مدير الفرع ومستوى تجهيزاته، ورضا الموظفين عن انتظام رواتبهم. */
+export async function workplaceOf(
+  db: DbOrTrx,
+  contract: Pick<ContractRow, 'company_id' | 'branch_id'>,
+): Promise<Workplace> {
+  if (contract.company_id === null) return SYSTEM_WORKPLACE;
+  const [company, branch] = await Promise.all([
+    db
+      .selectFrom('companies')
+      .select(['trouble_since', 'reputation'])
+      .where('id', '=', contract.company_id)
+      .executeTakeFirst(),
+    contract.branch_id === null
+      ? undefined
+      : db
+          .selectFrom('branches')
+          .select(['has_manager', 'level'])
+          .where('id', '=', contract.branch_id)
+          .executeTakeFirst(),
+  ]);
+  return {
+    manager: branch?.has_manager === true ? 0.9 : 0.6,
+    equipment: Math.min(1, 0.5 + 0.06 * (branch?.level ?? 1)),
+    satisfaction:
+      (company?.trouble_since ?? null) !== null ? 0.3 : 0.6 + (company?.reputation ?? 50) / 300,
+  };
+}
 
 export function factorsOf(
   contract: ContractRow,

@@ -48,7 +48,8 @@ import {
   settleFinal,
 } from './payroll.ts';
 import type { PlayerActor } from './players.ts';
-import { productivityOf } from './productivity.ts';
+import { audienceOf } from './party.ts';
+import { productivityOf, workplaceOf } from './productivity.ts';
 import { setting } from './settings.ts';
 
 const MAX_OPEN_APPLICATIONS = 4;
@@ -234,6 +235,7 @@ export async function contractDto(
     player.points,
     player.done,
     tasksDone,
+    await workplaceOf(db, contract),
   );
   return {
     id: contract.id,
@@ -578,6 +580,47 @@ export async function endContract(
   }
 }
 
+/** الشركة المتعثرة أو المقفلة ما توظف (القسم 15). */
+async function hiringOpen(trx: Trx, companyId: string): Promise<void> {
+  const company = await trx
+    .selectFrom('companies')
+    .select(['status', 'trouble_since'])
+    .where('id', '=', companyId)
+    .executeTakeFirst();
+  if (company?.status !== 'active' || company.trouble_since !== null) {
+    throw new AppError('JOB_CLOSED');
+  }
+}
+
+/** يبلّغ ملاك الشركة ومديريها بانضمام موظف. */
+async function tellEmployer(
+  trx: Trx,
+  deps: Deps,
+  actor: PlayerActor,
+  companyId: string,
+  contractId: string,
+  title: string,
+): Promise<string[]> {
+  const audience = await audienceOf(trx, companyId);
+  const { display_name: name } = await trx
+    .selectFrom('characters')
+    .select('display_name')
+    .where('id', '=', actor.characterId)
+    .executeTakeFirstOrThrow();
+  for (const characterId of audience) {
+    if (characterId === actor.characterId) continue;
+    await notify(trx, deps, {
+      worldId: actor.worldId,
+      characterId,
+      eventKey: `joined:${contractId}`,
+      kind: 'employee_joined',
+      subject: `${name}: ${title}`,
+      link: { type: 'module', id: 'company_hub', ref: companyId },
+    });
+  }
+  return audience;
+}
+
 export async function accept(
   deps: Deps,
   actor: PlayerActor,
@@ -615,6 +658,7 @@ export async function accept(
       if (opening.status !== 'open' || opening.filled >= opening.seats) {
         throw new AppError('JOB_CLOSED');
       }
+      if (opening.company_id !== null) await hiringOpen(trx, opening.company_id);
       const contracts = await trx
         .selectFrom('employment_contracts')
         .selectAll()
@@ -645,6 +689,7 @@ export async function accept(
           currency: opening.currency,
           opening_id: opening.id,
           company_id: opening.company_id,
+          branch_id: opening.branch_id,
           field: opening.field,
           kind: opening.kind,
           shift_start: opening.shift_start,
@@ -665,8 +710,15 @@ export async function accept(
         .set({ status: 'accepted', contract_id: newContractId, updated_at: now })
         .where('id', '=', id)
         .execute();
+      const employers =
+        opening.company_id === null
+          ? []
+          : await tellEmployer(trx, deps, actor, opening.company_id, newContractId, opening.title);
       await emit(trx, deps, actor.worldId, [
         { characterId: actor.characterId, types: ['career', 'balance', 'notification'] },
+        ...employers
+          .filter((characterId) => characterId !== actor.characterId)
+          .map((characterId) => ({ characterId, types: ['company', 'notification'] as const })),
       ]);
       return { contractId: newContractId };
     },

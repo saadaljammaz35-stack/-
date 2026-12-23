@@ -1,5 +1,6 @@
 import { z } from './zod.ts';
 import { byId, cursor, Ok, route, type RouteDef } from './define.ts';
+import { economyRoutes } from './economy.ts';
 import { incomeRoutes } from './income.ts';
 import * as s from './schemas.ts';
 
@@ -229,7 +230,11 @@ export const adminRoutes = {
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
 
-export const playerRoutes = { ...coreRoutes, ...incomeRoutes } as const satisfies Record<
+export const playerRoutes = {
+  ...coreRoutes,
+  ...incomeRoutes,
+  ...economyRoutes,
+} as const satisfies Record<
   string,
   RouteDef
 >;

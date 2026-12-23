@@ -71,6 +71,7 @@ export interface IncomeTables {
     world_id: string;
     code: string;
     company_id: string | null;
+    branch_id: string | null;
     employer_name: string;
     title: string;
     city_id: string;

@@ -16,6 +16,7 @@ import * as players from '../modules/players.ts';
 import { limit } from '../modules/rate-limit.ts';
 import * as tasks from '../modules/tasks.ts';
 import * as transfers from '../modules/transfers.ts';
+import { economyHandlers } from './economy-handlers.ts';
 import { incomeHandlers } from './income-handlers.ts';
 
 type ActorFor<A> = A extends 'player'
@@ -133,6 +134,7 @@ export function createHandlers(deps: Deps): Handlers {
     }),
 
     ...incomeHandlers(deps),
+    ...economyHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {
