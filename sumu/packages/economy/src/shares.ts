@@ -1,5 +1,7 @@
 /** حصص الشركات (القسم 19): أجزاء دقيقة من المليون، ومجموعها 100% دائماً. */
 export const SHARE_SCALE = 1_000_000n;
+/** أصغر جزء يُعرض للبيع: جزء من عشرة آلاف من شركة ما زادت رأس مالها. */
+export const SHARE_LOT = 100n;
 
 export const sharePpm = (shares: bigint, total: bigint): number =>
   total === 0n ? 0 : Number((shares * SHARE_SCALE) / total);

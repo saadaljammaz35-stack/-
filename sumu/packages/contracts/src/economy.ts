@@ -125,6 +125,8 @@ export const Listing = z
     sellerKind: PartyKind,
     quantity: int,
     left: int,
+    /** حصة المعروض من الشركة، لعروض الحصص فقط. */
+    sharePpm: int.nullable(),
     unitMinor: Minor,
     currency: Currency,
     cityName: z.string(),
@@ -389,6 +391,8 @@ export const CompanyDetails = z
     serverTime: Instant,
     permissions: z.array(z.enum(COMPANY_PERMISSIONS)),
     sharePpm: int,
+    /** حصص اللاعب الحرة وكل الحصص بوحدة البيع بين اللاعبين. */
+    lots: z.object({ free: int, total: int }),
     cashMinor: Minor,
     heldMinor: Minor,
     equityMinor: Minor,

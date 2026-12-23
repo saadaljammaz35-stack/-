@@ -9,7 +9,9 @@ import sharp from 'sharp';
 import { LOGO_ACCENT, LOGO_BODY } from '../../packages/ui/src/logo.ts';
 import { APP_ICONS, appIcon } from './app-icons.ts';
 import { AVATAR_KEYS, avatar } from './avatars.ts';
+import { GOOD_ART, goodArt } from './goods.ts';
 import { homeCard } from './home-card.ts';
+import { CITY_ART, cityArt, PROPERTY_ART, propertyArt } from './places.ts';
 import { bankCard, transferStrip } from './skyline.ts';
 
 const root = join(import.meta.dirname, '../..');
@@ -17,7 +19,10 @@ const assets = join(root, 'apps/mobile/assets');
 const icons = join(assets, 'icons');
 const avatars = join(assets, 'avatars');
 const images = join(assets, 'images');
-for (const folder of [icons, avatars, images]) {
+const goods = join(assets, 'goods');
+const property = join(assets, 'property');
+const cities = join(assets, 'cities');
+for (const folder of [icons, avatars, images, goods, property, cities]) {
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
 }
@@ -35,16 +40,24 @@ async function card(name: string, art: { svg: string; width: number; height: num
   // حزمة الويب ما تختار الكثافة بنفسها، فلها نسخة وحدة بأعلى دقة.
   await copyFile(join(images, `${name}@3x.webp`), join(images, `${name}.web.webp`));
 }
-await card('bank-card', bankCard(), 395);
-await card('transfer-strip', transferStrip(), 393);
-await card('home-card', homeCard(), 374);
-
-for (const id of Object.keys(APP_ICONS) as (keyof typeof APP_ICONS)[]) {
-  await sharp(Buffer.from(appIcon(id, 256))).webp({ quality: 94, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(icons, `${id}.webp`));
-}
-for (const key of AVATAR_KEYS) {
-  await sharp(Buffer.from(avatar(key, 288))).webp({ lossless: true, effort: 6 }).toFile(join(avatars, `${key}.webp`));
-}
+const picture = (svg: string, folder: string, name: string) =>
+  sharp(Buffer.from(svg)).webp({ quality: 92, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(folder, `${name}.webp`));
+const APP_IDS = Object.keys(APP_ICONS) as (keyof typeof APP_ICONS)[];
+const PROPERTY_IDS = Object.keys(PROPERTY_ART) as (keyof typeof PROPERTY_ART)[];
+await Promise.all([
+  card('bank-card', bankCard(), 395),
+  card('transfer-strip', transferStrip(), 393),
+  card('home-card', homeCard(), 374),
+  ...APP_IDS.map((id) =>
+    sharp(Buffer.from(appIcon(id, 256))).webp({ quality: 94, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(icons, `${id}.webp`)),
+  ),
+  ...AVATAR_KEYS.map((key) =>
+    sharp(Buffer.from(avatar(key, 288))).webp({ lossless: true, effort: 6 }).toFile(join(avatars, `${key}.webp`)),
+  ),
+  ...Object.keys(GOOD_ART).map((id) => picture(goodArt(id, 264), goods, id)),
+  ...PROPERTY_IDS.map((id) => picture(propertyArt(id, 900), property, id)),
+  ...CITY_ART.map((id) => picture(cityArt(id, 900), cities, id)),
+]);
 
 /** الشعار على لوحة مربعة بعرض نسبي، للأيقونة التكيفية وشاشة البداية. */
 function mark(canvas: number, share: number, body: string, accent: string, background?: string) {
@@ -85,6 +98,18 @@ ${list(Object.keys(APP_ICONS), 'icons')}
 
 export const avatarArt: Readonly<Record<AvatarKeyDto, ImageSourcePropType>> = {
 ${list(AVATAR_KEYS, 'avatars')}
+};
+
+export const goodPictures: Readonly<Record<string, ImageSourcePropType>> = {
+${list(Object.keys(GOOD_ART), 'goods')}
+};
+
+export const propertyPictures: Readonly<Record<string, ImageSourcePropType>> = {
+${list(PROPERTY_IDS, 'property')}
+};
+
+export const cityPictures: Readonly<Record<string, ImageSourcePropType>> = {
+${list(CITY_ART, 'cities')}
 };
 
 export const cardArt = {

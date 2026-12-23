@@ -22,6 +22,7 @@ import {
   RECIPES,
   referencePriceMinor,
   SECTORS,
+  SHARE_LOT,
   sharePpm,
   shareValueMinor,
   staffNeeded,
@@ -239,6 +240,13 @@ export async function companyDetails(
       researchDtos(db, company),
       licencesOf(db, id),
     ]);
+  const own = await db
+    .selectFrom('company_shares')
+    .select(['shares', 'reserved'])
+    .where('company_id', '=', id)
+    .where('holder_kind', '=', 'character')
+    .where('holder_id', '=', actor.characterId)
+    .executeTakeFirst();
   const [before, after] = [pnl(of(days.at(-3) ?? '')), pnl(of(days.at(-2) ?? ''))];
   return {
     company: companyCard(company),
@@ -246,6 +254,10 @@ export async function companyDetails(
     serverTime: now.toISOString(),
     permissions: [...permissions],
     sharePpm: sharePpm(shares, company.total_shares),
+    lots: {
+      free: Number(((own?.shares ?? 0n) - (own?.reserved ?? 0n)) / SHARE_LOT),
+      total: Number(company.total_shares / SHARE_LOT),
+    },
     cashMinor: equity.cash.toString(),
     heldMinor: equity.held.toString(),
     equityMinor: equity.net.toString(),

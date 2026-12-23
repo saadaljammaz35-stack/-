@@ -5,7 +5,7 @@
  * المحوّلات نفسها، فما فيه طريقان لنقل ملكية شيء واحد.
  */
 import type { AssetKindDto, EntryKind, ListingDto, OfferDto } from '@sumu/contracts';
-import { goodOf, productName, SECTORS } from '@sumu/economy';
+import { goodOf, productName, SECTORS, SHARE_LOT, sharePpm } from '@sumu/economy';
 import type { Selectable } from 'kysely';
 import type { DB } from '../db/schema.ts';
 import { transact } from '../db/tx.ts';
@@ -273,7 +273,8 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
   },
 
   shares: {
-    async claim(trx, _deps, _actor, seller, assetId, quantity) {
+    async claim(trx, _deps, _actor, seller, assetId, lots) {
+      const quantity = lots * SHARE_LOT;
       const company = found(
         await trx.selectFrom('companies').selectAll().where('id', '=', assetId).executeTakeFirst(),
       );
@@ -289,7 +290,9 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
           .executeTakeFirst(),
       );
       if (row.shares - row.reserved < quantity) {
-        throw new AppError('NO_STOCK', { have: (row.shares - row.reserved).toString() });
+        throw new AppError('NO_STOCK', {
+          have: ((row.shares - row.reserved) / SHARE_LOT).toString(),
+        });
       }
       await trx
         .updateTable('company_shares')
@@ -305,16 +308,17 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
         currency: company.currency,
       };
     },
-    async release(trx, _deps, assetId, quantity, seller) {
+    async release(trx, _deps, assetId, lots, seller) {
       await trx
         .updateTable('company_shares')
-        .set((eb) => ({ reserved: eb('reserved', '-', quantity) }))
+        .set((eb) => ({ reserved: eb('reserved', '-', lots * SHARE_LOT) }))
         .where('company_id', '=', assetId)
         .where('holder_kind', '=', seller.kind)
         .where('holder_id', '=', seller.id)
         .execute();
     },
     async deliver(trx, deps, input) {
+      const shares = input.quantity * SHARE_LOT;
       const company = found(
         await trx
           .selectFrom('companies')
@@ -337,8 +341,8 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
           .forUpdate()
           .executeTakeFirst(),
       );
-      invariant(row.reserved >= input.quantity, 'shares are not reserved');
-      if (row.shares === input.quantity) {
+      invariant(row.reserved >= shares, 'shares are not reserved');
+      if (row.shares === shares) {
         await trx
           .deleteFrom('company_shares')
           .where('company_id', '=', input.assetId)
@@ -349,9 +353,9 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
         await trx
           .updateTable('company_shares')
           .set({
-            shares: row.shares - input.quantity,
-            reserved: row.reserved - input.quantity,
-            cost_minor: row.cost_minor - (row.cost_minor * input.quantity) / row.shares,
+            shares: row.shares - shares,
+            reserved: row.reserved - shares,
+            cost_minor: row.cost_minor - (row.cost_minor * shares) / row.shares,
             updated_at: deps.clock.now(),
           })
           .where('company_id', '=', input.assetId)
@@ -365,7 +369,7 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
         company,
         input.buyer.kind,
         input.buyer.id,
-        input.quantity,
+        shares,
         input.priceMinor,
       );
     },
@@ -505,13 +509,14 @@ async function mineFilter(db: DbOrTrx, actor: PlayerActor): Promise<ReadonlySet<
   ]);
 }
 
-type ListingWithCity = ListingRow & { city_name: string };
+type ListingWithCity = ListingRow & { city_name: string; total_shares: bigint | null };
 const listingRows = (db: DbOrTrx, worldId: string) =>
   db
     .selectFrom('listings as l')
     .innerJoin('cities', 'cities.id', 'l.city_id')
     .selectAll('l')
-    .select('cities.name_ar as city_name')
+    .leftJoin('companies as firm', 'firm.id', 'l.asset_id')
+    .select(['cities.name_ar as city_name', 'firm.total_shares'])
     .where('l.world_id', '=', worldId);
 
 const listingDto = (
@@ -530,6 +535,10 @@ const listingDto = (
   sellerKind: row.seller_kind,
   quantity: Number(row.quantity),
   left: Number(row.left_units),
+  sharePpm:
+    row.asset_kind === 'shares'
+      ? sharePpm(row.left_units * SHARE_LOT, row.total_shares ?? 0n)
+      : null,
   unitMinor: row.unit_minor.toString(),
   currency: row.currency,
   cityName: row.city_name,

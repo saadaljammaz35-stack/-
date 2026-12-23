@@ -385,7 +385,8 @@ export const incomeStrings = {
     liabilities: 'اللي عليك',
     assets: {
       property: 'العقارات',
-      company: 'حصصك في المنشآت',
+      companies: 'حصصك في المنشآت',
+      belongings: 'المقتنيات',
       stock: 'الأسهم',
       vehicle: 'المركبات',
       inventory: 'البضاعة',
