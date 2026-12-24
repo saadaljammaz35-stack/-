@@ -12,10 +12,13 @@ export interface IncomeTables {
     world_id: string;
     character_id: string;
     tier: 'silver' | 'gold' | 'diamond';
-    source: 'trial' | 'simulated' | 'grant';
+    source: 'trial' | 'simulated' | 'grant' | 'store';
     starts_at: Date;
     ends_at: Date;
     cancelled_at: Date | null;
+    subscription_id: Generated<string | null>;
+    transaction_id: Generated<string | null>;
+    refunded_at: Generated<Date | null>;
     created_at: Date;
   };
   freelance_profiles: {

@@ -367,6 +367,8 @@ describe('العقود', () => {
       .selectFrom('club_contracts')
       .select(['status', 'closed_by'])
       .where('person_id', '=', second!.id)
+      // نفس اللاعب ممكن يكون مر على نادي ثاني قبل في هذا الملف.
+      .where('club_id', '=', id)
       .executeTakeFirstOrThrow();
     expect(over).toEqual({ status: 'ended', closed_by: 'term' });
   });

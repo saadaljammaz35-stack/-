@@ -24,6 +24,7 @@ export * from './property.ts';
 export * from './settings.ts';
 export * from './shares.ts';
 export * from './social.ts';
+export * from './store.ts';
 export * from './time.ts';
 export * from './transfers.ts';
 export * from './travel.ts';

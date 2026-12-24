@@ -1,16 +1,16 @@
 /**
  * العضوية (القسم 28). تفتح الجمع التلقائي فقط، ولا تزيد دخلاً ولا تنقص انتظاراً في الاقتصاد.
- * لا يوجد أي شراء حقيقي هنا: تجربة مجانية مرة واحدة، ومحاكاة استحقاق خارج الإنتاج.
+ * التجربة المجانية هنا، والاشتراك وتجديده في subscriptions.ts.
  */
 import type { MembershipDto, TierDto } from '@sumu/contracts';
 import { sql } from 'kysely';
 import { lockFor } from '../db/lock.ts';
-import { transact } from '../db/tx.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { AppError } from '../errors.ts';
 import { newId } from '../util/ids.ts';
 import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
+import { undress } from './looks.ts';
 import type { PlayerActor } from './players.ts';
 import { setting } from './settings.ts';
 
@@ -30,8 +30,14 @@ export function membershipAt(db: DbOrTrx, characterId: string, at: Date) {
 
 export async function membership(deps: Deps, actor: PlayerActor): Promise<MembershipDto> {
   const now = deps.clock.now();
-  const [current, trial, days, prices] = await Promise.all([
+  const [current, subscription, trial, days, prices] = await Promise.all([
     membershipAt(deps.db, actor.characterId, now),
+    deps.db
+      .selectFrom('subscriptions')
+      .select(['tier', 'period', 'auto_renew', 'period_ends_at'])
+      .where('character_id', '=', actor.characterId)
+      .where('status', '=', 'active')
+      .executeTakeFirst(),
     deps.db
       .selectFrom('memberships')
       .select('id')
@@ -44,8 +50,17 @@ export async function membership(deps: Deps, actor: PlayerActor): Promise<Member
   return {
     tier: current?.tier ?? null,
     source: current?.source ?? null,
-    endsAt: current?.ends_at.toISOString() ?? null,
-    renews: current?.source === 'simulated' && current.cancelled_at === null,
+    endsAt: (subscription?.period_ends_at ?? current?.ends_at)?.toISOString() ?? null,
+    renews: subscription?.auto_renew ?? false,
+    subscription:
+      subscription === undefined
+        ? null
+        : {
+            tier: subscription.tier,
+            period: subscription.period,
+            renews: subscription.auto_renew,
+            endsAt: subscription.period_ends_at.toISOString(),
+          },
     trialAvailable: trial === undefined,
     trialDays: days.value,
     simulated: deps.config.env !== 'production',
@@ -58,33 +73,6 @@ export async function membership(deps: Deps, actor: PlayerActor): Promise<Member
       }),
     ),
   };
-}
-
-async function open(
-  trx: Trx,
-  deps: Deps,
-  actor: PlayerActor,
-  tier: TierDto,
-  source: 'trial' | 'simulated',
-  days: number,
-): Promise<void> {
-  const now = deps.clock.now();
-  await trx
-    .insertInto('memberships')
-    .values({
-      id: newId(deps),
-      world_id: actor.worldId,
-      character_id: actor.characterId,
-      tier,
-      source,
-      starts_at: now,
-      ends_at: new Date(now.getTime() + days * DAY),
-      created_at: now,
-    })
-    .execute();
-  await emit(trx, deps, actor.worldId, [
-    { characterId: actor.characterId, types: ['membership', 'freelance'] },
-  ]);
 }
 
 export async function startTrial(
@@ -116,59 +104,25 @@ export async function startTrial(
       if ((await membershipAt(trx, actor.characterId, now)) !== undefined) {
         throw new AppError('MEMBERSHIP_ACTIVE');
       }
-      await open(trx, deps, actor, tier, 'trial', days);
+      await trx
+        .insertInto('memberships')
+        .values({
+          id: newId(deps),
+          world_id: actor.worldId,
+          character_id: actor.characterId,
+          tier,
+          source: 'trial',
+          starts_at: now,
+          ends_at: new Date(now.getTime() + days * DAY),
+          created_at: now,
+        })
+        .execute();
+      await emit(trx, deps, actor.worldId, [
+        { characterId: actor.characterId, types: ['membership', 'freelance', 'store', 'phone'] },
+      ]);
       return {};
     },
   );
-  return membership(deps, actor);
-}
-
-export async function simulateMembership(
-  deps: Deps,
-  actor: PlayerActor,
-  key: string,
-  input: { tier: TierDto; period: 'month' | 'year' },
-): Promise<MembershipDto> {
-  if (deps.config.env === 'production') throw new AppError('STORE_CLOSED');
-  await once(
-    deps,
-    {
-      actorId: actor.characterId,
-      worldId: actor.worldId,
-      scope: 'membership.simulate',
-      key,
-      request: input,
-    },
-    async (trx) => {
-      await lockFor(trx, 'membership', actor.characterId);
-      const now = deps.clock.now();
-      const current = await membershipAt(trx, actor.characterId, now);
-      if (current !== undefined) {
-        // الباقة الجديدة تبدأ الآن وتنهي الحالية، فلا تتداخل باقتان.
-        await trx
-          .updateTable('memberships')
-          .set({ ends_at: now > current.starts_at ? now : new Date(now.getTime() + 1) })
-          .where('id', '=', current.id)
-          .execute();
-      }
-      await open(trx, deps, actor, input.tier, 'simulated', input.period === 'month' ? 30 : 365);
-      return {};
-    },
-  );
-  return membership(deps, actor);
-}
-
-export async function cancelMembership(deps: Deps, actor: PlayerActor): Promise<MembershipDto> {
-  await transact(deps, async (trx) => {
-    const now = deps.clock.now();
-    await trx
-      .updateTable('memberships')
-      .set({ cancelled_at: now })
-      .where('character_id', '=', actor.characterId)
-      .where('ends_at', '>', now)
-      .where('cancelled_at', 'is', null)
-      .execute();
-  });
   return membership(deps, actor);
 }
 
@@ -194,6 +148,8 @@ export async function notifyEnded(trx: Trx, deps: Deps): Promise<void> {
     .execute();
   for (const row of ended) {
     if ((await membershipAt(trx, row.character_id, now)) !== undefined) continue;
+    // الأشكال اللي كانت مع الباقة ترجع للأصلي، واللي اشتراه بجواهره يبقى له.
+    await undress(trx, deps, row.character_id);
     await notify(trx, deps, {
       worldId: row.world_id,
       characterId: row.character_id,
@@ -202,7 +158,10 @@ export async function notifyEnded(trx: Trx, deps: Deps): Promise<void> {
       link: { type: 'module', id: 'freelance' },
     });
     await emit(trx, deps, row.world_id, [
-      { characterId: row.character_id, types: ['notification', 'membership', 'freelance'] },
+      {
+        characterId: row.character_id,
+        types: ['notification', 'membership', 'freelance', 'store', 'phone'],
+      },
     ]);
   }
 }

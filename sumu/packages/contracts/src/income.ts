@@ -10,9 +10,18 @@ export const Tier = z.enum(TIERS);
 export const Membership = z
   .object({
     tier: Tier.nullable(),
-    source: z.enum(['trial', 'simulated', 'grant']).nullable(),
+    source: z.enum(['trial', 'simulated', 'grant', 'store']).nullable(),
     endsAt: Instant.nullable(),
     renews: z.boolean(),
+    /** اشتراك المتجر الشغّال، أو null للتجربة والهدية. */
+    subscription: z
+      .object({
+        tier: Tier,
+        period: z.enum(['month', 'year']),
+        renews: z.boolean(),
+        endsAt: Instant,
+      })
+      .nullable(),
     trialAvailable: z.boolean(),
     trialDays: z.number().int(),
     /** الشراء الفعلي مقفل. محاكاة الاستحقاق متاحة خارج الإنتاج فقط وبلا أي خصم حقيقي. */
@@ -354,6 +363,19 @@ export const FinanceSummary = z
     spending: z.array(
       z.object({ category: CategoryId, amountMinor: Minor, count: z.number().int() }),
     ),
+    /** null = الميزة مع باقة أعلى. القائمة الفاضية = ما فيه حركة. */
+    comparison: z
+      .array(
+        z.object({
+          category: CategoryId,
+          inMinor: Minor,
+          outMinor: Minor,
+          previousInMinor: Minor,
+          previousOutMinor: Minor,
+        }),
+      )
+      .nullable(),
+    comparisonTier: Tier,
     wealth: z.object({
       at: Instant,
       cashMinor: Minor,
@@ -395,6 +417,24 @@ export const incomeRoutes = {
     body: z.object({ tier: Tier, period: z.enum(['month', 'year']) }),
     response: Membership,
     errors: ['STORE_CLOSED'],
+  }),
+  sandboxMembership: route({
+    method: 'POST',
+    path: '/v1/membership/sandbox',
+    auth: 'player',
+    idempotent: true,
+    summary: 'خارج الإنتاج: يحاكي إشعار المتجر بالتجديد أو انتهاء المدة أو رد العملية',
+    body: z.object({ action: z.enum(['renew', 'expire', 'refund']) }),
+    response: Membership,
+    errors: ['STORE_CLOSED', 'NOT_FOUND'],
+  }),
+  resumeMembership: route({
+    method: 'POST',
+    path: '/v1/membership/resume',
+    auth: 'player',
+    summary: 'يرجّع التجديد التلقائي قبل نهاية المدة',
+    response: Membership,
+    errors: ['NOT_FOUND'],
   }),
   cancelMembership: route({
     method: 'POST',

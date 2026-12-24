@@ -28,6 +28,12 @@ import type { UpgradePrices } from './freelance.ts';
 import { JUSTICE_POLICY, type JusticePolicy } from './justice.ts';
 import { LOAN_POLICY, type LoanPolicy } from './lending.ts';
 import { SOCIAL_POLICY, type SocialPolicy } from './social.ts';
+import {
+  COSMETIC_PRICES,
+  GEM_REFUND_HOURS,
+  REFERRAL_POLICY,
+  type ReferralPolicy,
+} from './store.ts';
 
 export type SettingStatus = 'approved' | 'proposed';
 
@@ -350,6 +356,24 @@ export const SETTINGS = {
     'proposed',
     '§27: إعلان موسوم وأرباح موثقة عند الأهلية وما ترتبط بالنقرات',
     'حدود المجتمع وتسعير الإعلان وأهلية صناع المحتوى',
+  ),
+  'store.prices': define<Readonly<Record<string, number>>>(
+    COSMETIC_PRICES,
+    'proposed',
+    '§28: المقتنيات بالجواهر، والجواهر تُكسب باللعب وما لها سعر حقيقي',
+    'أسعار المقتنيات بالجواهر',
+  ),
+  'store.refund_hours': define(
+    GEM_REFUND_HOURS,
+    'proposed',
+    '§28: سجل اكتساب وإنفاق واسترجاع',
+    'كم ساعة يقدر اللاعب يسترجع المقتنى',
+  ),
+  'referral.policy': define<ReferralPolicy>(
+    REFERRAL_POLICY,
+    'proposed',
+    'أسلوب اللعب المرجعي: مكافأة للاثنين بعد شغل فعلي، بسقف وبمهلة',
+    'دعوة الأصدقاء',
   ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;

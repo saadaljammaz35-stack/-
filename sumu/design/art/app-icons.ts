@@ -474,6 +474,15 @@ export const APP_ICONS: Readonly<Record<ModuleId, IconArt>> = {
       fill('M24.4 27.6L32 15L39.6 27.6Z', '#F6D793') +
       stroke('M10 27.6H54M21 15L24.4 27.6L32 53L39.6 27.6L43 15', '#B07A28', 1.2, ' opacity="0.55"'),
   },
+  store: {
+    ground: 'plum',
+    glyph:
+      stroke('M23.6 25V19.6A8.4 8.4 0 0 1 40.4 19.6V25', '#D9C8F5', 3.4) +
+      lift(fill('M15.4 22.6H48.6L52 51A3.4 3.4 0 0 1 48.6 54.8H15.4A3.4 3.4 0 0 1 12 51Z', IVORY)) +
+      fill('M25.6 32H38.4L43.4 38.2L32 49.4L20.6 38.2Z', GOLD) +
+      fill('M25.6 32H38.4L43.4 38.2H20.6Z', '#F3D08A') +
+      stroke('M20.6 38.2H43.4M27.8 38.2L32 49.4L36.2 38.2', '#A8741F', 1.3, ' opacity="0.6"'),
+  },
   transactions: {
     ground: 'paper',
     glyph:

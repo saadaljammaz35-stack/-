@@ -15,7 +15,9 @@ import { finishLoans, seizeLoans } from './loans.ts';
 import { character } from './party.ts';
 import { releaseMessages } from './messages.ts';
 import { returnToMarket } from './property.ts';
+import { closeReferrals } from './referrals.ts';
 import { releaseSocial } from './social.ts';
+import { endSubscriptions } from './subscriptions.ts';
 import { releaseTrips } from './travel.ts';
 import { releaseVehicles } from './vehicles.ts';
 
@@ -65,6 +67,8 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
   await releaseSocial(trx, deps, id);
   await releaseMessages(trx, deps, id);
   await releaseClubs(trx, deps, id);
+  await closeReferrals(trx, deps, id);
+  await endSubscriptions(trx, deps, id);
   const listed = await trx
     .selectFrom('listings')
     .selectAll()

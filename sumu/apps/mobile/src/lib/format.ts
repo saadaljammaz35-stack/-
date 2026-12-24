@@ -71,8 +71,14 @@ const dayIndex = ({ year, month, day }: CivilDateTime) =>
   Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
 const pad = (value: number) => String(value).padStart(2, '0');
 
-export function clock({ hour, minute }: CivilDateTime): string {
+export function clock({ hour, minute }: Pick<CivilDateTime, 'hour' | 'minute'>): string {
   return `${hour % 12 === 0 ? 12 : hour % 12}:${pad(minute)} ${hour < 12 ? 'ص' : 'م'}`;
+}
+
+/** الموعد نفسه بساعة الجوال، لمن هو برا الرياض. */
+export function deviceClock(iso: string): string {
+  const at = new Date(iso);
+  return clock({ hour: at.getHours(), minute: at.getMinutes() });
 }
 
 /** «اليوم 9:05 م»، «أمس 1:20 م»، «21 ديسمبر، 6:00 م». */

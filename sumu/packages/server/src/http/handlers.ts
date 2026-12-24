@@ -24,6 +24,7 @@ import { landDue } from '../modules/travel.ts';
 import { arenaHandlers } from './arena-handlers.ts';
 import { clubHandlers } from './club-handlers.ts';
 import { socialHandlers } from './social-handlers.ts';
+import { storeHandlers } from './store-handlers.ts';
 import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
 import { exchangeHandlers } from './exchange-handlers.ts';
@@ -159,6 +160,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...arenaHandlers(deps),
     ...socialHandlers(deps),
     ...clubHandlers(deps),
+    ...storeHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {

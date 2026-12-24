@@ -13,6 +13,7 @@ import type { ClubTables } from './club-tables.ts';
 import type { ExchangeTables } from './exchange-tables.ts';
 import type { JusticeTables } from './justice-tables.ts';
 import type { SocialTables } from './social-tables.ts';
+import type { StoreTables } from './store-tables.ts';
 import type { VenturesTables } from './ventures-tables.ts';
 import type { EconomyTables } from './economy-tables.ts';
 import type { IncomeTables } from './income-tables.ts';
@@ -33,7 +34,8 @@ export interface DB
     JusticeTables,
     ArenaTables,
     SocialTables,
-    ClubTables {
+    ClubTables,
+    StoreTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {
@@ -117,6 +119,9 @@ export interface DB
     notify_transfers: Defaulted<boolean>;
     notify_rewards: Defaulted<boolean>;
     welcome_done_at: Date | null;
+    card_look: Defaulted<string | null>;
+    theme: Defaulted<string | null>;
+    icon_look: Defaulted<string | null>;
     updated_at: Date;
   };
   player_blocks: { world_id: string; blocker_id: string; blocked_id: string; created_at: Date };

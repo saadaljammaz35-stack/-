@@ -11,6 +11,7 @@ import { APP_ICONS, appIcon } from './app-icons.ts';
 import { AVATAR_KEYS, avatar } from './avatars.ts';
 import { GOOD_ART, goodArt } from './goods.ts';
 import { homeCard } from './home-card.ts';
+import { CARD_LOOKS, recolour } from './looks.ts';
 import { CITY_ART, cityArt, PROPERTY_ART, propertyArt } from './places.ts';
 import { bankCard, transferStrip } from './skyline.ts';
 import { VEHICLE_ART, vehicleArt } from './vehicles.ts';
@@ -51,6 +52,10 @@ await Promise.all([
   card('bank-card', bankCard(), 395),
   card('transfer-strip', transferStrip(), 393),
   card('home-card', homeCard(), 374),
+  ...CARD_LOOKS.flatMap(({ id, base }) => [
+    card(`bank-${id}`, recolour(bankCard(), base), 395),
+    card(`home-${id}`, recolour(homeCard(), base), 374),
+  ]),
   ...APP_IDS.map((id) =>
     sharp(Buffer.from(appIcon(id, 256))).webp({ quality: 94, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(icons, `${id}.webp`)),
   ),
@@ -124,6 +129,16 @@ export const cardArt = {
   bank: require('../../assets/images/bank-card.webp') as ImageSourcePropType,
   transfer: require('../../assets/images/transfer-strip.webp') as ImageSourcePropType,
   home: require('../../assets/images/home-card.webp') as ImageSourcePropType,
+};
+
+/** بطاقات المتجر: نفس الرسم بلون المقتنى. */
+export const cardLooks: Readonly<
+  Record<string, { readonly bank: ImageSourcePropType; readonly home: ImageSourcePropType }>
+> = {
+${CARD_LOOKS.map(
+  ({ id }) =>
+    `  ${id}: {\n    bank: require('../../assets/images/bank-${id}.webp'),\n    home: require('../../assets/images/home-${id}.webp'),\n  },`,
+).join('\n')}
 };
 `,
 );

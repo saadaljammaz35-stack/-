@@ -33,6 +33,7 @@ export const ERRORS = {
   TRIAL_USED: { status: 409, ar: 'التجربة المجانية تنفع مرة وحدة، واستعملتها من قبل' },
   MEMBERSHIP_ACTIVE: { status: 409, ar: 'عضويتك شغّالة الحين' },
   MEMBERS_ONLY: { status: 409, ar: 'هذي الميزة للمشتركين' },
+  NOT_ENOUGH_GEMS: { status: 409, ar: 'جواهرك ما تكفي' },
   STORE_CLOSED: { status: 409, ar: 'الشراء مقفل الحين وما ينخصم منك شي' },
   NOTHING_READY: { status: 409, ar: 'ما كملت أي دورة للحين. انتظر أول دورة وارجع اجمعها' },
   PRICE_CHANGED: { status: 409, ar: 'تغيّر السعر. راجع السعر الجديد ووافق عليه' },

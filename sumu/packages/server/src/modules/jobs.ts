@@ -39,6 +39,8 @@ import { collectLoans } from './loans.ts';
 import { finishRuns } from './manufacturing.ts';
 import { trimMedia } from './media.ts';
 import { notifyEnded } from './membership.ts';
+import { rewardReferrals } from './referrals.ts';
+import { sandboxRounds } from './subscriptions.ts';
 import { decideRequests } from './government.ts';
 import { reconcile } from './monitoring.ts';
 import { dailyNews } from './news.ts';
@@ -92,6 +94,8 @@ const HANDLERS = {
   'savings.auto': batches('savings.auto', autoSaveBatch),
   'deposits.mature': batches('deposits.mature', matureBatch),
   'memberships.ended': async (trx, deps) => notifyEnded(trx, deps),
+  'memberships.sandbox': batches('memberships.sandbox', sandboxRounds),
+  'referrals.reward': batches('referrals.reward', rewardReferrals),
   'business.open': batches('business.open', openPrepared),
   'business.tick': batches('business.tick', tickBranches),
   'business.day': batches('business.day', companyDays),
@@ -222,7 +226,9 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'freelance.full', everyMinutes: 5 },
   { kind: 'savings.auto', everyMinutes: 5 },
   { kind: 'deposits.mature', everyMinutes: 5 },
+  { kind: 'memberships.sandbox', everyMinutes: 1 },
   { kind: 'memberships.ended', everyMinutes: 5 },
+  { kind: 'referrals.reward', everyMinutes: 5 },
   { kind: 'business.open', everyMinutes: 1 },
   { kind: 'business.tick', everyMinutes: 15 },
   { kind: 'business.day', everyMinutes: 1 },
@@ -321,7 +327,7 @@ async function claim(deps: Deps, workerId: string) {
 }
 
 /** ينفّذ ما حان وقته حتى الفراغ أو بلوغ الحد. يعيد عدد المهام التي عالجها هذا العامل. */
-export async function runDueJobs(deps: Deps, workerId: string, max = 50): Promise<number> {
+export async function runDueJobs(deps: Deps, workerId: string, max = 250): Promise<number> {
   await deps.db
     .insertInto('worker_heartbeats')
     .values({ worker_id: workerId, seen_at: deps.clock.now() })

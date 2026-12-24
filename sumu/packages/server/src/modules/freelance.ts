@@ -110,7 +110,8 @@ async function advance(db: DbOrTrx, row: Row, now: Date): Promise<Advanced> {
         ...windows.filter((w) => w.starts_at.getTime() <= at).map((w) => w.ends_at.getTime()),
       );
       if (end <= at) {
-        autoOn = false;
+        // التجديد بالطريق: نوقف عند نهاية المدة، والجمع يكمل أول ما يوصل إشعار المتجر.
+        autoOn = await renewalPending(db, row.character_id, now);
         break;
       }
       const step = settleFreelance(state, {
@@ -128,6 +129,20 @@ async function advance(db: DbOrTrx, row: Row, now: Date): Promise<Advanced> {
     state = settleFreelance(state, { untilMs: until, next, capacityMs, autoCollect: false }).state;
   }
   return { state, autoMinor, autoCycles, autoOn };
+}
+
+/** اشتراك تجديده شغّال ومدته خلصت من وقت قريب، وإشعار تجديده ما انسجل للحين. */
+async function renewalPending(db: DbOrTrx, characterId: string, now: Date): Promise<boolean> {
+  const row = await db
+    .selectFrom('subscriptions')
+    .select('id')
+    .where('character_id', '=', characterId)
+    .where('status', '=', 'active')
+    .where('auto_renew', '=', true)
+    .where('period_ends_at', '<=', now)
+    .where('period_ends_at', '>', new Date(now.getTime() - 3 * 86_400_000))
+    .executeTakeFirst();
+  return row !== undefined;
 }
 
 function fullAt(state: FreelanceState, levels: Levels, autoOn: boolean): Date | null {

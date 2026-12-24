@@ -386,6 +386,12 @@ export const PhoneSettings = z
     notifyTransfers: z.boolean(),
     notifyRewards: z.boolean(),
     welcomeDone: z.boolean(),
+    /** شكل الجوال الشغّال الحين. null = الشكل الأصلي. */
+    looks: z.object({
+      card: z.string().nullable(),
+      theme: z.string().nullable(),
+      icons: z.string().nullable(),
+    }),
   })
   .meta({ id: 'PhoneSettings' });
 

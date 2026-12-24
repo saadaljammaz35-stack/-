@@ -3,10 +3,11 @@
  * التدفق النقدي غير الربح وغير الثروة: النقل بين حساباتك والوديعة لا تدخل ولا مصروف.
  */
 import type { CategoryDto, EntryKind, FinanceSummaryDto } from '@sumu/contracts';
-import { civilAt, instantOf, RIYADH, toRiyals } from '@sumu/economy';
+import { civilAt, instantOf, RIYADH, tierCovers, toRiyals } from '@sumu/economy';
 import { sql } from 'kysely';
 import type { DbOrTrx, Deps } from '../deps.ts';
 import { AppError, found } from '../errors.ts';
+import { membershipAt } from './membership.ts';
 import type { PlayerActor } from './players.ts';
 import type { Owner } from './wallet.ts';
 
@@ -347,6 +348,26 @@ function byCategory(rows: readonly Flow[], side: 'inMinor' | 'outMinor') {
     }));
 }
 
+/** تقرير المقارنة مع الذهبية والماسية (§28): كل تصنيف بهذي الفترة واللي قبلها. */
+const COMPARISON_TIER = 'gold';
+
+function comparison(rows: readonly Flow[], earlier: readonly Flow[]) {
+  const now = { in: byCategory(rows, 'inMinor'), out: byCategory(rows, 'outMinor') };
+  const before = { in: byCategory(earlier, 'inMinor'), out: byCategory(earlier, 'outMinor') };
+  const amount = (list: ReturnType<typeof byCategory>, category: CategoryDto) =>
+    list.find((item) => item.category === category)?.amountMinor ?? '0';
+  const categories = new Set(
+    [...now.in, ...now.out, ...before.in, ...before.out].map((item) => item.category),
+  );
+  return [...categories].map((category) => ({
+    category,
+    inMinor: amount(now.in, category),
+    outMinor: amount(now.out, category),
+    previousInMinor: amount(before.in, category),
+    previousOutMinor: amount(before.out, category),
+  }));
+}
+
 export async function financeSummary(
   deps: Deps,
   actor: PlayerActor,
@@ -365,7 +386,7 @@ export async function financeSummary(
   );
   const length = window.to.getTime() - window.from.getTime();
   const before = new Date(window.from.getTime() - length);
-  const [rows, earlier, first, wealth] = await Promise.all([
+  const [rows, earlier, first, wealth, member] = await Promise.all([
     flows(
       deps.db,
       actor.characterId,
@@ -380,6 +401,7 @@ export async function financeSummary(
       .where('id', '=', actor.characterId)
       .executeTakeFirstOrThrow(),
     wealthOf(deps.db, actor, now),
+    membershipAt(deps.db, actor.characterId, now),
   ]);
   const inMinor = sumOf(rows, 'inMinor');
   const outMinor = sumOf(rows, 'outMinor');
@@ -400,6 +422,10 @@ export async function financeSummary(
           netMinor: (sumOf(earlier, 'inMinor') - sumOf(earlier, 'outMinor')).toString(),
         }
       : null,
+    comparison: tierCovers(member?.tier ?? null, COMPARISON_TIER)
+      ? comparison(rows, comparable ? earlier : [])
+      : null,
+    comparisonTier: COMPARISON_TIER,
     buckets: window.buckets.map((bucket, index) => {
       const own = rows.filter((row) => row.bucket === index);
       return {

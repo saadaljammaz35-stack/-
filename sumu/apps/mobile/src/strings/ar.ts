@@ -1,5 +1,6 @@
 import type { ErrorCode } from '@sumu/contracts';
 import { counted } from '../lib/format.ts';
+import { arenaStrings } from './arena.ts';
 import { bankingStrings } from './banking.ts';
 import { economyStrings } from './economy.ts';
 import { incomeStrings } from './income.ts';
@@ -606,6 +607,7 @@ export const ar = {
   ...venturesStrings,
   ...stockStrings,
   ...justiceStrings,
+  ...arenaStrings,
 
   crash: {
     title: 'صار خلل في الشاشة',

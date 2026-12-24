@@ -41,6 +41,7 @@ export const appIcons: Readonly<Record<ModuleId, ImageSourcePropType>> = {
   messages: require('../../assets/icons/messages.webp'),
   clubs: require('../../assets/icons/clubs.webp'),
   membership: require('../../assets/icons/membership.webp'),
+  store: require('../../assets/icons/store.webp'),
   transactions: require('../../assets/icons/transactions.webp'),
   notifications: require('../../assets/icons/notifications.webp'),
   settings: require('../../assets/icons/settings.webp'),
@@ -144,4 +145,30 @@ export const cardArt = {
   bank: require('../../assets/images/bank-card.webp') as ImageSourcePropType,
   transfer: require('../../assets/images/transfer-strip.webp') as ImageSourcePropType,
   home: require('../../assets/images/home-card.webp') as ImageSourcePropType,
+};
+
+/** بطاقات المتجر: نفس الرسم بلون المقتنى. */
+export const cardLooks: Readonly<
+  Record<string, { readonly bank: ImageSourcePropType; readonly home: ImageSourcePropType }>
+> = {
+  card_night: {
+    bank: require('../../assets/images/bank-card_night.webp'),
+    home: require('../../assets/images/home-card_night.webp'),
+  },
+  card_coffee: {
+    bank: require('../../assets/images/bank-card_coffee.webp'),
+    home: require('../../assets/images/home-card_coffee.webp'),
+  },
+  card_slate: {
+    bank: require('../../assets/images/bank-card_slate.webp'),
+    home: require('../../assets/images/home-card_slate.webp'),
+  },
+  card_wine: {
+    bank: require('../../assets/images/bank-card_wine.webp'),
+    home: require('../../assets/images/home-card_wine.webp'),
+  },
+  card_royal: {
+    bank: require('../../assets/images/bank-card_royal.webp'),
+    home: require('../../assets/images/home-card_royal.webp'),
+  },
 };

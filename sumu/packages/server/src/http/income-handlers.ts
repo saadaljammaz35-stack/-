@@ -6,6 +6,7 @@ import * as cards from '../modules/cards.ts';
 import * as finance from '../modules/finance.ts';
 import * as freelance from '../modules/freelance.ts';
 import * as membership from '../modules/membership.ts';
+import * as subscriptions from '../modules/subscriptions.ts';
 import * as savings from '../modules/savings.ts';
 import * as study from '../modules/study.ts';
 import type { Handlers } from './handlers.ts';
@@ -16,8 +17,11 @@ export const incomeHandlers = (deps: Deps): Pick<Handlers, keyof typeof incomeRo
   membership: (_input, { actor }) => membership.membership(deps, actor),
   startTrial: ({ body }, { actor, key }) => membership.startTrial(deps, actor, key, body.tier),
   simulateMembership: ({ body }, { actor, key }) =>
-    membership.simulateMembership(deps, actor, key, body),
-  cancelMembership: (_input, { actor }) => membership.cancelMembership(deps, actor),
+    subscriptions.simulateMembership(deps, actor, key, body),
+  sandboxMembership: ({ body }, { actor, key }) =>
+    subscriptions.sandboxMembership(deps, actor, key, body.action),
+  resumeMembership: (_input, { actor }) => subscriptions.resumeMembership(deps, actor),
+  cancelMembership: (_input, { actor }) => subscriptions.cancelMembership(deps, actor),
 
   freelance: (_input, { actor }) => freelance.freelance(deps, actor),
   startFreelance: (_input, { actor }) => freelance.start(deps, actor),

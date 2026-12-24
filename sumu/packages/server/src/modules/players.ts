@@ -27,6 +27,7 @@ import { emit, notify } from './events.ts';
 import { dropFollows } from './follows.ts';
 import { freelanceSummary } from './freelance.ts';
 import { once } from './idempotency.ts';
+import { looksOf, type Wardrobe, wardrobe } from './looks.ts';
 import { membershipAt } from './membership.ts';
 import { payClock, periodDue } from './payroll.ts';
 import { setting } from './settings.ts';
@@ -300,6 +301,7 @@ export async function createCharacter(
 function phoneDto(
   row: Selectable<DB['phone_settings']>,
   worldKind: 'play' | 'demo',
+  have: Wardrobe,
 ): PhoneSettingsDto {
   const { apps, other } = resolveLayout(worldKind, row.layout);
   return {
@@ -311,6 +313,7 @@ function phoneDto(
     notifyTransfers: row.notify_transfers,
     notifyRewards: row.notify_rewards,
     welcomeDone: row.welcome_done_at !== null,
+    looks: looksOf(row, have),
   };
 }
 
@@ -412,7 +415,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     member: member?.tier ?? null,
     contest,
     unreadNotifications: Number(unread.count),
-    phone: phoneDto(phone, kind),
+    phone: phoneDto(phone, kind, await wardrobe(db, actor.characterId, now, member?.tier ?? null)),
     modules: MODULES.map((module) => ({ id: module.id, status: moduleStatus(module, kind) })),
   };
 }
@@ -499,7 +502,7 @@ export async function updatePhone(
       .returningAll()
       .executeTakeFirstOrThrow();
     await emit(trx, deps, actor.worldId, [{ characterId: actor.characterId, types: ['phone'] }]);
-    return phoneDto(row, kind);
+    return phoneDto(row, kind, await wardrobe(trx, actor.characterId, now));
   });
 }
 

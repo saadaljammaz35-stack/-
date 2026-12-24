@@ -1500,7 +1500,7 @@ registerWealthSource(async (db, owners) => {
     .where('c.status', '=', 'active')
     .execute();
   return {
-    kind: 'clubs',
+    kind: 'club',
     assets: new Map(
       rows.map((row) => [
         row.owner_id,

@@ -34,6 +34,8 @@ const LABELS: Readonly<Record<string, string>> = {
   'study.finish': 'إنهاء الدورات',
   'savings.auto': 'الادخار التلقائي',
   'deposits.mature': 'استحقاق الودائع',
+  'memberships.sandbox': 'تجديد الاشتراكات التجريبية',
+  'referrals.reward': 'مكافآت الدعوات',
   'memberships.ended': 'انتهاء الباقات',
   'business.open': 'افتتاح الفروع',
   'business.tick': 'مبيعات الفروع',

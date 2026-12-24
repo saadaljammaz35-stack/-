@@ -6,6 +6,7 @@ import { bankingRoutes } from './banking.ts';
 import { exchangeRoutes } from './exchange.ts';
 import { AdminCase, AdminReport, justiceRoutes } from './justice.ts';
 import { adminSocialRoutes, socialRoutes } from './social.ts';
+import { adminStoreRoutes, storeRoutes } from './store.ts';
 import { adminClubRoutes, clubRoutes } from './clubs.ts';
 import { venturesRoutes } from './ventures.ts';
 import { worldRoutes } from './world.ts';
@@ -273,6 +274,7 @@ export const adminRoutes = {
   ...adminArenaRoutes,
   ...adminSocialRoutes,
   ...adminClubRoutes,
+  ...adminStoreRoutes,
   adminCases: route({ method: 'GET', path: '/admin/v1/cases', auth: 'admin', summary: 'القضايا وأحكامها للاطلاع', response: z.object({ items: z.array(AdminCase) }) }),
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
@@ -289,6 +291,7 @@ export const playerRoutes = {
   ...arenaRoutes,
   ...socialRoutes,
   ...clubRoutes,
+  ...storeRoutes,
 } as const satisfies Record<
   string,
   RouteDef
