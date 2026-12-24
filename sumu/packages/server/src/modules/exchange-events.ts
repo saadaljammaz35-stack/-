@@ -40,7 +40,7 @@ import {
   Round,
   type StockRow,
 } from './exchange.ts';
-import { registerWealthSource } from './finance.ts';
+import { registerWealthSource, tally } from './finance.ts';
 import { closeHold } from './ledger.ts';
 import { company as firm, partyName, type PartyRef, settle } from './party.ts';
 import { setting } from './settings.ts';
@@ -566,19 +566,20 @@ registerCompanyEnd({
 });
 
 /** أسهم السوق بآخر سعر. حصص الشركات المدرجة تبقى بقيمتها الدفترية في مصدرها، فلا تنفخها صفقة صغيرة. */
-registerWealthSource(async (db, owner, now) => {
+registerWealthSource(async (db, owners, now) => {
   const rows = await db
     .selectFrom('stock_positions as p')
     .innerJoin('stocks as s', 's.id', 'p.stock_id')
-    .select(['p.shares', 's.last_minor', 's.prev_close_minor', 's.exchange_id'])
+    .select(['p.holder_id', 'p.shares', 's.last_minor', 's.prev_close_minor', 's.exchange_id'])
     .where('p.holder_kind', '=', 'character')
-    .where('p.holder_id', '=', owner.characterId)
+    .where('p.holder_id', 'in', owners)
     .execute();
   return {
     kind: 'stocks',
-    assetsMinor: rows.reduce(
-      (sum, row) => sum + toRiyals(priceOf(row) * row.shares, currencyOf(row), now),
-      0n,
+    assets: tally(
+      rows,
+      (row) => row.holder_id,
+      (row) => toRiyals(priceOf(row) * row.shares, currencyOf(row), now),
     ),
   };
 });

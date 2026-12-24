@@ -55,16 +55,15 @@ import {
 } from './bank-terms.ts';
 import { booksOf, recentDays } from './books.ts';
 import { registerCompanyEnd } from './company-end.ts';
-import { debtOf, GRADE_NAME, partyFor, type Standing, standingOf } from './credit.ts';
+import { GRADE_NAME, partyFor, type Standing, standingOf } from './credit.ts';
 import { recordCredit } from './credit-log.ts';
 import { emit, notify } from './events.ts';
-import { registerWealthSource } from './finance.ts';
+import { registerWealthSource, tally } from './finance.ts';
 import { once } from './idempotency.ts';
 import { post, type PostingInput, systemAccountId } from './ledger.ts';
 import {
   accountOf,
   audienceOf,
-  character,
   company as firm,
   eventsFor,
   type PartyRef,
@@ -2044,7 +2043,20 @@ registerCompanyEnd({
   },
 });
 
-registerWealthSource(async (db, owner, now) => {
-  const { debtMinor } = await debtOf(db, character(owner.characterId), now);
-  return { kind: 'loans', assetsMinor: 0n, liabilitiesMinor: debtMinor };
+registerWealthSource(async (db, owners, now) => {
+  const rows = await db
+    .selectFrom('loans')
+    .select(['borrower_id', 'currency', 'principal_minor', 'paid_principal'])
+    .where('borrower_kind', '=', 'character')
+    .where('borrower_id', 'in', owners)
+    .where('status', 'in', [...OPEN_LOANS])
+    .execute();
+  return {
+    kind: 'loans',
+    liabilities: tally(
+      rows,
+      (row) => row.borrower_id,
+      (row) => toRiyals(row.principal_minor - row.paid_principal, row.currency, now),
+    ),
+  };
 });

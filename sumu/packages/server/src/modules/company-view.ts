@@ -49,7 +49,7 @@ import { listedStock } from './company-listing.ts';
 import { nextDues } from './company-pay.ts';
 import { completedCourses, experienceOf } from './experience.ts';
 import { knowHow, licencesOf, researchPrice, runDto } from './manufacturing.ts';
-import { playerCard, type PlayerActor } from './players.ts';
+import { cardColumns, playerCard, type PlayerActor } from './players.ts';
 import { productivityOf, workplaceOf } from './productivity.ts';
 import { setting } from './settings.ts';
 import { freeUnits, type StockRow, unitCost } from './stock.ts';
@@ -342,7 +342,7 @@ async function holdingDtos(
     .execute();
   return Promise.all(
     rows.map(async (row) => {
-      const { net } = await equityOf(db, row, now, 1);
+      const { net } = await equityOf(db, row, now);
       return {
         company: companyCard(row),
         sharePpm: sharePpm(row.own_shares, row.total_shares),
@@ -422,15 +422,7 @@ async function roleDtos(
     .selectFrom('company_roles as r')
     .innerJoin('characters as c', 'c.id', 'r.character_id')
     .innerJoin('cities', 'cities.id', 'c.city_id')
-    .select([
-      'r.role',
-      'r.branch_id',
-      'c.id',
-      'c.public_no',
-      'c.display_name',
-      'c.avatar',
-      'cities.name_ar as city_name',
-    ])
+    .select(['r.role', 'r.branch_id', ...cardColumns])
     .where('r.company_id', '=', id)
     .orderBy('r.created_at')
     .execute();
@@ -459,13 +451,7 @@ async function employeeDtos(
       db
         .selectFrom('characters as c')
         .innerJoin('cities', 'cities.id', 'c.city_id')
-        .select([
-          'c.id',
-          'c.public_no',
-          'c.display_name',
-          'c.avatar',
-          'cities.name_ar as city_name',
-        ])
+        .select(cardColumns)
         .where('c.id', '=', contract.character_id)
         .executeTakeFirstOrThrow(),
       experienceOf(db, contract.character_id),

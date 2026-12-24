@@ -10,6 +10,7 @@ import * as admin from '../modules/admin.ts';
 import * as adminWorld from '../modules/admin-world.ts';
 import * as security from '../modules/security.ts';
 import * as auth from '../modules/auth.ts';
+import * as contests from '../modules/contests.ts';
 import * as bank from '../modules/bank.ts';
 import * as demo from '../modules/demo.ts';
 import * as inbox from '../modules/inbox.ts';
@@ -19,6 +20,7 @@ import { limit } from '../modules/rate-limit.ts';
 import * as tasks from '../modules/tasks.ts';
 import * as transfers from '../modules/transfers.ts';
 import { landDue } from '../modules/travel.ts';
+import { arenaHandlers } from './arena-handlers.ts';
 import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
 import { exchangeHandlers } from './exchange-handlers.ts';
@@ -151,6 +153,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...exchangeHandlers(deps),
     ...venturesHandlers(deps),
     ...justiceHandlers(deps),
+    ...arenaHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {
@@ -237,6 +240,24 @@ export function createHandlers(deps: Deps): Handlers {
     adminCases: async (_input, { actor }) => {
       admin.requirePermission(actor, 'courts.read');
       return security.adminCases(deps);
+    },
+    adminContests: (_input, { actor }) => {
+      admin.requirePermission(actor, 'contests.read');
+      return contests.adminContests(deps);
+    },
+    adminCancelContest: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'contests.manage');
+      await contests.cancelContest(deps, actor, params.id, body.reason);
+      return ok;
+    },
+    adminCorrectContest: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'contests.manage');
+      return { changed: await contests.correctContest(deps, actor, params.id, body) };
+    },
+    adminDecideAppeal: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'contests.manage');
+      await contests.decideAppeal(deps, actor, params.id, body);
+      return ok;
     },
     adminSettings: async (_input, { actor }) => {
       admin.requirePermission(actor, 'settings.read');

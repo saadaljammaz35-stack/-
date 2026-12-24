@@ -132,6 +132,7 @@ export const noticeTitles = {
   service_refused: about('انرفضت معاملتك', 'انرفضت معاملة'),
   case_update: about('جديد في قضيتك', 'جديد في'),
   fine: about('مخالفة عليك', 'مخالفة:'),
+  contest_soon: about('الفعالية تبدأ بعد شوي', 'تبدأ بعد شوي:'),
   prize: about('مبروك، جائزتك وصلت', 'مبروك! جائزة'),
   new_follower: (name) => `${name ?? 'لاعب'} تابعك`,
   post_reply: (name) => `${name ?? 'لاعب'} رد عليك`,

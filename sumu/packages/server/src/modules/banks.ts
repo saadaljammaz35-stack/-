@@ -53,12 +53,12 @@ import {
 import { dayKey } from './books.ts';
 import { GRADE_NAME, standingOf } from './credit.ts';
 import { emit, notify } from './events.ts';
-import { registerWealthSource } from './finance.ts';
+import { registerWealthSource, tally } from './finance.ts';
 import { once } from './idempotency.ts';
 import { openLedgerAccount, post, type PostingInput, systemAccountId } from './ledger.ts';
 import { decideLiquidation } from './liquidation.ts';
 import { character } from './party.ts';
-import { characterByPublicNo, playerCard, type PlayerActor } from './players.ts';
+import { characterByPublicNo, cardColumns, playerCard, type PlayerActor } from './players.ts';
 import { setting } from './settings.ts';
 import { pay, receive, wallet } from './wallet.ts';
 
@@ -537,7 +537,7 @@ const managersOf = async (db: DbOrTrx, id: string): Promise<PlayerCardDto[]> => 
     .selectFrom('bank_managers as m')
     .innerJoin('characters as c', 'c.id', 'm.character_id')
     .innerJoin('cities', 'cities.id', 'c.city_id')
-    .select(['c.public_no', 'c.display_name', 'c.avatar', 'cities.name_ar as city_name'])
+    .select(cardColumns)
     .where('m.bank_id', '=', id)
     .orderBy('m.created_at')
     .execute();
@@ -1236,13 +1236,20 @@ export async function releaseBanks(trx: Trx, deps: Deps, characterId: string): P
 }
 
 /** حصة المؤسس: مال بنكه هو. أرصدة المودعين ما تنحسب من ثروته. */
-registerWealthSource(async (db, owner) => {
-  const row = await db
+registerWealthSource(async (db, owners) => {
+  const rows = await db
     .selectFrom('banks as b')
     .innerJoin('ledger_accounts as l', 'l.id', 'b.ledger_account_id')
-    .select('l.balance_minor')
-    .where('b.owner_id', '=', owner.characterId)
+    .select(['b.owner_id', 'l.balance_minor'])
+    .where('b.owner_id', 'in', owners)
     .where('b.status', '<>', 'closed')
-    .executeTakeFirst();
-  return { kind: 'bank', assetsMinor: row?.balance_minor ?? 0n };
+    .execute();
+  return {
+    kind: 'bank',
+    assets: tally(
+      rows,
+      (row) => row.owner_id ?? '',
+      (row) => row.balance_minor,
+    ),
+  };
 });

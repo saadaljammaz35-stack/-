@@ -234,6 +234,8 @@ export interface EconomyTables {
     day_key: string;
     units: Generated<bigint>;
     revenue_minor: Generated<bigint>;
+    /** من زباين المدينة وحدهم. */
+    crowd_minor: Generated<bigint>;
     cost_minor: Generated<bigint>;
     missed: Generated<bigint>;
   };

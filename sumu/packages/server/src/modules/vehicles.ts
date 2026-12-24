@@ -39,7 +39,7 @@ import { registerSystemLot } from './auctions.ts';
 import { access, controls, requireLive } from './companies.ts';
 import { registerCompanyEnd } from './company-end.ts';
 import { emit } from './events.ts';
-import { registerWealthSource } from './finance.ts';
+import { registerWealthSource, tally } from './finance.ts';
 import { once } from './idempotency.ts';
 import { registerAsset } from './listings.ts';
 import { placeOfPlayer } from './market.ts';
@@ -1013,19 +1013,19 @@ registerSystemLot('vehicle', async (trx, deps, row, winner, priceMinor) => {
   });
 });
 
-registerWealthSource(async (db, owner, now) => {
+registerWealthSource(async (db, owners, now) => {
   const rows = await db
     .selectFrom('vehicles')
     .selectAll()
     .where('owner_kind', '=', 'character')
-    .where('owner_id', '=', owner.characterId)
+    .where('owner_id', 'in', owners)
     .execute();
   return {
     kind: 'vehicles',
-    assetsMinor: rows.reduce(
-      (sum, row) =>
-        sum + toRiyals(vehicleValue(row, now), CITIES[cityOfVehicle(row.city_id)].currency, now),
-      0n,
+    assets: tally(
+      rows,
+      (row) => row.owner_id ?? '',
+      (row) => toRiyals(vehicleValue(row, now), CITIES[cityOfVehicle(row.city_id)].currency, now),
     ),
   };
 });

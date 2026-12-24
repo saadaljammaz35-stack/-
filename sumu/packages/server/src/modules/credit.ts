@@ -83,7 +83,7 @@ async function sizeOf(
     .selectAll()
     .where('id', '=', party.id)
     .executeTakeFirstOrThrow();
-  const { net } = await equityOf(db, row, now, 0);
+  const { net } = await equityOf(db, row, now);
   return { netMinor: toRiyals(net, row.currency, now), since: row.created_at, name: row.name };
 }
 

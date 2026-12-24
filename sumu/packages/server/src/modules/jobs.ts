@@ -15,6 +15,13 @@ import { openPrepared, tickBranches } from './branches.ts';
 import { closeProposals, expireDrafts } from './companies.ts';
 import { companyDays, troubledCompanies } from './company-pay.ts';
 import { constructionRounds } from './construction.ts';
+import {
+  announceContests,
+  payContests,
+  rankContests,
+  remindContests,
+  trimPractice,
+} from './contests.ts';
 import { courtRounds } from './courts.ts';
 import { watchCredit } from './credit.ts';
 import { saveIndexes, tickBatch } from './exchange.ts';
@@ -22,6 +29,7 @@ import { trimTrades, watchTrading } from './exchange-events.ts';
 import { closeOffers } from './exchange-offers.ts';
 import { autoCollectBatch, notifyFull } from './freelance.ts';
 import { expireOffers } from './listings.ts';
+import { snapshotLeaders, trimLeaders } from './leaders.ts';
 import { payLiquidations } from './liquidation.ts';
 import { collectLoans } from './loans.ts';
 import { finishRuns } from './manufacturing.ts';
@@ -104,6 +112,11 @@ const HANDLERS = {
   'construction.rounds': batches('construction.rounds', constructionRounds),
   'courts.rounds': batches('courts.rounds', courtRounds),
   'reports.rounds': batches('reports.rounds', reportRounds),
+  'contests.announce': async (trx, deps) => announceContests(trx, deps),
+  'contests.remind': batches('contests.remind', remindContests),
+  'contests.rank': batches('contests.rank', rankContests),
+  'contests.pay': batches('contests.pay', payContests),
+  'leaders.snapshot': async (trx, deps) => snapshotLeaders(trx, deps),
   'exchange.tick': batches('exchange.tick', tickBatch),
   'exchange.offers': batches('exchange.offers', closeOffers),
   'exchange.index': async (trx, deps) => saveIndexes(trx, deps),
@@ -146,6 +159,8 @@ const HANDLERS = {
       )
       .execute();
     await trimTrades(trx, ago(8));
+    await trimPractice(trx, ago(7));
+    await trimLeaders(trx, ago(7));
     await trx.deleteFrom('fx_quotes').where('created_at', '<', ago(7)).execute();
     await trx.deleteFrom('loan_quotes').where('created_at', '<', ago(7)).execute();
     await trx
@@ -216,6 +231,11 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'construction.rounds', everyMinutes: 1 },
   { kind: 'courts.rounds', everyMinutes: 1 },
   { kind: 'reports.rounds', everyMinutes: 1 },
+  { kind: 'contests.announce', everyMinutes: 1 },
+  { kind: 'contests.remind', everyMinutes: 1 },
+  { kind: 'contests.rank', everyMinutes: 1 },
+  { kind: 'contests.pay', everyMinutes: 1 },
+  { kind: 'leaders.snapshot', everyMinutes: 5 },
   { kind: 'exchange.tick', everyMinutes: 1 },
   { kind: 'exchange.offers', everyMinutes: 1 },
   { kind: 'exchange.index', everyMinutes: 5 },

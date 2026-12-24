@@ -85,7 +85,16 @@ export const Character = z
   .meta({ id: 'Character' });
 
 export const PlayerCard = z
-  .object({ publicNo: PublicNo, displayName: z.string(), avatar: AvatarKey, cityName: z.string() })
+  .object({
+    publicNo: PublicNo,
+    displayName: z.string(),
+    avatar: AvatarKey,
+    cityName: z.string(),
+    /** مركزه بين أول ثلاثة بالثروة عالمياً. */
+    honour: z.union([z.literal(1), z.literal(2), z.literal(3)]).nullable(),
+    verified: z.boolean(),
+    frame: z.string().nullable(),
+  })
   .meta({ id: 'PlayerCard', description: 'أقل ما يكفي لتمييز لاعب عن غيره. لا هاتف ولا بيانات حساب.' });
 
 export const SessionInfo = z.object({
@@ -335,7 +344,7 @@ export const NOTIFICATION_KINDS = [
   'salary', 'salary_partial', 'freelance_full', 'job_offer', 'course_done', 'goal_reached', 'deposit_matured', 'membership_ended',
   'order_arrived', 'sold', 'rent_in', 'offer_in', 'offer_accepted', 'offer_rejected', 'partner_invite', 'company_active', 'company_trouble', 'employee_joined', 'dividend', 'outbid', 'auction_won', 'auction_sold', 'auction_unsold', 'construction_done', 'construction_update',
   'loan_due', 'loan_late', 'loan_closed', 'bank_opened', 'insured', 'trade_filled', 'stock_alert', 'shares_allotted', 'flight_landed', 'flight_cancelled', 'service_done', 'service_refused', 'case_update', 'fine',
-  'prize', 'new_follower', 'post_reply', 'post_like', 'message', 'match_result', 'referral', 'system',
+  'contest_soon', 'prize', 'new_follower', 'post_reply', 'post_like', 'message', 'match_result', 'referral', 'system',
 ] as const;
 export const Notification = z
   .object({
@@ -396,6 +405,8 @@ export const Home = z
       .object({ readyMinor: Minor, perHourMinor: Minor, currency: Currency, full: z.boolean(), fullAt: Instant.nullable(), cycleEndsAt: Instant.nullable(), usedPpm: z.number() })
       .nullable(),
     member: z.enum(['silver', 'gold', 'diamond']).nullable(),
+    /** أقرب فعالية جوائز: عدها التنازلي، أو بابها المفتوح الحين. */
+    contest: z.object({ id: Id, name: z.string(), startsAt: Instant, closesAt: Instant, endsAt: Instant, poolMinor: Minor, currency: Currency, joined: z.boolean() }).nullable(),
     unreadNotifications: z.number().int(),
     phone: PhoneSettings,
     modules: z.array(z.object({ id: ModuleIdSchema, status: z.enum(['live', 'preview', 'hidden']) })),

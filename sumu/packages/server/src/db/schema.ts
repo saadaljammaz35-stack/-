@@ -7,6 +7,7 @@ import type {
 } from '@sumu/contracts';
 import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
+import type { ArenaTables } from './arena-tables.ts';
 import type { BankingTables } from './banking-tables.ts';
 import type { ExchangeTables } from './exchange-tables.ts';
 import type { JusticeTables } from './justice-tables.ts';
@@ -27,7 +28,8 @@ export interface DB
     BankingTables,
     ExchangeTables,
     VenturesTables,
-    JusticeTables {
+    JusticeTables,
+    ArenaTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {
@@ -87,6 +89,11 @@ export interface DB
     experience: Defaulted<number>;
     city_id: string;
     searchable: Defaulted<boolean>;
+    /** خارج الصدارة والجوائز. */
+    unranked: Defaulted<boolean>;
+    honour: 1 | 2 | 3 | null;
+    verified: Defaulted<boolean>;
+    frame: string | null;
     status: Defaulted<'active' | 'deleted'>;
     event_seq: Defaulted<bigint>;
     created_at: Date;

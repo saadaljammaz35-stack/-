@@ -85,6 +85,7 @@ export function entryTitle(entry: {
 }
 
 const NOTICE_ICONS: Readonly<Record<NotificationDto['kind'], IconName>> = {
+  contest_soon: 'trophy',
   welcome: 'star',
   task_reward: 'gift',
   transfer_in: 'arrowIn',

@@ -22,6 +22,7 @@ import { AppError, found } from '../errors.ts';
 import { newId, randomDigits } from '../util/ids.ts';
 import { isReservedName, searchKey } from '../util/text.ts';
 import { primaryAccount } from './bank.ts';
+import { nextContest } from './contest-next.ts';
 import { emit, notify } from './events.ts';
 import { freelanceSummary } from './freelance.ts';
 import { once } from './idempotency.ts';
@@ -320,45 +321,58 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     .selectAll()
     .where('id', '=', actor.characterId)
     .executeTakeFirstOrThrow();
-  const [profile, [city], account, phone, contract, task, unread, clock, freelance, member, trip] =
-    await Promise.all([
-      me(db, deps, actor),
-      cities(db, { id: character.city_id }),
-      primaryAccount(db, actor),
-      db
-        .selectFrom('phone_settings')
-        .selectAll()
-        .where('character_id', '=', actor.characterId)
-        .executeTakeFirstOrThrow(),
-      db
-        .selectFrom('employment_contracts')
-        .selectAll()
-        .where('character_id', '=', actor.characterId)
-        .where('status', '=', 'active')
-        .orderBy('slot')
-        .limit(1)
-        .executeTakeFirst(),
-      db
-        .selectFrom('task_assignments as a')
-        .innerJoin('task_definitions as d', (join) =>
-          join.onRef('d.id', '=', 'a.task_id').onRef('d.version', '=', 'a.task_version'),
-        )
-        .select(['a.id', 'd.title_ar', 'a.reward_minor', 'a.currency', 'a.status'])
-        .where('a.character_id', '=', actor.characterId)
-        .orderBy('a.created_at', 'desc')
-        .limit(1)
-        .executeTakeFirst(),
-      db
-        .selectFrom('notifications')
-        .select((eb) => eb.fn.countAll<bigint>().as('count'))
-        .where('character_id', '=', actor.characterId)
-        .where('read_at', 'is', null)
-        .executeTakeFirstOrThrow(),
-      payClock(db, now),
-      freelanceSummary(db, deps, actor.characterId),
-      membershipAt(db, actor.characterId, now),
-      nextTrip(db, actor.characterId),
-    ]);
+  const [
+    profile,
+    [city],
+    account,
+    phone,
+    contract,
+    task,
+    unread,
+    clock,
+    freelance,
+    member,
+    trip,
+    contest,
+  ] = await Promise.all([
+    me(db, deps, actor),
+    cities(db, { id: character.city_id }),
+    primaryAccount(db, actor),
+    db
+      .selectFrom('phone_settings')
+      .selectAll()
+      .where('character_id', '=', actor.characterId)
+      .executeTakeFirstOrThrow(),
+    db
+      .selectFrom('employment_contracts')
+      .selectAll()
+      .where('character_id', '=', actor.characterId)
+      .where('status', '=', 'active')
+      .orderBy('slot')
+      .limit(1)
+      .executeTakeFirst(),
+    db
+      .selectFrom('task_assignments as a')
+      .innerJoin('task_definitions as d', (join) =>
+        join.onRef('d.id', '=', 'a.task_id').onRef('d.version', '=', 'a.task_version'),
+      )
+      .select(['a.id', 'd.title_ar', 'a.reward_minor', 'a.currency', 'a.status'])
+      .where('a.character_id', '=', actor.characterId)
+      .orderBy('a.created_at', 'desc')
+      .limit(1)
+      .executeTakeFirst(),
+    db
+      .selectFrom('notifications')
+      .select((eb) => eb.fn.countAll<bigint>().as('count'))
+      .where('character_id', '=', actor.characterId)
+      .where('read_at', 'is', null)
+      .executeTakeFirstOrThrow(),
+    payClock(db, now),
+    freelanceSummary(db, deps, actor.characterId),
+    membershipAt(db, actor.characterId, now),
+    nextTrip(db, actor.characterId),
+    nextContest(db, actor, now),
+  ]);
   const { kind } = profile.world;
   const payday = nextDailyOccurrence(now, clock.at, clock.zone);
   return {
@@ -395,6 +409,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
       : null,
     freelance,
     member: member?.tier ?? null,
+    contest,
     unreadNotifications: Number(unread.count),
     phone: phoneDto(phone, kind),
     modules: MODULES.map((module) => ({ id: module.id, status: moduleStatus(module, kind) })),
@@ -487,26 +502,51 @@ export async function updatePhone(
   });
 }
 
-const cardColumns = [
+export const cardColumns = [
   'c.id',
   'c.public_no',
   'c.display_name',
   'c.avatar',
+  'c.honour',
+  'c.verified',
+  'c.frame',
   'cities.name_ar as city_name',
 ] as const;
 
-export function playerCard(row: {
-  public_no: string;
-  display_name: string;
-  avatar: string;
-  city_name: string;
-}): PlayerCardDto {
-  return {
-    publicNo: row.public_no,
-    displayName: row.display_name,
-    avatar: row.avatar as AvatarKeyDto,
-    cityName: row.city_name,
-  };
+export interface CardRow {
+  readonly public_no: string;
+  readonly display_name: string;
+  readonly avatar: string;
+  readonly honour: 1 | 2 | 3 | null;
+  readonly verified: boolean;
+  readonly frame: string | null;
+  readonly city_name: string;
+}
+
+export const playerCard = (row: CardRow): PlayerCardDto => ({
+  publicNo: row.public_no,
+  displayName: row.display_name,
+  avatar: row.avatar as AvatarKeyDto,
+  cityName: row.city_name,
+  honour: row.honour,
+  verified: row.verified,
+  frame: row.frame,
+});
+
+/** بطاقات لاعبين بمعرّفاتهم. من أقفل حسابه يطلع باسمه المستبدل. */
+export async function cardsById(
+  db: DbOrTrx,
+  ids: readonly string[],
+): Promise<Map<string, PlayerCardDto>> {
+  const wanted = [...new Set(ids)];
+  if (wanted.length === 0) return new Map();
+  const rows = await db
+    .selectFrom('characters as c')
+    .innerJoin('cities', 'cities.id', 'c.city_id')
+    .select(cardColumns)
+    .where('c.id', 'in', wanted)
+    .execute();
+  return new Map(rows.map((row) => [row.id, playerCard(row)]));
 }
 
 /**

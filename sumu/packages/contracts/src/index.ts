@@ -1,3 +1,4 @@
+export * from './arena.ts';
 export * from './banking.ts';
 export * from './exchange.ts';
 export * from './client.ts';

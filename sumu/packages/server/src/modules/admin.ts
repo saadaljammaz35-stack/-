@@ -39,6 +39,8 @@ const ALL = [
   'reports.decide',
   // خصوصية أو سلامة أشخاص: مسار ما يشوفه إلا صاحب هذه الصلاحية.
   'reports.sensitive',
+  'contests.read',
+  'contests.manage',
 ] as const;
 export type Permission = (typeof ALL)[number];
 
@@ -61,7 +63,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
   ],
   support: ['players.read', 'courts.read', 'reports.read', 'reports.decide'],
   content: ['players.read', 'players.suspend', 'reports.read', 'reports.decide'],
-  events: ['settings.read', 'jobs.read'],
+  events: ['settings.read', 'jobs.read', 'players.read', 'contests.read', 'contests.manage'],
   auditor: [
     'overview',
     'ledger.read',
@@ -74,6 +76,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'audit.read',
     'banks.read',
     'exchange.read',
+    'contests.read',
   ],
 };
 

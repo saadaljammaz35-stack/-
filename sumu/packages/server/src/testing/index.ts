@@ -100,6 +100,14 @@ export function useWorld(overrides: Partial<ServerConfig> = {}): TestWorld {
         .execute();
       const supply = await state.db.selectFrom('money_supply').select('imbalance_minor').execute();
       await state.db.destroy();
+      // الاتصالات تقفل بعد destroy بلحظة. الإسقاط وهي مفتوحة يطلع خطأ ما له صاحب.
+      await admin(`do $$ begin
+        for i in 1..100 loop
+          perform pg_stat_clear_snapshot();
+          exit when not exists (select 1 from pg_stat_activity where datname = '${database}');
+          perform pg_sleep(0.02);
+        end loop;
+      end $$`);
       await admin(`drop database ${database} with (force)`);
       expect(drift).toEqual([]);
       expect(unbalanced).toEqual([]);

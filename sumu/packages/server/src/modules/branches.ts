@@ -419,6 +419,7 @@ export async function runBranch(
           day_key: day,
           units: BigInt(line.units),
           revenue_minor: line.revenue,
+          crowd_minor: line.revenue,
           cost_minor: line.cost,
           missed: BigInt(line.missed),
         })
@@ -426,6 +427,7 @@ export async function runBranch(
           oc.columns(['branch_id', 'product_id', 'day_key']).doUpdateSet((eb) => ({
             units: eb('branch_sales.units', '+', BigInt(line.units)),
             revenue_minor: eb('branch_sales.revenue_minor', '+', line.revenue),
+            crowd_minor: eb('branch_sales.crowd_minor', '+', line.revenue),
             cost_minor: eb('branch_sales.cost_minor', '+', line.cost),
             missed: eb('branch_sales.missed', '+', BigInt(line.missed)),
           })),

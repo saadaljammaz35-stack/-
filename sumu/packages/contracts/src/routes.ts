@@ -1,5 +1,6 @@
 import { z } from './zod.ts';
 import { byId, cursor, Ok, route, type RouteDef } from './define.ts';
+import { adminArenaRoutes, arenaRoutes } from './arena.ts';
 import { economyRoutes } from './economy.ts';
 import { bankingRoutes } from './banking.ts';
 import { exchangeRoutes } from './exchange.ts';
@@ -267,6 +268,7 @@ export const adminRoutes = {
     }),
     response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'STAGE_PASSED', 'VALIDATION'],
   }),
+  ...adminArenaRoutes,
   adminCases: route({ method: 'GET', path: '/admin/v1/cases', auth: 'admin', summary: 'القضايا وأحكامها للاطلاع', response: z.object({ items: z.array(AdminCase) }) }),
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
@@ -280,6 +282,7 @@ export const playerRoutes = {
   ...exchangeRoutes,
   ...venturesRoutes,
   ...justiceRoutes,
+  ...arenaRoutes,
 } as const satisfies Record<
   string,
   RouteDef

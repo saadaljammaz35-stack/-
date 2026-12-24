@@ -1,6 +1,5 @@
 /** تقييم صف عقار من قاعدة البيانات، مع تهالكه إلى هذه اللحظة. */
 import {
-  convertMinor,
   type CurrencyCode,
   type PropertyFacts,
   propertyValueMinor,
@@ -33,21 +32,15 @@ export const marketValueOf = (row: PropertyRow, now: Date): bigint =>
   propertyValueMinor(factsOf(row, now), now);
 
 /** ما اندفع على مشاريع بناء شغّالة. يُحسب من الأصول حتى التسليم، وبعده تظهر قيمة المبنى نفسه. */
-export async function buildingSpend(
+export const buildingSpends = (
   db: DbOrTrx,
-  owner: PartyRef,
-  currency: CurrencyCode,
-  now: Date,
-): Promise<bigint> {
-  const rows = await db
+  kind: PartyRef['kind'],
+  owners: readonly string[],
+): Promise<{ owner_id: string; currency: CurrencyCode; paid_minor: bigint }[]> =>
+  db
     .selectFrom('construction_projects')
-    .select(['currency', 'paid_minor'])
-    .where('owner_kind', '=', owner.kind)
-    .where('owner_id', '=', owner.id)
+    .select(['owner_id', 'currency', 'paid_minor'])
+    .where('owner_kind', '=', kind)
+    .where('owner_id', 'in', owners)
     .where('status', 'in', ['building', 'payment'])
     .execute();
-  return rows.reduce(
-    (sum, row) => sum + convertMinor(row.paid_minor, row.currency, currency, now),
-    0n,
-  );
-}

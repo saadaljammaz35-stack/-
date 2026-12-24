@@ -40,12 +40,12 @@ import { newId, randomDigits, randomInt } from '../util/ids.ts';
 import { book } from './books.ts';
 import { access, controls, requireLive } from './companies.ts';
 import { emit, notify } from './events.ts';
-import { registerWealthSource } from './finance.ts';
+import { registerWealthSource, tally } from './finance.ts';
 import { hqOutlook, setHeadquarters as applyHeadquarters } from './freelance.ts';
 import { once } from './idempotency.ts';
 import { character, company as firm, eventsFor, type PartyRef, settle } from './party.ts';
 import type { PlayerActor } from './players.ts';
-import { buildingSpend, factsOf, marketValueOf, type PropertyRow } from './property-value.ts';
+import { buildingSpends, factsOf, marketValueOf, type PropertyRow } from './property-value.ts';
 import { setting } from './settings.ts';
 
 type LeaseRow = Selectable<DB['leases']>;
@@ -1400,18 +1400,26 @@ async function finishLeases(trx: Trx, deps: Deps): Promise<number> {
   return rows.length;
 }
 
-registerWealthSource(async (db, owner, now) => {
-  const rows = await db
-    .selectFrom('properties')
-    .selectAll()
-    .where('owner_kind', '=', 'character')
-    .where('owner_id', '=', owner.characterId)
-    .execute();
-  return {
-    kind: 'property',
-    assetsMinor: rows.reduce(
-      (sum, row) => sum + toRiyals(marketValueOf(row, now), row.currency, now),
-      await buildingSpend(db, character(owner.characterId), 'SAR', now),
-    ),
-  };
+registerWealthSource(async (db, owners, now) => {
+  const [rows, building] = await Promise.all([
+    db
+      .selectFrom('properties')
+      .selectAll()
+      .where('owner_kind', '=', 'character')
+      .where('owner_id', 'in', owners)
+      .execute(),
+    buildingSpends(db, 'character', owners),
+  ]);
+  const assets = tally(
+    building,
+    (row) => row.owner_id,
+    (row) => toRiyals(row.paid_minor, row.currency, now),
+  );
+  tally(
+    rows,
+    (row) => row.owner_id ?? '',
+    (row) => toRiyals(marketValueOf(row, now), row.currency, now),
+    assets,
+  );
+  return { kind: 'property', assets };
 });

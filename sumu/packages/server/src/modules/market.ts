@@ -32,7 +32,7 @@ import { addBelongings, takeBelongings } from './belongings.ts';
 import { book, dayKey } from './books.ts';
 import { changeBps, controls, LIVE, tellCompany } from './companies.ts';
 import { emit } from './events.ts';
-import { registerWealthSource } from './finance.ts';
+import { registerWealthSource, tally } from './finance.ts';
 import { once } from './idempotency.ts';
 import { watchedBy } from './listings.ts';
 import type { PlayerActor } from './players.ts';
@@ -544,23 +544,31 @@ export async function watch(
   });
 }
 
-registerWealthSource(async (db, owner, now) => {
+registerWealthSource(async (db, owners, now) => {
   const [rows, policy] = await Promise.all([
     db
       .selectFrom('belongings')
-      .select(['good_id', 'quantity'])
-      .where('character_id', '=', owner.characterId)
+      .select(['character_id', 'good_id', 'quantity'])
+      .where('character_id', 'in', owners)
       .execute(),
     setting(db, 'market.policy', now),
   ]);
   // التقييم بسعر الرياض دائماً، فالسفر ما يغيّر الثروة.
+  const prices = new Map<string, bigint>();
+  const priceIn = (goodId: string) => {
+    const known = prices.get(goodId);
+    if (known !== undefined) return known;
+    const item = goodOf(goodId);
+    const price = item === undefined ? 0n : resaleMinor(item, 'riyadh', now, policy.value);
+    prices.set(goodId, price);
+    return price;
+  };
   return {
     kind: 'belongings',
-    assetsMinor: rows.reduce((sum, row) => {
-      const item = goodOf(row.good_id);
-      return item === undefined
-        ? sum
-        : sum + resaleMinor(item, 'riyadh', now, policy.value) * BigInt(row.quantity);
-    }, 0n),
+    assets: tally(
+      rows,
+      (row) => row.character_id,
+      (row) => priceIn(row.good_id) * BigInt(row.quantity),
+    ),
   };
 });

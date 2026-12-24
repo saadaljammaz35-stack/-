@@ -6,7 +6,7 @@ import type { CategoryDto, EntryKind, FinanceSummaryDto } from '@sumu/contracts'
 import { civilAt, instantOf, RIYADH, toRiyals } from '@sumu/economy';
 import { sql } from 'kysely';
 import type { DbOrTrx, Deps } from '../deps.ts';
-import { AppError } from '../errors.ts';
+import { AppError, found } from '../errors.ts';
 import type { PlayerActor } from './players.ts';
 import type { Owner } from './wallet.ts';
 
@@ -104,12 +104,30 @@ export interface Wealth {
   readonly netMinor: bigint;
 }
 
-/** مصدر أصول إضافي تسجله وحدة لاحقة: العقار، الحصص، الأسهم، المركبات. */
+/**
+ * مصدر أصول إضافي تسجله وحدة لاحقة: العقار، الحصص، الأسهم، المركبات. يقرأ لمجموعة لاعبين بجولة
+ * وحدة، فلقطة الصدارة كلها وصفحة اللاعب الواحد يطلعون من نفس الحساب.
+ */
 export type WealthSource = (
   db: DbOrTrx,
-  owner: Owner,
+  owners: readonly string[],
   now: Date,
-) => Promise<{ kind: string; assetsMinor: bigint; liabilitiesMinor?: bigint }>;
+) => Promise<{
+  readonly kind: string;
+  readonly assets?: ReadonlyMap<string, bigint>;
+  readonly liabilities?: ReadonlyMap<string, bigint>;
+}>;
+
+/** يجمع مبالغ الصفوف لكل صاحب. */
+export function tally<T>(
+  rows: readonly T[],
+  owner: (row: T) => string,
+  amount: (row: T) => bigint,
+  into: Map<string, bigint> = new Map(),
+): Map<string, bigint> {
+  for (const row of rows) into.set(owner(row), (into.get(owner(row)) ?? 0n) + amount(row));
+  return into;
+}
 
 const SOURCES: WealthSource[] = [];
 export const registerWealthSource = (source: WealthSource): void => {
@@ -117,49 +135,68 @@ export const registerWealthSource = (source: WealthSource): void => {
 };
 
 /** صافي الثروة بالريال وبصرف اليوم: نقد ومدخرات وودائع وأصول مقيمة ناقص الالتزامات. */
-export async function wealthOf(db: DbOrTrx, owner: Owner, now: Date): Promise<Wealth> {
+export async function wealthOfMany(
+  db: DbOrTrx,
+  owners: readonly string[],
+  now: Date,
+): Promise<Map<string, Wealth>> {
+  if (owners.length === 0) return new Map();
   const [balances, deposits, extra] = await Promise.all([
     db
       .selectFrom('bank_accounts as a')
       .innerJoin('ledger_accounts as l', 'l.id', 'a.ledger_account_id')
-      .select(['a.type', 'l.currency'])
+      .select(['a.character_id', 'a.type', 'l.currency'])
       .select((eb) => eb.fn.sum<bigint>('l.balance_minor').as('total'))
-      .where('a.character_id', '=', owner.characterId)
-      .groupBy(['a.type', 'l.currency'])
+      .where('a.character_id', 'in', owners)
+      .groupBy(['a.character_id', 'a.type', 'l.currency'])
       .execute(),
     db
       .selectFrom('term_deposits')
-      .select((eb) => eb.fn.sum<bigint | null>('principal_minor').as('total'))
-      .where('character_id', '=', owner.characterId)
+      .select('character_id')
+      .select((eb) => eb.fn.sum<bigint>('principal_minor').as('total'))
+      .where('character_id', 'in', owners)
       .where('status', '=', 'active')
-      .executeTakeFirstOrThrow(),
-    Promise.all(SOURCES.map((source) => source(db, owner, now))),
+      .groupBy('character_id')
+      .execute(),
+    Promise.all(SOURCES.map((source) => source(db, owners, now))),
   ]);
   const total = (type: 'current' | 'savings') =>
-    balances
-      .filter((row) => row.type === type)
-      .reduce((sum, row) => sum + toRiyals(BigInt(row.total), row.currency, now), 0n);
-  const cashMinor = total('current');
-  const savingsMinor = total('savings');
-  const depositsMinor = BigInt(deposits.total ?? 0n);
-  const assets = extra
-    .filter((item) => item.assetsMinor > 0n)
-    .map((item) => ({ kind: item.kind, amountMinor: item.assetsMinor }));
-  const liabilitiesMinor = extra.reduce((sum, item) => sum + (item.liabilitiesMinor ?? 0n), 0n);
-  return {
-    cashMinor,
-    savingsMinor,
-    depositsMinor,
-    assets,
-    liabilitiesMinor,
-    netMinor:
-      cashMinor +
-      savingsMinor +
-      depositsMinor +
-      assets.reduce((sum, item) => sum + item.amountMinor, 0n) -
-      liabilitiesMinor,
-  };
+    tally(
+      balances.filter((row) => row.type === type),
+      (row) => row.character_id,
+      (row) => toRiyals(BigInt(row.total), row.currency, now),
+    );
+  const cash = total('current');
+  const savings = total('savings');
+  const locked = tally(
+    deposits,
+    (row) => row.character_id,
+    (row) => BigInt(row.total),
+  );
+  return new Map(
+    owners.map((id) => {
+      const assets = extra
+        .map(({ kind, assets: of }) => ({ kind, amountMinor: of?.get(id) ?? 0n }))
+        .filter((item) => item.amountMinor > 0n);
+      const own = {
+        cashMinor: cash.get(id) ?? 0n,
+        savingsMinor: savings.get(id) ?? 0n,
+        depositsMinor: locked.get(id) ?? 0n,
+        liabilitiesMinor: extra.reduce((sum, item) => sum + (item.liabilities?.get(id) ?? 0n), 0n),
+      };
+      const netMinor =
+        own.cashMinor +
+        own.savingsMinor +
+        own.depositsMinor +
+        assets.reduce((sum, item) => sum + item.amountMinor, 0n) -
+        own.liabilitiesMinor;
+      return [id, { ...own, assets, netMinor }];
+    }),
+  );
 }
+
+export const wealthOf = async (db: DbOrTrx, owner: Owner, now: Date): Promise<Wealth> =>
+  found((await wealthOfMany(db, [owner.characterId], now)).get(owner.characterId));
 
 const DAY = 86_400_000;
 

@@ -14,6 +14,13 @@ import {
   CONSTRUCTION_POLICY,
   type ConstructionPolicy,
 } from './construction.ts';
+import {
+  CONTEST_POLICY,
+  CONTEST_PRIZES,
+  type ContestCycle,
+  type ContestPolicy,
+  type ContestPrize,
+} from './contests.ts';
 import { CREDIT_POLICY, type CreditPolicy } from './credit.ts';
 import { EXCHANGE_POLICY, type ExchangePolicy } from './exchange.ts';
 import type { UpgradePrices } from './freelance.ts';
@@ -317,6 +324,19 @@ export const SETTINGS = {
     '§24: مهلة رد وجلسة وطعن وتنفيذ؛ المدد والنسب مقترحة',
     'المحاكم والبلاغات',
   ),
+  'contest.prizes': define<Readonly<Record<ContestCycle, ContestPrize>>>(
+    CONTEST_PRIZES,
+    'approved',
+    '§25: المجموع وعدد الفائزين وحصة الأول',
+    'جوائز الفعاليات',
+  ),
+  'contest.policy': define<ContestPolicy>(
+    CONTEST_POLICY,
+    'proposed',
+    '§25: اليومية 21:00 معتمدة؛ أيام الدورات الأطول والتسجيل والمدد معلنة وقابلة للضبط',
+    'مواعيد الفعاليات وجولاتها',
+  ),
+  'leaders.every_minutes': define(5, 'approved', '§26', 'كل كم دقيقة تتحدث الصدارة'),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;
 

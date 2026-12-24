@@ -3,11 +3,12 @@
  * مراحل لاحقة تُسجَّل todo صراحة. الاختبار الأخير يضمن ألا تسقط حالة من الملف بصمت.
  */
 import { randomUUID } from 'node:crypto';
-import { parseAmountInput } from '@sumu/economy';
+import { contestDeals, dealNet, distributePrizes, parseAmountInput } from '@sumu/economy';
 import { runDueJobs, startDemo } from '@sumu/server';
 import { transact } from '../../packages/server/src/db/tx.ts';
 import { orderBank } from '../../packages/server/src/modules/banks.ts';
 import { writeTerms } from '../../packages/server/src/modules/bank-terms.ts';
+import { payContests, rankContests } from '../../packages/server/src/modules/contests.ts';
 import { openLedgerAccount } from '../../packages/server/src/modules/ledger.ts';
 import { once, setupOf, useBusiness } from '../../packages/server/src/testing/business.ts';
 import { json, setFee } from '../../packages/server/src/testing/fixtures.ts';
@@ -708,6 +709,94 @@ const DONE: Record<string, () => Promise<void>> = {
     // إعادة العامل ما تصرف التغطية مرتين.
     expect(await world.balance(saver)).toBe(90_000_000n);
   },
+
+  'EVT-01': async () => {
+    await work();
+    const players = [
+      await world.player('الأول بالفعالية'),
+      await world.player('الثاني بالفعالية'),
+      await world.player('الثالث بالفعالية'),
+    ];
+    const before = await Promise.all(players.map((player) => world.balance(player)));
+    const { upcoming } = await players[0]!.api('contests', {});
+    const card = upcoming.find((item) => item.cycle === 'daily')!;
+    const from = Math.max(world.clock.now().getTime(), new Date(card.registerAt).getTime());
+    world.clock.set(new Date(from + 1_000).toISOString());
+    for (const player of players) {
+      await player.api('joinContest', { params: { id: card.id }, body: {} }, once());
+    }
+    const { seed } = await world.db
+      .selectFrom('contests')
+      .select('seed')
+      .where('id', '=', card.id)
+      .executeTakeFirstOrThrow();
+    for (let round = 0; round < card.rounds; round += 1) {
+      const opens =
+        new Date(card.startsAt).getTime() +
+        round * (card.answerSeconds + card.pauseSeconds) * 1_000;
+      world.clock.set(new Date(opens + 4_000).toISOString());
+      const deals = contestDeals(seed, round, {
+        offers: card.offers,
+        budgetMinor: BigInt(card.budgetMinor),
+      }).sort((a, b) => Number(dealNet(b) - dealNet(a)));
+      for (const [index, player] of players.entries()) {
+        const body = { round, offerId: deals[index]!.id };
+        await player.api('answerContest', { params: { id: card.id }, body }, once());
+      }
+    }
+    world.clock.set(new Date(new Date(card.endsAt).getTime() + 5_000).toISOString());
+    const paid = () =>
+      world.db
+        .selectFrom('contest_results')
+        .select(['place', 'prize_minor', 'paid_minor'])
+        .where('contest_id', '=', card.id)
+        .orderBy('place')
+        .execute();
+
+    // ينقطع العامل بنص الدفعة: المعاملة تتراجع كاملة وما يبقى صرف ناقص.
+    await transact(world.deps, (trx) => rankContests(trx, world.deps));
+    await expect(
+      transact(world.deps, async (trx) => {
+        await payContests(trx, world.deps);
+        throw new Error('انقطاع');
+      }),
+    ).rejects.toThrow('انقطاع');
+    expect((await paid()).map((row) => row.paid_minor)).toEqual([0n, 0n, 0n]);
+
+    // الاستئناف من ثلاثة عمّال مع بعض، ثم نشر الدفعة من جديد مرتين.
+    await Promise.all(['w1', 'w2', 'w3'].map((name) => runDueJobs(world.deps, name, 2_000)));
+    for (let again = 0; again < 2; again += 1) {
+      await world.db
+        .updateTable('contests')
+        .set({ status: 'paying' })
+        .where('id', '=', card.id)
+        .execute();
+      world.clock.advance({ minutes: 1 });
+      await work();
+    }
+    const rows = await paid();
+    const table = distributePrizes({
+      poolMinor: BigInt(card.poolMinor),
+      slots: card.slots,
+      firstMinor: BigInt(card.firstMinor),
+    });
+    expect(rows.map((row) => row.paid_minor)).toEqual(table.slice(0, 3));
+    const after = await Promise.all(players.map((player) => world.balance(player)));
+    expect(after.map((balance, index) => balance - before[index]!)).toEqual(table.slice(0, 3));
+    expect(rows.reduce((total, row) => total + row.paid_minor, 0n)).toBeLessThanOrEqual(
+      BigInt(card.poolMinor),
+    );
+    // وقاعدة البيانات نفسها ترفض أي زيادة فوق حصة المركز أو سقف الفعالية.
+    const raise = (values: { prize_minor?: bigint; paid_minor?: bigint }) =>
+      world.db
+        .updateTable('contest_results')
+        .set(values)
+        .where('contest_id', '=', card.id)
+        .where('place', '=', 1)
+        .execute();
+    await expect(raise({ paid_minor: table[0]! + 1n })).rejects.toThrow();
+    await expect(raise({ prize_minor: BigInt(card.poolMinor) })).rejects.toThrow();
+  },
 };
 
 async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: string) {
@@ -731,9 +820,7 @@ async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: st
 }
 
 /** حالات أنظمتها في مراحل لاحقة. منطقها الحسابي الخالص مغطى في economy.qa.test.ts حيث أمكن. */
-const LATER: Record<string, string> = {
-  'EVT-01': 'المرحلة 5: الفعاليات',
-};
+const LATER: Record<string, string> = {};
 
 describe('qa/acceptance.json', () => {
   for (const testCase of acceptance.cases) {

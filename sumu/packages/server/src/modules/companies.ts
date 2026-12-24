@@ -43,13 +43,13 @@ import { book, booksOf, dayKey, pnl } from './books.ts';
 import { listedStock, listing, type OfferTerms } from './company-listing.ts';
 import { closeCompany, mergeCompany, nextDues } from './company-pay.ts';
 import { emit, notify } from './events.ts';
-import { registerWealthSource } from './finance.ts';
+import { registerWealthSource, tally } from './finance.ts';
 import { once } from './idempotency.ts';
 import { closeHold, openLedgerAccount, placeHold } from './ledger.ts';
 import { accountOf, audienceOf, character, company as firm, settle } from './party.ts';
 import { payClock } from './payroll.ts';
 import { characterByPublicNo, type PlayerActor } from './players.ts';
-import { buildingSpend, marketValueOf, type PropertyRow } from './property-value.ts';
+import { buildingSpends, marketValueOf, type PropertyRow } from './property-value.ts';
 import { setting } from './settings.ts';
 
 export type CompanyRow = Selectable<DB['companies']>;
@@ -244,133 +244,182 @@ export interface Equity {
  * صافي قيمة الشركة. المخزون بأقل من التكلفة وسعر الجملة، والتجهيزات بقيمة بيعها، والعقار بقيمته،
  * وحصص الشركات التابعة بقيمتها الدفترية، وأسهم السوق بآخر سعر. الذمم المفتوحة تُطرح.
  */
-export async function equityOf(
+export async function equitiesOf(
   db: DbOrTrx,
-  company: CompanyRow,
+  companies: readonly CompanyRow[],
   now: Date,
   depth = 0,
-): Promise<Equity> {
-  const [ledger, stock, branches, properties, claims, loans, holdings, traded, policy] =
+): Promise<Map<string, Equity>> {
+  if (companies.length === 0) return new Map();
+  const ids = [...new Set(companies.map(({ id }) => id))];
+  const currencies = new Map(companies.map(({ id, currency }) => [id, currency]));
+  const currencyIn = (id: string) => found(currencies.get(id));
+  const [ledgers, stock, branches, properties, building, claims, loans, holdings, traded, policy] =
     await Promise.all([
       db
         .selectFrom('ledger_accounts')
-        .select(['balance_minor', 'held_minor'])
-        .where('id', '=', company.ledger_account_id)
-        .executeTakeFirstOrThrow(),
+        .select(['id', 'balance_minor', 'held_minor'])
+        .where(
+          'id',
+          'in',
+          companies.map((row) => row.ledger_account_id),
+        )
+        .execute(),
       db
         .selectFrom('stock_items as s')
         .innerJoin('branches as b', 'b.id', 's.branch_id')
-        .select(['s.good_id', 's.quantity', 's.cost_minor', 'b.city_id'])
-        .where('s.company_id', '=', company.id)
+        .select(['s.company_id', 's.good_id', 's.quantity', 's.cost_minor', 'b.city_id'])
+        .where('s.company_id', 'in', ids)
         .where('s.quantity', '>', 0)
         .execute(),
       db
         .selectFrom('branches')
-        .select('equipment_minor')
-        .where('company_id', '=', company.id)
+        .select(['company_id', 'equipment_minor'])
+        .where('company_id', 'in', ids)
         .where('status', '<>', 'closed')
         .execute(),
       db
         .selectFrom('properties')
         .selectAll()
         .where('owner_kind', '=', 'company')
-        .where('owner_id', '=', company.id)
+        .where('owner_id', 'in', ids)
         .execute(),
+      buildingSpends(db, 'company', ids),
       db
         .selectFrom('company_claims')
-        .select(['amount_minor', 'paid_minor'])
-        .where('company_id', '=', company.id)
+        .select(['company_id', 'amount_minor', 'paid_minor'])
+        .where('company_id', 'in', ids)
         .where('status', '=', 'open')
         .execute(),
       db
         .selectFrom('loans')
-        .select(['principal_minor', 'paid_principal'])
+        .select(['borrower_id', 'principal_minor', 'paid_principal'])
         .where('borrower_kind', '=', 'company')
-        .where('borrower_id', '=', company.id)
+        .where('borrower_id', 'in', ids)
         .where('status', 'not in', ['closed', 'written_off'])
         .execute(),
-      db
-        .selectFrom('company_shares as s')
-        .innerJoin('companies as c', 'c.id', 's.company_id')
-        .selectAll('c')
-        .select('s.shares as own_shares')
-        .where('s.holder_kind', '=', 'company')
-        .where('s.holder_id', '=', company.id)
-        .where('c.status', 'in', LIVE)
-        .execute(),
+      depth < 4
+        ? db
+            .selectFrom('company_shares as s')
+            .innerJoin('companies as c', 'c.id', 's.company_id')
+            .selectAll('c')
+            .select(['s.shares as own_shares', 's.holder_id as parent_id'])
+            .where('s.holder_kind', '=', 'company')
+            .where('s.holder_id', 'in', ids)
+            .where('c.status', 'in', LIVE)
+            .execute()
+        : [],
       db
         .selectFrom('stock_positions as p')
         .innerJoin('stocks as s', 's.id', 'p.stock_id')
-        .select(['p.shares', 's.last_minor', 's.prev_close_minor', 's.exchange_id'])
+        .select(['p.holder_id', 'p.shares', 's.last_minor', 's.prev_close_minor', 's.exchange_id'])
         .where('p.holder_kind', '=', 'company')
-        .where('p.holder_id', '=', company.id)
+        .where('p.holder_id', 'in', ids)
         .execute(),
       setting(db, 'company.policy', now),
     ]);
-  const stockValue = stock.reduce((sum, row) => {
-    const item = goodOf(row.good_id);
-    if (item === undefined) return sum;
-    const market = wholesaleMinor(item, row.city_id, now) * BigInt(row.quantity);
-    return sum + (market < row.cost_minor ? market : row.cost_minor);
-  }, 0n);
-  const equipment =
-    (branches.reduce((sum, row) => sum + row.equipment_minor, 0n) *
-      BigInt(policy.value.equipmentResaleBps)) /
-    10_000n;
-  const property = properties.reduce(
-    (sum, row) => sum + marketValueOf(row as PropertyRow, now),
-    await buildingSpend(db, firm(company.id), company.currency, now),
+  const inner = await equitiesOf(db, holdings, now, depth + 1);
+  const cash = new Map(ledgers.map((row) => [row.id, row]));
+  const goods = tally(
+    stock,
+    (row) => row.company_id,
+    (row) => {
+      const item = goodOf(row.good_id);
+      if (item === undefined) return 0n;
+      const market = wholesaleMinor(item, row.city_id, now) * BigInt(row.quantity);
+      return market < row.cost_minor ? market : row.cost_minor;
+    },
   );
-  const debt =
-    claims.reduce((sum, row) => sum + row.amount_minor - row.paid_minor, 0n) +
-    loans.reduce((sum, row) => sum + row.principal_minor - row.paid_principal, 0n);
-  let shares = traded.reduce(
-    (sum, row) =>
-      sum +
+  const equipment = tally(
+    branches,
+    (row) => row.company_id,
+    (row) => row.equipment_minor,
+  );
+  const property = tally(
+    building,
+    (row) => row.owner_id,
+    (row) => convertMinor(row.paid_minor, row.currency, currencyIn(row.owner_id), now),
+  );
+  tally(
+    properties,
+    (row) => row.owner_id ?? '',
+    (row) => marketValueOf(row as PropertyRow, now),
+    property,
+  );
+  const debt = tally(
+    claims,
+    (row) => row.company_id,
+    (row) => row.amount_minor - row.paid_minor,
+  );
+  tally(
+    loans,
+    (row) => row.borrower_id,
+    (row) => row.principal_minor - row.paid_principal,
+    debt,
+  );
+  const shares = tally(
+    traded,
+    (row) => row.holder_id,
+    (row) =>
       convertMinor(
         (row.last_minor ?? row.prev_close_minor) * row.shares,
         EXCHANGES[row.exchange_id].currency,
-        company.currency,
+        currencyIn(row.holder_id),
         now,
       ),
-    0n,
   );
-  if (depth < 4) {
-    for (const holding of holdings) {
-      const inner = await equityOf(db, holding, now, depth + 1);
-      shares += shareValueMinor(inner.net, holding.own_shares, holding.total_shares);
-    }
-  }
-  const cash = ledger.balance_minor;
-  return {
-    cash,
-    held: ledger.held_minor,
-    stock: stockValue,
-    property,
-    equipment,
+  tally(
+    holdings,
+    (row) => row.parent_id,
+    (row) => shareValueMinor(found(inner.get(row.id)).net, row.own_shares, row.total_shares),
     shares,
-    debt,
-    net: cash + stockValue + property + equipment + shares - debt,
-  };
+  );
+  return new Map(
+    companies.map((company) => {
+      const { id } = company;
+      const ledger = found(cash.get(company.ledger_account_id));
+      const parts = {
+        cash: ledger.balance_minor,
+        stock: goods.get(id) ?? 0n,
+        property: property.get(id) ?? 0n,
+        equipment: ((equipment.get(id) ?? 0n) * BigInt(policy.value.equipmentResaleBps)) / 10_000n,
+        shares: shares.get(id) ?? 0n,
+        debt: debt.get(id) ?? 0n,
+      };
+      const net =
+        parts.cash + parts.stock + parts.property + parts.equipment + parts.shares - parts.debt;
+      return [id, { ...parts, held: ledger.held_minor, net }];
+    }),
+  );
 }
 
-registerWealthSource(async (db, owner, now) => {
+export const equityOf = async (db: DbOrTrx, company: CompanyRow, now: Date): Promise<Equity> =>
+  found((await equitiesOf(db, [company], now)).get(company.id));
+
+registerWealthSource(async (db, owners, now) => {
   const rows = await db
     .selectFrom('company_shares as s')
     .innerJoin('companies as c', 'c.id', 's.company_id')
     .selectAll('c')
-    .select('s.shares as own_shares')
+    .select(['s.shares as own_shares', 's.holder_id as owner_id'])
     .where('s.holder_kind', '=', 'character')
-    .where('s.holder_id', '=', owner.characterId)
+    .where('s.holder_id', 'in', owners)
     .where('c.status', 'in', LIVE)
     .execute();
-  let assetsMinor = 0n;
-  for (const row of rows) {
-    const equity = await equityOf(db, row, now);
-    const share = shareValueMinor(equity.net, row.own_shares, row.total_shares);
-    assetsMinor += toRiyals(share, row.currency, now);
-  }
-  return { kind: 'companies', assetsMinor };
+  const equities = await equitiesOf(db, rows, now);
+  return {
+    kind: 'companies',
+    assets: tally(
+      rows,
+      (row) => row.owner_id,
+      (row) =>
+        toRiyals(
+          shareValueMinor(found(equities.get(row.id)).net, row.own_shares, row.total_shares),
+          row.currency,
+          now,
+        ),
+    ),
+  };
 });
 
 /* ---------- التأسيس ---------- */
