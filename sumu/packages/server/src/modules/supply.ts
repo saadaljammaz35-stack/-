@@ -182,7 +182,10 @@ export async function shipments(
     .where((eb) =>
       eb.or([
         eb('buyer_character', '=', actor.characterId),
-        ...(companyIds.length === 0 ? [] : [eb('buyer_company', 'in', companyIds)]),
+        // الشحنة سجل واحد: المشتري والبائع يشوفون نفس الرقم ونفس الحالة.
+        ...(companyIds.length === 0
+          ? []
+          : [eb('buyer_company', 'in', companyIds), eb('seller_company', 'in', companyIds)]),
       ]),
     )
     .orderBy((eb) => eb.case().when('status', 'in', ['transit', 'arrived']).then(0).else(1).end())

@@ -172,9 +172,7 @@ function Browse({ offers }: { readonly offers: boolean }) {
               <PropertyCard
                 key={item.id}
                 item={item}
-                onPress={() =>
-                  router.push({ pathname: '/property/[id]', params: { id: item.id } })
-                }
+                onPress={() => router.push({ pathname: '/property/[id]', params: { id: item.id } })}
               />
             ))}
           </>
@@ -218,9 +216,7 @@ function Mine({ onBrowse }: { readonly onBrowse: () => void }) {
               <PropertyCard
                 key={item.id}
                 item={item}
-                onPress={() =>
-                  router.push({ pathname: '/property/[id]', params: { id: item.id } })
-                }
+                onPress={() => router.push({ pathname: '/property/[id]', params: { id: item.id } })}
               />
             ))}
           </>

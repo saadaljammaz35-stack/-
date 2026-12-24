@@ -1558,8 +1558,13 @@ export async function closeProposals(trx: Trx, deps: Deps): Promise<boolean> {
       .execute();
     const sum = (value: boolean) =>
       votes.filter((item) => item.approve === value).reduce((acc, item) => acc + item.shares, 0n);
+    // الإقفال والاندماج ما يمران بالسكوت: لازم أغلبية كل الحصص، وهي تنحسم لحظة التصويت.
+    const needsAll = row.kind === 'close' || row.kind === 'merge';
     const passed =
-      isLive(company) && sum(true) > sum(false) && sum(true) * 4n >= company.total_shares;
+      isLive(company) &&
+      !needsAll &&
+      sum(true) > sum(false) &&
+      sum(true) * 4n >= company.total_shares;
     if (!passed) await finish(trx, deps, row, 'rejected', 'انتهت المدة بلا أغلبية');
     else {
       try {

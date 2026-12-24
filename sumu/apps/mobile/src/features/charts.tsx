@@ -29,10 +29,13 @@ export function FlowBars({
   buckets,
   currency,
   hidden,
+  names = { in: t.manager.in, out: t.manager.out },
 }: {
   readonly buckets: readonly Bucket[];
   readonly currency: CurrencyCode;
   readonly hidden: boolean;
+  /** اسم السلسلتين، مثل المبيعات والتكاليف. */
+  readonly names?: { readonly in: string; readonly out: string };
 }) {
   const { width, margin } = useLayout();
   const [picked, setPicked] = useState<number | null>(null);
@@ -48,8 +51,8 @@ export function FlowBars({
   return (
     <View style={styles.block}>
       <View style={styles.legend}>
-        <Key color={SERIES[0]} text={t.manager.in} />
-        <Key color={SERIES[1]} text={t.manager.out} />
+        <Key color={SERIES[0]} text={names.in} />
+        <Key color={SERIES[1]} text={names.out} />
       </View>
       <View style={styles.plot}>
         {[0, 0.5, 1].map((line) => (
@@ -64,9 +67,9 @@ export function FlowBars({
                 key={item.startsAt}
                 testID={`bucket-${index}`}
                 dim={0.8}
-                accessibilityLabel={`${item.label}، ${t.manager.in} ${
+                accessibilityLabel={`${item.label}، ${names.in} ${
                   hidden ? t.common.hiddenSpoken : spokenMoney(item.inMinor, currency)
-                }، ${t.manager.out} ${
+                }، ${names.out} ${
                   hidden ? t.common.hiddenSpoken : spokenMoney(item.outMinor, currency)
                 }`}
                 accessibilityState={{ selected: picked === index }}
@@ -113,7 +116,7 @@ export function FlowBars({
       <Txt v="label" c="inkSoft" accessibilityLiveRegion="polite">
         {chosen === undefined
           ? t.manager.chartHint
-          : `${chosen.label}: ${t.manager.in} ${shown(chosen.inMinor)}، ${t.manager.out} ${shown(chosen.outMinor)}`}
+          : `${chosen.label}: ${names.in} ${shown(chosen.inMinor)}، ${names.out} ${shown(chosen.outMinor)}`}
       </Txt>
     </View>
   );
@@ -150,11 +153,14 @@ export function Ring({
   currency,
   hidden,
   label,
+  values = true,
 }: {
   readonly slices: readonly Slice[];
   readonly currency: CurrencyCode;
   readonly hidden: boolean;
   readonly label: string;
+  /** false = نسب فقط، والمبالغ مكتوبة في مكان ثاني. */
+  readonly values?: boolean;
 }) {
   const sorted = slices.filter(({ minor }) => BigInt(minor) > 0n);
   const main = sorted.slice(0, sorted.length > SERIES.length ? SERIES.length - 1 : SERIES.length);
@@ -206,9 +212,13 @@ export function Ring({
           <View
             key={slice.id}
             accessible
-            accessibilityLabel={`${slice.label}، ${
-              hidden ? t.common.hiddenSpoken : spokenMoney(slice.minor, currency)
-            }`}
+            accessibilityLabel={[
+              slice.label,
+              percent((Number(slice.minor) / total) * 1_000_000),
+              ...(values
+                ? [hidden ? t.common.hiddenSpoken : spokenMoney(slice.minor, currency)]
+                : []),
+            ].join('، ')}
             style={styles.ringItem}
           >
             <View style={[styles.swatch, styles.swatchTop, { backgroundColor: slice.color }]} />
@@ -216,9 +226,11 @@ export function Ring({
               <Txt v="label" w="semibold" c="inkStrong">
                 {`${slice.label} ${percent((Number(slice.minor) / total) * 1_000_000)}`}
               </Txt>
-              <Txt v="label" c="inkSoft">
-                {hidden ? t.common.hidden : money(slice.minor, currency)}
-              </Txt>
+              {values ? (
+                <Txt v="label" c="inkSoft">
+                  {hidden ? t.common.hidden : money(slice.minor, currency)}
+                </Txt>
+              ) : null}
             </View>
           </View>
         ))}

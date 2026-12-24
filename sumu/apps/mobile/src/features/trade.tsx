@@ -158,10 +158,7 @@ export function ListSheet({
         <Card tone="mint">
           <Detail
             label={t.market.youGet}
-            value={money(
-              (total - (total * BigInt(feeBps)) / 10_000n).toString(),
-              asset.currency,
-            )}
+            value={money((total - (total * BigInt(feeBps)) / 10_000n).toString(), asset.currency)}
             strong
             last
           />
@@ -419,10 +416,7 @@ export function ListingSheet({
         <Detail label={t.market.city} value={listing.cityName} />
         <Detail
           label={whole || listing.left === 1 ? t.market.priceAll : t.market.price}
-          value={money(
-            whole ? total.toString() : listing.unitMinor,
-            listing.currency,
-          )}
+          value={money(whole ? total.toString() : listing.unitMinor, listing.currency)}
           strong
         />
         <Detail label={t.market.reference} value={listing.reference} latin last />

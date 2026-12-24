@@ -106,11 +106,7 @@ function Row({
       }
       minor={auction.topMinor ?? auction.startMinor}
       currency={auction.currency}
-      note={
-        auction.topMinor === null
-          ? t.auctions.start
-          : counted(auction.bids, t.auctions.bids)
-      }
+      note={auction.topMinor === null ? t.auctions.start : counted(auction.bids, t.auctions.bids)}
       onPress={() => router.push({ pathname: '/auctions/[id]', params: { id: auction.id } })}
       last={last}
     >
@@ -121,7 +117,9 @@ function Row({
             {auction.leading ? (
               <Tag
                 text={
-                  open ? t.auctions.leading : t.auctions.won(money(auction.topMinor ?? '0', auction.currency))
+                  open
+                    ? t.auctions.leading
+                    : t.auctions.won(money(auction.topMinor ?? '0', auction.currency))
                 }
               />
             ) : auction.myBidMinor !== null && open ? (

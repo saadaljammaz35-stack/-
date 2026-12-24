@@ -213,11 +213,7 @@ function Players() {
       <Load query={query}>
         {() =>
           items.length === 0 ? (
-            <Empty
-              icon="tag"
-              title={t.market.playersEmpty}
-              body={t.market.playersEmptyBody}
-            />
+            <Empty icon="tag" title={t.market.playersEmpty} body={t.market.playersEmptyBody} />
           ) : (
             <Card>
               {items.map((listing, index) => (
@@ -351,10 +347,7 @@ function BelongingSheet({
         : {})}
     >
       <Card tone="mint">
-        <Detail
-          label={t.market.resale}
-          value={money(item.resaleMinor, item.currency)}
-        />
+        <Detail label={t.market.resale} value={money(item.resaleMinor, item.currency)} />
         <Detail
           label={t.market.quantity}
           value={`${free.toLocaleString('en-US')} ${item.unit}`}

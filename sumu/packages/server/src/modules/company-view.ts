@@ -40,6 +40,7 @@ import {
   companyCard,
   type CompanyRow,
   equityOf,
+  LIVE,
   proposalDto,
   shareholders,
 } from './companies.ts';
@@ -217,9 +218,10 @@ export async function companyDetails(
   const week = days.slice(-7);
   const cards = await branchCards(db, company, branches, todays);
   const names = new Map(branches.map((branch) => [branch.id, branch.name]));
-  const [holders, partners, roles, employees, jobs, proposals, research, licences] =
+  const [holders, holdings, partners, roles, employees, jobs, proposals, research, licences] =
     await Promise.all([
       holderDtos(db, company, equity.net),
+      holdingDtos(db, company, now),
       partnerDtos(db, id),
       roleDtos(db, id, names),
       employeeDtos(db, company, names),
@@ -289,6 +291,7 @@ export async function companyDetails(
       factorPpm: Math.round(management.factor * 1_000_000),
     },
     holders,
+    holdings,
     partners,
     roles,
     employees,
@@ -309,6 +312,39 @@ export async function companyDetails(
     research,
     licences,
   };
+}
+
+async function holdingDtos(
+  db: DbOrTrx,
+  parent: CompanyRow,
+  now: Date,
+): Promise<CompanyDetailsDto['holdings']> {
+  const rows = await db
+    .selectFrom('company_shares as s')
+    .innerJoin('companies as c', 'c.id', 's.company_id')
+    .innerJoin('cities', 'cities.id', 'c.city_id')
+    .selectAll('c')
+    .select(['cities.name_ar as city_name', 's.shares as own_shares', 's.reserved as own_reserved'])
+    .where('s.holder_kind', '=', 'company')
+    .where('s.holder_id', '=', parent.id)
+    .where('s.shares', '>', 0n)
+    .where('c.status', 'in', LIVE)
+    .orderBy('c.created_at')
+    .execute();
+  return Promise.all(
+    rows.map(async (row) => {
+      const { net } = await equityOf(db, row, now, 1);
+      return {
+        company: companyCard(row),
+        sharePpm: sharePpm(row.own_shares, row.total_shares),
+        valueMinor: shareValueMinor(net, row.own_shares, row.total_shares).toString(),
+        lots: {
+          free: Number((row.own_shares - row.own_reserved) / SHARE_LOT),
+          total: Number(row.total_shares / SHARE_LOT),
+        },
+      };
+    }),
+  );
 }
 
 async function holderDtos(
@@ -341,6 +377,7 @@ async function holderDtos(
     .map((row) => ({
       name: known.get(row.holder_id)?.name ?? '',
       kind: row.holder_kind,
+      companyId: row.holder_kind === 'company' ? row.holder_id : null,
       publicNo: known.get(row.holder_id)?.public_no ?? '',
       sharePpm: sharePpm(row.shares, company.total_shares),
       valueMinor: shareValueMinor(net, row.shares, company.total_shares).toString(),

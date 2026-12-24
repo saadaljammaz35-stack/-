@@ -58,9 +58,7 @@ export default function PropertyScreen() {
         )
       }
     >
-      <Load query={query}>
-        {(data) => <Page item={data} open={open} setOpen={setOpen} />}
-      </Load>
+      <Load query={query}>{(data) => <Page item={data} open={open} setOpen={setOpen} />}</Load>
     </Screen>
   );
 }
@@ -93,7 +91,11 @@ function Page({
       <PropertyPicture type={item.type} cityId={item.cityId} width={width - margin * 2} />
       <View style={styles.head}>
         <Txt v="title" w="bold" c="inkStrong" testID="property-price">
-          {show(item.mine ? item.valueMinor : (item.listing?.priceMinor ?? item.priceMinor ?? item.valueMinor))}
+          {show(
+            item.mine
+              ? item.valueMinor
+              : (item.listing?.priceMinor ?? item.priceMinor ?? item.valueMinor),
+          )}
         </Txt>
         <Tags>
           <Tag text={item.typeName} tone="gray" />
@@ -113,7 +115,10 @@ function Page({
       )}
       <Stats
         items={[
-          { label: t.property.areaLabel, value: t.property.area(item.area.toLocaleString('en-US')) },
+          {
+            label: t.property.areaLabel,
+            value: t.property.area(item.area.toLocaleString('en-US')),
+          },
           { label: t.property.condition, value: percent(item.conditionPpm) },
           {
             label: t.property.development,
@@ -150,9 +155,7 @@ function Page({
               <Detail
                 key={`${event.at}-${event.kind}`}
                 label={`${t.property.events[event.kind] ?? event.kind}${event.detail === null ? '' : ` (${event.detail})`}`}
-                value={
-                  event.priceMinor === null ? when(event.at, now) : show(event.priceMinor)
-                }
+                value={event.priceMinor === null ? when(event.at, now) : show(event.priceMinor)}
                 last={index === item.history.length - 1}
               />
             ))}
@@ -216,9 +219,7 @@ function Headquarters({ item }: { readonly item: PropertyDetailsDto }) {
             </View>
           ))}
         </View>
-        {isHq ? null : (
-          <Detail label={t.property.hqNow} value={money(hq.dayNowMinor, 'SAR')} />
-        )}
+        {isHq ? null : <Detail label={t.property.hqNow} value={money(hq.dayNowMinor, 'SAR')} />}
         <Detail
           label={isHq ? t.property.hqNow : t.property.hqAfter}
           value={`${money(hq.dayAfterMinor, 'SAR')}  ${factor(item.hqFactorPpm)}`}
@@ -342,7 +343,11 @@ function Manage({
     <Section title={t.property.manage}>
       {rent === null || rent.tenant === null ? null : (
         <Card tone="mint">
-          <Detail label={t.property.tenant(rent.tenant)} value={show(rent.rentMinor ?? rent.askedMinor)} strong />
+          <Detail
+            label={t.property.tenant(rent.tenant)}
+            value={show(rent.rentMinor ?? rent.askedMinor)}
+            strong
+          />
           <Detail
             label={t.property.rentTitle}
             value={rent.at === null ? '' : t.property.contractEnds(when(rent.at, now))}
@@ -465,9 +470,7 @@ function OfferSheet({
   if (listing !== undefined) return <ListingSheet listing={listing} onClose={onClose} />;
   return (
     <ActionSheet open title={t.property.seeOffer} onClose={onClose}>
-      <Load query={query}>
-        {() => <Txt c="inkSoft">{t.property.offersEmpty}</Txt>}
-      </Load>
+      <Load query={query}>{() => <Txt c="inkSoft">{t.property.offersEmpty}</Txt>}</Load>
     </ActionSheet>
   );
 }
@@ -478,7 +481,9 @@ function RentSheet({ item, onClose }: SheetProps) {
   const price = useAmount(item.currency, BigInt(item.rent?.askedMinor ?? item.fairRentMinor));
   const fair = Number(item.fairRentMinor);
   const wait =
-    price.minor === null ? undefined : tenantWaitHours(price.minor, BigInt(item.fairRentMinor), item.id);
+    price.minor === null
+      ? undefined
+      : tenantWaitHours(price.minor, BigInt(item.fairRentMinor), item.id);
   const ratio = price.minor === null ? 1 : Number(price.minor) / fair;
   const save = async (rentMinor: string | null) => {
     const done = await act.run(
@@ -559,7 +564,10 @@ function DevelopSheet({
       onClose={onClose}
       busy={act.busy !== null}
       error={act.error}
-      action={{ label: `${t.property.develop}  ${show(develop.priceMinor)}`, onPress: () => void start() }}
+      action={{
+        label: `${t.property.develop}  ${show(develop.priceMinor)}`,
+        onPress: () => void start(),
+      }}
     >
       <Txt c="inkSoft">{t.property.developBody}</Txt>
       <Card tone="mint">
@@ -570,11 +578,7 @@ function DevelopSheet({
         <Detail label={t.property.developTime} value={duration(develop.hours * 3_600)} />
         <Detail label={t.property.marketValue} value={show(item.valueMinor)} />
         <Detail label={t.property.valueAfter} value={show(develop.valueAfterMinor)} strong />
-        <Detail
-          label={t.property.hqAfterDevelop}
-          value={factor(develop.hqFactorAfterPpm)}
-          last
-        />
+        <Detail label={t.property.hqAfterDevelop} value={factor(develop.hqFactorAfterPpm)} last />
       </Card>
     </ActionSheet>
   );

@@ -4,12 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { PriceLine } from '../../../features/charts.tsx';
-import {
-  Change,
-  changeText,
-  CompanyLogo,
-  GoodPicture,
-} from '../../../features/pictures.tsx';
+import { Change, changeText, CompanyLogo, GoodPicture } from '../../../features/pictures.tsx';
 import { Quantity, TRADE_TOUCH } from '../../../features/trade.tsx';
 import { useAct } from '../../../features/useAct.ts';
 import { api } from '../../../lib/api.ts';
@@ -119,10 +114,7 @@ function Good({
       )}
       <Card>
         {good.owned === 0 ? (
-          <Detail
-            label={t.market.owned}
-            value={`${good.owned} ${good.unit}`}
-          />
+          <Detail label={t.market.owned} value={`${good.owned} ${good.unit}`} />
         ) : (
           <NavRow
             testID="good-owned"
@@ -149,9 +141,7 @@ function Good({
                 minor={store.priceMinor}
                 currency={good.currency}
                 note={changeText(
-                  Math.round(
-                    (Number(store.priceMinor) / Number(good.priceMinor) - 1) * 10_000,
-                  ),
+                  Math.round((Number(store.priceMinor) / Number(good.priceMinor) - 1) * 10_000),
                 )}
                 {...(store.mine ? {} : { onPress: () => onStore(store.branchId) })}
                 last={index === good.stores.length - 1}

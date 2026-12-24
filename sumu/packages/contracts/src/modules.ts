@@ -83,8 +83,8 @@ function mod(
 }
 
 export const MODULES: readonly ModuleDef[] = [
-  mod('city_market', 'سوق المدينة', 'featured', 3),
-  mod('real_estate', 'العقارات', 'featured', 3),
+  mod('city_market', 'سوق المدينة', 'featured', 3, { live: true }),
+  mod('real_estate', 'العقارات', 'featured', 3, { live: true }),
   mod('aviation', 'الطيران', 'featured', 4),
 
   mod('main_bank', 'بنك سمو', 'grid', 1, { live: true, pinned: true }),
@@ -92,9 +92,9 @@ export const MODULES: readonly ModuleDef[] = [
   mod('contracts', 'توقيع العقود', 'grid', 2, { live: true }),
   mod('documents', 'وثائقي', 'grid', 2, { live: true }),
   mod('stocks', 'سوق الأسهم', 'grid', 4),
-  mod('storefront', 'متجري', 'grid', 3),
-  mod('company_hub', 'منشآتي', 'grid', 3),
-  mod('shipments', 'الشحنات', 'grid', 3),
+  mod('storefront', 'متجري', 'grid', 3, { live: true }),
+  mod('company_hub', 'منشآتي', 'grid', 3, { live: true }),
+  mod('shipments', 'الشحنات', 'grid', 3, { live: true }),
   mod('second_bank', 'بنك المدى', 'grid', 4),
   mod('health', 'الصحة', 'grid', 4),
   mod('news', 'الأخبار', 'grid', 5),
@@ -104,8 +104,8 @@ export const MODULES: readonly ModuleDef[] = [
   mod('road_transport', 'النقل', 'other', 4),
   mod('rival_airline', 'طيران الأفق', 'other', 4),
   mod('telecom', 'الاتصالات', 'other', 4),
-  mod('delivery', 'التوصيل', 'other', 3),
-  mod('groceries', 'المقاضي', 'other', 3),
+  mod('delivery', 'التوصيل', 'other', 3, { live: true }),
+  mod('groceries', 'المقاضي', 'other', 3, { live: true }),
   mod('extra_account', 'حساب إضافي', 'other', 2, { live: true }),
   mod('portfolio', 'محفظتي', 'other', 4),
   mod('installments', 'الأقساط', 'other', 4),
@@ -113,7 +113,7 @@ export const MODULES: readonly ModuleDef[] = [
   mod('jobs', 'الوظائف', 'system', 2, { live: true }),
   mod('freelance', 'العمل الحر', 'system', 2, { live: true }),
   mod('study', 'الدراسة', 'system', 2, { live: true }),
-  mod('auctions', 'المزادات', 'system', 3),
+  mod('auctions', 'المزادات', 'system', 3, { live: true }),
   mod('garage', 'المركبات', 'system', 4),
   mod('government', 'الخدمات الحكومية', 'system', 4),
   mod('courts', 'المحاكم', 'system', 4),

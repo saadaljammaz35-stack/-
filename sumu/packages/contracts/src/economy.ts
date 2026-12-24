@@ -418,9 +418,19 @@ export const CompanyDetails = z
       z.object({
         name: z.string(),
         kind: PartyKind,
+        companyId: Id.nullable(),
         publicNo: z.string(),
         sharePpm: int,
         valueMinor: Minor,
+      }),
+    ),
+    /** حصص الشركة نفسها في شركات ثانية. */
+    holdings: z.array(
+      z.object({
+        company: CompanyCard,
+        sharePpm: int,
+        valueMinor: Minor,
+        lots: z.object({ free: int, total: int }),
       }),
     ),
     partners: z.array(

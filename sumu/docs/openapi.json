@@ -19034,6 +19034,18 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "sharePpm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "unitMinor": {
             "$ref": "#/$defs/Minor"
           },
@@ -19081,6 +19093,7 @@
           "sellerKind",
           "quantity",
           "left",
+          "sharePpm",
           "unitMinor",
           "currency",
           "cityName",
@@ -19907,6 +19920,26 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "lots": {
+            "type": "object",
+            "properties": {
+              "free": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "free",
+              "total"
+            ],
+            "additionalProperties": false
+          },
           "cashMinor": {
             "$ref": "#/$defs/Minor"
           },
@@ -20185,6 +20218,18 @@
                     "company"
                   ]
                 },
+                "companyId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "publicNo": {
                   "type": "string"
                 },
@@ -20200,9 +20245,56 @@
               "required": [
                 "name",
                 "kind",
+                "companyId",
                 "publicNo",
                 "sharePpm",
                 "valueMinor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "company": {
+                  "$ref": "#/$defs/CompanyCard"
+                },
+                "sharePpm": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "valueMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "lots": {
+                  "type": "object",
+                  "properties": {
+                    "free": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "free",
+                    "total"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "company",
+                "sharePpm",
+                "valueMinor",
+                "lots"
               ],
               "additionalProperties": false
             }
@@ -20699,6 +20791,7 @@
           "serverTime",
           "permissions",
           "sharePpm",
+          "lots",
           "cashMinor",
           "heldMinor",
           "equityMinor",
@@ -20713,6 +20806,7 @@
           "branches",
           "management",
           "holders",
+          "holdings",
           "partners",
           "roles",
           "employees",

@@ -23,7 +23,6 @@ const WOOD = 'url(#wood)';
 const BROWN = 'url(#brown)';
 const STEEL = 'url(#steel)';
 const DARK = 'url(#dark)';
-const BLUE = 'url(#blue)';
 
 const sack = (color: string, neck: string, label: string) =>
   fill('M17 21C14 30 12 44 15 51C16 54 48 54 49 51C52 44 50 30 47 21Z', color) +
