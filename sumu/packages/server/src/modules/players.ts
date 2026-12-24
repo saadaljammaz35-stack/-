@@ -29,6 +29,7 @@ import { membershipAt } from './membership.ts';
 import { payClock, periodDue } from './payroll.ts';
 import { setting } from './settings.ts';
 import { assignTask } from './tasks.ts';
+import { nextTrip } from './whereabouts.ts';
 
 /** هوية المنفّذ من الجلسة دائماً، ولا تُقرأ من جسم الطلب. */
 export interface UserActor {
@@ -319,7 +320,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     .selectAll()
     .where('id', '=', actor.characterId)
     .executeTakeFirstOrThrow();
-  const [profile, [city], account, phone, contract, task, unread, clock, freelance, member] =
+  const [profile, [city], account, phone, contract, task, unread, clock, freelance, member, trip] =
     await Promise.all([
       me(db, deps, actor),
       cities(db, { id: character.city_id }),
@@ -356,6 +357,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
       payClock(db, now),
       freelanceSummary(db, deps, actor.characterId),
       membershipAt(db, actor.characterId, now),
+      nextTrip(db, actor.characterId),
     ]);
   const { kind } = profile.world;
   const payday = nextDailyOccurrence(now, clock.at, clock.zone);
@@ -381,6 +383,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
           at: payday.toISOString(),
         }
       : null,
+    trip,
     task: task
       ? {
           id: task.id,

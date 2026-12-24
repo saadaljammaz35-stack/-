@@ -3,7 +3,7 @@
  * التدفق النقدي غير الربح وغير الثروة: النقل بين حساباتك والوديعة لا تدخل ولا مصروف.
  */
 import type { CategoryDto, EntryKind, FinanceSummaryDto } from '@sumu/contracts';
-import { civilAt, instantOf, RIYADH } from '@sumu/economy';
+import { civilAt, instantOf, RIYADH, toRiyals } from '@sumu/economy';
 import { sql } from 'kysely';
 import type { DbOrTrx, Deps } from '../deps.ts';
 import { AppError } from '../errors.ts';
@@ -50,8 +50,11 @@ export const CATEGORY_OF: Readonly<Record<EntryKind, CategoryDto | null>> = {
   auction_purchase: 'market',
   auction_sale: 'market',
   auction_fee: 'market',
-  vehicle_purchase: 'market',
-  vehicle_sale: 'market',
+  vehicle_purchase: 'travel',
+  vehicle_sale: 'travel',
+  vehicle_income: 'travel',
+  vehicle_cost: 'travel',
+  city_service: 'market',
 
   course_fee: 'study',
 
@@ -105,6 +108,7 @@ export interface Wealth {
 export type WealthSource = (
   db: DbOrTrx,
   owner: Owner,
+  now: Date,
 ) => Promise<{ kind: string; assetsMinor: bigint; liabilitiesMinor?: bigint }>;
 
 const SOURCES: WealthSource[] = [];
@@ -112,8 +116,8 @@ export const registerWealthSource = (source: WealthSource): void => {
   SOURCES.push(source);
 };
 
-/** صافي الثروة بالريال: نقد ومدخرات وودائع وأصول مقيمة ناقص الالتزامات. */
-export async function wealthOf(db: DbOrTrx, owner: Owner): Promise<Wealth> {
+/** صافي الثروة بالريال وبصرف اليوم: نقد ومدخرات وودائع وأصول مقيمة ناقص الالتزامات. */
+export async function wealthOf(db: DbOrTrx, owner: Owner, now: Date): Promise<Wealth> {
   const [balances, deposits, extra] = await Promise.all([
     db
       .selectFrom('bank_accounts as a')
@@ -129,12 +133,12 @@ export async function wealthOf(db: DbOrTrx, owner: Owner): Promise<Wealth> {
       .where('character_id', '=', owner.characterId)
       .where('status', '=', 'active')
       .executeTakeFirstOrThrow(),
-    Promise.all(SOURCES.map((source) => source(db, owner))),
+    Promise.all(SOURCES.map((source) => source(db, owner, now))),
   ]);
   const total = (type: 'current' | 'savings') =>
     balances
-      .filter((row) => row.type === type && row.currency === 'SAR')
-      .reduce((sum, row) => sum + BigInt(row.total), 0n);
+      .filter((row) => row.type === type)
+      .reduce((sum, row) => sum + toRiyals(BigInt(row.total), row.currency, now), 0n);
   const cashMinor = total('current');
   const savingsMinor = total('savings');
   const depositsMinor = BigInt(deposits.total ?? 0n);
@@ -245,7 +249,7 @@ async function flows(
     .selectFrom('ledger_postings as p')
     .innerJoin('ledger_transactions as t', 't.id', 'p.transaction_id')
     .innerJoin('bank_accounts as a', 'a.ledger_account_id', 'p.account_id')
-    .select(['p.entry_kind', bucket.as('bucket')])
+    .select(['p.entry_kind', 'p.currency', bucket.as('bucket')])
     .select((eb) => [
       eb.fn
         .coalesce(
@@ -262,19 +266,23 @@ async function flows(
       eb.fn.countAll<bigint>().as('count'),
     ])
     .where('a.character_id', '=', characterId)
-    .where('p.currency', '=', 'SAR')
     .where('t.occurred_at', '>=', from)
     .where('t.occurred_at', '<', to)
-    .groupBy(['p.entry_kind', 'bucket'])
+    .groupBy(['p.entry_kind', 'p.currency', 'bucket'])
     .execute();
+  // العملات الأجنبية تُجمع بالريال بصرف بداية فترتها، فالأرقام السابقة ما تتغير مع سعر اليوم.
   return rows
-    .map((row) => ({
-      kind: row.entry_kind as EntryKind,
-      bucket: Number(row.bucket) - 1,
-      inMinor: BigInt(row.incoming),
-      outMinor: -BigInt(row.outgoing),
-      count: Number(row.count),
-    }))
+    .map((row) => {
+      const index = Number(row.bucket) - 1;
+      const at = starts[index] ?? from;
+      return {
+        kind: row.entry_kind as EntryKind,
+        bucket: index,
+        inMinor: toRiyals(BigInt(row.incoming), row.currency, at),
+        outMinor: toRiyals(-BigInt(row.outgoing), row.currency, at),
+        count: Number(row.count),
+      };
+    })
     .filter((row) => CATEGORY_OF[row.kind] !== null);
 }
 
@@ -333,7 +341,7 @@ export async function financeSummary(
       .select('created_at')
       .where('id', '=', actor.characterId)
       .executeTakeFirstOrThrow(),
-    wealthOf(deps.db, actor),
+    wealthOf(deps.db, actor, now),
   ]);
   const inMinor = sumOf(rows, 'inMinor');
   const outMinor = sumOf(rows, 'outMinor');

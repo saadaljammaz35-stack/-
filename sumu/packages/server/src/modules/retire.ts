@@ -6,6 +6,8 @@ import { controls, LIVE } from './companies.ts';
 import { closeCompany } from './company-pay.ts';
 import { withdraw, withdrawOffers } from './listings.ts';
 import { returnToMarket } from './property.ts';
+import { releaseTrips } from './travel.ts';
+import { releaseVehicles } from './vehicles.ts';
 
 export async function retireCharacters(
   trx: Trx,
@@ -97,4 +99,6 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
     .forUpdate()
     .execute();
   for (const row of owned) await returnToMarket(trx, deps, row, 'حذف الحساب');
+  await releaseTrips(trx, deps, id);
+  await releaseVehicles(trx, deps, id);
 }

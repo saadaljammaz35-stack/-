@@ -29,6 +29,7 @@ import {
   repairCostMinor,
   SECTORS,
   tenantWaitHours,
+  toRiyals,
 } from '@sumu/economy';
 import type { Selectable } from 'kysely';
 import type { DB } from '../db/schema.ts';
@@ -1355,17 +1356,18 @@ async function finishLeases(trx: Trx, deps: Deps): Promise<number> {
   return rows.length;
 }
 
-registerWealthSource(async (db, owner) => {
+registerWealthSource(async (db, owner, now) => {
   const rows = await db
     .selectFrom('properties')
     .selectAll()
     .where('owner_kind', '=', 'character')
     .where('owner_id', '=', owner.characterId)
-    .where('currency', '=', 'SAR')
     .execute();
-  const now = new Date();
   return {
     kind: 'property',
-    assetsMinor: rows.reduce((sum, row) => sum + marketValueOf(row, now), 0n),
+    assetsMinor: rows.reduce(
+      (sum, row) => sum + toRiyals(marketValueOf(row, now), row.currency, now),
+      0n,
+    ),
   };
 });

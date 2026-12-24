@@ -150,7 +150,7 @@ async function begin(
     throw new AppError('LIMIT_REACHED', { max: branch.level });
   }
   const [workers, management, skill] = await Promise.all([
-    workersOf(trx, branch.id),
+    workersOf(trx, branch.id, deps.clock.now()),
     managementOf(trx, company.id),
     knowHow(trx, company.id, recipe.output),
   ]);

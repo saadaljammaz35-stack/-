@@ -235,6 +235,7 @@ export async function reverse(
     metadata: { reason },
     postings: postings.map((posting) => ({
       accountId: posting.account_id,
+      currency: posting.currency,
       amountMinor: -posting.amount_minor,
       entryKind: 'reversal' as const,
       subject: posting.subject,

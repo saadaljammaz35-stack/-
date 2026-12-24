@@ -25,6 +25,7 @@ import {
   sharesForRaise,
   shareValueMinor,
   wholesaleMinor,
+  toRiyals,
 } from '@sumu/economy';
 import type { Selectable } from 'kysely';
 import type { CompanyRole, PartyKind, ProposalKind } from '../db/economy-tables.ts';
@@ -320,7 +321,7 @@ export async function equityOf(
   };
 }
 
-registerWealthSource(async (db, owner) => {
+registerWealthSource(async (db, owner, now) => {
   const rows = await db
     .selectFrom('company_shares as s')
     .innerJoin('companies as c', 'c.id', 's.company_id')
@@ -331,10 +332,10 @@ registerWealthSource(async (db, owner) => {
     .where('c.status', 'in', LIVE)
     .execute();
   let assetsMinor = 0n;
-  const now = new Date();
   for (const row of rows) {
     const equity = await equityOf(db, row, now);
-    assetsMinor += shareValueMinor(equity.net, row.own_shares, row.total_shares);
+    const share = shareValueMinor(equity.net, row.own_shares, row.total_shares);
+    assetsMinor += toRiyals(share, row.currency, now);
   }
   return { kind: 'companies', assetsMinor };
 });

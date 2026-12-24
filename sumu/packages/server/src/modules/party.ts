@@ -10,7 +10,7 @@ import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { AppError, found, invariant } from '../errors.ts';
 import { type EventBatch } from './events.ts';
 import { post, type PostingInput, type PostResult, systemAccountId } from './ledger.ts';
-import { wallet } from './wallet.ts';
+import { type Leg, legOf, legPostings, wallet } from './wallet.ts';
 
 export interface PartyRef {
   readonly kind: PartyKind;
@@ -107,67 +107,99 @@ export interface Settlement {
 
 export interface Settled extends PostResult {
   /** حركة الدافع وحركة المستلم في كشفيهما، إن كان لهما كشف. */
-  readonly fromEntry: { id: string; balanceMinor: bigint };
-  readonly toEntry: { id: string; balanceMinor: bigint };
+  readonly fromEntry: { id: string; balanceMinor: bigint; currency: CurrencyCode };
+  readonly toEntry: { id: string; balanceMinor: bigint; currency: CurrencyCode };
 }
 
 const isParty = (side: Side): side is PartyRef => 'kind' in side;
 
 export async function settle(trx: Trx, deps: Deps, input: Settlement): Promise<Settled> {
   invariant(input.amountMinor > 0n, 'settlement amount must be positive');
-  const ledgerOf = async (side: Side) =>
-    isParty(side)
-      ? (await accountOf(trx, input.worldId, side, input.currency)).ledgerId
-      : systemAccountId(trx, input.worldId, side.system, input.currency);
-  const [from, to] = [await ledgerOf(input.from), await ledgerOf(input.to)];
+  const { worldId, currency } = input;
+  const fees = (input.fees ?? []).filter((fee) => fee.amountMinor > 0n);
+  // اللاعب يدفع ويستلم بأي عملة: من حساب بنفس العملة، أو من الأساسي بصرف اليوم.
+  const legFor = async (side: Side, role: 'from' | 'to'): Promise<Leg | string> => {
+    if (!isParty(side)) return systemAccountId(trx, worldId, side.system, currency);
+    if (side.kind === 'company') return (await accountOf(trx, worldId, side, currency)).ledgerId;
+    const own = fees.filter((fee) => fee.payer === role);
+    return legOf(
+      trx,
+      deps,
+      { worldId, characterId: side.id },
+      {
+        side: role === 'from' ? 'pay' : 'receive',
+        needMinor: own.reduce((sum, fee) => sum + fee.amountMinor, input.amountMinor),
+        currency,
+      },
+    );
+  };
+  const [from, to] = [await legFor(input.from, 'from'), await legFor(input.to, 'to')];
+  const line = async (
+    leg: Leg | string,
+    amountMinor: bigint,
+    rest: Omit<PostingInput, 'accountId' | 'amountMinor' | 'currency'>,
+  ): Promise<PostingInput[]> =>
+    typeof leg === 'string'
+      ? [{ accountId: leg, amountMinor, ...rest }]
+      : legPostings(trx, worldId, leg, amountMinor, rest);
   const personOf = (side: Side) =>
     isParty(side) && side.kind === 'character' ? { counterpartyId: side.id } : {};
   const postings: PostingInput[] = [
-    {
-      accountId: from,
-      amountMinor: -input.amountMinor,
+    ...(await line(from, -input.amountMinor, {
       entryKind: isParty(input.from) ? input.fromKind : 'system',
       subject: input.subject,
       ...personOf(input.to),
-    },
-    {
-      accountId: to,
-      amountMinor: input.amountMinor,
+    })),
+    ...(await line(to, input.amountMinor, {
       entryKind: isParty(input.to) ? input.toKind : 'system',
       subject: input.toSubject === undefined ? input.subject : input.toSubject,
       ...personOf(input.from),
-    },
+    })),
   ];
-  for (const fee of input.fees ?? []) {
-    if (fee.amountMinor <= 0n) continue;
+  for (const fee of fees) {
     postings.push(
-      {
-        accountId: fee.payer === 'from' ? from : to,
-        amountMinor: -fee.amountMinor,
+      ...(await line(fee.payer === 'from' ? from : to, -fee.amountMinor, {
         entryKind: fee.entryKind,
         subject: fee.subject ?? input.subject,
-      },
+      })),
       {
-        accountId: await systemAccountId(trx, input.worldId, fee.to, input.currency),
+        accountId: await systemAccountId(trx, worldId, fee.to, currency),
         amountMinor: fee.amountMinor,
         entryKind: 'system',
       },
     );
   }
+  const exchange = [from, to].flatMap((leg) =>
+    typeof leg === 'string' || leg.exchange === null ? [] : [leg.exchange],
+  )[0];
   const posted = await post(trx, deps, {
-    worldId: input.worldId,
+    worldId,
     kind: input.kind,
     dedupeKey: input.dedupeKey,
-    currency: input.currency,
+    currency,
     occurredAt: input.occurredAt ?? deps.clock.now(),
     postings,
-    ...(input.metadata === undefined ? {} : { metadata: input.metadata }),
+    ...(input.metadata === undefined && exchange === undefined
+      ? {}
+      : {
+          metadata: {
+            ...input.metadata,
+            ...(exchange === undefined
+              ? {}
+              : { fx: { ...exchange, amountMinor: input.amountMinor.toString() } }),
+          },
+        }),
   });
-  const entry = (accountId: string) => {
+  const entry = (leg: Leg | string) => {
+    const accountId = typeof leg === 'string' ? leg : leg.wallet.ledgerId;
     const own = posted.entries.filter((item) => item.accountId === accountId);
     const [first, last] = [own[0], own.at(-1)];
     invariant(first !== undefined && last !== undefined, 'settlement lost an entry');
-    return { id: first.id.toString(), balanceMinor: last.balanceAfterMinor };
+    return {
+      id: first.id.toString(),
+      balanceMinor: last.balanceAfterMinor,
+      currency: typeof leg === 'string' ? currency : leg.wallet.currency,
+    };
   };
   return { ...posted, fromEntry: entry(from), toEntry: entry(to) };
 }

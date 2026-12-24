@@ -16,12 +16,15 @@ import { autoCollectBatch, notifyFull } from './freelance.ts';
 import { expireOffers } from './listings.ts';
 import { finishRuns } from './manufacturing.ts';
 import { notifyEnded } from './membership.ts';
+import { decideRequests } from './government.ts';
 import { reconcile } from './monitoring.ts';
 import { payrollBatch } from './payroll.ts';
 import { propertyRounds, restockWorlds } from './property.ts';
 import { autoSaveBatch, matureBatch } from './savings.ts';
 import { finishCourses } from './study.ts';
 import { arriveShipments } from './supply.ts';
+import { landTrips } from './travel.ts';
+import { vehicleRounds } from './vehicles.ts';
 
 const LEASE_MS = 60_000;
 
@@ -77,6 +80,9 @@ const HANDLERS = {
   'market.expire': batches('market.expire', expireOffers),
   'auctions.close': batches('auctions.close', closeAuctions),
   'auctions.weekly': async (trx, deps) => openWeeklies(trx, deps),
+  'trips.land': batches('trips.land', landTrips),
+  'government.decide': batches('government.decide', decideRequests),
+  'vehicles.rounds': batches('vehicles.rounds', vehicleRounds),
   'ledger.reconcile': async (trx, deps) => {
     await reconcile(trx, deps);
   },
@@ -114,6 +120,7 @@ const HANDLERS = {
         ),
       )
       .execute();
+    await trx.deleteFrom('fx_quotes').where('created_at', '<', ago(7)).execute();
     await trx
       .deleteFrom('jobs')
       .where('status', '=', 'done')
@@ -169,6 +176,9 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'market.expire', everyMinutes: 1 },
   { kind: 'auctions.close', everyMinutes: 1 },
   { kind: 'auctions.weekly', everyMinutes: 60 },
+  { kind: 'trips.land', everyMinutes: 1 },
+  { kind: 'government.decide', everyMinutes: 1 },
+  { kind: 'vehicles.rounds', everyMinutes: 1 },
   { kind: 'ledger.reconcile', everyMinutes: 15 },
   { kind: 'demo.purge', everyMinutes: 30 },
   { kind: 'housekeeping', everyMinutes: 360 },

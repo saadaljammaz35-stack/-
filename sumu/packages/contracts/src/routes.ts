@@ -1,6 +1,7 @@
 import { z } from './zod.ts';
 import { byId, cursor, Ok, route, type RouteDef } from './define.ts';
 import { economyRoutes } from './economy.ts';
+import { worldRoutes } from './world.ts';
 import { incomeRoutes } from './income.ts';
 import * as s from './schemas.ts';
 
@@ -234,6 +235,7 @@ export const playerRoutes = {
   ...coreRoutes,
   ...incomeRoutes,
   ...economyRoutes,
+  ...worldRoutes,
 } as const satisfies Record<
   string,
   RouteDef

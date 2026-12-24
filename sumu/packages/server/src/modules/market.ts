@@ -40,6 +40,7 @@ import { setting } from './settings.ts';
 import { freeUnits, lockStock, takeStock } from './stock.ts';
 import { shipmentById } from './supply.ts';
 import { chargeCard, receive } from './wallet.ts';
+import { requirePresence } from './whereabouts.ts';
 
 interface Place {
   readonly id: string;
@@ -220,6 +221,8 @@ export async function buyGood(deps: Deps, actor: PlayerActor, key: string, input
       const item = personalGood(input.goodId);
       const now = deps.clock.now();
       const place = await placeOfPlayer(trx, actor.characterId);
+      // الاستلام من المتجر يحتاج حضور، والتوصيل يطلبه حتى وهو بالطريق.
+      if (!input.delivery) await requirePresence(trx, actor.characterId, now);
       const { value: policy } = await setting(trx, 'market.policy', now);
       const owner = { worldId: actor.worldId, characterId: actor.characterId };
       const units = BigInt(input.quantity);
@@ -541,8 +544,7 @@ export async function watch(
   });
 }
 
-registerWealthSource(async (db, owner) => {
-  const now = new Date();
+registerWealthSource(async (db, owner, now) => {
   const [rows, policy] = await Promise.all([
     db
       .selectFrom('belongings')

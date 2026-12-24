@@ -16,8 +16,10 @@ import * as players from '../modules/players.ts';
 import { limit } from '../modules/rate-limit.ts';
 import * as tasks from '../modules/tasks.ts';
 import * as transfers from '../modules/transfers.ts';
+import { landDue } from '../modules/travel.ts';
 import { economyHandlers } from './economy-handlers.ts';
 import { incomeHandlers } from './income-handlers.ts';
+import { worldHandlers } from './world-handlers.ts';
 
 type ActorFor<A> = A extends 'player'
   ? players.PlayerActor
@@ -80,7 +82,10 @@ export function createHandlers(deps: Deps): Handlers {
 
     me: (_input, { actor }) => players.me(deps.db, deps, actor),
     createCharacter: ({ body }, { actor, key }) => players.createCharacter(deps, actor, key, body),
-    home: (_input, { actor }) => players.home(deps, actor),
+    home: async (_input, { actor }) => {
+      await landDue(deps, actor);
+      return players.home(deps, actor);
+    },
     updateProfile: ({ body }, { actor }) => players.updateProfile(deps, actor, body),
     updatePhone: ({ body }, { actor }) => players.updatePhone(deps, actor, body),
     events: ({ query }, { actor }) => inbox.eventsAfter(deps, actor, query.after),
@@ -135,6 +140,7 @@ export function createHandlers(deps: Deps): Handlers {
 
     ...incomeHandlers(deps),
     ...economyHandlers(deps),
+    ...worldHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {

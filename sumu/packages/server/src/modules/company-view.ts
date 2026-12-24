@@ -538,7 +538,7 @@ export async function branchDetails(
       .where('branch_id', '=', id)
       .where('day_key', '=', today)
       .execute(),
-    workersOf(db, id),
+    workersOf(db, id, now),
     managementOf(db, company.id),
     db
       .selectFrom('production_runs')

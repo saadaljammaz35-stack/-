@@ -188,6 +188,9 @@ export const ENTRY_KINDS = [
   'flight_sales',
   'vehicle_purchase',
   'vehicle_sale',
+  'vehicle_income',
+  'vehicle_cost',
+  'city_service',
   'fine',
   'support_payment',
   'settlement_in',
@@ -386,6 +389,8 @@ export const Home = z
     account: BankAccount,
     job: z.object({ title: z.string(), employer: z.string(), dailyWageMinor: Minor, currency: Currency }).nullable(),
     nextSalary: z.object({ amountMinor: Minor, currency: Currency, at: Instant }).nullable(),
+    /** أقرب رحلة محجوزة أو شغّالة، للعد التنازلي في الرئيسية. */
+    trip: z.object({ id: Id, to: z.string(), mode: z.string(), departsAt: Instant, arrivesAt: Instant }).nullable(),
     task: z.object({ id: Id, title: z.string(), rewardMinor: Minor, currency: Currency, status: Task.shape.status }).nullable(),
     freelance: z
       .object({ readyMinor: Minor, perHourMinor: Minor, currency: Currency, full: z.boolean(), fullAt: Instant.nullable(), cycleEndsAt: Instant.nullable(), usedPpm: z.number() })

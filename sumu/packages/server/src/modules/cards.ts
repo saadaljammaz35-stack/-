@@ -66,7 +66,7 @@ async function offersFor(
 ): Promise<CardOfferDto[]> {
   const [products, { netMinor }] = await Promise.all([
     setting(db, 'cards.products', deps.clock.now()),
-    wealthOf(db, actor),
+    wealthOf(db, actor, deps.clock.now()),
   ]);
   return (Object.entries(products.value) as [ProductId, (typeof products.value)[ProductId]][])
     .filter(([id]) => id !== 'basic')

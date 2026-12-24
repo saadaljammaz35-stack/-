@@ -3,6 +3,7 @@ import {
   ACTIVE_MINUTES_PER_TASK,
   awayProductivityPpm,
   effectiveExperience,
+  MAX_COMFORT_PPM,
   periodProductivityPpm,
   type ProductivityFactors,
 } from '@sumu/economy';
@@ -46,6 +47,31 @@ export async function workplaceOf(
       (company?.trouble_since ?? null) !== null ? 0.3 : 0.6 + (company?.reputation ?? 50) / 300,
   };
 }
+
+/** خدمات الصحة والضيافة والاتصالات السارية في لحظة. */
+export const activePerks = (db: DbOrTrx, characterId: string, at: Date) =>
+  db
+    .selectFrom('perks')
+    .select(['perk', 'comfort_ppm'])
+    .select((eb) => eb.fn.max('ends_at').as('until'))
+    .where('character_id', '=', characterId)
+    .where('ends_at', '>', at)
+    .groupBy(['perk', 'comfort_ppm'])
+    .execute();
+
+export async function comfortOf(db: DbOrTrx, characterId: string, at: Date): Promise<number> {
+  const rows = await activePerks(db, characterId, at);
+  return Math.min(
+    MAX_COMFORT_PPM,
+    rows.reduce((sum, row) => sum + row.comfort_ppm, 0),
+  );
+}
+
+/** راحة العامل نفسه من خدمات مدينته ترفع رضاه فوق ما يوفره صاحب العمل. */
+export const withComfort = (workplace: Workplace, comfortPpm: number): Workplace => ({
+  ...workplace,
+  satisfaction: Math.min(1, workplace.satisfaction + comfortPpm / 1_000_000),
+});
 
 export function factorsOf(
   contract: ContractRow,

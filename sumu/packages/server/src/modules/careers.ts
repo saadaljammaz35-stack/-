@@ -49,7 +49,8 @@ import {
 } from './payroll.ts';
 import type { PlayerActor } from './players.ts';
 import { audienceOf } from './party.ts';
-import { productivityOf, workplaceOf } from './productivity.ts';
+import { comfortOf, productivityOf, withComfort, workplaceOf } from './productivity.ts';
+import { requirePresence } from './whereabouts.ts';
 import { setting } from './settings.ts';
 
 const MAX_OPEN_APPLICATIONS = 4;
@@ -235,7 +236,10 @@ export async function contractDto(
     player.points,
     player.done,
     tasksDone,
-    await workplaceOf(db, contract),
+    withComfort(
+      await workplaceOf(db, contract),
+      await comfortOf(db, contract.character_id, nextAt ?? now),
+    ),
   );
   return {
     id: contract.id,
@@ -826,6 +830,25 @@ export async function payslips(
 
 /* ---------- مهام الدوام ---------- */
 
+/** مدينة الدوام من فرع الشركة أو من فرصة العمل. عقد العرض بدون مدينة. */
+async function workCityOf(db: DbOrTrx, contract: ContractRow): Promise<string | null> {
+  if (contract.branch_id !== null) {
+    const branch = await db
+      .selectFrom('branches')
+      .select('city_id')
+      .where('id', '=', contract.branch_id)
+      .executeTakeFirst();
+    return branch?.city_id ?? null;
+  }
+  if (contract.opening_id === null) return null;
+  const opening = await db
+    .selectFrom('job_openings')
+    .select('city_id')
+    .where('id', '=', contract.opening_id)
+    .executeTakeFirst();
+  return opening?.city_id ?? null;
+}
+
 export async function openWorkTask(
   deps: Deps,
   actor: PlayerActor,
@@ -836,6 +859,11 @@ export async function openWorkTask(
     const contract = await contractRow(trx, actor, contractId);
     if (contract.status !== 'active') throw new AppError('NOT_FOUND');
     const now = deps.clock.now();
+    // الوظيفة عن بعد من أي مكان، والباقي يحتاجك في مدينة الدوام.
+    if (contract.kind !== 'remote') {
+      const city = await workCityOf(trx, contract);
+      if (city !== null) await requirePresence(trx, actor.characterId, now, city);
+    }
     const clock = await payClock(trx, now);
     const periodKey = civilDateKey(nextDailyOccurrence(now, clock.at, clock.zone), RIYADH);
     // مهمة فترة سابقة لم تُحل تسقط ولا تُحسب للفترة الجديدة.

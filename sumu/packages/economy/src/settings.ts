@@ -82,6 +82,13 @@ export interface PropertyPolicy {
   readonly leaseDays: number;
 }
 
+/** الصرف: هامش الصرف بين حساباتك، وهامش أعلى للدفع المباشر بعملة ثانية. */
+export interface FxPolicy {
+  readonly accountBps: number;
+  readonly autoBps: number;
+  readonly quoteSeconds: number;
+}
+
 export interface AuctionPolicy {
   readonly feeBps: number;
   readonly incrementBps: number;
@@ -243,6 +250,12 @@ export const SETTINGS = {
     'proposed',
     '§22: الموعد الأسبوعي الجمعة 21:00 معتمد، والرسوم وأقل زيادة مقترحة',
     'المزادات',
+  ),
+  'fx.policy': define<FxPolicy>(
+    { accountBps: 40, autoBps: 150, quoteSeconds: 60 },
+    'proposed',
+    '§10 و§31: سعر مؤرخ وتقريب معلن؛ الهوامش مقترحة',
+    'الصرف بين العملات',
   ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;

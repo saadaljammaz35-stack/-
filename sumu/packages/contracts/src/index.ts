@@ -5,6 +5,7 @@ export * from './income.ts';
 export * from './modules.ts';
 export * from './routes.ts';
 export * from './types.ts';
+export * from './world.ts';
 export {
   ADMIN_ROLES,
   AVATARS,

@@ -28,7 +28,7 @@ import type { BranchRow, CompanyRow } from './companies.ts';
 import { tellCompany } from './companies.ts';
 import { completedCourses, experienceOf } from './experience.ts';
 import { company as firm, settle } from './party.ts';
-import { productivityOf, workplaceOf } from './productivity.ts';
+import { comfortOf, productivityOf, withComfort, workplaceOf } from './productivity.ts';
 import { type StockRow, unitCost } from './stock.ts';
 import { restock } from './supply.ts';
 import { sellGoods } from './wholesale.ts';
@@ -54,7 +54,7 @@ export interface Worker {
 }
 
 /** موظفو اللاعبين في فرع وإنتاجية كل منهم وهو غير متواجد. */
-export async function workersOf(db: DbOrTrx, branchId: string): Promise<Worker[]> {
+export async function workersOf(db: DbOrTrx, branchId: string, at: Date): Promise<Worker[]> {
   const contracts = await db
     .selectFrom('employment_contracts')
     .selectAll()
@@ -67,15 +67,16 @@ export async function workersOf(db: DbOrTrx, branchId: string): Promise<Worker[]
   const workplace = await workplaceOf(db, first);
   const workers: Worker[] = [];
   for (const contract of contracts) {
-    const [points, done] = await Promise.all([
+    const [points, done, comfort] = await Promise.all([
       experienceOf(db, contract.character_id),
       completedCourses(db, contract.character_id),
+      comfortOf(db, contract.character_id, at),
     ]);
     workers.push({
       contractId: contract.id,
       from: contract.shift_start,
       to: contract.shift_end,
-      ppm: productivityOf(contract, points, done, 0, workplace).awayPpm,
+      ppm: productivityOf(contract, points, done, 0, withComfort(workplace, comfort)).awayPpm,
     });
   }
   return workers;
@@ -253,7 +254,7 @@ export async function runBranch(
       .orderBy('id')
       .forUpdate()
       .execute(),
-    workersOf(trx, branch.id),
+    workersOf(trx, branch.id, deps.clock.now()),
     managementOf(trx, company.id),
     rivalsIn(trx, branch.world_id, branch.city_id, branch.id),
   ]);

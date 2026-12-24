@@ -9,12 +9,13 @@ import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
 import type { EconomyTables } from './economy-tables.ts';
 import type { IncomeTables } from './income-tables.ts';
+import type { WorldTables } from './world-tables.ts';
 
 /** أنواع الجداول كما في db/migrations. الأعداد الكبيرة bigint والتواقيت Date. */
 type Json<T> = ColumnType<T, unknown, unknown>;
 type Defaulted<T> = Generated<T>;
 
-export interface DB extends IncomeTables, EconomyTables {
+export interface DB extends IncomeTables, EconomyTables, WorldTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {

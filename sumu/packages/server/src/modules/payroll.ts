@@ -22,7 +22,7 @@ import { addClaim } from './claims.ts';
 import { emit, notify } from './events.ts';
 import { addExperience, completedCourses, experienceOf } from './experience.ts';
 import { accountOf, company as firm, settle } from './party.ts';
-import { productivityOf, workplaceOf } from './productivity.ts';
+import { comfortOf, productivityOf, withComfort, workplaceOf } from './productivity.ts';
 import { setting } from './settings.ts';
 import { receive } from './wallet.ts';
 
@@ -169,12 +169,19 @@ export async function payPeriod(
   share?: { readonly payMinor: bigint; readonly payrollId: string },
 ): Promise<bigint> {
   const owner = { worldId: contract.world_id, characterId: contract.character_id };
-  const [points, done, workplace] = await Promise.all([
+  const [points, done, workplace, comfort] = await Promise.all([
     experienceOf(trx, contract.character_id),
     completedCourses(trx, contract.character_id),
     workplaceOf(trx, contract),
+    comfortOf(trx, contract.character_id, due.endsAt),
   ]);
-  const { productivityPpm } = productivityOf(contract, points, done, due.tasksDone, workplace);
+  const { productivityPpm } = productivityOf(
+    contract,
+    points,
+    done,
+    due.tasksDone,
+    withComfort(workplace, comfort),
+  );
   const paid = await payFromEmployer(trx, deps, contract, {
     amountMinor: share?.payMinor ?? due.dueMinor,
     kind: 'salary',

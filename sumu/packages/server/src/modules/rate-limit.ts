@@ -11,6 +11,7 @@ export const LIMITS = {
   'demo.ip': { max: 20, windowSec: 3_600 },
   'search.player': { max: 60, windowSec: 60 },
   'quote.player': { max: 60, windowSec: 60 },
+  'fx.quote': { max: 60, windowSec: 60 },
   'admin.login': { max: 10, windowSec: 900 },
 } as const;
 

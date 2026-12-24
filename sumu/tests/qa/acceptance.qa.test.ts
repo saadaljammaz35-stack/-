@@ -606,6 +606,36 @@ const DONE: Record<string, () => Promise<void>> = {
       .execute();
     expect(holds).toEqual([]);
   },
+
+  'FLT-01': async () => {
+    const player = await world.player('يوسف', 2_000_000n);
+    const options = await player.api('travelOptions', { params: { id: 'jeddah' } });
+    const [flight] = options.flights;
+    const economy = flight!.cabins.find((cabin) => cabin.id === 'economy')!;
+    const trip = await player.api(
+      'bookTrip',
+      {
+        body: {
+          kind: 'flight',
+          key: flight!.key,
+          cabin: 'economy',
+          priceMinor: economy.priceMinor,
+        },
+      },
+      once(),
+    );
+    const paid = 2_000_000n - BigInt(economy.priceMinor);
+    expect(await world.balance(player)).toBe(paid);
+    // التطبيق مقفل: ولا طلب من اللاعب إلى ما بعد وقت الوصول.
+    world.clock.set(new Date(new Date(trip.arrivesAt).getTime() + 60_000).toISOString());
+    await Promise.all([work('w1'), work('w2')]);
+    const first = await player.api('home', {});
+    const second = await player.api('home', {});
+    expect([first.city.id, second.city.id, second.trip]).toEqual(['jeddah', 'jeddah', null]);
+    expect(await world.balance(player)).toBe(paid);
+    const { past, open } = await player.api('travel', {});
+    expect([past.length, open.length, past[0]!.status]).toEqual([1, 0, 'arrived']);
+  },
 };
 
 async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: string) {
@@ -631,7 +661,6 @@ async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: st
 /** حالات أنظمتها في مراحل لاحقة. منطقها الحسابي الخالص مغطى في economy.qa.test.ts حيث أمكن. */
 const LATER: Record<string, string> = {
   'BANK-01': 'المرحلة 4: تصفية البنوك',
-  'FLT-01': 'المرحلة 4: الرحلات',
   'EVT-01': 'المرحلة 5: الفعاليات',
 };
 

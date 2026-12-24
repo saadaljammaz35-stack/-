@@ -157,6 +157,7 @@ export interface IncomeTables {
     subject: string;
     amount_minor: bigint;
     cashback_minor: Generated<bigint>;
+    bank_account_id: string | null;
     refunded_at: Date | null;
     created_at: Date;
   };

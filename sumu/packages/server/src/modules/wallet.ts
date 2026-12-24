@@ -5,12 +5,21 @@
  * يومي وتجميد واسترجاع نقدي حسب نوع البطاقة.
  */
 import type { EntryKind } from '@sumu/contracts';
-import { civilDateKey, type CurrencyCode, RIYADH } from '@sumu/economy';
+import {
+  civilDateKey,
+  convertMinor,
+  costMinor,
+  type CurrencyCode,
+  fxRatePpm,
+  RIYADH,
+  toRiyals,
+} from '@sumu/economy';
 import type { SystemAccountKind } from '../db/schema.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
+import { sql } from 'kysely';
 import { AppError, found, invariant } from '../errors.ts';
 import { newId } from '../util/ids.ts';
-import { post, type PostResult, systemAccountId } from './ledger.ts';
+import { post, type PostingInput, type PostResult, systemAccountId } from './ledger.ts';
 import { setting } from './settings.ts';
 
 export interface Owner {
@@ -64,6 +73,109 @@ export async function wallet(
   };
 }
 
+/* ---------- الصرف التلقائي ---------- */
+
+/** نصيب اللاعب من عملية بعملة قد تخالف عملة حسابه. */
+export interface Leg {
+  readonly wallet: Wallet;
+  readonly currency: CurrencyCode;
+  /** ما يقابل مبلغ العملية بعملة الحساب: الخصم يُقرّب لأعلى والإيداع لأسفل. */
+  readonly own: (signedMinor: bigint) => bigint;
+  /** تفاصيل الصرف لإيصال الحركة، وغيابها يعني نفس العملة. */
+  readonly exchange: { currency: CurrencyCode; ratePpm: string; spreadBps: number } | null;
+}
+
+/**
+ * الحساب الذي يدفع أو يستلم: المحدد، أو حساب بعملة العملية إذا كفى، وإلا الأساسي بصرف اليوم.
+ * الصرف التلقائي للدفع الفوري فقط. الحجوزات تحتاج حساباً بنفس العملة.
+ */
+export async function legOf(
+  db: DbOrTrx,
+  deps: Deps,
+  owner: Owner,
+  input: {
+    readonly side: 'pay' | 'receive';
+    readonly needMinor: bigint;
+    readonly accountId?: string | undefined;
+    readonly currency?: CurrencyCode | undefined;
+    /** البديل عند غياب حساب بعملة العملية. بدونه الحساب الأساسي. */
+    readonly fallbackId?: string | undefined;
+  },
+): Promise<Leg> {
+  const same = (own: Wallet): Leg => ({
+    wallet: own,
+    currency: own.currency,
+    own: (amount) => amount,
+    exchange: null,
+  });
+  const { currency } = input;
+  if (currency === undefined) return same(await wallet(db, owner, { accountId: input.accountId }));
+  let own: Wallet | undefined;
+  if (input.accountId !== undefined) own = await wallet(db, owner, { accountId: input.accountId });
+  else {
+    try {
+      own = await wallet(db, owner, { currency });
+    } catch (error) {
+      if (!(error instanceof AppError) || error.code !== 'CURRENCY_MISMATCH') throw error;
+    }
+    const enough =
+      own !== undefined && (input.side === 'receive' || own.availableMinor >= input.needMinor);
+    if (own !== undefined && (enough || own.currency === 'SAR')) return same(own);
+    own = await wallet(db, owner, { accountId: input.fallbackId });
+  }
+  if (own.currency === currency) return same(own);
+  const now = deps.clock.now();
+  const { value: policy } = await setting(db, 'fx.policy', now);
+  const from = own.currency;
+  return {
+    wallet: own,
+    currency,
+    own: (amount) =>
+      amount < 0n
+        ? -costMinor(-amount, from, currency, now, policy.autoBps)
+        : convertMinor(amount, currency, from, now, policy.autoBps) || 1n,
+    exchange: {
+      currency,
+      ratePpm: ((fxRatePpm(currency, now) * 1_000_000n) / fxRatePpm(from, now)).toString(),
+      spreadBps: policy.autoBps,
+    },
+  };
+}
+
+/** سطور القيد لنصيب اللاعب. اختلاف العملة يمر بحساب تسوية لكل عملة، فتتوازن كل عملة وحدها. */
+export async function legPostings(
+  trx: Trx,
+  worldId: string,
+  leg: Leg,
+  signedMinor: bigint,
+  line: Omit<PostingInput, 'accountId' | 'amountMinor' | 'currency'>,
+): Promise<PostingInput[]> {
+  const own = leg.own(signedMinor);
+  const mine = {
+    ...line,
+    accountId: leg.wallet.ledgerId,
+    currency: leg.wallet.currency,
+    amountMinor: own,
+  };
+  if (leg.exchange === null) return [mine];
+  const clearing = (currency: CurrencyCode) => systemAccountId(trx, worldId, 'clearing', currency);
+  return [
+    mine,
+    {
+      accountId: await clearing(leg.wallet.currency),
+      currency: leg.wallet.currency,
+      amountMinor: -own,
+      entryKind: 'system',
+    },
+    {
+      accountId: await clearing(leg.currency),
+      currency: leg.currency,
+      amountMinor: signedMinor,
+      entryKind: 'system',
+    },
+  ];
+}
+
 export type Counterparty =
   | { readonly system: SystemAccountKind }
   | { readonly ledgerId: string; readonly entryKind: EntryKind; readonly characterId?: string };
@@ -83,6 +195,9 @@ interface Movement {
 
 export interface Moved extends PostResult {
   readonly walletId: string;
+  /** ما تحرك في حساب اللاعب بعملته، موجباً دائماً. */
+  readonly ownMinor: bigint;
+  readonly currency: CurrencyCode;
   /** حركة اللاعب نفسها في كشفه. */
   readonly entryId: string;
   readonly balanceMinor: bigint;
@@ -96,30 +211,40 @@ async function move(
   signed: bigint,
 ): Promise<Moved> {
   invariant(input.amountMinor > 0n, 'movement amount must be positive');
-  const own = await wallet(trx, input.owner, {
+  const leg = await legOf(trx, deps, input.owner, {
+    side: signed < 0n ? 'pay' : 'receive',
+    needMinor: input.amountMinor,
     accountId: input.accountId,
-    ...(input.currency === undefined ? {} : { currency: input.currency }),
+    currency: input.currency,
   });
+  const { currency } = leg;
   const posted = await post(trx, deps, {
     worldId: input.owner.worldId,
     kind: input.kind,
     dedupeKey: input.dedupeKey,
-    currency: own.currency,
+    currency,
     occurredAt: input.occurredAt ?? deps.clock.now(),
-    ...(input.metadata === undefined ? {} : { metadata: input.metadata }),
+    ...(input.metadata === undefined && leg.exchange === null
+      ? {}
+      : {
+          metadata: {
+            ...input.metadata,
+            ...(leg.exchange === null
+              ? {}
+              : { fx: { ...leg.exchange, amountMinor: input.amountMinor.toString() } }),
+          },
+        }),
     postings: [
-      {
-        accountId: own.ledgerId,
-        amountMinor: signed,
+      ...(await legPostings(trx, input.owner.worldId, leg, signed, {
         entryKind: input.entryKind,
         subject: input.subject,
         ...('ledgerId' in other && other.characterId !== undefined
           ? { counterpartyId: other.characterId }
           : {}),
-      },
+      })),
       'system' in other
         ? {
-            accountId: await systemAccountId(trx, input.owner.worldId, other.system, own.currency),
+            accountId: await systemAccountId(trx, input.owner.worldId, other.system, currency),
             amountMinor: -signed,
             entryKind: 'system',
             counterpartyId: input.owner.characterId,
@@ -133,11 +258,14 @@ async function move(
           },
     ],
   });
-  const mine = posted.entries.find((entry) => entry.accountId === own.ledgerId);
+  const mine = posted.entries.find((entry) => entry.accountId === leg.wallet.ledgerId);
   invariant(mine !== undefined, 'movement lost its own entry');
+  const moved = leg.own(signed);
   return {
     ...posted,
-    walletId: own.id,
+    walletId: leg.wallet.id,
+    ownMinor: moved < 0n ? -moved : moved,
+    currency: leg.wallet.currency,
     entryId: mine.id.toString(),
     balanceMinor: mine.balanceAfterMinor,
   };
@@ -198,18 +326,16 @@ export async function chargeCard(
   const now = deps.clock.now();
   const card = await cardFor(trx, input.owner, input.cardId);
   if (card.status === 'frozen') throw new AppError('CARD_FROZEN');
-  // البطاقة تدفع بعملة حسابها، والدفع بعملة ثانية يحتاج حساباً فيها.
-  if (input.currency !== undefined) {
-    const { currency } = await trx
-      .selectFrom('bank_accounts as b')
-      .innerJoin('ledger_accounts as l', 'l.id', 'b.ledger_account_id')
-      .select('l.currency')
-      .where('b.id', '=', card.account_id)
-      .executeTakeFirstOrThrow();
-    if (currency !== input.currency) {
-      throw new AppError('CURRENCY_MISMATCH', { currency: input.currency });
-    }
-  }
+  // البطاقة تدفع من حسابك بنفس العملة إن كفى، وإلا من حسابها بصرف اليوم. الحد يُحسب بالريال.
+  const leg = await legOf(trx, deps, input.owner, {
+    side: 'pay',
+    needMinor: input.amountMinor,
+    currency: input.currency,
+    fallbackId: card.account_id,
+    ...(input.currency === undefined ? { accountId: card.account_id } : {}),
+  });
+  const spentMinor = -leg.own(-input.amountMinor);
+  const countedMinor = toRiyals(spentMinor, leg.wallet.currency, now);
   const dayKey = cardDayKey(now);
   const day = await trx
     .insertInto('card_days')
@@ -217,11 +343,11 @@ export async function chargeCard(
       world_id: input.owner.worldId,
       card_id: card.id,
       day_key: dayKey,
-      spent_minor: input.amountMinor,
+      spent_minor: countedMinor,
     })
     .onConflict((oc) =>
       oc.columns(['card_id', 'day_key']).doUpdateSet((eb) => ({
-        spent_minor: eb('card_days.spent_minor', '+', input.amountMinor),
+        spent_minor: eb('card_days.spent_minor', '+', countedMinor),
       })),
     )
     .returning('spent_minor')
@@ -229,13 +355,13 @@ export async function chargeCard(
   if (day.spent_minor > card.daily_limit_minor) {
     throw new AppError('CARD_LIMIT', {
       limitMinor: card.daily_limit_minor.toString(),
-      leftMinor: (card.daily_limit_minor - (day.spent_minor - input.amountMinor)).toString(),
+      leftMinor: (card.daily_limit_minor - (day.spent_minor - countedMinor)).toString(),
     });
   }
-  const moved = await pay(trx, deps, { ...input, accountId: card.account_id });
+  const moved = await pay(trx, deps, { ...input, accountId: leg.wallet.id });
   const products = await setting(trx, 'cards.products', now);
   const bps = products.value[card.product as keyof typeof products.value]?.cashbackBps ?? 0;
-  const cashbackMinor = (input.amountMinor * BigInt(bps)) / 10_000n;
+  const cashbackMinor = (spentMinor * BigInt(bps)) / 10_000n;
   await trx
     .insertInto('card_charges')
     .values({
@@ -246,15 +372,16 @@ export async function chargeCard(
       transaction_id: moved.transactionId,
       day_key: dayKey,
       subject: input.subject ?? input.kind,
-      amount_minor: input.amountMinor,
+      amount_minor: spentMinor,
       cashback_minor: cashbackMinor,
+      bank_account_id: leg.wallet.id,
       created_at: now,
     })
     .execute();
   if (cashbackMinor > 0n) {
     await receive(trx, deps, {
       owner: input.owner,
-      accountId: card.account_id,
+      accountId: leg.wallet.id,
       amountMinor: cashbackMinor,
       kind: 'card_cashback',
       entryKind: 'cashback',
@@ -278,9 +405,12 @@ export async function refundCharge(
     readonly transactionId: string;
     readonly from: Counterparty;
     readonly subject: string;
+    /** نصيب الاسترجاع بنقاط الأساس. غيابه يعني كامل المبلغ. */
+    readonly bps?: number;
   },
 ): Promise<Moved> {
   const now = deps.clock.now();
+  const part = (amount: bigint) => (amount * BigInt(input.bps ?? 10_000)) / 10_000n;
   const charge = found(
     await trx
       .selectFrom('card_charges as x')
@@ -292,6 +422,7 @@ export async function refundCharge(
         'x.amount_minor',
         'x.cashback_minor',
         'x.refunded_at',
+        'x.bank_account_id as paid_from',
         'c.bank_account_id',
       ])
       .where('x.transaction_id', '=', input.transactionId)
@@ -305,16 +436,19 @@ export async function refundCharge(
     .set({ refunded_at: now })
     .where('id', '=', charge.id)
     .execute();
+  const accountId = charge.paid_from ?? charge.bank_account_id;
+  const { currency } = await wallet(trx, input.owner, { accountId });
+  const counted = toRiyals(part(charge.amount_minor), currency, now);
   await trx
     .updateTable('card_days')
-    .set((eb) => ({ spent_minor: eb('spent_minor', '-', charge.amount_minor) }))
+    .set((eb) => ({ spent_minor: sql<bigint>`greatest(0, ${eb.ref('spent_minor')} - ${counted})` }))
     .where('card_id', '=', charge.card_id)
     .where('day_key', '=', charge.day_key)
     .execute();
   return receive(trx, deps, {
     owner: input.owner,
-    accountId: charge.bank_account_id,
-    amountMinor: charge.amount_minor - charge.cashback_minor,
+    accountId,
+    amountMinor: part(charge.amount_minor - charge.cashback_minor),
     kind: 'card_refund',
     entryKind: 'refund',
     subject: input.subject,

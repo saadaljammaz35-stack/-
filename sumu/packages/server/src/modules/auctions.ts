@@ -8,12 +8,15 @@ import type { AuctionDetailsDto, AuctionDto } from '@sumu/contracts';
 import {
   type AuctionPolicy,
   civilAt,
+  dealerMinor,
   DISTRICTS,
   goodOf,
   GOODS,
   instantOf,
   RIYADH,
   shopPriceMinor,
+  VEHICLE_CLASSES,
+  VEHICLES,
 } from '@sumu/economy';
 import type { Selectable } from 'kysely';
 import type { DB } from '../db/schema.ts';
@@ -724,6 +727,31 @@ export async function openWeekly(trx: Trx, deps: Deps, worldId: string): Promise
         currency: row.currency,
         start_minor: start,
         reserve_minor: round((value * 75n) / 100n),
+        increment_minor: stepOf(start, policy),
+      })
+      .execute();
+    lots += 1;
+  }
+  const rides = VEHICLES.filter((item) => item.rarity !== 'common' && item.kind !== 'plane');
+  for (let i = 0; i < Math.floor(policy.weeklyLots / 4) && rides.length > 0; i += 1) {
+    const [item] = rides.splice(randomInt(deps.random, rides.length), 1);
+    if (item === undefined) break;
+    const value = dealerMinor(item, 'riyadh', now);
+    const start = round((value * 58n) / 100n);
+    await trx
+      .insertInto('auctions')
+      .values({
+        ...base,
+        id: newId(deps),
+        reference: newReference(deps.random),
+        asset_kind: 'vehicle',
+        asset_id: null,
+        good_id: item.id,
+        title: item.name,
+        detail: `${VEHICLE_CLASSES[item.kind]} جديدة بالرياض`,
+        currency: 'SAR',
+        start_minor: start,
+        reserve_minor: round((value * 72n) / 100n),
         increment_minor: stepOf(start, policy),
       })
       .execute();
