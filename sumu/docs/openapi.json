@@ -27469,6 +27469,3294 @@
         }
       }
     },
+    "/v1/clubs": {
+      "get": {
+        "operationId": "clubs",
+        "summary": "أنديتي ودعواتي ومسيرتي ومباريات الحين",
+        "tags": [
+          "clubs"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubsHome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "foundClub",
+        "summary": "يأسس نادي بفريق أول",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 24
+                  },
+                  "crest": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 20
+                  },
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-F]{6}$"
+                  },
+                  "discipline": {
+                    "type": "string",
+                    "enum": [
+                      "football",
+                      "arena",
+                      "strike",
+                      "pitch"
+                    ]
+                  },
+                  "capitalMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "licenceMinor": {
+                    "$ref": "#/components/schemas/Minor"
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "crest",
+                  "colour",
+                  "discipline",
+                  "capitalMinor",
+                  "licenceMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nNAME_NOT_ALLOWED: هذا الاسم ما ينفع، اختر اسماً ثاني\nCONTENT_PRIVATE: النص فيه رقم اتصال أو بريد أو موقع فعلي. شيله حفاظاً على خصوصيتك وانشر",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NAME_TAKEN: الاسم مأخوذ، اختر اسماً ثاني\nLIMIT_REACHED: وصلت الحد المسموح\nAMOUNT_TOO_SMALL: المبلغ أقل من الحد الأدنى للتحويل\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nINSUFFICIENT_FUNDS: رصيدك ما يكفي",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/list": {
+      "get": {
+        "operationId": "clubList",
+        "summary": "أندية اللاعبين بالبحث",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ClubCard"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/ranking": {
+      "get": {
+        "operationId": "clubRanking",
+        "summary": "التصنيف الدولي لكل لعبة",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "discipline",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "football",
+                "arena",
+                "strike",
+                "pitch"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "clubId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "crest": {
+                            "type": "string"
+                          },
+                          "colour": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "rank": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "tierName": {
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "name",
+                          "crest",
+                          "colour",
+                          "rating",
+                          "rank",
+                          "tierName",
+                          "mine"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/market": {
+      "get": {
+        "operationId": "clubMarket",
+        "summary": "سوق اللاعبين والطاقم",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "player",
+              "type": "string",
+              "enum": [
+                "player",
+                "coach",
+                "physio",
+                "scout"
+              ]
+            }
+          },
+          {
+            "name": "discipline",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "football",
+                "arena",
+                "strike",
+                "pitch"
+              ]
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 12
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "free",
+              "type": "string",
+              "enum": [
+                "free",
+                "real",
+                "clubs"
+              ]
+            }
+          },
+          {
+            "name": "clubId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "SAR",
+                        "AED",
+                        "GBP"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "person": {
+                            "$ref": "#/components/schemas/ClubPerson"
+                          },
+                          "club": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "person",
+                          "club"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/athlete": {
+      "post": {
+        "operationId": "startAthlete",
+        "summary": "يسجل نفسه لاعب يقدر ينضم لفريق",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "discipline": {
+                    "type": "string",
+                    "enum": [
+                      "football",
+                      "arena",
+                      "strike",
+                      "pitch"
+                    ]
+                  },
+                  "position": {
+                    "type": "string",
+                    "maxLength": 12
+                  }
+                },
+                "required": [
+                  "discipline",
+                  "position"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Athlete"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "retireAthlete",
+        "summary": "يعتزل إذا ما عليه عقد",
+        "tags": [
+          "clubs"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONTRACT_ACTIVE: فيه عقد ساري مع نادي ثاني. لازم ينتهي أول",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/athlete/train": {
+      "post": {
+        "operationId": "trainAthlete",
+        "summary": "تمرين اليوم، مرة باليوم",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Athlete"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOO_SOON: بدري شوي. انتظر المهلة وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/contracts/{id}/answer": {
+      "post": {
+        "operationId": "answerContract",
+        "summary": "يقبل عرض النادي أو يرفضه",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accept": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "accept"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Athlete"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nCONTRACT_ACTIVE: فيه عقد ساري مع نادي ثاني. لازم ينتهي أول\nLIMIT_REACHED: وصلت الحد المسموح\nOTHER_FUNDS: رصيد الطرف الثاني ما يكفي الحين. جرّب بعدين أو كمّل القضية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/contracts/{id}/leave": {
+      "post": {
+        "operationId": "leaveClub",
+        "summary": "يترك النادي ويرجع باقي مقدم التوقيع",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Athlete"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nINSUFFICIENT_FUNDS: رصيدك ما يكفي",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}": {
+      "get": {
+        "operationId": "club",
+        "summary": "صفحة النادي، ومكتبه لصاحبه",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateClub",
+        "summary": "النبذة وسعر التذكرة",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bio": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "ticketMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nCONTENT_PRIVATE: النص فيه رقم اتصال أو بريد أو موقع فعلي. شيله حفاظاً على خصوصيتك وانشر",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AMOUNT_OUT_OF_RANGE: المبلغ برا الحدود المسموحة هنا. شف الحدود وعدّله",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/funds": {
+      "post": {
+        "operationId": "fundClub",
+        "summary": "إيداع أو سحب بين حساب المالك وخزينة النادي",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out"
+                    ]
+                  },
+                  "amountMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "direction",
+                  "amountMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nCLUB_RESERVE: خل بالخزينة رواتب ثلاثة أيام على الأقل، واسحب اللي فوقها",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/upgrade": {
+      "post": {
+        "operationId": "upgradeClub",
+        "summary": "توسعة الملعب أو مركز التدريب",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "facility": {
+                    "type": "string",
+                    "enum": [
+                      "venue",
+                      "ground"
+                    ]
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 5
+                  },
+                  "costMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                },
+                "required": [
+                  "facility",
+                  "level",
+                  "costMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nASSET_BUSY: هذا الأصل مستعمل أو معروض بمكان ثاني. فكّه أول\nSTAGE_PASSED: هذي الخطوة خلصت من قبل\nCLUB_UNPAID: على النادي رواتب متأخرة. سددها أول وبعدها وقّع",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/teams": {
+      "post": {
+        "operationId": "openTeam",
+        "summary": "فريق جديد بلعبة ثانية",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "discipline": {
+                    "type": "string",
+                    "enum": [
+                      "football",
+                      "arena",
+                      "strike",
+                      "pitch"
+                    ]
+                  }
+                },
+                "required": [
+                  "discipline"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/close": {
+      "post": {
+        "operationId": "closeClub",
+        "summary": "يقفل النادي: العقود تتعوض والباقي يرجع للمالك",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/managers": {
+      "post": {
+        "operationId": "clubManager",
+        "summary": "دعوة إداري أو إعفاؤه",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "publicNo": {
+                    "type": "string",
+                    "pattern": "^\\d{7}$",
+                    "description": "الرقم العام للاعب داخل اللعبة"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "publicNo",
+                  "on"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/invite": {
+      "post": {
+        "operationId": "answerClubInvite",
+        "summary": "يقبل دعوة الإدارة أو يرفضها",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accept": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "accept"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/sign": {
+      "post": {
+        "operationId": "signPerson",
+        "summary": "توقيع حر من السوق، أو عرض للاعب حقيقي",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "personId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "wageMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "signingMinor": {
+                    "$ref": "#/components/schemas/Minor"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90
+                  }
+                },
+                "required": [
+                  "personId",
+                  "wageMinor",
+                  "signingMinor",
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nSOLD_OUT: سبقك أحد. الكمية المطلوبة ما هي متوفرة الحين\nWAGE_REFUSED: ما يرضى بهذا الأجر. شف أقل أجر يقبله وارفع العرض\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nLIMIT_REACHED: وصلت الحد المسموح\nCLUB_UNPAID: على النادي رواتب متأخرة. سددها أول وبعدها وقّع\nNOT_SUITABLE: هذا الموقع ما يناسب نشاط الشركة\nAPPLIED_BEFORE: عندك طلب مفتوح على هذي الوظيفة\nAMOUNT_OUT_OF_RANGE: المبلغ برا الحدود المسموحة هنا. شف الحدود وعدّله",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/contracts/{id}/renew": {
+      "post": {
+        "operationId": "renewContract",
+        "summary": "تمديد العقد بأجر جديد",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "wageMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90
+                  }
+                },
+                "required": [
+                  "wageMinor",
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubContract"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nWAGE_REFUSED: ما يرضى بهذا الأجر. شف أقل أجر يقبله وارفع العرض\nCLUB_UNPAID: على النادي رواتب متأخرة. سددها أول وبعدها وقّع\nAPPLIED_BEFORE: عندك طلب مفتوح على هذي الوظيفة\nAMOUNT_OUT_OF_RANGE: المبلغ برا الحدود المسموحة هنا. شف الحدود وعدّله\nINSUFFICIENT_FUNDS: رصيدك ما يكفي",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/contracts/{id}/end": {
+      "post": {
+        "operationId": "endContract",
+        "summary": "فسخ العقد بتعويضه",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "buyoutMinor": {
+                    "$ref": "#/components/schemas/Minor"
+                  }
+                },
+                "required": [
+                  "buyoutMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nINSUFFICIENT_FUNDS: رصيدك ما يكفي",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/contracts/{id}/sell": {
+      "post": {
+        "operationId": "sellPerson",
+        "summary": "بيع لنادي خارجي بسعره الحالي",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "priceMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                },
+                "required": [
+                  "priceMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nNOT_SUITABLE: هذا الموقع ما يناسب نشاط الشركة",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/transfers": {
+      "post": {
+        "operationId": "offerTransfer",
+        "summary": "عرض شراء لاعب من نادي ثاني",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "personId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "feeMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "wageMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90
+                  }
+                },
+                "required": [
+                  "personId",
+                  "feeMinor",
+                  "wageMinor",
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nWAGE_REFUSED: ما يرضى بهذا الأجر. شف أقل أجر يقبله وارفع العرض\nLIMIT_REACHED: وصلت الحد المسموح\nCLUB_UNPAID: على النادي رواتب متأخرة. سددها أول وبعدها وقّع\nAPPLIED_BEFORE: عندك طلب مفتوح على هذي الوظيفة\nNOT_SUITABLE: هذا الموقع ما يناسب نشاط الشركة\nAMOUNT_OUT_OF_RANGE: المبلغ برا الحدود المسموحة هنا. شف الحدود وعدّله",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/transfers/{id}": {
+      "post": {
+        "operationId": "answerTransfer",
+        "summary": "البائع يقبل أو يرفض، والمشتري يسحب عرضه",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accept": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "accept"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubTransfer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nOFFER_EXPIRED: انتهت مهلة العرض\nLIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/sponsors": {
+      "post": {
+        "operationId": "takeSponsor",
+        "summary": "توقيع راعي من عروض الأسبوع",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "key"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LIMIT_REACHED: وصلت الحد المسموح\nOFFER_EXPIRED: انتهت مهلة العرض\nSTAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/{id}/sponsorship": {
+      "post": {
+        "operationId": "offerSponsorship",
+        "summary": "شركة لاعب تعرض رعاية النادي",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "dailyMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 60
+                  }
+                },
+                "required": [
+                  "companyId",
+                  "dailyMinor",
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubSponsor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nCURRENCY_MISMATCH: عملة الحسابين مختلفة. حوّلها من الصرف بين حساباتك أول\nCOMPANY_INACTIVE: الشركة مو شغّالة الحين\nAPPLIED_BEFORE: عندك طلب مفتوح على هذي الوظيفة\nOWN_SIDE: ما تقدر ترفع على نفسك ولا على شركة تديرها",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clubs/sponsors/{id}": {
+      "post": {
+        "operationId": "answerSponsorship",
+        "summary": "النادي يقبل الرعاية أو يرفضها أو ينهيها",
+        "tags": [
+          "clubs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accept": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "accept"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubSponsor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nLIMIT_REACHED: وصلت الحد المسموح\nOFFER_EXPIRED: انتهت مهلة العرض",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/teams/{id}": {
+      "get": {
+        "operationId": "team",
+        "summary": "الفريق وتشكيلته ومبارياته",
+        "tags": [
+          "teams"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "setTeam",
+        "summary": "التشكيلة والأسلوب والتدريب",
+        "tags": [
+          "teams"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "formation": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "attack",
+                      "balanced",
+                      "defend"
+                    ]
+                  },
+                  "training": {
+                    "type": "string",
+                    "enum": [
+                      "light",
+                      "balanced",
+                      "hard"
+                    ]
+                  },
+                  "autoEnter": {
+                    "type": "boolean"
+                  },
+                  "lineup": {
+                    "maxItems": 11,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "slot": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10
+                        },
+                        "personId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "slot",
+                        "personId"
+                      ]
+                    }
+                  },
+                  "arrange": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/teams/{id}/trial": {
+      "post": {
+        "operationId": "enterTrial",
+        "summary": "يدخل البطولة التجريبية الجاية",
+        "tags": [
+          "teams"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentCard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOO_SOON: بدري شوي. انتظر المهلة وجرّب مرة ثانية\nNO_STAFF: الفرع يحتاج فريق قبل ما تبدأ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tournaments": {
+      "get": {
+        "operationId": "tournaments",
+        "summary": "البطولات الجارية والأخيرة",
+        "tags": [
+          "tournaments"
+        ],
+        "parameters": [
+          {
+            "name": "discipline",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "football",
+                "arena",
+                "strike",
+                "pitch"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TournamentCard"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tournaments/{id}": {
+      "get": {
+        "operationId": "tournament",
+        "summary": "جدول البطولة ومبارياتها",
+        "tags": [
+          "tournaments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/matches/{id}": {
+      "get": {
+        "operationId": "match",
+        "summary": "المباراة وأحداثها لحد الحين",
+        "tags": [
+          "matches"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/v1/login": {
       "post": {
         "operationId": "adminLogin",
@@ -30781,6 +34069,260 @@
         }
       }
     },
+    "/admin/v1/clubs": {
+      "get": {
+        "operationId": "adminClubs",
+        "summary": "الأندية ورواتبها المتأخرة ومبارياتها العالقة",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "owner": {
+                            "type": "string"
+                          },
+                          "publicNo": {
+                            "type": "string",
+                            "pattern": "^\\d{7}$",
+                            "description": "الرقم العام للاعب داخل اللعبة"
+                          },
+                          "fans": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "balanceMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "owedMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "teams": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "foundedAt": {
+                            "$ref": "#/components/schemas/Instant"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "owner",
+                          "publicNo",
+                          "fans",
+                          "balanceMinor",
+                          "owedMinor",
+                          "teams",
+                          "foundedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "stuck": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "running": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "stuck",
+                    "running"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/clubs/{id}/rename": {
+      "post": {
+        "operationId": "adminRenameClub",
+        "summary": "تغيير اسم مخالف بسبب يوصل للمالك",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 24
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "name",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NAME_TAKEN: الاسم مأخوذ، اختر اسماً ثاني",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/v1/cases": {
       "get": {
         "operationId": "adminCases",
@@ -32825,6 +36367,8 @@
               "post_like",
               "message",
               "match_result",
+              "club_offer",
+              "club_unpaid",
               "referral",
               "system"
             ]
@@ -48305,6 +51849,2047 @@
           "happenedAt",
           "link",
           "shareable"
+        ],
+        "additionalProperties": false
+      },
+      "ClubsHome": {
+        "type": "object",
+        "properties": {
+          "mine": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "club": {
+                  "$ref": "#/$defs/ClubCard"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "manager"
+                  ]
+                }
+              },
+              "required": [
+                "club",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ClubCard"
+            }
+          },
+          "athlete": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Athlete"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "founding": {
+            "type": "object",
+            "properties": {
+              "licenceMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "minCapitalMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "SAR",
+                  "AED",
+                  "GBP"
+                ]
+              },
+              "crests": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "licenceMinor",
+              "minCapitalMinor",
+              "currency",
+              "crests"
+            ],
+            "additionalProperties": false
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "football",
+                    "arena",
+                    "strike",
+                    "pitch"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "about": {
+                  "type": "string"
+                },
+                "esport": {
+                  "type": "boolean"
+                },
+                "starters": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "kickoff": {
+                  "type": "string"
+                },
+                "positions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "about",
+                "esport",
+                "starters",
+                "kickoff",
+                "positions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "live": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MatchCard"
+            }
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "clubId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "crest": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": "string"
+                },
+                "rating": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "discipline": {
+                  "type": "string",
+                  "enum": [
+                    "football",
+                    "arena",
+                    "strike",
+                    "pitch"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "clubId",
+                "name",
+                "crest",
+                "colour",
+                "rating",
+                "rank",
+                "discipline"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "mine",
+          "invites",
+          "athlete",
+          "founding",
+          "disciplines",
+          "live",
+          "top"
+        ],
+        "additionalProperties": false
+      },
+      "ClubCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "crest": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string"
+          },
+          "cityName": {
+            "type": "string"
+          },
+          "fans": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "owner": {
+            "$ref": "#/$defs/PlayerCard"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "crest",
+          "colour",
+          "cityName",
+          "fans",
+          "owner",
+          "disciplines"
+        ],
+        "additionalProperties": false
+      },
+      "Athlete": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/$defs/ClubPerson"
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ClubContract"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ClubContract"
+            }
+          },
+          "trainAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "person",
+          "contract",
+          "offers",
+          "trainAt"
+        ],
+        "additionalProperties": false
+      },
+      "ClubPerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "player",
+              "coach",
+              "physio",
+              "scout"
+            ]
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "discipline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "football",
+                  "arena",
+                  "strike",
+                  "pitch"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "positionName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "player": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PlayerCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "age": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "skill": {
+            "type": "number"
+          },
+          "potential": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "fitness": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "morale": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "outUntil": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "matches": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "goals": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "wageMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "signingMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "valueMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "leavesAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "roleName",
+          "discipline",
+          "position",
+          "positionName",
+          "name",
+          "player",
+          "age",
+          "skill",
+          "potential",
+          "fitness",
+          "morale",
+          "outUntil",
+          "matches",
+          "goals",
+          "wageMinor",
+          "signingMinor",
+          "valueMinor",
+          "leavesAt"
+        ],
+        "additionalProperties": false
+      },
+      "ClubContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "clubId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "clubName": {
+            "type": "string"
+          },
+          "teamId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offered",
+              "active",
+              "ended",
+              "terminated",
+              "declined"
+            ]
+          },
+          "wageMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "signingMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owedMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "buyoutMinor": {
+            "$ref": "#/$defs/Minor"
+          }
+        },
+        "required": [
+          "id",
+          "personId",
+          "clubId",
+          "clubName",
+          "teamId",
+          "status",
+          "wageMinor",
+          "signingMinor",
+          "days",
+          "startsAt",
+          "endsAt",
+          "owedMinor",
+          "buyoutMinor"
+        ],
+        "additionalProperties": false
+      },
+      "MatchCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "tournament": {
+            "type": "string"
+          },
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "football",
+              "arena",
+              "strike",
+              "pitch"
+            ]
+          },
+          "round": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rounds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "home": {
+            "$ref": "#/$defs/TeamRef"
+          },
+          "away": {
+            "$ref": "#/$defs/TeamRef"
+          },
+          "kickoffAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "endsAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "live",
+              "done"
+            ]
+          },
+          "homeScore": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "awayScore": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "away"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tournamentId",
+          "tournament",
+          "discipline",
+          "round",
+          "rounds",
+          "home",
+          "away",
+          "kickoffAt",
+          "endsAt",
+          "status",
+          "homeScore",
+          "awayScore",
+          "mine"
+        ],
+        "additionalProperties": false
+      },
+      "TeamRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "clubId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "crest": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "clubId",
+          "name",
+          "crest",
+          "colour",
+          "rating"
+        ],
+        "additionalProperties": false
+      },
+      "Club": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "$ref": "#/$defs/ClubCard"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "manager"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticketMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "fairTicketMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "venue": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "readyAt": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Instant"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "upkeepMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "next": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "costMinor": {
+                        "$ref": "#/$defs/Minor"
+                      },
+                      "hours": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "about": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "costMinor",
+                      "hours",
+                      "about"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "level",
+              "readyAt",
+              "upkeepMinor",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          "ground": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "readyAt": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Instant"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "upkeepMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "next": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "costMinor": {
+                        "$ref": "#/$defs/Minor"
+                      },
+                      "hours": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "about": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "costMinor",
+                      "hours",
+                      "about"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "level",
+              "readyAt",
+              "upkeepMinor",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/TeamSummary"
+            }
+          },
+          "openable": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "football",
+                    "arena",
+                    "strike",
+                    "pitch"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "about": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "about"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "honours": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "at": {
+                  "$ref": "#/$defs/Instant"
+                }
+              },
+              "required": [
+                "name",
+                "place",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sponsors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ClubSponsor"
+            }
+          },
+          "desk": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "money": {
+                    "$ref": "#/$defs/ClubMoney"
+                  },
+                  "staff": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/SquadMember"
+                    }
+                  },
+                  "offers": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ClubSponsor"
+                    }
+                  },
+                  "transfers": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ClubTransfer"
+                    }
+                  },
+                  "managers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "player": {
+                          "$ref": "#/$defs/PlayerCard"
+                        },
+                        "waiting": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "player",
+                        "waiting"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "money",
+                  "staff",
+                  "offers",
+                  "transfers",
+                  "managers"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "card",
+          "bio",
+          "role",
+          "ticketMinor",
+          "fairTicketMinor",
+          "capacity",
+          "venue",
+          "ground",
+          "teams",
+          "openable",
+          "honours",
+          "sponsors",
+          "desk"
+        ],
+        "additionalProperties": false
+      },
+      "TeamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "football",
+              "arena",
+              "strike",
+              "pitch"
+            ]
+          },
+          "disciplineName": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "local",
+              "regional",
+              "world"
+            ]
+          },
+          "tierName": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "squad": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "starters": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MatchCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MatchCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "league": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "of": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "place",
+                  "of"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "discipline",
+          "disciplineName",
+          "tier",
+          "tierName",
+          "rating",
+          "rank",
+          "squad",
+          "starters",
+          "next",
+          "last",
+          "league"
+        ],
+        "additionalProperties": false
+      },
+      "ClubSponsor": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dailyMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "winMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "paidDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offered",
+              "active",
+              "done",
+              "declined",
+              "cancelled"
+            ]
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "id",
+          "name",
+          "companyId",
+          "dailyMinor",
+          "winMinor",
+          "days",
+          "paidDays",
+          "status",
+          "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "ClubMoney": {
+        "type": "object",
+        "properties": {
+          "balanceMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "owedMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "dailyCostMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startsAt": {
+                  "$ref": "#/$defs/Instant"
+                },
+                "endsAt": {
+                  "$ref": "#/$defs/Instant"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "inMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "outMinor": {
+                  "$ref": "#/$defs/Minor"
+                }
+              },
+              "required": [
+                "startsAt",
+                "endsAt",
+                "label",
+                "inMinor",
+                "outMinor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "$ref": "#/$defs/Minor"
+                }
+              },
+              "required": [
+                "line",
+                "name",
+                "amountMinor"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "balanceMinor",
+          "currency",
+          "owedMinor",
+          "dailyCostMinor",
+          "days",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "SquadMember": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/$defs/ClubPerson"
+          },
+          "contract": {
+            "$ref": "#/$defs/ClubContract"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "person",
+          "contract",
+          "slot"
+        ],
+        "additionalProperties": false
+      },
+      "ClubTransfer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "person": {
+            "$ref": "#/$defs/ClubPerson"
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "wageMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incoming": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "accepted",
+              "rejected",
+              "cancelled",
+              "expired"
+            ]
+          },
+          "expiresAt": {
+            "$ref": "#/$defs/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "from",
+          "to",
+          "feeMinor",
+          "wageMinor",
+          "days",
+          "incoming",
+          "status",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "TeamPage": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "$ref": "#/$defs/TeamSummary"
+          },
+          "club": {
+            "$ref": "#/$defs/ClubCard"
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "formation": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "attack",
+              "balanced",
+              "defend"
+            ]
+          },
+          "training": {
+            "type": "string",
+            "enum": [
+              "light",
+              "balanced",
+              "hard"
+            ]
+          },
+          "autoEnter": {
+            "type": "boolean"
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SquadMember"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "power": {
+            "type": "object",
+            "properties": {
+              "attack": {
+                "type": "number"
+              },
+              "defence": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "attack",
+              "defence"
+            ],
+            "additionalProperties": false
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "position": {
+                  "type": "string"
+                },
+                "positionName": {
+                  "type": "string"
+                },
+                "personId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rating": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "slot",
+                "position",
+                "positionName",
+                "personId",
+                "rating"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "squad": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SquadMember"
+            }
+          },
+          "formations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "about": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "about"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "balanced",
+                    "hard"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "about": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "about"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MatchCard"
+            }
+          },
+          "trialAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leagueAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "leagueNeeds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "team",
+          "club",
+          "canManage",
+          "formation",
+          "style",
+          "training",
+          "autoEnter",
+          "coach",
+          "power",
+          "slots",
+          "squad",
+          "formations",
+          "plans",
+          "matches",
+          "trialAt",
+          "leagueAt",
+          "leagueNeeds"
+        ],
+        "additionalProperties": false
+      },
+      "TournamentCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "league"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "football",
+              "arena",
+              "strike",
+              "pitch"
+            ]
+          },
+          "disciplineName": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "local",
+              "regional",
+              "world"
+            ]
+          },
+          "tierName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "running",
+              "done"
+            ]
+          },
+          "startsAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "endsAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "teams": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "firstMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "discipline",
+          "disciplineName",
+          "tier",
+          "tierName",
+          "status",
+          "startsAt",
+          "endsAt",
+          "teams",
+          "firstMinor",
+          "mine"
+        ],
+        "additionalProperties": false
+      },
+      "TournamentPage": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "$ref": "#/$defs/TournamentCard"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "table": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "place": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "team": {
+                  "$ref": "#/$defs/TeamRef"
+                },
+                "played": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "won": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "drawn": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "lost": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "scored": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "against": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "points": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "prizeMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "mine": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "place",
+                "team",
+                "played",
+                "won",
+                "drawn",
+                "lost",
+                "scored",
+                "against",
+                "points",
+                "prizeMinor",
+                "mine"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MatchCard"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "card",
+          "currency",
+          "table",
+          "matches",
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "MatchPage": {
+        "type": "object",
+        "properties": {
+          "match": {
+            "$ref": "#/$defs/MatchCard"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "crowd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gateMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ratingChange": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sides": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "formation": {
+                  "type": "string"
+                },
+                "coach": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "attack": {
+                  "type": "number"
+                },
+                "defence": {
+                  "type": "number"
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "positionName": {
+                        "type": "string"
+                      },
+                      "rating": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "positionName",
+                      "rating"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "formation",
+                "coach",
+                "attack",
+                "defence",
+                "members"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/Instant"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "goal",
+                    "chance",
+                    "save",
+                    "card",
+                    "map",
+                    "play",
+                    "end"
+                  ]
+                },
+                "side": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "home",
+                        "away"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mark": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "at",
+                "kind",
+                "side",
+                "mark",
+                "text",
+                "score"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "match",
+          "detail",
+          "crowd",
+          "gateMinor",
+          "ratingChange",
+          "sides",
+          "events"
         ],
         "additionalProperties": false
       },

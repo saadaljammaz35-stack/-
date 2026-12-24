@@ -137,6 +137,8 @@ const NOTICE_ICONS: Readonly<Record<NotificationDto['kind'], IconName>> = {
   post_like: 'heart',
   message: 'chat',
   match_result: 'ball',
+  club_offer: 'signature',
+  club_unpaid: 'alert',
   referral: 'users',
   system: 'info',
 };

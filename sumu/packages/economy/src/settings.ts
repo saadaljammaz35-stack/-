@@ -14,6 +14,7 @@ import {
   CONSTRUCTION_POLICY,
   type ConstructionPolicy,
 } from './construction.ts';
+import { CLUB_POLICY, type ClubPolicy } from './clubs.ts';
 import {
   CONTEST_POLICY,
   CONTEST_PRIZES,
@@ -338,6 +339,12 @@ export const SETTINGS = {
     'مواعيد الفعاليات وجولاتها',
   ),
   'leaders.every_minutes': define(5, 'approved', '§26', 'كل كم دقيقة تتحدث الصدارة'),
+  'club.policy': define<ClubPolicy>(
+    CLUB_POLICY,
+    'proposed',
+    'القسم 27',
+    'الأندية: الرخصة ورأس المال والملعب والتدريب والجوائز وحدود الدرجات',
+  ),
   'social.policy': define<SocialPolicy>(
     SOCIAL_POLICY,
     'proposed',

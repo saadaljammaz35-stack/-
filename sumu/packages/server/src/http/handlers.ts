@@ -22,6 +22,7 @@ import * as tasks from '../modules/tasks.ts';
 import * as transfers from '../modules/transfers.ts';
 import { landDue } from '../modules/travel.ts';
 import { arenaHandlers } from './arena-handlers.ts';
+import { clubHandlers } from './club-handlers.ts';
 import { socialHandlers } from './social-handlers.ts';
 import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
@@ -157,6 +158,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...justiceHandlers(deps),
     ...arenaHandlers(deps),
     ...socialHandlers(deps),
+    ...clubHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {

@@ -140,6 +140,8 @@ export const noticeTitles = {
   post_like: (name) => `${name ?? 'لاعب'} أعجبه منشورك`,
   message: (name) => `رسالة من ${name ?? 'لاعب'}`,
   match_result: about('نتيجة مباراة', 'نتيجة'),
+  club_offer: (news) => news ?? 'خبر من ناديك',
+  club_unpaid: about('خزينة ناديك ما تغطي التزاماته', 'خزينة ناديك ما تكفي:'),
   referral: (name) => `${name ?? 'صديقك'} انضم بدعوتك`,
   system: about('رسالة من النظام', 'النظام:'),
 } satisfies Readonly<Record<NotificationDto['kind'], Title>>;
@@ -154,6 +156,7 @@ export const noticeBodies: Partial<Readonly<Record<NotificationDto['kind'], stri
   membership_ended: 'الجمع التلقائي وقف، وتقدر تجمع بيدك أو تجدد.',
   partner_invite: 'اقرأ العقد وحصتك قبل توقّع.',
   company_trouble: 'السيولة ما غطت الالتزامات. افتحها وشف وش المطلوب.',
+  club_unpaid: 'الرواتب تتراكم، ولاعبينك يمشون بعد ثلاث أيام. أودع بالخزينة.',
 };
 
 export const categories = {

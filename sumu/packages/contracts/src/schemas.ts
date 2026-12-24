@@ -345,7 +345,7 @@ export const NOTIFICATION_KINDS = [
   'salary', 'salary_partial', 'freelance_full', 'job_offer', 'course_done', 'goal_reached', 'deposit_matured', 'membership_ended',
   'order_arrived', 'sold', 'rent_in', 'offer_in', 'offer_accepted', 'offer_rejected', 'partner_invite', 'company_active', 'company_trouble', 'employee_joined', 'dividend', 'outbid', 'auction_won', 'auction_sold', 'auction_unsold', 'construction_done', 'construction_update',
   'loan_due', 'loan_late', 'loan_closed', 'bank_opened', 'insured', 'trade_filled', 'stock_alert', 'shares_allotted', 'flight_landed', 'flight_cancelled', 'service_done', 'service_refused', 'case_update', 'fine',
-  'contest_soon', 'prize', 'new_follower', 'post_reply', 'post_like', 'message', 'match_result', 'referral', 'system',
+  'contest_soon', 'prize', 'new_follower', 'post_reply', 'post_like', 'message', 'match_result', 'club_offer', 'club_unpaid', 'referral', 'system',
 ] as const;
 export const Notification = z
   .object({

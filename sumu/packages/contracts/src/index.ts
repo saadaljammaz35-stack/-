@@ -9,6 +9,7 @@ export * from './justice.ts';
 export * from './modules.ts';
 export * from './routes.ts';
 export * from './social.ts';
+export * from './clubs.ts';
 export * from './types.ts';
 export * from './ventures.ts';
 export * from './world.ts';

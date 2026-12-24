@@ -9,6 +9,7 @@ import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
 import type { ArenaTables } from './arena-tables.ts';
 import type { BankingTables } from './banking-tables.ts';
+import type { ClubTables } from './club-tables.ts';
 import type { ExchangeTables } from './exchange-tables.ts';
 import type { JusticeTables } from './justice-tables.ts';
 import type { SocialTables } from './social-tables.ts';
@@ -31,7 +32,8 @@ export interface DB
     VenturesTables,
     JusticeTables,
     ArenaTables,
-    SocialTables {
+    SocialTables,
+    ClubTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {

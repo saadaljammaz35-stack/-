@@ -11,6 +11,9 @@ import { newId } from '../util/ids.ts';
 import { flyAirlines, leaseRounds } from './airlines.ts';
 import { closeAuctions, openWeeklies } from './auctions.ts';
 import { bankRounds, bankWatch } from './banks.ts';
+import { drawTournaments, finishMatches, kickoffMatches, openSeasons } from './club-matches.ts';
+import { clubMarketRound, expireClubOffers } from './club-people.ts';
+import { clubDays, expireSponsors } from './clubs.ts';
 import { openPrepared, tickBranches } from './branches.ts';
 import { closeCampaigns, payCreators } from './campaigns.ts';
 import { closeProposals, expireDrafts } from './companies.ts';
@@ -121,6 +124,14 @@ const HANDLERS = {
   'contests.pay': batches('contests.pay', payContests),
   'leaders.snapshot': async (trx, deps) => snapshotLeaders(trx, deps),
   'news.daily': async (trx, deps) => dailyNews(trx, deps),
+  'clubs.day': batches('clubs.day', clubDays),
+  'clubs.market': async (trx, deps) => clubMarketRound(trx, deps),
+  'clubs.offers': batches('clubs.offers', expireClubOffers),
+  'clubs.sponsors': batches('clubs.sponsors', expireSponsors),
+  'clubs.season': async (trx, deps) => openSeasons(trx, deps),
+  'clubs.draw': batches('clubs.draw', drawTournaments),
+  'clubs.kickoff': batches('clubs.kickoff', kickoffMatches),
+  'clubs.finish': batches('clubs.finish', finishMatches),
   'social.campaigns': batches('social.campaigns', closeCampaigns),
   'social.creators': async (trx, deps) => payCreators(trx, deps),
   'exchange.tick': batches('exchange.tick', tickBatch),
@@ -244,6 +255,14 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'contests.pay', everyMinutes: 1 },
   { kind: 'leaders.snapshot', everyMinutes: 5 },
   { kind: 'news.daily', everyMinutes: 15 },
+  { kind: 'clubs.day', everyMinutes: 1 },
+  { kind: 'clubs.market', everyMinutes: 60 },
+  { kind: 'clubs.offers', everyMinutes: 5 },
+  { kind: 'clubs.sponsors', everyMinutes: 5 },
+  { kind: 'clubs.season', everyMinutes: 15 },
+  { kind: 'clubs.draw', everyMinutes: 1 },
+  { kind: 'clubs.kickoff', everyMinutes: 1 },
+  { kind: 'clubs.finish', everyMinutes: 1 },
   { kind: 'social.campaigns', everyMinutes: 1 },
   { kind: 'social.creators', everyMinutes: 1 },
   { kind: 'exchange.tick', everyMinutes: 1 },

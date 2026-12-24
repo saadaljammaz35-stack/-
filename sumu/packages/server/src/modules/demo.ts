@@ -8,6 +8,7 @@ import { transact } from '../db/tx.ts';
 import type { Deps } from '../deps.ts';
 import { newId } from '../util/ids.ts';
 import { type Device, type OpenedSession, openSession } from './auth.ts';
+import { seedClub } from './demo-club.ts';
 import { seedCommunity } from './demo-community.ts';
 import { post, type PostingInput, systemAccountId } from './ledger.ts';
 import { openWeekly } from './auctions.ts';
@@ -107,6 +108,8 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
       contacts.push(contact.characterId);
     }
     await seedCommunity(trx, deps, { worldId, visitorId: visitor.characterId, contacts });
+    const [clubOwner] = contacts;
+    if (clubOwner !== undefined) await seedClub(trx, deps, { worldId, ownerId: clubOwner });
 
     await trx
       .insertInto('employment_contracts')

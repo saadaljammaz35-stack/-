@@ -118,7 +118,6 @@ const INCOME: readonly EntryKind[] = [
   'dividend',
   'company_payout',
   'vehicle_income',
-  'club_income',
   'ad_income',
 ];
 const WINDOW = 7;

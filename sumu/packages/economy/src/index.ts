@@ -3,6 +3,7 @@ export * from './banking.ts';
 export * from './business.ts';
 export * from './careers.ts';
 export * from './construction.ts';
+export * from './clubs.ts';
 export * from './contests.ts';
 export * from './justice.ts';
 export * from './leaders.ts';

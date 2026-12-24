@@ -4,6 +4,7 @@ import type { Deps, Trx } from '../deps.ts';
 import { withdrawBids } from './auctions.ts';
 import { releaseBanks } from './banks.ts';
 import { controls, LIVE } from './companies.ts';
+import { releaseClubs } from './clubs.ts';
 import { closeCompany } from './company-pay.ts';
 import { listedStock } from './company-listing.ts';
 import { releaseProjects } from './construction.ts';
@@ -63,6 +64,7 @@ export async function retireCharacters(
 async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
   await releaseSocial(trx, deps, id);
   await releaseMessages(trx, deps, id);
+  await releaseClubs(trx, deps, id);
   const listed = await trx
     .selectFrom('listings')
     .selectAll()
