@@ -502,6 +502,9 @@ export const economyStrings = {
       merge: 'ادمجها في الشركة الأم',
       ceo: 'عيّن مدير تنفيذي',
     } as Names<'dividend' | 'raise' | 'close' | 'merge' | 'ceo'>,
+    financeHint: 'تمويل لخزينة الشركة وأقساطها',
+    portfolio: 'محفظة الشركة',
+    portfolioHint: 'أسهم تملكها الشركة في السوق',
     proposalHints: {
       dividend: 'تتوزع من الخزينة على الملاك بقدر حصصهم',
       raise: 'تدفع أنت المبلغ للخزينة وتزيد حصتك بالقيمة العادلة، ونسبة الباقين تنقص بقدرها',

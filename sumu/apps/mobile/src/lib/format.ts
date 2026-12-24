@@ -86,6 +86,15 @@ export function when(iso: string, now: Date, timeZone: string = RIYADH): string 
   return `${at.day} ${MONTHS[at.month - 1]}${year}، ${clock(at)}`;
 }
 
+/** عمود يوم في رسم أسبوع: «اليوم» و«أمس»، ثم رقم اليوم بشهره. اليوم مفتاحه «2026-07-01». */
+export function dayLabel(day: string, now: Date): string {
+  const at = civilAt(new Date(`${day}T12:00:00Z`), RIYADH);
+  const days = dayIndex(civilAt(now, RIYADH)) - dayIndex(at);
+  if (days === 0) return 'اليوم';
+  if (days === 1) return 'أمس';
+  return `${at.day}/${at.month}`;
+}
+
 /** تاريخ كامل بالثواني للإيصال وتفاصيل العملية. */
 export function fullDate(iso: string, timeZone: string = RIYADH): string {
   const at = civilAt(new Date(iso), timeZone);

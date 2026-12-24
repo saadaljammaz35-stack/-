@@ -1,8 +1,13 @@
 import type { ErrorCode } from '@sumu/contracts';
 import { counted } from '../lib/format.ts';
+import { bankingStrings } from './banking.ts';
 import { economyStrings } from './economy.ts';
 import { incomeStrings } from './income.ts';
+import { justiceStrings } from './justice.ts';
 import { categories, entryKinds, noticeBodies, noticeTitles } from './kinds.ts';
+import { stockStrings } from './stocks.ts';
+import { venturesStrings } from './ventures.ts';
+import { worldStrings } from './world.ts';
 
 const APPS = { one: 'تطبيق واحد', two: 'تطبيقين', few: 'تطبيقات', many: 'تطبيق' };
 const UNREAD = {
@@ -283,7 +288,6 @@ export const ar = {
     noEntriesBody: 'أول مهمة تخلّصها ينزل دخلها هنا بمصدره ومرجعه.',
     goTask: 'روح للمهمة',
     nav: { home: 'الرئيسية', accounts: 'الحسابات', finance: 'التمويل', more: 'المزيد' },
-    notBuilt: { finance: 'التمويل ينبني في المرحلة الرابعة.' },
   },
 
   salary: {
@@ -597,6 +601,11 @@ export const ar = {
 
   ...incomeStrings,
   ...economyStrings,
+  ...worldStrings,
+  ...bankingStrings,
+  ...venturesStrings,
+  ...stockStrings,
+  ...justiceStrings,
 
   crash: {
     title: 'صار خلل في الشاشة',

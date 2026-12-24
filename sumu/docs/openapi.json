@@ -20399,6 +20399,9 @@
                           "title": {
                             "type": "string"
                           },
+                          "cityId": {
+                            "type": "string"
+                          },
                           "cityName": {
                             "type": "string"
                           },
@@ -20428,6 +20431,7 @@
                         "required": [
                           "id",
                           "title",
+                          "cityId",
                           "cityName",
                           "area",
                           "valueMinor",
@@ -20505,12 +20509,16 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
+                    },
+                    "cityId": {
+                      "type": "string"
                     }
                   },
                   "required": [
                     "items",
                     "currency",
-                    "area"
+                    "area",
+                    "cityId"
                   ],
                   "additionalProperties": false
                 }
@@ -30674,6 +30682,40 @@
           "equityMinor": {
             "$ref": "#/$defs/Minor"
           },
+          "stock": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "offering",
+                      "listed",
+                      "halted"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "code",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "assets": {
             "type": "object",
             "properties": {
@@ -31522,6 +31564,7 @@
           "cashMinor",
           "heldMinor",
           "equityMinor",
+          "stock",
           "assets",
           "debtMinor",
           "today",
@@ -38340,6 +38383,9 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "cityId": {
+            "type": "string"
+          },
           "cityName": {
             "type": "string"
           },
@@ -38446,6 +38492,7 @@
           "kindName",
           "title",
           "propertyId",
+          "cityId",
           "cityName",
           "districtName",
           "companyId",
@@ -38561,6 +38608,9 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "cityId": {
+            "type": "string"
           },
           "cityName": {
             "type": "string"
@@ -38952,6 +39002,7 @@
           "kindName",
           "title",
           "propertyId",
+          "cityId",
           "cityName",
           "districtName",
           "companyId",

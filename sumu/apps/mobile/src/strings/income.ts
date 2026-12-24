@@ -408,6 +408,8 @@ export const incomeStrings = {
     empty: 'ما عندك عقود للحين',
     emptyBody: 'عقد وظيفتك وشراكاتك وإيجاراتك كلها تتجمع هنا بنسختها الموقعة.',
     employment: 'عقد عمل',
+    loans: 'عقود التمويل',
+    leases: 'عقود الإيجار',
   },
 
   documents: {

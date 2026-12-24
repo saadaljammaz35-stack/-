@@ -99,7 +99,12 @@ export async function buildOptions(
   deps: Deps,
   actor: PlayerActor,
   propertyId: string,
-): Promise<{ items: BuildOptionDto[]; currency: PropertyRow['currency']; area: number }> {
+): Promise<{
+  items: BuildOptionDto[];
+  currency: PropertyRow['currency'];
+  area: number;
+  cityId: string;
+}> {
   const { db } = deps;
   const now = deps.clock.now();
   const row = found(
@@ -112,6 +117,7 @@ export async function buildOptions(
   return {
     currency: row.currency,
     area: row.area,
+    cityId: found(districtOf(row.district_id)).cityId,
     items: BUILD_KINDS.map((kind) => {
       const problem = buildProblem(kind, land);
       const after = builtFacts(kind, 'standard', land);
@@ -230,6 +236,7 @@ function projectDto({ row, property, stages, companyName }: Shown, now: Date): P
     kindName: kindName(row.kind),
     title: `${kindName(row.kind)} في ${place.name}`,
     propertyId: row.property_id,
+    cityId: place.cityId,
     cityName: CITIES[place.cityId].name,
     districtName: place.name,
     companyId: row.owner_kind === 'company' ? row.owner_id : null,
@@ -280,6 +287,7 @@ export async function projects(deps: Deps, actor: PlayerActor) {
       return {
         id: row.id,
         title: row.title,
+        cityId: place.cityId,
         cityName: CITIES[place.cityId].name,
         area: row.area,
         valueMinor: marketValueOf(row, now).toString(),

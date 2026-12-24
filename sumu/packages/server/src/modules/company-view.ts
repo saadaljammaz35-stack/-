@@ -45,6 +45,7 @@ import {
   shareholders,
   SYSTEM_INVESTORS,
 } from './companies.ts';
+import { listedStock } from './company-listing.ts';
 import { nextDues } from './company-pay.ts';
 import { completedCourses, experienceOf } from './experience.ts';
 import { knowHow, licencesOf, researchPrice, runDto } from './manufacturing.ts';
@@ -204,15 +205,18 @@ export async function companyDetails(
   const now = deps.clock.now();
   const { company, permissions, shares } = await access(db, actor, id);
   const days = recentDays(now, 9);
-  const [equity, books, branches, dues, claims, management, wagesPolicy] = await Promise.all([
-    equityOf(db, company, now),
-    booksOf(db, id, days),
-    branchesOf(db, id),
-    nextDues(db, deps, company),
-    openClaims(db, id),
-    managementOf(db, id),
-    setting(db, 'wages.policy', now),
-  ]);
+  const [equity, books, branches, dues, claims, management, wagesPolicy, stock] = await Promise.all(
+    [
+      equityOf(db, company, now),
+      booksOf(db, id, days),
+      branchesOf(db, id),
+      nextDues(db, deps, company),
+      openClaims(db, id),
+      managementOf(db, id),
+      setting(db, 'wages.policy', now),
+      listedStock(db, id),
+    ],
+  );
   const today = dayKey(now);
   const of = (day: string) => books.filter((row) => row.day_key === day);
   const todays = of(today);
@@ -264,6 +268,10 @@ export async function companyDetails(
     cashMinor: equity.cash.toString(),
     heldMinor: equity.held.toString(),
     equityMinor: equity.net.toString(),
+    stock:
+      stock === undefined || stock.status === 'delisted' || stock.status === 'cancelled'
+        ? null
+        : { id: stock.id, code: stock.code, status: stock.status },
     assets: {
       stockMinor: equity.stock.toString(),
       propertyMinor: equity.property.toString(),

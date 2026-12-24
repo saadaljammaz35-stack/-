@@ -2,6 +2,7 @@ import { space } from '@sumu/ui';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { ApplicationItem, fieldIcon } from '../../features/jobs.tsx';
+import { LoanItem } from '../../features/loans.tsx';
 import { dateOnly } from '../../lib/format.ts';
 import { useRead } from '../../lib/queries.ts';
 import { t } from '../../strings/index.ts';
@@ -15,6 +16,10 @@ import { Empty } from '../../ui/States.tsx';
 export default function ContractsScreen() {
   const router = useRouter();
   const query = useRead('careers', {});
+  const loans = useRead('financing', { query: {} }).data?.loans ?? [];
+  const leased = (useRead('myProperties', {}).data?.items ?? []).filter(
+    ({ use }) => use === 'lease',
+  );
   return (
     <Screen
       testID="contracts"
@@ -25,7 +30,13 @@ export default function ContractsScreen() {
       <Load query={query}>
         {({ contracts, applications }) => {
           const offers = applications.filter(({ status }) => status === 'offer');
-          if (contracts.length === 0 && offers.length === 0) {
+          const running = loans.filter(({ closedAt }) => closedAt === null);
+          if (
+            contracts.length === 0 &&
+            offers.length === 0 &&
+            running.length === 0 &&
+            leased.length === 0
+          ) {
             return (
               <Empty
                 icon="signature"
@@ -67,6 +78,40 @@ export default function ContractsScreen() {
                           })
                         }
                         last={index === contracts.length - 1}
+                      />
+                    ))}
+                  </Card>
+                </Section>
+              )}
+              {running.length === 0 ? null : (
+                <Section title={t.contracts.loans}>
+                  <Card>
+                    {running.map((loan, index) => (
+                      <LoanItem
+                        key={loan.id}
+                        loan={loan}
+                        onPress={() =>
+                          router.push({ pathname: '/bank/loans/[id]', params: { id: loan.id } })
+                        }
+                        last={index === running.length - 1}
+                      />
+                    ))}
+                  </Card>
+                </Section>
+              )}
+              {leased.length === 0 ? null : (
+                <Section title={t.contracts.leases}>
+                  <Card>
+                    {leased.map((property, index) => (
+                      <Item
+                        key={property.id}
+                        icon="key"
+                        title={property.title}
+                        subtitle={`${property.districtName}، ${property.cityName}`}
+                        onPress={() =>
+                          router.push({ pathname: '/property/[id]', params: { id: property.id } })
+                        }
+                        last={index === leased.length - 1}
                       />
                     ))}
                   </Card>

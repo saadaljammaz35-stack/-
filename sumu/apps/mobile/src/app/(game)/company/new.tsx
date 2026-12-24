@@ -10,7 +10,7 @@ import {
   type SectorDef,
 } from '@sumu/economy';
 import { space } from '@sumu/ui';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { COMPANY_TOUCH, LogoPicker, SECTOR_ICON } from '../../../features/company.tsx';
@@ -90,7 +90,10 @@ function Wizard({
   const act = useAct();
   const [at] = useState(opened);
   const [step, setStep] = useState(0);
-  const [sector, setSector] = useState<(typeof SECTOR_IDS)[number]>('trade');
+  const { sector: asked } = useLocalSearchParams<{ sector?: string }>();
+  const [sector, setSector] = useState<(typeof SECTOR_IDS)[number]>(
+    SECTOR_IDS.find((id) => id === asked) ?? 'trade',
+  );
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [logo, setLogo] = useState<string>(COMPANY_LOGOS[0]);

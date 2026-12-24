@@ -396,6 +396,10 @@ export const CompanyDetails = z
     cashMinor: Minor,
     heldMinor: Minor,
     equityMinor: Minor,
+    /** سهمها في السوق إن كانت مدرجة أو تحت الطرح. */
+    stock: z
+      .object({ id: Id, code: z.string(), status: z.enum(['offering', 'listed', 'halted']) })
+      .nullable(),
     assets: z.object({
       stockMinor: Minor,
       propertyMinor: Minor,

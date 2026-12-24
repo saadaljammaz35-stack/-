@@ -21,6 +21,7 @@ import {
   toRiyals,
   upkeepMinor,
   VEHICLE_CLASSES,
+  INSPECTION_MINOR,
   VEHICLE_COLOURS,
   vehicleInstantMinor,
   type VehicleModel,
@@ -58,7 +59,6 @@ const DAY = 86_400_000;
 const RENT_WEAR = 6_000;
 /** رسوم التسجيل واللوحة من السعر. */
 const REGISTRY_BPS = 150n;
-const INSPECTION_MINOR = 25_000n;
 
 const modelOf = (row: Pick<VehicleRow, 'model'>): VehicleModel => {
   const item = vehicleModel(row.model);

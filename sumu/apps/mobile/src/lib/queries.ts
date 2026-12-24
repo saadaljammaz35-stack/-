@@ -43,6 +43,23 @@ export function useRead<N extends ReadName>(
   });
 }
 
+type PreviewName = 'previewRoute' | 'previewOrder' | 'previewOffer';
+
+/** معاينة أثر قبل التأكيد: مسار POST ما يغيّر شيئاً، ونتيجته تبقى ظاهرة لين توصل الجديدة. */
+export function usePreview<N extends Extract<PreviewName, RouteName>>(
+  name: N,
+  input: RouteInput<N>,
+  enabled = true,
+) {
+  return useQuery<RouteOutput<N>>({
+    queryKey: [name, input],
+    enabled,
+    retry: false,
+    placeholderData: keepPreviousData,
+    queryFn: ({ signal }) => api(name, input, { signal }),
+  });
+}
+
 export function useHome() {
   return useQuery({
     queryKey: keys.home,
@@ -179,7 +196,16 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
     keys.bank,
     keys.transfers,
     keys.beneficiaries,
-    ...names('finance', 'savings', 'cards', 'cardCharges', 'company', 'companies'),
+    ...names(
+      'finance',
+      'savings',
+      'cards',
+      'cardCharges',
+      'company',
+      'companies',
+      'financing',
+      'fxRates',
+    ),
   ],
   notification: [keys.home, keys.inbox],
   task: [keys.home, keys.tasks],
@@ -203,16 +229,40 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
       'supplyQuotes',
       'shipments',
       'belongings',
+      'airlines',
+      'airline',
+      'portfolio',
     ),
   ],
-  property: names('properties', 'property', 'myProperties', 'freelance', 'premises'),
+  property: names(
+    'properties',
+    'property',
+    'myProperties',
+    'freelance',
+    'premises',
+    'projects',
+    'project',
+    'buildOptions',
+  ),
   auction: names('auctions', 'auction'),
-  banking: [],
-  stocks: [],
-  travel: [],
-  garage: [],
-  government: [],
-  court: [],
+  banking: [
+    keys.home,
+    keys.bank,
+    ...names('banks', 'bank', 'bankDesk', 'credit', 'financing', 'loan', 'depositClaims'),
+  ],
+  stocks: names(
+    'exchanges',
+    'stocks',
+    'stock',
+    'stockChart',
+    'portfolio',
+    'stockNews',
+    'stockOffers',
+  ),
+  travel: [keys.home, ...names('travel', 'travelOptions', 'trip', 'airlines', 'airline')],
+  garage: names('garage', 'vehicle', 'vehicleMarket', 'airline'),
+  government: names('government', 'perks', 'travel', 'travelOptions'),
+  court: names('justice', 'courtCase', 'caseRecords', 'caseGround', 'government'),
   contest: [],
   social: [],
   message: [],

@@ -30,7 +30,7 @@ const ORDER: Readonly<Record<Sort, (a: PropertyDto, b: PropertyDto) => number>> 
 };
 
 export default function Property() {
-  const { tab: asked } = useLocalSearchParams<{ tab?: Tab }>();
+  const { tab: asked, type } = useLocalSearchParams<{ tab?: Tab; type?: string }>();
   const [tab, setTab] = useState<Tab>(asked ?? 'market');
   const [busy, setBusy] = useState(false);
   const reload = async () => {
@@ -58,18 +58,18 @@ export default function Property() {
         {tab === 'mine' ? (
           <Mine onBrowse={() => setTab('market')} />
         ) : (
-          <Browse key={tab} offers={tab === 'offers'} />
+          <Browse key={tab} offers={tab === 'offers'} start={type ?? 'all'} />
         )}
       </View>
     </Screen>
   );
 }
 
-function Browse({ offers }: { readonly offers: boolean }) {
+function Browse({ offers, start }: { readonly offers: boolean; readonly start: string }) {
   const router = useRouter();
   const [city, setCity] = useState<string | null>(null);
   const query = useRead('properties', { query: city === null ? {} : { cityId: city } });
-  const [type, setType] = useState('all');
+  const [type, setType] = useState(start);
   const [sort, setSort] = useState<Sort>('cheap');
   const [view, setView] = useState<View_>('list');
   const [district, setDistrict] = useState<string | null>(null);

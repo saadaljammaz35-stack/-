@@ -17,7 +17,7 @@ import { PlayerSearch } from '../../../features/PlayerSearch.tsx';
 import { useAct } from '../../../features/useAct.ts';
 import { api } from '../../../lib/api.ts';
 import { useServerNow } from '../../../lib/clock.ts';
-import { bps, counted, hourOf, money, percent, when } from '../../../lib/format.ts';
+import { bps, counted, dayLabel, hourOf, money, percent, when } from '../../../lib/format.ts';
 import { useRead } from '../../../lib/queries.ts';
 import { leftUntil } from '../../../lib/time-left.ts';
 import { t } from '../../../strings/index.ts';
@@ -316,7 +316,7 @@ function Overview({ data, open }: PartProps) {
             <FlowBars
               buckets={data.days.map((day) => ({
                 startsAt: day.day,
-                label: when(`${day.day}T12:00:00Z`, now).split(' ')[0] ?? day.day,
+                label: dayLabel(day.day, now),
                 inMinor: day.salesMinor,
                 outMinor: day.costMinor,
               }))}
@@ -773,12 +773,41 @@ function Owners({
   open,
   onHolding,
 }: PartProps & { readonly onHolding: (holding: Holding) => void }) {
+  const router = useRouter();
   const act = useAct();
   const now = useServerNow();
   const { currency } = data.company;
   const owner = may(data, 'own');
+  const { stock } = data;
   return (
     <>
+      {stock === null ? (
+        owner && data.company.status === 'active' ? (
+          <Card>
+            <NavRow
+              testID="open-ipo"
+              icon="chart"
+              title={t.ipo.row}
+              subtitle={t.ipo.rowHint}
+              onPress={() =>
+                router.push({ pathname: '/company/ipo', params: { id: data.company.id } })
+              }
+              last
+            />
+          </Card>
+        ) : null
+      ) : (
+        <Card tone="mint">
+          <NavRow
+            testID="open-stock"
+            icon="chart"
+            title={`${t.ipo.listed} (${stock.code})`}
+            subtitle={stock.status === 'offering' ? t.stocks.status.offering : t.ipo.listedHint}
+            onPress={() => router.push({ pathname: '/stocks/[id]', params: { id: stock.id } })}
+            last
+          />
+        </Card>
+      )}
       <Section title={t.company.holders}>
         <Card>
           <View style={styles.chart}>
@@ -1116,6 +1145,7 @@ function DecideSheet({ data, onClose }: SheetProps) {
 /* ---------- المال ---------- */
 
 function Finances({ data, open }: PartProps) {
+  const router = useRouter();
   const act = useAct();
   const [period, setPeriod] = useState<'today' | 'week'>('today');
   const { currency } = data.company;
@@ -1147,6 +1177,27 @@ function Finances({ data, open }: PartProps) {
           {t.company.accounting}
         </Txt>
       </Section>
+      <Card>
+        <NavRow
+          testID="company-finance"
+          icon="coins"
+          title={t.financing.title}
+          subtitle={t.company.financeHint}
+          onPress={() =>
+            router.push({ pathname: '/bank/finance', params: { companyId: data.company.id } })
+          }
+        />
+        <NavRow
+          testID="company-portfolio"
+          icon="chart"
+          title={t.company.portfolio}
+          subtitle={t.company.portfolioHint}
+          onPress={() =>
+            router.push({ pathname: '/stocks/portfolio', params: { companyId: data.company.id } })
+          }
+          last
+        />
+      </Card>
       {data.research.length === 0 ? null : (
         <Section title={t.company.research}>
           <Card>

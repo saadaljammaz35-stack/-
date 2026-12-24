@@ -16,6 +16,7 @@ export default function DocumentsScreen() {
   const router = useRouter();
   const home = useHome().data;
   const query = useRead('study', {});
+  const official = useRead('government', {}).data?.documents ?? [];
   if (home === undefined) return null;
   return (
     <Screen
@@ -35,6 +36,26 @@ export default function DocumentsScreen() {
                   title={t.documents.id}
                   subtitle={home.character.displayName}
                   onPress={() => router.push('/profile')}
+                />
+                {official.map((document) => (
+                  <NavRow
+                    key={document.id}
+                    testID={`official-${document.kind}`}
+                    icon="passport"
+                    title={document.name}
+                    subtitle={
+                      document.valid
+                        ? t.government.has(dateOnly(document.expiresAt))
+                        : t.government.expired
+                    }
+                    onPress={() => router.push('/government?tab=documents')}
+                  />
+                ))}
+                <NavRow
+                  testID="open-government"
+                  icon="flag"
+                  title={t.government.title}
+                  onPress={() => router.push('/government')}
                   last
                 />
               </Card>

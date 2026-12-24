@@ -240,6 +240,7 @@ export const Project = z
     kindName: z.string(),
     title: z.string(),
     propertyId: Id,
+    cityId: z.string(),
     cityName: z.string(),
     districtName: z.string(),
     companyId: Id.nullable(),
@@ -466,6 +467,7 @@ export const venturesRoutes = {
         z.object({
           id: Id,
           title: z.string(),
+          cityId: z.string(),
           cityName: z.string(),
           area: int,
           valueMinor: Minor,
@@ -481,7 +483,12 @@ export const venturesRoutes = {
     auth: 'player',
     summary: 'وش ينفع يتبنى على الأرض، وتكلفته ومدته',
     params: byId,
-    response: z.object({ items: z.array(BuildOption), currency: Currency, area: int }),
+    response: z.object({
+      items: z.array(BuildOption),
+      currency: Currency,
+      area: int,
+      cityId: z.string(),
+    }),
     errors: ['NOT_FOUND', 'NOT_SUITABLE'],
   }),
   startProject: route({

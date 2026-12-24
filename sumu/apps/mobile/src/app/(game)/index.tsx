@@ -9,6 +9,7 @@ import { changePhone, useToggleHidden } from '../../features/phone.ts';
 import { moduleOf, preview } from '../../features/preview.ts';
 import { IncomeNow } from '../../features/IncomeNow.tsx';
 import { useOpenModule } from '../../features/PreviewSheet.tsx';
+import { TripNow } from '../../features/travel.tsx';
 import { useServerNow } from '../../lib/clock.ts';
 import { connection } from '../../lib/connection.ts';
 import { money, until, when } from '../../lib/format.ts';
@@ -76,6 +77,7 @@ export default function Home() {
           onFindJob={() => router.push('/jobs?tab=open')}
         />
         {online ? null : <LastUpdate at={query.dataUpdatedAt} />}
+        {home.trip === null ? null : <TripNow trip={home.trip} />}
         {featured.length > 0 ? (
           <Featured ids={featured.map(({ id }) => id)} />
         ) : (

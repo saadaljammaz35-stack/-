@@ -1,8 +1,6 @@
 import { colors, type IconName } from '@sumu/ui';
 import { type BottomTabBarProps, Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
-import { preview } from '../../../../features/preview.ts';
-import { useHome } from '../../../../lib/queries.ts';
 import { t } from '../../../../strings/index.ts';
 import { Icon } from '../../../../ui/Icon.tsx';
 import { MAX_WIDTH } from '../../../../ui/layout.ts';
@@ -17,13 +15,14 @@ export default function BankTabs() {
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="accounts" />
+      <Tabs.Screen name="finance" />
       <Tabs.Screen name="more" />
     </Tabs>
   );
 }
 
-interface Item {
-  readonly route: string | null;
+interface Tab {
+  readonly route: string;
   readonly label: string;
   readonly icon: IconName;
   readonly activeIcon?: IconName;
@@ -31,12 +30,10 @@ interface Item {
 
 /** شريط البنك السفلي: الرئيسية، الحسابات، التمويل، المزيد من اليمين (الصورة 04). */
 function BankBar({ state, insets, navigateToTab }: BottomTabBarProps) {
-  const demo = useHome().data?.world.kind === 'demo';
-  const items: readonly Item[] = [
+  const items: readonly Tab[] = [
     { route: 'index', label: t.bank.nav.home, icon: 'homeLine', activeIcon: 'home' },
     { route: 'accounts', label: t.bank.nav.accounts, icon: 'wallet' },
-    // التمويل يُبنى في المرحلة الرابعة: موضعه المعتمد يظهر في العرض، ويختفي من عالم اللعب.
-    ...(demo ? [{ route: null, label: t.bank.nav.finance, icon: 'coins' as const }] : []),
+    { route: 'finance', label: t.bank.nav.finance, icon: 'coins' },
     { route: 'more', label: t.bank.nav.more, icon: 'more' },
   ];
   const current = state.routes[state.index]?.name;
@@ -46,19 +43,15 @@ function BankBar({ state, insets, navigateToTab }: BottomTabBarProps) {
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
       <View accessibilityRole="tablist" style={styles.row}>
         {items.map(({ route, label, icon, activeIcon }) => {
-          const active = route !== null && route === current;
+          const active = route === current;
           const color = active ? colors.greenDeep : colors.inkSoft;
           return (
             <Press
               key={label}
-              testID={`bank-tab-${route ?? 'finance'}`}
+              testID={`bank-tab-${route}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               onPress={() => {
-                if (route === null) {
-                  preview.set({ title: t.preview.title, body: t.bank.notBuilt.finance });
-                  return;
-                }
                 const key = keyOf(route);
                 if (!active && key !== undefined) navigateToTab(key);
               }}

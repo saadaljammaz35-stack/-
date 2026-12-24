@@ -166,6 +166,8 @@ export const VEHICLES: readonly VehicleModel[] = [
 
 const BY_ID = new Map(VEHICLES.map((item) => [item.id, item]));
 export const vehicleModel = (id: string): VehicleModel | undefined => BY_ID.get(id);
+/** فحص ما قبل الشراء بالريال، يُدفع مرة لكل مركبة. */
+export const INSPECTION_MINOR = 25_000n;
 export const VEHICLE_COLOURS = ['أبيض لؤلؤي', 'أسود', 'فضي', 'أخضر عميق', 'كحلي', 'عنابي'] as const;
 
 /** يخت يحتاج بحر، والباقي في كل مدينة. */

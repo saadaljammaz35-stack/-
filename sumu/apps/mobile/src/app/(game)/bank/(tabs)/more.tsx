@@ -35,6 +35,26 @@ export default function BankMore() {
           onPress={() => router.push('/bank/move')}
         />
         <NavRow
+          testID="bank-fx"
+          icon="globe"
+          title={t.financing.fxLink}
+          subtitle={t.financing.fxHint}
+          onPress={() => router.push('/bank/fx')}
+        />
+        <NavRow
+          testID="bank-banks"
+          icon="bank"
+          title={t.financing.banksLink}
+          subtitle={t.financing.banksHint}
+          onPress={() => router.push('/bank/banks')}
+        />
+        <NavRow
+          testID="bank-credit"
+          icon="shield"
+          title={t.financing.grade}
+          onPress={() => router.push('/bank/credit')}
+        />
+        <NavRow
           testID="bank-beneficiaries"
           icon="person"
           title={t.transfer.allBeneficiaries}

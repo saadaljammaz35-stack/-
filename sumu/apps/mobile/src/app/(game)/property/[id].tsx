@@ -86,6 +86,7 @@ function Page({
     suggestedMinor: item.valueMinor,
     ...(item.companyId === null ? {} : { companyId: item.companyId }),
   };
+  const router = useRouter();
   return (
     <View style={styles.body}>
       <PropertyPicture type={item.type} cityId={item.cityId} width={width - margin * 2} />
@@ -130,6 +131,23 @@ function Page({
           },
         ]}
       />
+      {!item.mine && item.priceMinor !== null && item.currency === 'SAR' ? (
+        <Card>
+          <NavRow
+            testID="finance-property"
+            icon="coins"
+            title={t.financing.buyWith}
+            subtitle={t.financing.buyWithHint}
+            onPress={() =>
+              router.push({
+                pathname: '/bank/finance/apply',
+                params: { product: 'property', ref: item.id, title: item.title },
+              })
+            }
+            last
+          />
+        </Card>
+      ) : null}
       {item.mine ? <Manage item={item} setOpen={setOpen} /> : null}
       {item.type === 'land' ? null : <Headquarters item={item} />}
       <Section title={t.property.marketValue}>
@@ -341,6 +359,28 @@ function Manage({
   ];
   return (
     <Section title={t.property.manage}>
+      {item.type === 'land' && item.use === 'idle' && !item.busy ? (
+        <Card tone="mint">
+          <NavRow
+            testID="build-here"
+            icon="crane"
+            title={t.build.land}
+            subtitle={t.build.landHint}
+            onPress={() => router.push({ pathname: '/projects/new', params: { id: item.id } })}
+            last
+          />
+        </Card>
+      ) : item.use === 'building' ? (
+        <Card>
+          <NavRow
+            testID="open-projects"
+            icon="crane"
+            title={t.build.title}
+            onPress={() => router.push('/projects')}
+            last
+          />
+        </Card>
+      ) : null}
       {rent === null || rent.tenant === null ? null : (
         <Card tone="mint">
           <Detail
