@@ -13,6 +13,7 @@ import type { DB } from '../db/schema.ts';
 import { type Deps, type ServerConfig, silentLogger, webRandom } from '../deps.ts';
 import { createApp } from '../http/app.ts';
 import { connect, testConfig, TestClock, testHasher } from './context.ts';
+import { fundForTest } from './fund.ts';
 import { TEST_EPOCH } from './global-setup.ts';
 
 export { TestClock } from './context.ts';
@@ -154,33 +155,7 @@ export function useWorld(overrides: Partial<ServerConfig> = {}): TestWorld {
       const { accounts } = await player.api('bankAccounts', {});
       return BigInt(accounts.find((account) => account.primary)!.availableMinor);
     },
-    async fund(player, amountMinor) {
-      // رصيد افتتاحي لسيناريو اختبار، بقيد متوازن من حساب الإصدار.
-      const { post, systemAccountId } = await import('../modules/ledger.ts');
-      const { transact } = await import('../db/tx.ts');
-      await transact(world.deps, async (trx) => {
-        const { ledger_account_id: accountId } = await trx
-          .selectFrom('bank_accounts')
-          .select('ledger_account_id')
-          .where('id', '=', player.accountId)
-          .executeTakeFirstOrThrow();
-        await post(trx, world.deps, {
-          worldId: player.me.world.id,
-          kind: 'opening',
-          dedupeKey: `test:${randomUUID()}`,
-          currency: 'SAR',
-          occurredAt: clock.now(),
-          postings: [
-            {
-              accountId: await systemAccountId(trx, player.me.world.id, 'issuance', 'SAR'),
-              amountMinor: -amountMinor,
-              entryKind: 'system',
-            },
-            { accountId, amountMinor, entryKind: 'opening' },
-          ],
-        });
-      });
-    },
+    fund: (player, amountMinor) => fundForTest(world.deps, player.characterId, amountMinor),
     async quote(from, to, amountMinor) {
       const beneficiary = await from.api('addBeneficiary', { body: { publicNo: to.publicNo } });
       return from.api('quoteTransfer', {

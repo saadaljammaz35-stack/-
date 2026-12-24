@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { type ApiClient, createClient } from '@sumu/contracts';
 import {
   type Browser,
   type BrowserContext,
@@ -72,6 +73,13 @@ export class Phone {
   async close(): Promise<void> {
     expect(this.crashes, 'أخطاء داخل التطبيق').toEqual([]);
     await this.context.close();
+  }
+
+  /** نفس حساب هذا الجوال عبر واجهة الخادم، للقراءة والمطابقة مع الشاشة. */
+  async client(): Promise<ApiClient> {
+    const token = await this.page.evaluate(() => localStorage.getItem('sumu.session'));
+    expect(token).not.toBeNull();
+    return createClient({ baseUrl: url, token: () => token, fetch: (...call) => fetch(...call) });
   }
 
   /** الشاشات السابقة تبقى في الشجرة تحت الحالية، فنأخذ آخر عنصر ظاهر. */

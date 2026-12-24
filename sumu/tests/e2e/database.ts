@@ -1,3 +1,6 @@
+import { silentLogger } from '@sumu/server';
+import { createDeps, createPool } from '@sumu/server/node';
+import { fundForTest } from '@sumu/server/testing/fund';
 import pg from 'pg';
 
 /** يحرّك الزمن أو يقرأ جواباً مخفياً في قاعدة الاختبار المؤقتة. ما يلمس رصيداً ولا قيداً. */
@@ -29,3 +32,21 @@ export const hurry = (kind: string) =>
      values (gen_random_uuid(), $1, 'e2e:' || gen_random_uuid(), now(), now())`,
     [kind],
   );
+
+/** رصيد بداية لسيناريو يحتاج رأس مال، بقيد متوازن من حساب الإصدار مثل باقي القيود. */
+export async function fund(username: string, amountMinor: bigint): Promise<void> {
+  const deps = {
+    ...createDeps(createPool(process.env['E2E_DATABASE_URL']!, 1), {
+      env: 'test',
+      version: 'e2e',
+      rateLimitFactor: 1,
+      corsOrigins: '*',
+    }),
+    log: silentLogger,
+  };
+  try {
+    await fundForTest(deps, await characterId(username), amountMinor);
+  } finally {
+    await deps.db.destroy();
+  }
+}

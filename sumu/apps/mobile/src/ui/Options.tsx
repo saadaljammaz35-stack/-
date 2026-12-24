@@ -1,6 +1,7 @@
 import { colors, type IconName } from '@sumu/ui';
 import { StyleSheet, View } from 'react-native';
 import { Icon } from './Icon.tsx';
+import { useLayout } from './layout.ts';
 import { Press } from './Press.tsx';
 import { Txt } from './Txt.tsx';
 
@@ -27,6 +28,8 @@ export function Options<T extends string | number>({
   readonly onChange: (value: T) => void;
   readonly testID?: string;
 }) {
+  // المبلغ ينزل تحت الاسم إذا ضاق السطر، بدل ما ينقسم.
+  const { cramped } = useLayout();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.list}>
       {options.map((option) => {
@@ -66,8 +69,13 @@ export function Options<T extends string | number>({
                     {option.hint}
                   </Txt>
                 )}
+                {option.side === undefined || !cramped ? null : (
+                  <Txt w="bold" c="inkStrong">
+                    {option.side}
+                  </Txt>
+                )}
               </View>
-              {option.side === undefined ? null : (
+              {option.side === undefined || cramped ? null : (
                 <Txt w="bold" c="inkStrong" style={styles.sideText}>
                   {option.side}
                 </Txt>
