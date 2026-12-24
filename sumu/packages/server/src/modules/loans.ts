@@ -1860,6 +1860,95 @@ async function decideDispute(trx: Trx, deps: Deps, loan: LoanRow): Promise<LoanR
     .executeTakeFirstOrThrow();
 }
 
+/** الأقساط التي عليها غرامة، والرصيد وقت موعد كل قسط. تقرأها المحكمة المالية. */
+export async function instalmentFacts(
+  db: DbOrTrx,
+  loanId: string,
+): Promise<{ no: number; feeMinor: bigint; needMinor: bigint; hadMinor: bigint }[]> {
+  const loan = await db
+    .selectFrom('loans')
+    .selectAll()
+    .where('id', '=', loanId)
+    .executeTakeFirstOrThrow();
+  const rows = await db
+    .selectFrom('loan_instalments')
+    .selectAll()
+    .where('loan_id', '=', loanId)
+    .where('late_fee_minor', '>', 0n)
+    .orderBy('no')
+    .execute();
+  const facts = [];
+  for (const row of rows) {
+    facts.push({
+      no: row.no,
+      feeMinor: row.late_fee_minor,
+      needMinor: row.principal_minor + row.profit_minor,
+      hadMinor: await balanceAt(db, loan, row.due_at),
+    });
+  }
+  return facts;
+}
+
+/** حكم برد الغرامات اللي مالها حق: المدفوع يرجع من الخزانة، وغير المدفوع يسقط. */
+export async function returnLateFees(
+  trx: Trx,
+  deps: Deps,
+  loanId: string,
+  reference: string,
+): Promise<bigint> {
+  const now = deps.clock.now();
+  const loan = await lockLoan(trx, loanId);
+  const wronged = (await instalmentFacts(trx, loanId)).filter(
+    (item) => item.hadMinor >= item.needMinor,
+  );
+  if (wronged.length === 0) return 0n;
+  const numbers = wronged.map((item) => item.no);
+  const rows = await trx
+    .selectFrom('loan_instalments')
+    .select(['no', 'late_fee_paid'])
+    .where('loan_id', '=', loanId)
+    .where('no', 'in', numbers)
+    .forUpdate()
+    .execute();
+  const paid = rows.reduce((sum, row) => sum + row.late_fee_paid, 0n);
+  await trx
+    .updateTable('loan_instalments')
+    .set({ late_fee_minor: 0n, late_fee_paid: 0n })
+    .where('loan_id', '=', loanId)
+    .where('no', 'in', numbers)
+    .execute();
+  // اللي ما انسدد منها تبدأ مهلته من الحين، فما ترجع نفس الغرامة بالجولة الجاية.
+  await trx
+    .updateTable('loan_instalments')
+    .set({ status: 'due', due_at: now })
+    .where('loan_id', '=', loanId)
+    .where('no', 'in', numbers)
+    .where('status', '=', 'late')
+    .execute();
+  if (paid > 0n) {
+    await settle(trx, deps, {
+      worldId: loan.world_id,
+      kind: 'late_fee_return',
+      dedupeKey: `late-fee-return:${loanId}:${reference}`,
+      currency: loan.currency,
+      from: { system: 'treasury' },
+      to: borrowerOf(loan),
+      amountMinor: paid,
+      fromKind: 'refund',
+      toKind: 'refund',
+      subject: `رد غرامة ${loan.title}`,
+    });
+  }
+  await trx
+    .updateTable('credit_events')
+    .set({ voided_at: now, appealed: true, appeal_reply: `انشال أثره بحكم القضية ${reference}` })
+    .where('kind', '=', 'instalment_late')
+    .where('source_id', '=', loanId)
+    .where('voided_at', 'is', null)
+    .execute();
+  return wronged.reduce((sum, item) => sum + item.feeMinor, 0n);
+}
+
 /** رصيد حساب السداد لحظة معينة من قيود الدفتر. */
 async function balanceAt(db: DbOrTrx, loan: LoanRow, at: Date): Promise<bigint> {
   const account =

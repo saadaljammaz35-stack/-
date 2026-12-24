@@ -973,40 +973,76 @@ export const objectDelay = (
     if (stage.delay_fault === null || stage.objection_result !== null) {
       throw new AppError('STAGE_PASSED');
     }
-    const { policy } = await rules(trx, now);
-    const accepted = stage.delay_fault === 'contractor';
-    const deduction = accepted
-      ? delayDeductionMinor(stage.amount_minor, stage.delay_minutes, stage.minutes, policy)
-      : 0n;
-    await trx
-      .updateTable('construction_stages')
-      .set({
-        objection: input.note,
-        objection_result: accepted ? 'accepted' : 'refused',
-        objection_answer: ANSWERS[stage.delay_fault],
-        objected_at: now,
-        deduction_minor: deduction,
-        ...(stage.status === 'paid' ? { paid_minor: stage.paid_minor - deduction } : {}),
-      })
-      .where('project_id', '=', id)
-      .where('stage', '=', input.stage)
-      .execute();
-    // المرحلة اندفعت قبل الاعتراض: الخصم يرجع لحساب المالك.
-    if (stage.status !== 'paid' || deduction === 0n) return;
-    await settle(trx, deps, {
-      worldId: row.world_id,
-      kind: 'construction_deduction',
-      dedupeKey: `construction-deduction:${id}:${input.stage}`,
-      currency: row.currency,
-      from: { system: 'market' },
-      to: ownerRef(row),
-      amountMinor: deduction,
-      fromKind: 'refund',
-      toKind: 'refund',
-      subject: `خصم تأخير: ${BUILD_STAGES[input.stage]?.name ?? ''}`,
-    });
-    await change(trx, id, now, { paid_minor: row.paid_minor - deduction });
+    await answerDelay(trx, deps, row, stage, input.note, now);
   });
+
+/** المشروع بمراحله كما تقرأها المحكمة، مع اسم المقاول من العقد الموقّع. */
+export async function projectForCourt(db: DbOrTrx, id: string) {
+  const [project, stages] = await Promise.all([
+    db
+      .selectFrom('construction_projects')
+      .selectAll()
+      .where('id', '=', id)
+      .executeTakeFirstOrThrow(),
+    db
+      .selectFrom('construction_stages')
+      .selectAll()
+      .where('project_id', '=', id)
+      .orderBy('stage')
+      .execute(),
+  ]);
+  const contractor = contractorOf(project.contract?.contractorId ?? '')?.name ?? 'المقاول';
+  return { project, stages, contractor };
+}
+
+/** ما يستحقه المالك من حسم على مرحلة تأخرت بسبب المقاول. */
+export async function delayDue(db: DbOrTrx, stage: StageRow, now: Date): Promise<bigint> {
+  const { policy } = await rules(db, now);
+  return delayDeductionMinor(stage.amount_minor, stage.delay_minutes, stage.minutes, policy);
+}
+
+/** جواب واحد لكل تأخير، من اعتراض المالك أو من حكم محكمة. يعيد ما انحسم. */
+export async function answerDelay(
+  trx: Trx,
+  deps: Deps,
+  row: ProjectRow,
+  stage: StageRow,
+  note: string,
+  now: Date,
+): Promise<bigint> {
+  if (stage.delay_fault === null || stage.objection_result !== null) return 0n;
+  const accepted = stage.delay_fault === 'contractor';
+  const deduction = accepted ? await delayDue(trx, stage, now) : 0n;
+  await trx
+    .updateTable('construction_stages')
+    .set({
+      objection: note,
+      objection_result: accepted ? 'accepted' : 'refused',
+      objection_answer: ANSWERS[stage.delay_fault],
+      objected_at: now,
+      deduction_minor: deduction,
+      ...(stage.status === 'paid' ? { paid_minor: stage.paid_minor - deduction } : {}),
+    })
+    .where('project_id', '=', row.id)
+    .where('stage', '=', stage.stage)
+    .execute();
+  // المرحلة اندفعت قبل الاعتراض: الخصم يرجع لحساب المالك.
+  if (stage.status !== 'paid' || deduction === 0n) return deduction;
+  await settle(trx, deps, {
+    worldId: row.world_id,
+    kind: 'construction_deduction',
+    dedupeKey: `construction-deduction:${row.id}:${stage.stage}`,
+    currency: row.currency,
+    from: { system: 'market' },
+    to: ownerRef(row),
+    amountMinor: deduction,
+    fromKind: 'refund',
+    toKind: 'refund',
+    subject: `خصم تأخير: ${BUILD_STAGES[stage.stage]?.name ?? ''}`,
+  });
+  await change(trx, row.id, now, { paid_minor: row.paid_minor - deduction });
+  return deduction;
+}
 
 /* ---------- الإنهاء ---------- */
 

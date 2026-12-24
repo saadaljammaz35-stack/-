@@ -113,6 +113,7 @@ export const propertyPictures: Readonly<Record<string, ImageSourcePropType>> = {
   factory: require('../../assets/property/factory.webp'),
   farm: require('../../assets/property/farm.webp'),
   land: require('../../assets/property/land.webp'),
+  quarter: require('../../assets/property/quarter.webp'),
   building: require('../../assets/property/building.webp'),
   hotel: require('../../assets/property/hotel.webp'),
   tower: require('../../assets/property/tower.webp'),
@@ -125,6 +126,18 @@ export const cityPictures: Readonly<Record<string, ImageSourcePropType>> = {
   dammam: require('../../assets/cities/dammam.webp'),
   dubai: require('../../assets/cities/dubai.webp'),
   london: require('../../assets/cities/london.webp'),
+};
+
+export const vehiclePictures: Readonly<Record<string, ImageSourcePropType>> = {
+  car: require('../../assets/vehicles/car.webp'),
+  suv: require('../../assets/vehicles/suv.webp'),
+  sport: require('../../assets/vehicles/sport.webp'),
+  luxury: require('../../assets/vehicles/luxury.webp'),
+  pickup: require('../../assets/vehicles/pickup.webp'),
+  truck: require('../../assets/vehicles/truck.webp'),
+  yacht: require('../../assets/vehicles/yacht.webp'),
+  jet: require('../../assets/vehicles/jet.webp'),
+  plane: require('../../assets/vehicles/plane.webp'),
 };
 
 export const cardArt = {

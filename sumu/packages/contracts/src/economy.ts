@@ -318,7 +318,7 @@ export const BranchCard = z.object({
 export const Claim = z.object({
   id: Id,
   reference: z.string(),
-  kind: z.enum(['wages', 'treasury', 'fine', 'overhead', 'rent']),
+  kind: z.enum(['wages', 'verdict', 'treasury', 'fine', 'overhead', 'rent']),
   subject: z.string(),
   amountMinor: Minor,
   leftMinor: Minor,

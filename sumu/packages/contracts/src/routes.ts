@@ -3,6 +3,7 @@ import { byId, cursor, Ok, route, type RouteDef } from './define.ts';
 import { economyRoutes } from './economy.ts';
 import { bankingRoutes } from './banking.ts';
 import { exchangeRoutes } from './exchange.ts';
+import { AdminCase, AdminReport, justiceRoutes } from './justice.ts';
 import { venturesRoutes } from './ventures.ts';
 import { worldRoutes } from './world.ts';
 import { incomeRoutes } from './income.ts';
@@ -248,10 +249,25 @@ export const adminRoutes = {
     response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'STAGE_PASSED'],
   }),
   adminCloseStockFlag: route({
-    method: 'POST', path: '/admin/v1/stock-flags/{id}/close', auth: 'admin', summary: 'نتيجة مراجعة بلاغ تداول. لا تعاقب أحداً من نفسها', params: byId,
+    method: 'POST', path: '/admin/v1/stock-flags/{id}/close', auth: 'admin', summary: 'نتيجة مراجعة بلاغ تداول. التأكيد يرفع الملف للمحكمة الجزائية، وما يعاقب أحداً من نفسه', params: byId,
     body: z.object({ outcome: z.enum(['cleared', 'confirmed']), note: z.string().trim().min(10).max(300) }),
     response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'STAGE_PASSED'],
   }),
+  adminReports: route({
+    method: 'GET', path: '/admin/v1/reports', auth: 'admin', summary: 'البلاغات. الحساس يظهر لصاحب صلاحيته فقط',
+    query: z.object({ status: z.enum(['open', 'closed']).optional() }), response: z.object({ items: z.array(AdminReport) }),
+  }),
+  adminDecideReport: route({
+    method: 'POST', path: '/admin/v1/reports/{id}/decide', auth: 'admin', summary: 'قرار بلاغ بسبب مكتوب، والإيقاف مؤقت بمدة', params: byId,
+    body: z.object({
+      action: z.enum(['dismiss', 'warning', 'suspension', 'removal', 'case']),
+      note: z.string().trim().min(10).max(400),
+      days: z.number().int().min(1).max(30).optional(),
+      valueMinor: s.PositiveMinor.optional(),
+    }),
+    response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'STAGE_PASSED', 'VALIDATION'],
+  }),
+  adminCases: route({ method: 'GET', path: '/admin/v1/cases', auth: 'admin', summary: 'القضايا وأحكامها للاطلاع', response: z.object({ items: z.array(AdminCase) }) }),
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
 
@@ -263,6 +279,7 @@ export const playerRoutes = {
   ...bankingRoutes,
   ...exchangeRoutes,
   ...venturesRoutes,
+  ...justiceRoutes,
 } as const satisfies Record<
   string,
   RouteDef

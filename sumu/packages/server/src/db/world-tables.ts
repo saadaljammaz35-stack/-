@@ -91,13 +91,14 @@ export interface WorldTables {
     id: string;
     world_id: string;
     character_id: string;
-    kind: 'travel' | 'trade';
+    kind: 'travel' | 'trade' | 'custody';
     reason: string;
     source_key: string;
     starts_at: Date;
     ends_at: Date;
     lifted_at: Date | null;
     created_at: Date;
+    case_id: string | null;
   };
   vehicles: {
     id: string;

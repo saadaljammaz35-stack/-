@@ -15,6 +15,7 @@ import { openPrepared, tickBranches } from './branches.ts';
 import { closeProposals, expireDrafts } from './companies.ts';
 import { companyDays, troubledCompanies } from './company-pay.ts';
 import { constructionRounds } from './construction.ts';
+import { courtRounds } from './courts.ts';
 import { watchCredit } from './credit.ts';
 import { saveIndexes, tickBatch } from './exchange.ts';
 import { trimTrades, watchTrading } from './exchange-events.ts';
@@ -30,6 +31,7 @@ import { reconcile } from './monitoring.ts';
 import { payrollBatch } from './payroll.ts';
 import { propertyRounds, restockWorlds } from './property.ts';
 import { autoSaveBatch, matureBatch } from './savings.ts';
+import { reportRounds } from './security.ts';
 import { finishCourses } from './study.ts';
 import { arriveShipments } from './supply.ts';
 import { landTrips } from './travel.ts';
@@ -100,6 +102,8 @@ const HANDLERS = {
   'airlines.fly': batches('airlines.fly', flyAirlines),
   'airlines.lease': batches('airlines.lease', leaseRounds),
   'construction.rounds': batches('construction.rounds', constructionRounds),
+  'courts.rounds': batches('courts.rounds', courtRounds),
+  'reports.rounds': batches('reports.rounds', reportRounds),
   'exchange.tick': batches('exchange.tick', tickBatch),
   'exchange.offers': batches('exchange.offers', closeOffers),
   'exchange.index': async (trx, deps) => saveIndexes(trx, deps),
@@ -210,6 +214,8 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'airlines.fly', everyMinutes: 5 },
   { kind: 'airlines.lease', everyMinutes: 5 },
   { kind: 'construction.rounds', everyMinutes: 1 },
+  { kind: 'courts.rounds', everyMinutes: 1 },
+  { kind: 'reports.rounds', everyMinutes: 1 },
   { kind: 'exchange.tick', everyMinutes: 1 },
   { kind: 'exchange.offers', everyMinutes: 1 },
   { kind: 'exchange.index', everyMinutes: 5 },

@@ -334,6 +334,11 @@ export async function vehicleDetails(
   const value = vehicleValue(row, now);
   const from = cityOfVehicle(row.city_id);
   const base = found(card);
+  // الحوادث والإصلاحات تظهر للمالك أو لمن فحصها. غيره يعرف أن فيه سجلاً ما ظهر له، بدون تلميح لمحتواه.
+  const seesAll = base.conditionPpm !== null;
+  const visible = history.filter(
+    (item) => seesAll || (item.kind !== 'accident' && item.kind !== 'repaired'),
+  );
   return {
     ...base,
     repairMinor: repairMinor(value, row.condition_ppm).toString(),
@@ -357,7 +362,8 @@ export async function vehicleDetails(
           };
         })
       : [],
-    history: history.map((item) => ({
+    fullHistory: seesAll,
+    history: visible.map((item) => ({
       kind: item.kind,
       owner: item.owner_name,
       priceMinor: item.price_minor?.toString() ?? null,

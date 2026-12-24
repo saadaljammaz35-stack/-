@@ -7,6 +7,7 @@ import { controls, LIVE } from './companies.ts';
 import { closeCompany } from './company-pay.ts';
 import { listedStock } from './company-listing.ts';
 import { releaseProjects } from './construction.ts';
+import { releaseCases } from './courts.ts';
 import { surrenderStocks } from './exchange-events.ts';
 import { withdraw, withdrawOffers } from './listings.ts';
 import { finishLoans, seizeLoans } from './loans.ts';
@@ -69,6 +70,7 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
   for (const row of listed) await withdraw(trx, deps, row);
   await withdrawOffers(trx, deps, id);
   await withdrawBids(trx, deps, id);
+  await releaseCases(trx, deps, character(id));
   const companies = await trx
     .selectFrom('company_shares as s')
     .innerJoin('companies as c', 'c.id', 's.company_id')

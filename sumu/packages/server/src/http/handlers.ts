@@ -8,6 +8,7 @@ import {
 import type { Deps } from '../deps.ts';
 import * as admin from '../modules/admin.ts';
 import * as adminWorld from '../modules/admin-world.ts';
+import * as security from '../modules/security.ts';
 import * as auth from '../modules/auth.ts';
 import * as bank from '../modules/bank.ts';
 import * as demo from '../modules/demo.ts';
@@ -22,6 +23,7 @@ import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
 import { exchangeHandlers } from './exchange-handlers.ts';
 import { incomeHandlers } from './income-handlers.ts';
+import { justiceHandlers } from './justice-handlers.ts';
 import { venturesHandlers } from './ventures-handlers.ts';
 import { worldHandlers } from './world-handlers.ts';
 
@@ -148,6 +150,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...bankingHandlers(deps),
     ...exchangeHandlers(deps),
     ...venturesHandlers(deps),
+    ...justiceHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {
@@ -221,6 +224,19 @@ export function createHandlers(deps: Deps): Handlers {
       admin.requirePermission(actor, 'exchange.order');
       await adminWorld.adminCloseStockFlag(deps, actor, params.id, body);
       return ok;
+    },
+    adminReports: async ({ query }, { actor }) => {
+      admin.requirePermission(actor, 'reports.read');
+      return security.adminReports(deps, actor, query.status);
+    },
+    adminDecideReport: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'reports.decide');
+      await security.adminDecideReport(deps, actor, params.id, body);
+      return ok;
+    },
+    adminCases: async (_input, { actor }) => {
+      admin.requirePermission(actor, 'courts.read');
+      return security.adminCases(deps);
     },
     adminSettings: async (_input, { actor }) => {
       admin.requirePermission(actor, 'settings.read');

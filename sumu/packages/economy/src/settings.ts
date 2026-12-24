@@ -17,6 +17,7 @@ import {
 import { CREDIT_POLICY, type CreditPolicy } from './credit.ts';
 import { EXCHANGE_POLICY, type ExchangePolicy } from './exchange.ts';
 import type { UpgradePrices } from './freelance.ts';
+import { JUSTICE_POLICY, type JusticePolicy } from './justice.ts';
 import { LOAN_POLICY, type LoanPolicy } from './lending.ts';
 
 export type SettingStatus = 'approved' | 'proposed';
@@ -309,6 +310,12 @@ export const SETTINGS = {
     'proposed',
     '§22: مدد الأبنية الوسطى في إعدادات قابلة للاختبار',
     'مشاريع البناء',
+  ),
+  'justice.policy': define<JusticePolicy>(
+    JUSTICE_POLICY,
+    'proposed',
+    '§24: مهلة رد وجلسة وطعن وتنفيذ؛ المدد والنسب مقترحة',
+    'المحاكم والبلاغات',
   ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;

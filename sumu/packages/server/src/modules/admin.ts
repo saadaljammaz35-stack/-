@@ -34,6 +34,11 @@ const ALL = [
   'banks.order',
   'exchange.read',
   'exchange.order',
+  'courts.read',
+  'reports.read',
+  'reports.decide',
+  // خصوصية أو سلامة أشخاص: مسار ما يشوفه إلا صاحب هذه الصلاحية.
+  'reports.sensitive',
 ] as const;
 export type Permission = (typeof ALL)[number];
 
@@ -54,8 +59,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'exchange.read',
     'exchange.order',
   ],
-  support: ['players.read'],
-  content: ['players.read', 'players.suspend'],
+  support: ['players.read', 'courts.read', 'reports.read', 'reports.decide'],
+  content: ['players.read', 'players.suspend', 'reports.read', 'reports.decide'],
   events: ['settings.read', 'jobs.read'],
   auditor: [
     'overview',
@@ -65,6 +70,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'settings.read',
     'jobs.read',
     'players.read',
+    'courts.read',
     'audit.read',
     'banks.read',
     'exchange.read',

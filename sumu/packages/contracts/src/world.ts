@@ -190,6 +190,8 @@ export const VehicleDetails = Vehicle.extend({
   sellNowMinor: Minor,
   listing: z.object({ id: Id, priceMinor: Minor, currency: Currency }).nullable(),
   moves: z.array(z.object({ city: CityRef, priceMinor: Minor, minutes: int })),
+  /** false = سجل الحوادث والإصلاح يظهر بعد الفحص. */
+  fullHistory: z.boolean(),
   history: z.array(
     z.object({
       kind: z.string(),
@@ -278,10 +280,12 @@ export const Fine = z
 
 export const Restriction = z.object({
   id: Id,
-  kind: z.enum(['travel', 'trade']),
+  kind: z.enum(['travel', 'trade', 'custody']),
   reason: z.string(),
   startsAt: Instant,
   endsAt: Instant,
+  /** القضية التي حكمت به، ومنها الاعتراض. */
+  caseId: Id.nullable(),
 });
 
 /* ---------- خدمات المدينة ---------- */

@@ -433,11 +433,12 @@ export const economyStrings = {
     claims: 'المستحقات المتأخرة',
     claimKinds: {
       wages: 'رواتب موظفين',
+      verdict: 'حكم محكمة',
       treasury: 'دين للخزينة العامة',
       fine: 'غرامة تأخير',
       overhead: 'مصاريف تشغيل',
       rent: 'إيجار',
-    } as Names<'wages' | 'treasury' | 'fine' | 'overhead' | 'rent'>,
+    } as Names<'wages' | 'verdict' | 'treasury' | 'fine' | 'overhead' | 'rent'>,
     pay: 'سدد من الخزينة',
     paid: (amount: string) => `انسدد ${amount}`,
 

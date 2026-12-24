@@ -260,6 +260,7 @@ export async function government(deps: Deps, actor: PlayerActor) {
       reason: row.reason,
       startsAt: row.starts_at.toISOString(),
       endsAt: row.ends_at.toISOString(),
+      caseId: row.case_id,
     })),
   };
 }
@@ -737,6 +738,38 @@ async function judgeFine(trx: Trx, deps: Deps, row: FineRow): Promise<void> {
   await emit(trx, deps, row.world_id, [
     { characterId: row.character_id, types: ['government', 'notification'] },
   ]);
+}
+
+/** حكم بإلغاء مخالفة. إن كانت مدفوعة يرجع مبلغها مرة وحدة. */
+export async function cancelFine(
+  trx: Trx,
+  deps: Deps,
+  id: string,
+  decision: string,
+): Promise<void> {
+  const row = await trx
+    .selectFrom('fines')
+    .selectAll()
+    .where('id', '=', id)
+    .forUpdate()
+    .executeTakeFirstOrThrow();
+  if (row.status === 'cancelled') return;
+  await trx
+    .updateTable('fines')
+    .set({ status: 'cancelled', decision, dispute_due_at: null, closed_at: deps.clock.now() })
+    .where('id', '=', id)
+    .execute();
+  if (row.status !== 'paid') return;
+  await receive(trx, deps, {
+    owner: { worldId: row.world_id, characterId: row.character_id },
+    amountMinor: row.amount_minor,
+    kind: 'fine_refund',
+    entryKind: 'refund',
+    subject: row.subject,
+    dedupeKey: `fine-refund:${id}`,
+    currency: 'SAR',
+    from: { system: 'treasury' },
+  });
 }
 
 /** مهمة: قرارات الطلبات والاعتراضات التي حان وقتها. */

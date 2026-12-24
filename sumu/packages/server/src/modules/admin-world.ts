@@ -1,6 +1,5 @@
 /** قرارات الجهات العامة من لوحة الإدارة: البنك المركزي وهيئة السوق. كل قرار بسبب مسجل باسم المشرف. */
 import type { AdminBankDto, AdminExchangeDto, RouteParsed } from '@sumu/contracts';
-import { PLAY_WORLD } from '../db/reference-data.ts';
 import { lockFor } from '../db/lock.ts';
 import { transact } from '../db/tx.ts';
 import type { Deps } from '../deps.ts';
@@ -9,15 +8,8 @@ import { type AdminActor, audit } from './admin.ts';
 import { bankFunds } from './bank-funds.ts';
 import { orderBank } from './banks.ts';
 import { addNews, currencyOf, priceOf } from './exchange.ts';
-
-const playWorld = async (deps: Deps): Promise<string> =>
-  (
-    await deps.db
-      .selectFrom('worlds')
-      .select('id')
-      .where('code', '=', PLAY_WORLD)
-      .executeTakeFirstOrThrow()
-  ).id;
+import { playWorld } from './play-world.ts';
+import { prosecuteFlag } from './security.ts';
 
 export async function adminBanks(deps: Deps): Promise<AdminBankDto[]> {
   const worldId = await playWorld(deps);
@@ -239,6 +231,8 @@ export async function adminCloseStockFlag(
       .set({ status: input.outcome, note: input.note, closed_at: deps.clock.now() })
       .where('id', '=', id)
       .execute();
+    // التأكيد يرفع الملف للمحكمة، والعقوبة بحكمها بعد رد اللاعب واستئنافه.
+    if (input.outcome === 'confirmed') await prosecuteFlag(trx, deps, id);
     await audit(trx, deps, {
       adminId: actor.adminId,
       action: `stock_flag.${input.outcome}`,

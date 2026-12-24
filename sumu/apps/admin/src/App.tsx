@@ -12,6 +12,7 @@ import { Login } from './pages/Login.tsx';
 import { Overview } from './pages/Overview.tsx';
 import { Player } from './pages/Player.tsx';
 import { Players } from './pages/Players.tsx';
+import { Reports } from './pages/Reports.tsx';
 import { Settings } from './pages/Settings.tsx';
 import { linkTo, navigate, usePath } from './router.ts';
 import { Button, Loading, Problem } from './ui.tsx';
@@ -38,6 +39,12 @@ const PAGES: readonly Page[] = [
     title: 'الأسهم',
     permission: 'exchange.read',
     render: (me) => <Exchange me={me} />,
+  },
+  {
+    path: '/reports',
+    title: 'البلاغات والقضايا',
+    permission: 'reports.read',
+    render: (me) => <Reports me={me} />,
   },
   { path: '/jobs', title: 'المهام', permission: 'jobs.read', render: (me) => <Jobs me={me} /> },
   {

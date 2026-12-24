@@ -4,6 +4,7 @@ export * from './client.ts';
 export * from './economy.ts';
 export * from './errors.ts';
 export * from './income.ts';
+export * from './justice.ts';
 export * from './modules.ts';
 export * from './routes.ts';
 export * from './types.ts';

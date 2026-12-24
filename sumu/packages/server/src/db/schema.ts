@@ -9,6 +9,7 @@ import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
 import type { BankingTables } from './banking-tables.ts';
 import type { ExchangeTables } from './exchange-tables.ts';
+import type { JusticeTables } from './justice-tables.ts';
 import type { VenturesTables } from './ventures-tables.ts';
 import type { EconomyTables } from './economy-tables.ts';
 import type { IncomeTables } from './income-tables.ts';
@@ -19,7 +20,14 @@ type Json<T> = ColumnType<T, unknown, unknown>;
 type Defaulted<T> = Generated<T>;
 
 export interface DB
-  extends IncomeTables, EconomyTables, WorldTables, BankingTables, ExchangeTables, VenturesTables {
+  extends
+    IncomeTables,
+    EconomyTables,
+    WorldTables,
+    BankingTables,
+    ExchangeTables,
+    VenturesTables,
+    JusticeTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {

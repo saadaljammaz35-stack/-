@@ -43,7 +43,7 @@ export const activeRestriction = (
     .selectFrom('restrictions')
     .selectAll()
     .where('character_id', '=', characterId)
-    .where('kind', '=', kind)
+    .where('kind', 'in', [kind, 'custody'])
     .where('lifted_at', 'is', null)
     .where('starts_at', '<=', now)
     .where('ends_at', '>', now)

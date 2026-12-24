@@ -333,7 +333,7 @@ export interface EconomyTables {
     world_id: string;
     company_id: string;
     reference: string;
-    kind: 'wages' | 'treasury' | 'fine' | 'overhead' | 'rent';
+    kind: 'wages' | 'verdict' | 'treasury' | 'fine' | 'overhead' | 'rent';
     creditor_kind: PartyKind | null;
     creditor_id: string | null;
     payroll_entry_id: string | null;
@@ -342,6 +342,8 @@ export interface EconomyTables {
     amount_minor: bigint;
     paid_minor: Generated<bigint>;
     status: Generated<'open' | 'paid' | 'moved' | 'written_off'>;
+    /** القضية التي حكمت بهذه الذمة. */
+    case_id: string | null;
     priority: number;
     due_at: Date;
     created_at: Date;

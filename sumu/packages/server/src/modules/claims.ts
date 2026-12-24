@@ -15,7 +15,7 @@ import { company as firm, type PartyRef, settle, type Side } from './party.ts';
 
 export type ClaimRow = Selectable<DB['company_claims']>;
 
-const PRIORITY = { wages: 1, treasury: 2, fine: 3, rent: 4, overhead: 5 } as const;
+const PRIORITY = { wages: 1, verdict: 2, treasury: 3, fine: 4, rent: 5, overhead: 6 } as const;
 const leftOf = (claim: Pick<ClaimRow, 'amount_minor' | 'paid_minor'>) =>
   claim.amount_minor - claim.paid_minor;
 export const claimLeft = leftOf;
@@ -43,6 +43,7 @@ export async function addClaim(
     readonly dueAt: Date;
     readonly payrollId?: string | null;
     readonly payrollEntryId?: string | null;
+    readonly caseId?: string;
   },
 ): Promise<string | null> {
   if (input.amountMinor <= 0n) return null;
@@ -61,6 +62,7 @@ export async function addClaim(
       payroll_entry_id: input.payrollEntryId ?? null,
       payroll_id: input.payrollId ?? null,
       subject: input.subject,
+      case_id: input.caseId ?? null,
       amount_minor: input.amountMinor,
       priority: PRIORITY[input.kind],
       due_at: input.dueAt,
@@ -183,6 +185,45 @@ export async function payWageClaim(
   }
 }
 
+/** يسدد من ذمة بعينها. القيد مفتاحه المدفوع منها، فإعادة المحاولة لا تسدد مرتين. */
+export async function payClaim(
+  trx: Trx,
+  deps: Deps,
+  company: CompanyRow,
+  claim: ClaimRow,
+  amount: bigint,
+): Promise<void> {
+  if (claim.kind === 'wages') {
+    await payWageClaim(trx, deps, company, claim, amount, 'company');
+  } else {
+    const to: Side =
+      claim.kind === 'treasury' || claim.kind === 'fine'
+        ? { system: 'treasury' }
+        : (creditorOf(claim) ?? { system: 'market' });
+    await settle(trx, deps, {
+      worldId: company.world_id,
+      kind: 'claim_payment',
+      dedupeKey: `claim:${claim.id}:${claim.paid_minor}:company`,
+      currency: company.currency,
+      from: firm(company.id),
+      to,
+      amountMinor: amount,
+      fromKind:
+        claim.kind === 'fine' ? 'fine' : claim.kind === 'rent' ? 'rent_paid' : 'settlement_out',
+      toKind: claim.kind === 'rent' ? 'rent_income' : 'settlement_in',
+      subject: claim.subject,
+    });
+  }
+  await trx
+    .updateTable('company_claims')
+    .set({
+      paid_minor: claim.paid_minor + amount,
+      ...(amount === leftOf(claim) ? { status: 'paid' as const, closed_at: deps.clock.now() } : {}),
+    })
+    .where('id', '=', claim.id)
+    .execute();
+}
+
 /**
  * يسدد الذمم من خزينة الشركة حسب الأولوية في حدود المبلغ. يعيد المسدد ومن وصلهم مال.
  * القيد لكل ذمة مفتاحه المتبقي منها، فإعادة المحاولة لا تسدد مرتين.
@@ -193,7 +234,6 @@ export async function payClaims(
   company: CompanyRow,
   budgetMinor: bigint,
 ): Promise<{ paidMinor: bigint; leftMinor: bigint; people: string[] }> {
-  const now = deps.clock.now();
   const claims = await trx
     .selectFrom('company_claims')
     .selectAll()
@@ -215,38 +255,10 @@ export async function payClaims(
       continue;
     }
     const creditor = creditorOf(claim);
-    if (claim.kind === 'wages') {
-      await payWageClaim(trx, deps, company, claim, amount, 'company');
-    } else {
-      const to: Side =
-        claim.kind === 'treasury' || claim.kind === 'fine'
-          ? { system: 'treasury' }
-          : (creditor ?? { system: 'market' });
-      await settle(trx, deps, {
-        worldId: company.world_id,
-        kind: 'claim_payment',
-        dedupeKey: `claim:${claim.id}:${claim.paid_minor}:company`,
-        currency: company.currency,
-        from: firm(company.id),
-        to,
-        amountMinor: amount,
-        fromKind:
-          claim.kind === 'fine' ? 'fine' : claim.kind === 'rent' ? 'rent_paid' : 'settlement_out',
-        toKind: claim.kind === 'rent' ? 'rent_income' : 'settlement_in',
-        subject: claim.subject,
-      });
-    }
+    await payClaim(trx, deps, company, claim, amount);
     if (creditor?.kind === 'character') people.add(creditor.id);
     budget -= amount;
     left += due - amount;
-    await trx
-      .updateTable('company_claims')
-      .set({
-        paid_minor: claim.paid_minor + amount,
-        ...(amount === due ? { status: 'paid' as const, closed_at: now } : {}),
-      })
-      .where('id', '=', claim.id)
-      .execute();
   }
   if (left === 0n) await clearTrouble(trx, deps, company);
   return { paidMinor: budgetMinor - budget, leftMinor: left, people: [...people] };
