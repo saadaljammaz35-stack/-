@@ -6,7 +6,10 @@
  * القيم هنا هي الإصدار الأول الذي يُزرع في جدول economy_settings، ومنه يقرأ الخادم.
  * المبالغ نصوص عشرية صحيحة بالهللات.
  */
+import { BANK_POLICY, type BankPolicy } from './banking.ts';
+import { CREDIT_POLICY, type CreditPolicy } from './credit.ts';
 import type { UpgradePrices } from './freelance.ts';
+import { LOAN_POLICY, type LoanPolicy } from './lending.ts';
 
 export type SettingStatus = 'approved' | 'proposed';
 
@@ -256,6 +259,24 @@ export const SETTINGS = {
     'proposed',
     '§10 و§31: سعر مؤرخ وتقريب معلن؛ الهوامش مقترحة',
     'الصرف بين العملات',
+  ),
+  'credit.policy': define<CreditPolicy>(
+    CREDIT_POLICY,
+    'proposed',
+    '§11: درجات الائتمان إعداد مركزي بنسخة؛ المقادير مقترحة',
+    'درجات السجل الائتماني',
+  ),
+  'loans.policy': define<LoanPolicy>(
+    LOAN_POLICY,
+    'proposed',
+    '§11',
+    'شروط التمويل والأقساط والتعثر',
+  ),
+  'bank.policy': define<BankPolicy>(
+    BANK_POLICY,
+    'proposed',
+    '§12: حدود البنك المركزي',
+    'رقابة البنوك وحدود أسعارها',
   ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;

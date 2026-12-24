@@ -5455,9 +5455,21 @@
     "/v1/cards": {
       "get": {
         "operationId": "cards",
-        "summary": "بطاقات اللاعب والمتاح إصداره",
+        "summary": "بطاقات اللاعب والمتاح إصداره من بنك الحساب المختار",
         "tags": [
           "cards"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -5472,6 +5484,11 @@
                       "items": {
                         "$ref": "#/components/schemas/Card"
                       }
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
                     "offers": {
                       "type": "array",
@@ -5526,9 +5543,20 @@
                   },
                   "required": [
                     "cards",
+                    "accountId",
                     "offers"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -5582,6 +5610,11 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 24
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -5615,6 +5648,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
             "content": {
               "application/json": {
                 "schema": {
@@ -6739,7 +6782,7 @@
             }
           },
           "409": {
-            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nAMOUNT_TOO_SMALL: المبلغ أقل من الحد الأدنى للتحويل",
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nAMOUNT_TOO_SMALL: المبلغ أقل من الحد الأدنى للتحويل\nBANK_UNAVAILABLE: هذي الخدمة موقوفة عند هذا البنك حالياً. جرّب بنك ثاني",
             "content": {
               "application/json": {
                 "schema": {
@@ -15804,6 +15847,2150 @@
         }
       }
     },
+    "/v1/banks": {
+      "get": {
+        "operationId": "banks",
+        "summary": "البنوك وأسعارها وضمان ودائعي فيها",
+        "tags": [
+          "banks"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "coverageMinor": {
+                      "$ref": "#/components/schemas/Minor"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Bank"
+                      }
+                    },
+                    "founding": {
+                      "$ref": "#/components/schemas/BankFounding"
+                    }
+                  },
+                  "required": [
+                    "coverageMinor",
+                    "items",
+                    "founding"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "foundBank",
+        "summary": "تأسيس بنك برأس المال والائتمان المعتمدين",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 24
+                  },
+                  "slogan": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "colour": {
+                    "type": "string",
+                    "enum": [
+                      "green",
+                      "navy",
+                      "gold",
+                      "maroon",
+                      "slate",
+                      "teal"
+                    ]
+                  },
+                  "emblem": {
+                    "type": "string",
+                    "enum": [
+                      "palm",
+                      "falcon",
+                      "dune",
+                      "star",
+                      "wave",
+                      "gate"
+                    ]
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "colour",
+                  "emblem"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bank"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nNAME_NOT_ALLOWED: هذا الاسم ما ينفع، اختر اسماً ثاني",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_ELIGIBLE: باقي عليك شروط ما اكتملت\nINSUFFICIENT_FUNDS: رصيدك ما يكفي\nNAME_TAKEN: الاسم مأخوذ، اختر اسماً ثاني\nLIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}": {
+      "get": {
+        "operationId": "bank",
+        "summary": "صفحة البنك",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bank"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "editBank",
+        "summary": "هوية البنك وعدد موظفيه",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slogan": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "colour": {
+                    "type": "string",
+                    "enum": [
+                      "green",
+                      "navy",
+                      "gold",
+                      "maroon",
+                      "slate",
+                      "teal"
+                    ]
+                  },
+                  "emblem": {
+                    "type": "string",
+                    "enum": [
+                      "palm",
+                      "falcon",
+                      "dune",
+                      "star",
+                      "wave",
+                      "gate"
+                    ]
+                  },
+                  "tellers": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/desk": {
+      "get": {
+        "operationId": "bankDesk",
+        "summary": "لوحة إدارة البنك لمالكه ومديريه",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/terms": {
+      "post": {
+        "operationId": "priceBank",
+        "summary": "إصدار أسعار جديد يسري بعد مهلة الإعلان",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transferFlatMinor": {
+                    "$ref": "#/components/schemas/Minor"
+                  },
+                  "transferBps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "cardFeeBps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "depositExtraBps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "loanMarginPpm": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "transferFlatMinor",
+                  "transferBps",
+                  "cardFeeBps",
+                  "depositExtraBps",
+                  "loanMarginPpm"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/branches": {
+      "post": {
+        "operationId": "openBankBranch",
+        "summary": "فتح فرع للبنك في مدينة",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  },
+                  "priceMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                },
+                "required": [
+                  "city",
+                  "priceMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nINSUFFICIENT_FUNDS: رصيدك ما يكفي\nLIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/capital": {
+      "post": {
+        "operationId": "moveBankCapital",
+        "summary": "زيادة مال البنك أو سحب الفائض فوق الحد النظامي",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out"
+                    ]
+                  },
+                  "amountMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                },
+                "required": [
+                  "direction",
+                  "amountMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nLIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/managers": {
+      "post": {
+        "operationId": "addBankManager",
+        "summary": "تعيين مدير للبنك",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "publicNo": {
+                    "type": "string",
+                    "pattern": "^\\d{7}$",
+                    "description": "الرقم العام للاعب داخل اللعبة"
+                  }
+                },
+                "required": [
+                  "publicNo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/managers/remove": {
+      "post": {
+        "operationId": "removeBankManager",
+        "summary": "إعفاء مدير",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "publicNo": {
+                    "type": "string",
+                    "pattern": "^\\d{7}$",
+                    "description": "الرقم العام للاعب داخل اللعبة"
+                  }
+                },
+                "required": [
+                  "publicNo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/restrictions/{restrictionId}/review": {
+      "post": {
+        "operationId": "reviewBankRestriction",
+        "summary": "طلب مراجعة تقييد من البنك المركزي",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "restrictionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/close": {
+      "post": {
+        "operationId": "closeBank",
+        "summary": "إقفال اختياري: الودائع تنتقل كاملة والباقي يرجع للمالك",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_ELIGIBLE: باقي عليك شروط ما اكتملت",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bank/claims": {
+      "get": {
+        "operationId": "depositClaims",
+        "summary": "تعويضاتي ومطالباتي من تصفية البنوك",
+        "tags": [
+          "bank"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DepositClaim"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/credit": {
+      "get": {
+        "operationId": "credit",
+        "summary": "السجل الائتماني لي أو لشركتي",
+        "tags": [
+          "credit"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/credit/{id}/appeal": {
+      "post": {
+        "operationId": "appealCredit",
+        "summary": "اعتراض على حدث في السجل",
+        "tags": [
+          "credit"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/financing": {
+      "get": {
+        "operationId": "financing",
+        "summary": "منتجات التمويل وقدرتي عليها وتمويلاتي",
+        "tags": [
+          "financing"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Financing"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/financing/quotes": {
+      "post": {
+        "operationId": "quoteLoan",
+        "summary": "حاسبة التمويل: دفعة وأقساط وتكلفة ونسخة عقد للمراجعة",
+        "tags": [
+          "financing"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product": {
+                    "type": "string",
+                    "enum": [
+                      "personal",
+                      "property",
+                      "vehicle",
+                      "project"
+                    ]
+                  },
+                  "bankId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "amountMinor": {
+                    "$ref": "#/components/schemas/Minor"
+                  },
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "asset": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "property"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "vehicle"
+                          },
+                          "model": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "colour": {
+                            "type": "string",
+                            "maxLength": 20
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "model",
+                          "colour"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "product",
+                  "bankId",
+                  "days",
+                  "amountMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AMOUNT_TOO_SMALL: المبلغ أقل من الحد الأدنى للتحويل\nBANK_UNAVAILABLE: هذي الخدمة موقوفة عند هذا البنك حالياً. جرّب بنك ثاني\nSOLD_OUT: سبقك أحد. الكمية المطلوبة ما هي متوفرة الحين",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/financing/quotes/{id}/sign": {
+      "post": {
+        "operationId": "signLoan",
+        "summary": "توقيع نسخة العقد: يتحول المال أو تنتقل ملكية الأصل مرهوناً",
+        "tags": [
+          "financing"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "QUOTE_EXPIRED: انتهت صلاحية العرض. راجع العرض الجديد ووافق عليه\nQUOTE_CHANGED: تغيّرت الرسوم. راجع العرض الجديد ووافق عليه\nQUOTE_USED: هذا العرض انحسم من قبل\nNOT_ELIGIBLE: باقي عليك شروط ما اكتملت\nINSUFFICIENT_FUNDS: رصيدك ما يكفي\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nSOLD_OUT: سبقك أحد. الكمية المطلوبة ما هي متوفرة الحين\nBANK_UNAVAILABLE: هذي الخدمة موقوفة عند هذا البنك حالياً. جرّب بنك ثاني",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/loans/{id}": {
+      "get": {
+        "operationId": "loan",
+        "summary": "التمويل وجدول أقساطه",
+        "tags": [
+          "loans"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/loans/{id}/pay": {
+      "post": {
+        "operationId": "payLoan",
+        "summary": "سداد أقساط مقدمة أو متأخرة",
+        "tags": [
+          "loans"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "instalments": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  }
+                },
+                "required": [
+                  "instalments"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nINSUFFICIENT_FUNDS: رصيدك ما يكفي",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/loans/{id}/settle": {
+      "post": {
+        "operationId": "settleLoan",
+        "summary": "سداد مبكر يسقط ربح الأيام الباقية",
+        "tags": [
+          "loans"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "payoffMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                },
+                "required": [
+                  "payoffMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nINSUFFICIENT_FUNDS: رصيدك ما يكفي\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/loans/{id}/reschedule": {
+      "post": {
+        "operationId": "rescheduleLoan",
+        "summary": "إعادة جدولة الباقي مرة وحدة",
+        "tags": [
+          "loans"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  }
+                },
+                "required": [
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nNOT_ELIGIBLE: باقي عليك شروط ما اكتملت",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/loans/{id}/dispute": {
+      "post": {
+        "operationId": "disputeLoan",
+        "summary": "اعتراض على قسط متأخر: تتوقف الغرامة ويبقى الموعد لين القرار",
+        "tags": [
+          "loans"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/v1/login": {
       "post": {
         "operationId": "adminLogin",
@@ -17337,6 +19524,355 @@
           },
           "409": {
             "description": "SETTING_CONFLICT: تغيّرت القيمة من شخص ثاني، حدّث الصفحة وراجعها",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/banks": {
+      "get": {
+        "operationId": "adminBanks",
+        "summary": "البنوك بأرقامها المجمعة وقيودها",
+        "tags": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "system",
+                              "private",
+                              "player"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "restricted",
+                              "closed"
+                            ]
+                          },
+                          "founder": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "publicNo": {
+                                    "type": "string",
+                                    "pattern": "^\\d{7}$",
+                                    "description": "الرقم العام للاعب داخل اللعبة"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "publicNo"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ownMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "capitalMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "depositsMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "accounts": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "lentMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "badMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "lendingLimitMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "restrictions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "activity": {
+                                  "type": "string",
+                                  "enum": [
+                                    "lending",
+                                    "deposits",
+                                    "accounts"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "byRule": {
+                                  "type": "boolean"
+                                },
+                                "since": {
+                                  "$ref": "#/components/schemas/Instant"
+                                },
+                                "reviewing": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "activity",
+                                "reason",
+                                "byRule",
+                                "since",
+                                "reviewing"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "openedAt": {
+                            "$ref": "#/components/schemas/Instant"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "status",
+                          "founder",
+                          "ownMinor",
+                          "capitalMinor",
+                          "depositsMinor",
+                          "accounts",
+                          "lentMinor",
+                          "badMinor",
+                          "lendingLimitMinor",
+                          "restrictions",
+                          "openedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/banks/{id}/orders": {
+      "post": {
+        "operationId": "adminOrderBank",
+        "summary": "قرار البنك المركزي: تقييد نشاط أو رفعه أو تصفية، بسبب مسجل",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "restrict"
+                      },
+                      "activity": {
+                        "type": "string",
+                        "enum": [
+                          "lending",
+                          "deposits",
+                          "accounts"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "activity",
+                      "reason"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "lift"
+                      },
+                      "activity": {
+                        "type": "string",
+                        "enum": [
+                          "lending",
+                          "deposits",
+                          "accounts"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "activity",
+                      "reason"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "liquidate"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "reason"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "BANK_UNAVAILABLE: هذي الخدمة موقوفة عند هذا البنك حالياً. جرّب بنك ثاني",
             "content": {
               "application/json": {
                 "schema": {
@@ -25839,6 +28375,1754 @@
           "hours",
           "comfortPpm",
           "activeUntil"
+        ],
+        "additionalProperties": false
+      },
+      "Bank": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "system",
+              "private",
+              "player"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "restricted",
+              "closed"
+            ]
+          },
+          "colour": {
+            "type": "string",
+            "enum": [
+              "green",
+              "navy",
+              "gold",
+              "maroon",
+              "slate",
+              "teal"
+            ]
+          },
+          "emblem": {
+            "type": "string",
+            "enum": [
+              "palm",
+              "falcon",
+              "dune",
+              "star",
+              "wave",
+              "gate"
+            ]
+          },
+          "slogan": {
+            "type": "string"
+          },
+          "reputation": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "founder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "foundedAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "terms": {
+            "$ref": "#/$defs/BankTerms"
+          },
+          "deposits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "week",
+                    "month",
+                    "quarter"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "profitBps": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "days",
+                "profitBps"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "restricted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lending",
+                "accounts",
+                "deposits"
+              ]
+            }
+          },
+          "myAccounts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "myTotalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "myInsuredMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "managed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "status",
+          "colour",
+          "emblem",
+          "slogan",
+          "reputation",
+          "branches",
+          "founder",
+          "foundedAt",
+          "terms",
+          "deposits",
+          "restricted",
+          "myAccounts",
+          "myTotalMinor",
+          "myInsuredMinor",
+          "managed"
+        ],
+        "additionalProperties": false
+      },
+      "BankTerms": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "transferFlatMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "transferBps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "cardFeeBps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "depositExtraBps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "loanMarginPpm": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "effectiveFrom": {
+            "$ref": "#/$defs/Instant"
+          }
+        },
+        "required": [
+          "version",
+          "transferFlatMinor",
+          "transferBps",
+          "cardFeeBps",
+          "depositExtraBps",
+          "loanMarginPpm",
+          "effectiveFrom"
+        ],
+        "additionalProperties": false,
+        "description": "أسعار البنك بإصدار ووقت سريان"
+      },
+      "BankFounding": {
+        "type": "object",
+        "properties": {
+          "capitalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "haveMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "capitalMet": {
+            "type": "boolean"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "creditMet": {
+            "type": "boolean"
+          },
+          "bankId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canFound": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "capitalMinor",
+          "haveMinor",
+          "capitalMet",
+          "grade",
+          "creditMet",
+          "bankId",
+          "canFound"
+        ],
+        "additionalProperties": false
+      },
+      "BankDesk": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "$ref": "#/$defs/Bank"
+          },
+          "owner": {
+            "type": "boolean"
+          },
+          "ownMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "capitalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "requiredMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "withdrawableMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "playerDepositsMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "playerAccounts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reserveMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "lentMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "lendingLeftMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "badLoansMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "weekNetMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "tellers": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "tellersNeeded": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "dailyCostMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/BankDay"
+            }
+          },
+          "nextTerms": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/BankTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranges": {
+            "type": "object",
+            "properties": {
+              "transferFlatMinor": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              "transferBps": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              "cardFeeBps": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              "depositExtraBps": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              "loanMarginPpm": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "transferFlatMinor",
+              "transferBps",
+              "cardFeeBps",
+              "depositExtraBps",
+              "loanMarginPpm"
+            ],
+            "additionalProperties": false
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "openedAt": {
+                  "$ref": "#/$defs/Instant"
+                }
+              },
+              "required": [
+                "city",
+                "name",
+                "openedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "branchOffers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "priceMinor": {
+                  "$ref": "#/$defs/Minor"
+                }
+              },
+              "required": [
+                "city",
+                "name",
+                "priceMinor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "managers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/PlayerCard"
+            }
+          },
+          "restrictions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/BankRestriction"
+            }
+          },
+          "troubleSince": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closesAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bank",
+          "owner",
+          "ownMinor",
+          "capitalMinor",
+          "requiredMinor",
+          "withdrawableMinor",
+          "playerDepositsMinor",
+          "playerAccounts",
+          "reserveMinor",
+          "lentMinor",
+          "lendingLeftMinor",
+          "badLoansMinor",
+          "weekNetMinor",
+          "tellers",
+          "tellersNeeded",
+          "dailyCostMinor",
+          "days",
+          "nextTerms",
+          "ranges",
+          "branches",
+          "branchOffers",
+          "managers",
+          "restrictions",
+          "troubleSince",
+          "closesAt"
+        ],
+        "additionalProperties": false
+      },
+      "BankDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "customers": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "loanIncomeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "feeIncomeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "depositCostMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "lossesMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "runningMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "playersMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "netMinor": {
+            "$ref": "#/$defs/Minor"
+          }
+        },
+        "required": [
+          "day",
+          "customers",
+          "loanIncomeMinor",
+          "feeIncomeMinor",
+          "depositCostMinor",
+          "lossesMinor",
+          "runningMinor",
+          "playersMinor",
+          "netMinor"
+        ],
+        "additionalProperties": false,
+        "description": "عملاء السوق محاكاة معلنة، وعملاء اللاعبين من القيود الفعلية"
+      },
+      "BankRestriction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "lending",
+              "accounts",
+              "deposits"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "since": {
+            "$ref": "#/$defs/Instant"
+          },
+          "reviewing": {
+            "type": "boolean"
+          },
+          "reply": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "activity",
+          "reason",
+          "since",
+          "reviewing",
+          "reply"
+        ],
+        "additionalProperties": false
+      },
+      "DepositClaim": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "insuredMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "claimMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "paidMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "paid"
+            ]
+          },
+          "decidedAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "bank",
+          "reason",
+          "totalMinor",
+          "insuredMinor",
+          "claimMinor",
+          "paidMinor",
+          "status",
+          "decidedAt",
+          "paidAt"
+        ],
+        "additionalProperties": false
+      },
+      "Credit": {
+        "type": "object",
+        "properties": {
+          "holder": {
+            "type": "string"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "new",
+              "troubled",
+              "weak",
+              "fair",
+              "good",
+              "very_good",
+              "excellent"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "max": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "punctuality",
+                    "delays",
+                    "debt",
+                    "history"
+                  ]
+                },
+                "points": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "debtMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "debtBps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "have": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "need": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "met": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "have",
+                "need",
+                "met"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CreditEvent"
+            }
+          }
+        },
+        "required": [
+          "holder",
+          "companyId",
+          "grade",
+          "score",
+          "min",
+          "max",
+          "policyVersion",
+          "factors",
+          "debtMinor",
+          "debtBps",
+          "goals",
+          "tips",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "CreditEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "instalment_paid",
+              "instalment_late",
+              "loan_closed",
+              "loan_default",
+              "loan_written_off",
+              "fine_paid",
+              "fine_overdue",
+              "payroll_met",
+              "payroll_short",
+              "verdict_unpaid"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "amountMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "SAR",
+                  "AED",
+                  "GBP"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "$ref": "#/$defs/Instant"
+          },
+          "voided": {
+            "type": "boolean"
+          },
+          "canAppeal": {
+            "type": "boolean"
+          },
+          "appealing": {
+            "type": "boolean"
+          },
+          "reply": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "subject",
+          "points",
+          "amountMinor",
+          "currency",
+          "at",
+          "voided",
+          "canAppeal",
+          "appealing",
+          "reply"
+        ],
+        "additionalProperties": false
+      },
+      "Financing": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "enum": [
+              "new",
+              "troubled",
+              "weak",
+              "fair",
+              "good",
+              "very_good",
+              "excellent"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "dailyIncomeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "dailyDuesMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "roomMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/LoanProduct"
+            }
+          },
+          "loans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Loan"
+            }
+          },
+          "closed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Loan"
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "grade",
+          "score",
+          "dailyIncomeMinor",
+          "dailyDuesMinor",
+          "roomMinor",
+          "currency",
+          "products",
+          "loans",
+          "closed",
+          "companies"
+        ],
+        "additionalProperties": false
+      },
+      "LoanProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "property",
+              "vehicle",
+              "project"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "minMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "maxMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assetBps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "lenders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bankId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "bank": {
+                  "type": "string"
+                },
+                "dailyPpm": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "capacityMinor": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "bankId",
+                "bank",
+                "dailyPpm",
+                "capacityMinor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "blocked": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "about",
+          "days",
+          "minMinor",
+          "maxMinor",
+          "assetBps",
+          "currency",
+          "lenders",
+          "blocked"
+        ],
+        "additionalProperties": false
+      },
+      "Loan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "bankId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "property",
+              "vehicle",
+              "project"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "principalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "profitMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "totalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "paidMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "leftMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "instalmentMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "daysPaid": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nextDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "late",
+              "disputed",
+              "defaulted",
+              "closed",
+              "written_off"
+            ]
+          },
+          "signedAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "bankId",
+          "bank",
+          "product",
+          "title",
+          "companyId",
+          "currency",
+          "principalMinor",
+          "profitMinor",
+          "totalMinor",
+          "paidMinor",
+          "leftMinor",
+          "instalmentMinor",
+          "days",
+          "daysPaid",
+          "nextDueAt",
+          "status",
+          "signedAt",
+          "closedAt"
+        ],
+        "additionalProperties": false
+      },
+      "LoanQuote": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "property",
+              "vehicle",
+              "project"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "priceMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "downMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "principalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "profitMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "totalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "instalmentMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "firstDueAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "lastDueAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "met": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "met"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          },
+          "clauses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "$ref": "#/$defs/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "bank",
+          "product",
+          "title",
+          "currency",
+          "priceMinor",
+          "downMinor",
+          "principalMinor",
+          "profitMinor",
+          "totalMinor",
+          "instalmentMinor",
+          "days",
+          "firstDueAt",
+          "lastDueAt",
+          "checks",
+          "eligible",
+          "version",
+          "clauses",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "LoanDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "bankId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "property",
+              "vehicle",
+              "project"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "principalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "profitMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "totalMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "paidMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "leftMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "instalmentMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "daysPaid": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nextDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "late",
+              "disputed",
+              "defaulted",
+              "closed",
+              "written_off"
+            ]
+          },
+          "signedAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "downMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "ratePpm": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "contractVersion": {
+            "type": "string"
+          },
+          "collateral": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "property",
+                      "vehicle"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overdueMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "lateFeeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "lateSince": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payoffMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "waivedMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "reschedule": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "extraDailyPpm": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "days",
+                  "extraDailyPpm"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canDispute": {
+            "type": "boolean"
+          },
+          "dispute": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  },
+                  "dueAt": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Instant"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reply": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "note",
+                  "dueAt",
+                  "reply"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instalments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "no": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "dueAt": {
+                  "$ref": "#/$defs/Instant"
+                },
+                "amountMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "paidMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "lateFeeMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "due",
+                    "late",
+                    "paid",
+                    "waived"
+                  ]
+                }
+              },
+              "required": [
+                "no",
+                "dueAt",
+                "amountMinor",
+                "paidMinor",
+                "lateFeeMinor",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "bankId",
+          "bank",
+          "product",
+          "title",
+          "companyId",
+          "currency",
+          "principalMinor",
+          "profitMinor",
+          "totalMinor",
+          "paidMinor",
+          "leftMinor",
+          "instalmentMinor",
+          "days",
+          "daysPaid",
+          "nextDueAt",
+          "status",
+          "signedAt",
+          "closedAt",
+          "downMinor",
+          "ratePpm",
+          "contractVersion",
+          "collateral",
+          "overdueMinor",
+          "lateFeeMinor",
+          "lateSince",
+          "defaultsAt",
+          "payoffMinor",
+          "waivedMinor",
+          "reschedule",
+          "canDispute",
+          "dispute",
+          "instalments"
         ],
         "additionalProperties": false
       },

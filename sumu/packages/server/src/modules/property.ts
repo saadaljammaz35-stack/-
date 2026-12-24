@@ -615,58 +615,94 @@ export async function buyProperty(
       request: { id, input },
     },
     async (trx) => {
-      const now = deps.clock.now();
       let buyer = character(actor.characterId);
       if (input.companyId !== undefined) {
         const { company } = await access(trx, actor, input.companyId, 'money');
         requireLive(company);
         buyer = firm(company.id);
       }
-      const row = await lockProperty(trx, id);
-      if (row.world_id !== actor.worldId) throw new AppError('NOT_FOUND');
-      if (row.owner_kind !== 'system' || row.locked_by !== null) throw new AppError('SOLD_OUT');
-      const { value: policy } = await setting(trx, 'property.policy', now);
-      const value = marketValueOf(row, now);
-      const price = purchase(value, policy);
-      if (price.total.toString() !== input.priceMinor) {
-        throw new AppError('PRICE_CHANGED', { priceMinor: price.total.toString() });
-      }
-      await settle(trx, deps, {
-        worldId: actor.worldId,
-        kind: 'property_purchase',
-        dedupeKey: `property-buy:${id}:${key}`,
-        currency: row.currency,
-        from: buyer,
-        to: { system: 'market' },
-        amountMinor: value,
-        fromKind: 'property_purchase',
-        toKind: 'property_purchase',
-        subject: row.title,
-        fees: [
-          {
-            amountMinor: price.fee,
-            payer: 'from',
-            to: 'treasury',
-            entryKind: 'government_fee',
-            subject: 'نقل ملكية',
-          },
-        ],
-      });
-      await transferProperty(trx, deps, row, buyer, price.total, 'bought');
-      if (buyer.kind === 'company') {
-        await book(
-          trx,
-          { worldId: actor.worldId, companyId: buyer.id, branchId: null },
-          now,
-          'fees',
-          -price.fee,
-        );
-      }
-      await tell(trx, deps, actor, buyer);
+      await acquireProperty(trx, deps, actor, { id, buyer, priceMinor: input.priceMinor, key });
       return {};
     },
   );
   return propertyDetails(deps, actor, id);
+}
+
+/** سعر عقار من سوق النظام: قيمته ورسوم نقله. */
+export async function propertyPrice(db: DbOrTrx, row: PropertyRow, now: Date) {
+  const { value: policy } = await setting(db, 'property.policy', now);
+  const value = marketValueOf(row, now);
+  return { value, ...purchase(value, policy) };
+}
+
+/** جزء يدفعه البنك للبائع مباشرة، والأصل ينتقل مرهوناً لهذا التمويل. */
+export interface Financed {
+  readonly loanId: string;
+  readonly amountMinor: bigint;
+}
+
+/** يشتري عقاراً من سوق النظام بنقد المشتري، أو بدفعة منه والباقي تمويل، في معاملة واحدة. */
+export async function acquireProperty(
+  trx: Trx,
+  deps: Deps,
+  actor: PlayerActor,
+  input: {
+    readonly id: string;
+    readonly buyer: PartyRef;
+    readonly priceMinor: string;
+    readonly key: string;
+    readonly financed?: Financed;
+  },
+): Promise<PropertyRow> {
+  const now = deps.clock.now();
+  const { id, buyer, financed } = input;
+  const row = await lockProperty(trx, id);
+  if (row.world_id !== actor.worldId) throw new AppError('NOT_FOUND');
+  if (row.owner_kind !== 'system' || row.locked_by !== null) throw new AppError('SOLD_OUT');
+  const price = await propertyPrice(trx, row, now);
+  if (price.total.toString() !== input.priceMinor) {
+    throw new AppError('PRICE_CHANGED', { priceMinor: price.total.toString() });
+  }
+  await settle(trx, deps, {
+    worldId: actor.worldId,
+    kind: 'property_purchase',
+    dedupeKey: `property-buy:${id}:${input.key}`,
+    currency: row.currency,
+    from: buyer,
+    to: { system: 'market' },
+    amountMinor: price.value - (financed?.amountMinor ?? 0n),
+    fromKind: 'property_purchase',
+    toKind: 'property_purchase',
+    subject: financed === undefined ? row.title : `الدفعة الأولى: ${row.title}`,
+    fees: [
+      {
+        amountMinor: price.fee,
+        payer: 'from',
+        to: 'treasury',
+        entryKind: 'government_fee',
+        subject: 'نقل ملكية',
+      },
+    ],
+  });
+  await transferProperty(trx, deps, row, buyer, price.total, 'bought');
+  if (financed !== undefined) {
+    await trx
+      .updateTable('properties')
+      .set({ pledged_to: financed.loanId })
+      .where('id', '=', id)
+      .execute();
+  }
+  if (buyer.kind === 'company') {
+    await book(
+      trx,
+      { worldId: actor.worldId, companyId: buyer.id, branchId: null },
+      now,
+      'fees',
+      -price.fee,
+    );
+  }
+  await tell(trx, deps, actor, buyer);
+  return row;
 }
 
 const tell = async (trx: Trx, deps: Deps, actor: PlayerActor, owner: PartyRef) =>
@@ -708,6 +744,7 @@ export async function sellProperty(
       const row = await lockProperty(trx, id);
       const seller = await mayManage(trx, actor, row);
       requireFree(row, ['idle', 'lease']);
+      if (row.pledged_to !== null) throw new AppError('ASSET_PLEDGED');
       const price = instantSaleMinor(factsOf(row, now), now);
       if (price.toString() !== priceMinor) {
         throw new AppError('PRICE_CHANGED', { priceMinor: price.toString() });
@@ -757,6 +794,8 @@ export async function returnToMarket(
       owner_kind: 'system',
       owner_id: null,
       locked_by: null,
+      pledged_to: null,
+      develops_until: null,
       use: 'idle',
       cost_minor: 0n,
       acquired_at: null,

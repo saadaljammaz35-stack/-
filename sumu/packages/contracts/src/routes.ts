@@ -1,6 +1,7 @@
 import { z } from './zod.ts';
 import { byId, cursor, Ok, route, type RouteDef } from './define.ts';
 import { economyRoutes } from './economy.ts';
+import { bankingRoutes } from './banking.ts';
 import { worldRoutes } from './world.ts';
 import { incomeRoutes } from './income.ts';
 import * as s from './schemas.ts';
@@ -228,6 +229,16 @@ export const adminRoutes = {
     body: z.object({ value: z.unknown(), expectedVersion: z.number().int(), effectiveFrom: s.Instant.nullable().default(null), reason: z.string().trim().min(10).max(300) }),
     response: s.AdminSetting, errors: ['FORBIDDEN', 'SETTING_CONFLICT', 'VALIDATION', 'NOT_FOUND'],
   }),
+  adminBanks: route({ method: 'GET', path: '/admin/v1/banks', auth: 'admin', summary: 'البنوك بأرقامها المجمعة وقيودها', response: z.object({ items: z.array(s.AdminBank) }) }),
+  adminOrderBank: route({
+    method: 'POST', path: '/admin/v1/banks/{id}/orders', auth: 'admin', summary: 'قرار البنك المركزي: تقييد نشاط أو رفعه أو تصفية، بسبب مسجل', params: byId,
+    body: z.discriminatedUnion('action', [
+      z.object({ action: z.literal('restrict'), activity: z.enum(['lending', 'deposits', 'accounts']), reason: z.string().trim().min(10).max(300) }),
+      z.object({ action: z.literal('lift'), activity: z.enum(['lending', 'deposits', 'accounts']), reason: z.string().trim().min(10).max(300) }),
+      z.object({ action: z.literal('liquidate'), reason: z.string().trim().min(10).max(300) }),
+    ]),
+    response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'BANK_UNAVAILABLE'],
+  }),
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
 
@@ -236,6 +247,7 @@ export const playerRoutes = {
   ...incomeRoutes,
   ...economyRoutes,
   ...worldRoutes,
+  ...bankingRoutes,
 } as const satisfies Record<
   string,
   RouteDef

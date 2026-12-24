@@ -2,9 +2,12 @@
 import { attempt, lockFor } from '../db/lock.ts';
 import type { Deps, Trx } from '../deps.ts';
 import { withdrawBids } from './auctions.ts';
+import { releaseBanks } from './banks.ts';
 import { controls, LIVE } from './companies.ts';
 import { closeCompany } from './company-pay.ts';
 import { withdraw, withdrawOffers } from './listings.ts';
+import { finishLoans, seizeLoans } from './loans.ts';
+import { character } from './party.ts';
 import { returnToMarket } from './property.ts';
 import { releaseTrips } from './travel.ts';
 import { releaseVehicles } from './vehicles.ts';
@@ -89,6 +92,10 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
       () => undefined,
     );
   }
+  // المرهون يُباع لبنكه، والباقي ينسد من رصيد الحساب أو يصير خسارة على البنك.
+  await seizeLoans(trx, deps, character(id));
+  await finishLoans(trx, deps, character(id));
+  await releaseBanks(trx, deps, id);
   const owned = await trx
     .selectFrom('properties')
     .selectAll()

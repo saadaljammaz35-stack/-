@@ -30,7 +30,7 @@ import { Txt } from '../../../ui/Txt.tsx';
 type Panel = 'limit' | 'name' | 'charges' | 'cancel' | null;
 
 export default function CardsScreen() {
-  const query = useRead('cards', {});
+  const query = useRead('cards', { query: {} });
   return (
     <Screen
       testID="cards"

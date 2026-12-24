@@ -30,6 +30,8 @@ const ALL = [
   'players.read',
   'players.suspend',
   'audit.read',
+  'banks.read',
+  'banks.order',
 ] as const;
 export type Permission = (typeof ALL)[number];
 
@@ -45,6 +47,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'settings.write',
     'jobs.read',
     'players.read',
+    'banks.read',
+    'banks.order',
   ],
   support: ['players.read'],
   content: ['players.read', 'players.suspend'],
@@ -58,6 +62,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'jobs.read',
     'players.read',
     'audit.read',
+    'banks.read',
   ],
 };
 

@@ -1,7 +1,9 @@
 import { CURRENCIES, SETTINGS } from '@sumu/economy';
 import type { Deps, Trx } from '../deps.ts';
 import { openWeekly } from '../modules/auctions.ts';
+import { writeTerms } from '../modules/bank-terms.ts';
 import { openJobMarket } from '../modules/careers.ts';
+import { openLedgerAccount, post, systemAccountId } from '../modules/ledger.ts';
 import { stockProperties } from '../modules/property.ts';
 import { newId } from '../util/ids.ts';
 import type { MatchShipmentPayload, SystemAccountKind } from './schema.ts';
@@ -205,6 +207,7 @@ export async function ensureReferenceData(deps: Deps): Promise<void> {
       .select('id')
       .where('code', '=', PLAY_WORLD)
       .executeTakeFirstOrThrow();
+    await openBanks(trx, deps, id);
     await openJobMarket(trx, deps, id);
     await stockProperties(trx, deps, id);
     await openWeekly(trx, deps, id);
@@ -252,5 +255,92 @@ export async function openWorldInstitutions(
       })),
     )
     .execute();
+  await openBanks(trx, deps, worldId);
   return { bankId };
+}
+
+/** مقترح: مال «بنك المدى» وأسعاره. تمويله وودائعه أفضل، وحوالاته لبنك ثاني برسوم. */
+const MADA = { code: 'mada', name: 'بنك المدى', capitalMinor: 25_000_000_000n } as const;
+
+/** أسعار بنك سمو، وبنك المدى الخاص برأس ماله. آمن للتكرار على عالم قائم. */
+async function openBanks(trx: Trx, deps: Deps, worldId: string): Promise<void> {
+  const now = deps.clock.now();
+  const sumu = await trx
+    .selectFrom('banks')
+    .select(['id', 'world_id'])
+    .where('world_id', '=', worldId)
+    .where('code', '=', SUMU_BANK)
+    .executeTakeFirstOrThrow();
+  await writeTerms(trx, deps, sumu, 1, {
+    transferFlatMinor: 0n,
+    transferBps: 0,
+    cardFeeBps: 10_000,
+    depositExtraBps: 0,
+    loanMarginPpm: 300,
+    by: null,
+    from: new Date(0),
+  });
+  const known = await trx
+    .selectFrom('banks')
+    .select('id')
+    .where('world_id', '=', worldId)
+    .where('code', '=', MADA.code)
+    .executeTakeFirst();
+  if (known !== undefined) return;
+  const id = newId(deps);
+  const ledgerId = await openLedgerAccount(trx, deps, worldId, 'bank', 'SAR');
+  await trx
+    .insertInto('banks')
+    .values({
+      id,
+      world_id: worldId,
+      code: MADA.code,
+      name_ar: MADA.name,
+      kind: 'private',
+      status: 'open',
+      ledger_account_id: ledgerId,
+      capital_minor: MADA.capitalMinor,
+      colour: 'navy',
+      emblem: 'wave',
+      slogan: 'مداك أبعد',
+      created_at: now,
+    })
+    .execute();
+  await writeTerms(trx, deps, { id, world_id: worldId }, 1, {
+    transferFlatMinor: 200n,
+    transferBps: 0,
+    cardFeeBps: 8_000,
+    depositExtraBps: 40,
+    loanMarginPpm: 150,
+    by: null,
+    from: new Date(0),
+  });
+  await trx
+    .insertInto('bank_branches')
+    .values(
+      ['riyadh', 'dubai'].map((city) => ({
+        id: newId(deps),
+        world_id: worldId,
+        bank_id: id,
+        city_id: city,
+        cost_minor: 0n,
+        opened_at: now,
+      })),
+    )
+    .execute();
+  await post(trx, deps, {
+    worldId,
+    kind: 'bank_capital',
+    dedupeKey: `bank-capital:${id}`,
+    currency: 'SAR',
+    occurredAt: now,
+    postings: [
+      {
+        accountId: await systemAccountId(trx, worldId, 'issuance', 'SAR'),
+        amountMinor: -MADA.capitalMinor,
+        entryKind: 'system',
+      },
+      { accountId: ledgerId, amountMinor: MADA.capitalMinor, entryKind: 'system' },
+    ],
+  });
 }

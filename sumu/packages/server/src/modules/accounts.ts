@@ -8,6 +8,7 @@ import type { Deps, Trx } from '../deps.ts';
 import { AppError, found } from '../errors.ts';
 import { newId, randomDigits } from '../util/ids.ts';
 import { listAccounts } from './bank.ts';
+import { bankById, requireActivity } from './bank-terms.ts';
 import { emit } from './events.ts';
 import { once } from './idempotency.ts';
 import { openLedgerAccount, post } from './ledger.ts';
@@ -78,14 +79,8 @@ export async function openAccount(
       );
       if (open.length >= MAX_CURRENT) throw new AppError('LIMIT_REACHED', { max: MAX_CURRENT });
       const bankId = input.bankId ?? (await sumuBankId(trx, actor.worldId));
-      const bank = found(
-        await trx
-          .selectFrom('banks')
-          .select('id')
-          .where('id', '=', bankId)
-          .where('world_id', '=', actor.worldId)
-          .executeTakeFirst(),
-      );
+      const bank = await bankById(trx, actor.worldId, bankId);
+      await requireActivity(trx, bank, 'accounts');
       const account = await createBankAccount(trx, deps, actor, {
         bankId: bank.id,
         currency: input.currency,

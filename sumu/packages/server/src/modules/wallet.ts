@@ -178,7 +178,11 @@ export async function legPostings(
 
 export type Counterparty =
   | { readonly system: SystemAccountKind }
-  | { readonly ledgerId: string; readonly entryKind: EntryKind; readonly characterId?: string };
+  | {
+      readonly ledgerId: string;
+      readonly entryKind: EntryKind | 'system';
+      readonly characterId?: string;
+    };
 
 interface Movement {
   readonly owner: Owner;

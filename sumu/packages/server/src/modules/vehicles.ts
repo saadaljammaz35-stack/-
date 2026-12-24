@@ -36,6 +36,7 @@ import { AppError, found, invariant } from '../errors.ts';
 import { newId, randomDigits } from '../util/ids.ts';
 import { registerSystemLot } from './auctions.ts';
 import { access, controls, requireLive } from './companies.ts';
+import { registerCompanyEnd } from './company-end.ts';
 import { emit } from './events.ts';
 import { registerWealthSource } from './finance.ts';
 import { once } from './idempotency.ts';
@@ -437,7 +438,6 @@ export async function buyVehicle(
       request: input,
     },
     async (trx) => {
-      const now = deps.clock.now();
       const item = found(vehicleModel(input.model));
       if (!VEHICLE_COLOURS.some((colour) => colour === input.colour)) {
         throw new AppError('VALIDATION', { field: 'colour' });
@@ -448,57 +448,104 @@ export async function buyVehicle(
         requireLive(company);
         buyer = firm(company.id);
       } else if (item.kind === 'plane') throw new AppError('NOT_ELIGIBLE');
-      const place = await placeOfPlayer(trx, actor.characterId);
-      const city = cityOfVehicle(place.id);
-      if (!soldIn(item, city)) throw new AppError('SOLD_OUT');
-      const stock = dealerStock(item, city, now);
-      if (stock !== null) {
-        // قفل واحد لكل موديل ومدينة، فآخر قطعة يأخذها مشترٍ واحد.
-        await trx.executeQuery(dealerLock(trx, `${actor.worldId}:${city}:${item.id}`));
-        if ((await soldToday(trx, actor.worldId, city, item.id, now)) >= stock) {
-          throw new AppError('SOLD_OUT');
-        }
-      }
-      const price = dealerMinor(item, city, now);
-      const total = registered(price);
-      if (total.toString() !== input.totalMinor) {
-        throw new AppError('PRICE_CHANGED', { totalMinor: total.toString() });
-      }
-      await settle(trx, deps, {
-        worldId: actor.worldId,
-        kind: 'vehicle_purchase',
-        dedupeKey: `vehicle-buy:${actor.characterId}:${key}`,
-        currency: CITIES[city].currency,
-        from: buyer,
-        to: { system: 'market' },
-        amountMinor: price,
-        fromKind: 'vehicle_purchase',
-        toKind: 'vehicle_purchase',
-        subject: item.name,
-        fees: [
-          {
-            amountMinor: total - price,
-            payer: 'from',
-            to: 'treasury',
-            entryKind: 'government_fee',
-            subject: 'تسجيل ولوحة',
-          },
-        ],
-      });
-      const vehicleId = await makeVehicle(trx, deps, {
-        worldId: actor.worldId,
-        model: item,
+      const vehicleId = await acquireVehicle(trx, deps, actor, {
+        item,
         colour: input.colour,
-        cityId: city,
-        owner: buyer,
-        priceMinor: total,
-        via: 'bought',
+        buyer,
+        totalMinor: input.totalMinor,
+        key,
       });
       await tell(trx, deps, actor, buyer);
       return { id: vehicleId };
     },
   );
   return vehicleDetails(deps, actor, id);
+}
+
+/** سعر الوكالة في مدينة اللاعب: السيارة والتسجيل. */
+export async function dealerPrice(
+  db: DbOrTrx,
+  worldId: string,
+  characterId: string,
+  item: VehicleModel,
+  now: Date,
+) {
+  const place = await placeOfPlayer(db, characterId);
+  const city = cityOfVehicle(place.id);
+  const stock = dealerStock(item, city, now);
+  const left = stock === null ? null : stock - (await soldToday(db, worldId, city, item.id, now));
+  const value = dealerMinor(item, city, now);
+  return {
+    city,
+    currency: CITIES[city].currency,
+    value,
+    total: registered(value),
+    available: soldIn(item, city) && (left === null || left > 0),
+  };
+}
+
+/** يشتري مركبة من الوكالة بنقد المشتري، أو بدفعة منه والباقي تمويل، في معاملة واحدة. */
+export async function acquireVehicle(
+  trx: Trx,
+  deps: Deps,
+  actor: PlayerActor,
+  input: {
+    readonly item: VehicleModel;
+    readonly colour: string;
+    readonly buyer: PartyRef;
+    readonly totalMinor: string;
+    readonly key: string;
+    readonly financed?: { readonly loanId: string; readonly amountMinor: bigint };
+  },
+): Promise<string> {
+  const now = deps.clock.now();
+  const { item, buyer, financed } = input;
+  const place = await placeOfPlayer(trx, actor.characterId);
+  // قفل واحد لكل موديل ومدينة، فآخر قطعة يأخذها مشترٍ واحد.
+  await trx.executeQuery(dealerLock(trx, `${actor.worldId}:${cityOfVehicle(place.id)}:${item.id}`));
+  const price = await dealerPrice(trx, actor.worldId, actor.characterId, item, now);
+  if (!price.available) throw new AppError('SOLD_OUT');
+  if (price.total.toString() !== input.totalMinor) {
+    throw new AppError('PRICE_CHANGED', { totalMinor: price.total.toString() });
+  }
+  await settle(trx, deps, {
+    worldId: actor.worldId,
+    kind: 'vehicle_purchase',
+    dedupeKey: `vehicle-buy:${actor.characterId}:${input.key}`,
+    currency: price.currency,
+    from: buyer,
+    to: { system: 'market' },
+    amountMinor: price.value - (financed?.amountMinor ?? 0n),
+    fromKind: 'vehicle_purchase',
+    toKind: 'vehicle_purchase',
+    subject: financed === undefined ? item.name : `الدفعة الأولى: ${item.name}`,
+    fees: [
+      {
+        amountMinor: price.total - price.value,
+        payer: 'from',
+        to: 'treasury',
+        entryKind: 'government_fee',
+        subject: 'تسجيل ولوحة',
+      },
+    ],
+  });
+  const vehicleId = await makeVehicle(trx, deps, {
+    worldId: actor.worldId,
+    model: item,
+    colour: input.colour,
+    cityId: price.city,
+    owner: buyer,
+    priceMinor: price.total,
+    via: 'bought',
+  });
+  if (financed !== undefined) {
+    await trx
+      .updateTable('vehicles')
+      .set({ pledged_to: financed.loanId })
+      .where('id', '=', vehicleId)
+      .execute();
+  }
+  return vehicleId;
 }
 
 const dealerLock = (trx: Trx, id: string) =>
@@ -522,6 +569,7 @@ export async function transferVehicle(
       owner_kind: buyer?.kind ?? 'system',
       owner_id: buyer?.id ?? null,
       locked_by: null,
+      pledged_to: null,
       use: 'idle',
       next_rent_at: null,
       insured_until: null,
@@ -567,6 +615,7 @@ export async function sellVehicle(
       const row = await lockVehicle(trx, id);
       const owner = await mayManage(trx, actor, row);
       requireFree(row);
+      if (row.pledged_to !== null) throw new AppError('ASSET_PLEDGED');
       const price = vehicleInstantMinor(vehicleValue(row, deps.clock.now()));
       priced(price, priceMinor);
       const paid = await settle(trx, deps, {
@@ -923,6 +972,7 @@ registerAsset('vehicle', {
       throw new AppError('NOT_FOUND');
     }
     requireFree(row);
+    if (row.pledged_to !== null) throw new AppError('ASSET_PLEDGED');
     await trx.updateTable('vehicles').set({ locked_by: lock }).where('id', '=', assetId).execute();
     return {
       title: modelOf(row).name,
@@ -986,3 +1036,41 @@ export async function releaseVehicles(trx: Trx, deps: Deps, characterId: string)
     .execute();
   for (const row of rows) await transferVehicle(trx, deps, row, null, 0n);
 }
+
+registerCompanyEnd({
+  async sell(trx, deps, company) {
+    const rows = await trx
+      .selectFrom('vehicles')
+      .selectAll()
+      .where('owner_kind', '=', 'company')
+      .where('owner_id', '=', company.id)
+      .orderBy('id')
+      .forUpdate()
+      .execute();
+    for (const row of rows) {
+      if (row.locked_by !== null) throw new AppError('ASSET_BUSY');
+      const price = vehicleInstantMinor(vehicleValue(row, deps.clock.now()));
+      await settle(trx, deps, {
+        worldId: company.world_id,
+        kind: 'vehicle_sale',
+        dedupeKey: `vehicle-end:${row.id}:${company.id}`,
+        currency: CITIES[cityOfVehicle(row.city_id)].currency,
+        from: { system: 'market' },
+        to: firm(company.id),
+        amountMinor: price,
+        fromKind: 'vehicle_sale',
+        toKind: 'vehicle_sale',
+        subject: modelOf(row).name,
+      });
+      await transferVehicle(trx, deps, row, null, price);
+    }
+  },
+  async merge(trx, _deps, company, into) {
+    await trx
+      .updateTable('vehicles')
+      .set({ owner_id: into.id })
+      .where('owner_kind', '=', 'company')
+      .where('owner_id', '=', company.id)
+      .execute();
+  },
+});

@@ -9,11 +9,15 @@ import { json, transact } from '../db/tx.ts';
 import type { Deps, Trx } from '../deps.ts';
 import { newId } from '../util/ids.ts';
 import { closeAuctions, openWeeklies } from './auctions.ts';
+import { bankRounds, bankWatch } from './banks.ts';
 import { openPrepared, tickBranches } from './branches.ts';
 import { closeProposals, expireDrafts } from './companies.ts';
 import { companyDays, troubledCompanies } from './company-pay.ts';
+import { watchCredit } from './credit.ts';
 import { autoCollectBatch, notifyFull } from './freelance.ts';
 import { expireOffers } from './listings.ts';
+import { payLiquidations } from './liquidation.ts';
+import { collectLoans } from './loans.ts';
 import { finishRuns } from './manufacturing.ts';
 import { notifyEnded } from './membership.ts';
 import { decideRequests } from './government.ts';
@@ -83,6 +87,11 @@ const HANDLERS = {
   'trips.land': batches('trips.land', landTrips),
   'government.decide': batches('government.decide', decideRequests),
   'vehicles.rounds': batches('vehicles.rounds', vehicleRounds),
+  'loans.collect': batches('loans.collect', collectLoans),
+  'credit.watch': batches('credit.watch', watchCredit),
+  'banks.day': batches('banks.day', bankRounds),
+  'banks.watch': batches('banks.watch', bankWatch),
+  'banks.payouts': batches('banks.payouts', payLiquidations),
   'ledger.reconcile': async (trx, deps) => {
     await reconcile(trx, deps);
   },
@@ -121,6 +130,7 @@ const HANDLERS = {
       )
       .execute();
     await trx.deleteFrom('fx_quotes').where('created_at', '<', ago(7)).execute();
+    await trx.deleteFrom('loan_quotes').where('created_at', '<', ago(7)).execute();
     await trx
       .deleteFrom('jobs')
       .where('status', '=', 'done')
@@ -179,6 +189,11 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'trips.land', everyMinutes: 1 },
   { kind: 'government.decide', everyMinutes: 1 },
   { kind: 'vehicles.rounds', everyMinutes: 1 },
+  { kind: 'loans.collect', everyMinutes: 1 },
+  { kind: 'credit.watch', everyMinutes: 1 },
+  { kind: 'banks.day', everyMinutes: 15 },
+  { kind: 'banks.watch', everyMinutes: 1 },
+  { kind: 'banks.payouts', everyMinutes: 1 },
   { kind: 'ledger.reconcile', everyMinutes: 15 },
   { kind: 'demo.purge', everyMinutes: 30 },
   { kind: 'housekeeping', everyMinutes: 360 },

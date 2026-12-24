@@ -7,6 +7,7 @@ import {
 } from '@sumu/contracts';
 import type { Deps } from '../deps.ts';
 import * as admin from '../modules/admin.ts';
+import * as adminWorld from '../modules/admin-world.ts';
 import * as auth from '../modules/auth.ts';
 import * as bank from '../modules/bank.ts';
 import * as demo from '../modules/demo.ts';
@@ -17,6 +18,7 @@ import { limit } from '../modules/rate-limit.ts';
 import * as tasks from '../modules/tasks.ts';
 import * as transfers from '../modules/transfers.ts';
 import { landDue } from '../modules/travel.ts';
+import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
 import { incomeHandlers } from './income-handlers.ts';
 import { worldHandlers } from './world-handlers.ts';
@@ -141,6 +143,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...incomeHandlers(deps),
     ...economyHandlers(deps),
     ...worldHandlers(deps),
+    ...bankingHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {
@@ -191,6 +194,15 @@ export function createHandlers(deps: Deps): Handlers {
     adminCompensate: ({ params, body }, { actor, key }) => {
       admin.requirePermission(actor, 'compensate');
       return admin.compensate(deps, actor, key, params.publicNo, body);
+    },
+    adminBanks: async (_input, { actor }) => {
+      admin.requirePermission(actor, 'banks.read');
+      return { items: await adminWorld.adminBanks(deps) };
+    },
+    adminOrderBank: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'banks.order');
+      await adminWorld.adminOrderBank(deps, actor, params.id, body);
+      return ok;
     },
     adminSettings: async (_input, { actor }) => {
       admin.requirePermission(actor, 'settings.read');

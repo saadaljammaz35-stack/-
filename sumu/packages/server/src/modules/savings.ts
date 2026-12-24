@@ -12,6 +12,7 @@ import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { AppError, found, invariant } from '../errors.ts';
 import { newId } from '../util/ids.ts';
 import { createBankAccount, sumuBankId } from './accounts.ts';
+import { bankById, bankCost, depositBps, requireActivity, termsAt } from './bank-terms.ts';
 import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
 import { post } from './ledger.ts';
@@ -393,7 +394,12 @@ export async function openDeposit(
   deps: Deps,
   actor: PlayerActor,
   key: string,
-  input: { product: string; amountMinor: string; accountId?: string | undefined },
+  input: {
+    product: string;
+    amountMinor: string;
+    accountId?: string | undefined;
+    bankId?: string | undefined;
+  },
 ): Promise<TermDepositDto> {
   const { id } = await once(
     deps,
@@ -415,6 +421,13 @@ export async function openDeposit(
       if (principal < BigInt(min.value)) {
         throw new AppError('AMOUNT_TOO_SMALL', { minMinor: min.value });
       }
+      const bank = await bankById(
+        trx,
+        actor.worldId,
+        input.bankId ?? (await sumuBankId(trx, actor.worldId)),
+      );
+      await requireActivity(trx, bank, 'deposits');
+      const terms = await termsAt(trx, bank.id, now);
       const depositId = newId(deps);
       const moved = await pay(trx, deps, {
         owner: actor,
@@ -433,11 +446,14 @@ export async function openDeposit(
           id: depositId,
           world_id: actor.worldId,
           character_id: actor.characterId,
-          bank_id: await sumuBankId(trx, actor.worldId),
+          bank_id: bank.id,
           product: input.product,
           name: product.name,
           principal_minor: principal,
-          profit_minor: basisPoints(principal, BigInt(product.profitBps)),
+          profit_minor: basisPoints(
+            principal,
+            BigInt(depositBps(product, terms.deposit_extra_bps)),
+          ),
           starts_at: now,
           matures_at: new Date(now.getTime() + product.days * 86_400_000),
           open_transaction_id: moved.transactionId,
@@ -473,17 +489,7 @@ async function settleDeposit(
     dedupeKey: `deposit:${deposit.id}:close`,
     from: { system: 'deposits' },
   });
-  if (status === 'matured' && deposit.profit_minor > 0n) {
-    await receive(trx, deps, {
-      owner,
-      amountMinor: deposit.profit_minor,
-      kind: 'deposit_profit',
-      entryKind: 'deposit_profit',
-      subject: deposit.name,
-      dedupeKey: `deposit:${deposit.id}:profit`,
-      from: { system: 'market' },
-    });
-  }
+  if (status === 'matured' && deposit.profit_minor > 0n) await payProfit(trx, deps, deposit, owner);
   await trx
     .updateTable('term_deposits')
     .set({ status, close_transaction_id: principal.transactionId, closed_at: now })
@@ -503,6 +509,48 @@ async function settleDeposit(
   await emit(trx, deps, deposit.world_id, [
     { characterId: deposit.character_id, types: ['savings', 'balance', 'notification'] },
   ]);
+}
+
+/** ربح الوديعة: بنك سمو من السوق، والبنك الثاني من ماله. */
+async function payProfit(
+  trx: Trx,
+  deps: Deps,
+  deposit: LockedDeposit,
+  owner: Owner,
+): Promise<void> {
+  const bank = await bankById(trx, deposit.world_id, deposit.bank_id);
+  const line = {
+    kind: 'deposit_profit',
+    entryKind: 'deposit_profit' as const,
+    subject: deposit.name,
+    dedupeKey: `deposit:${deposit.id}:profit`,
+  };
+  if (bank.kind === 'system') {
+    await receive(trx, deps, {
+      ...line,
+      owner,
+      amountMinor: deposit.profit_minor,
+      from: { system: 'market' },
+    });
+    return;
+  }
+  const account = await wallet(trx, owner);
+  await post(trx, deps, {
+    worldId: owner.worldId,
+    kind: line.kind,
+    dedupeKey: line.dedupeKey,
+    currency: 'SAR',
+    occurredAt: deps.clock.now(),
+    postings: [
+      {
+        accountId: account.ledgerId,
+        amountMinor: deposit.profit_minor,
+        entryKind: line.entryKind,
+        subject: `${deposit.name}: ${bank.name_ar}`,
+      },
+      ...(await bankCost(trx, deps, bank, 'SAR', deposit.profit_minor)),
+    ],
+  });
 }
 
 export async function breakDeposit(

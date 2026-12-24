@@ -39,6 +39,8 @@ import {
   shareholders,
   tellCompany,
 } from './companies.ts';
+import { companyMerged, companyStep } from './company-end.ts';
+import { recordCredit } from './credit-log.ts';
 import { emit, notify } from './events.ts';
 import { addExperience } from './experience.ts';
 import { withdraw } from './listings.ts';
@@ -233,6 +235,14 @@ async function closeDay(
         created_at: deps.clock.now(),
       })
       .execute();
+    await recordCredit(trx, deps, company.world_id, firm(company.id), {
+      kind: paidMinor === dueMinor ? 'payroll_met' : 'payroll_short',
+      subject: paidMinor === dueMinor ? 'رواتب اليوم كاملة' : 'رواتب اليوم نقصت',
+      sourceKey: `payroll:${payrollId}`,
+      source: { kind: 'payroll', id: payrollId },
+      amountMinor: dueMinor - paidMinor,
+      currency: company.currency,
+    });
     for (const [index, { contract, due }] of people.entries()) {
       await payPeriod(trx, deps, contract, due, due.key, {
         payMinor: split.paid[index] ?? 0n,
@@ -958,11 +968,13 @@ async function liquidate(
         use: 'idle',
         rent_ask_minor: null,
         tenant_due_at: null,
+        pledged_to: null,
         updated_at: now,
       })
       .where('id', '=', row.id)
       .execute();
   }
+  await companyStep('sell', trx, deps, company);
   return contracts.map((contract) => contract.character_id);
 }
 
@@ -1004,6 +1016,7 @@ export async function closeCompany(trx: Trx, deps: Deps, company: CompanyRow): P
   if (listed !== undefined) throw new AppError('ASSET_BUSY');
   await catchUp(trx, deps, company, deps.clock.now());
   await liquidate(trx, deps, company, 'إقفال الشركة');
+  await companyStep('settle', trx, deps, company);
   const { availableMinor } = await accountOf(trx, company.world_id, firm(company.id));
   const { leftMinor } = await payClaims(trx, deps, company, availableMinor);
   if (leftMinor > 0n) throw new AppError('COMPANY_BLOCKED', { leftMinor: leftMinor.toString() });
@@ -1028,6 +1041,7 @@ export async function closeCompany(trx: Trx, deps: Deps, company: CompanyRow): P
 async function bankrupt(trx: Trx, deps: Deps, company: CompanyRow): Promise<string[]> {
   const now = deps.clock.now();
   await withdrawListings(trx, deps, company);
+  await companyStep('seize', trx, deps, company);
   const people = await liquidate(trx, deps, company, 'إفلاس الشركة');
   const { availableMinor } = await accountOf(trx, company.world_id, firm(company.id));
   if (availableMinor > 0n) {
@@ -1046,6 +1060,7 @@ async function bankrupt(trx: Trx, deps: Deps, company: CompanyRow): Promise<stri
       .where('id', '=', claim.id)
       .execute();
   }
+  await companyStep('writeOff', trx, deps, company);
   // حصصها في شركات ثانية تروح لملاكها بالنسبة، لأن الدائنين أخذوا كل النقد.
   const held = await trx
     .selectFrom('company_shares')
@@ -1235,6 +1250,7 @@ export async function mergeCompany(
       )
       .execute();
   }
+  await companyMerged(trx, deps, company, into);
   await trx.deleteFrom('company_roles').where('company_id', '=', company.id).execute();
   await trx.deleteFrom('company_shares').where('company_id', '=', company.id).execute();
   invariant(company.id !== into.id, 'a company cannot merge into itself');

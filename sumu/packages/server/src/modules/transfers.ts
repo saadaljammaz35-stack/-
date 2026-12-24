@@ -18,9 +18,10 @@ import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { AppError, found, invariant } from '../errors.ts';
 import { newId, newReference } from '../util/ids.ts';
 import { DELETED_PLAYER } from './bank.ts';
+import { bankLine, type BankRow, termsAt } from './bank-terms.ts';
 import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
-import { post, systemAccountId } from './ledger.ts';
+import { post } from './ledger.ts';
 import {
   characterByPublicNo,
   isBlockedEitherWay,
@@ -193,6 +194,7 @@ interface PartyRow extends PartyDto {
   readonly currency: CurrencyCode;
   readonly usable: boolean;
   readonly availableMinor: bigint;
+  readonly bank: Pick<BankRow, 'id' | 'world_id' | 'kind' | 'ledger_account_id'>;
 }
 
 async function party(db: DbOrTrx, worldId: string, bankAccountId: string): Promise<PartyRow> {
@@ -213,6 +215,10 @@ async function party(db: DbOrTrx, worldId: string, bankAccountId: string): Promi
         'c.avatar',
         'c.status as character_status',
         'b.name_ar as bank_name',
+        'b.id as bank_id',
+        'b.world_id as bank_world',
+        'b.kind as bank_kind',
+        'b.ledger_account_id as bank_ledger',
         'l.currency',
         'l.balance_minor',
         'l.held_minor',
@@ -233,6 +239,26 @@ async function party(db: DbOrTrx, worldId: string, bankAccountId: string): Promi
     currency: row.currency,
     usable: row.status === 'open' && row.character_status === 'active',
     availableMinor: row.balance_minor - row.held_minor,
+    bank: {
+      id: row.bank_id,
+      world_id: row.bank_world,
+      kind: row.bank_kind,
+      ledger_account_id: row.bank_ledger,
+    },
+  };
+}
+
+/** رسوم البنك المرسل. بنك سمو من إعداد التحويل العام، والبنك الثاني من أسعاره، وداخله مجاني. */
+async function feeOf(db: DbOrTrx, { from, to }: Pick<Terms, 'from' | 'to'>, now: Date) {
+  if (from.bank.kind === 'system') return setting(db, 'transfer.fee', now);
+  const terms = await termsAt(db, from.bank.id, now);
+  const inside = from.bank.id === to.bank.id;
+  return {
+    version: terms.version,
+    value: {
+      flatMinor: inside ? '0' : terms.transfer_flat_minor.toString(),
+      bps: inside ? 0 : terms.transfer_bps,
+    },
   };
 }
 
@@ -260,7 +286,7 @@ async function checkTerms(db: DbOrTrx, deps: Deps, { from, to, amountMinor }: Te
   const now = deps.clock.now();
   const [limits, fee] = await Promise.all([
     setting(db, 'transfer.limits', now),
-    setting(db, 'transfer.fee', now),
+    feeOf(db, { from, to }, now),
   ]);
   if (amountMinor < BigInt(limits.value.minMinor)) {
     throw new AppError('AMOUNT_TOO_SMALL', { minMinor: limits.value.minMinor });
@@ -473,7 +499,7 @@ async function settle(
   const terms = { from, to, amountMinor: quote.amount_minor };
 
   const expired = quote.expires_at.getTime() <= now.getTime();
-  const { version } = await setting(trx, 'transfer.fee', now);
+  const { version } = await feeOf(trx, terms, now);
   if (expired || version !== quote.fee_version) {
     throw new AppError(version === quote.fee_version ? 'QUOTE_EXPIRED' : 'QUOTE_CHANGED');
   }
@@ -502,11 +528,7 @@ async function settle(
               entryKind: 'transfer_fee' as const,
               counterpartyId: to.characterId,
             },
-            {
-              accountId: await systemAccountId(trx, actor.worldId, 'fees', quote.currency),
-              amountMinor: quote.fee_minor,
-              entryKind: 'system' as const,
-            },
+            ...(await bankLine(trx, deps, from.bank, quote.currency, quote.fee_minor)),
           ]
         : []),
       {

@@ -117,6 +117,7 @@ export interface WorldTables {
     next_rent_at: Date | null;
     arrives_at: Date | null;
     cost_minor: Generated<bigint>;
+    pledged_to: string | null;
     made_at: Date;
     acquired_at: Date;
     updated_at: Date;

@@ -5,6 +5,10 @@
 import { randomUUID } from 'node:crypto';
 import { parseAmountInput } from '@sumu/economy';
 import { runDueJobs, startDemo } from '@sumu/server';
+import { transact } from '../../packages/server/src/db/tx.ts';
+import { orderBank } from '../../packages/server/src/modules/banks.ts';
+import { writeTerms } from '../../packages/server/src/modules/bank-terms.ts';
+import { openLedgerAccount } from '../../packages/server/src/modules/ledger.ts';
 import { once, setupOf, useBusiness } from '../../packages/server/src/testing/business.ts';
 import { json, setFee } from '../../packages/server/src/testing/fixtures.ts';
 import { rejection, type TestPlayer, useWorld } from '@sumu/server/testing';
@@ -636,6 +640,74 @@ const DONE: Record<string, () => Promise<void>> = {
     const { past, open } = await player.api('travel', {});
     expect([past.length, open.length, past[0]!.status]).toEqual([1, 0, 'arrived']);
   },
+
+  'BANK-01': async () => {
+    const saver = await world.player('ثنيان', 90_000_000n);
+    const worldId = saver.me.world.id;
+    const second = randomUUID();
+    // بنك خاص ثاني جنب بنك المدى، بحساب دفتره ونفس أسعاره.
+    await transact(world.deps, async (trx) => {
+      await trx
+        .insertInto('banks')
+        .values({
+          id: second,
+          world_id: worldId,
+          code: `p-${second}`,
+          name_ar: 'بنك الواحة',
+          kind: 'private',
+          status: 'open',
+          ledger_account_id: await openLedgerAccount(trx, world.deps, worldId, 'bank', 'SAR'),
+          capital_minor: 0n,
+          created_at: world.clock.now(),
+        })
+        .execute();
+      await writeTerms(trx, world.deps, { id: second, world_id: worldId }, 1, {
+        transferFlatMinor: 0n,
+        transferBps: 0,
+        cardFeeBps: 10_000,
+        depositExtraBps: 0,
+        loanMarginPpm: 300,
+        by: null,
+        from: new Date(0),
+      });
+    });
+    const mada = (await saver.api('banks', {})).items.find((bank) => bank.name === 'بنك المدى')!;
+    for (const [name, bankId, amountMinor] of [
+      ['توفير', mada.id, '40000000'],
+      ['مصاريف', mada.id, '30000000'],
+      ['احتياط', second, '20000000'],
+    ] as const) {
+      const account = await saver.api(
+        'openAccount',
+        { body: { currency: 'SAR', name, bankId } },
+        once(),
+      );
+      await saver.api(
+        'moveMoney',
+        { body: { fromAccountId: saver.accountId, toAccountId: account.id, amountMinor } },
+        once(),
+      );
+    }
+    await transact(world.deps, async (trx) => {
+      const order = { action: 'liquidate', reason: 'اختبار القبول' } as const;
+      await orderBank(trx, world.deps, worldId, mada.id, order);
+      await orderBank(trx, world.deps, worldId, second, order);
+    });
+    await Promise.all([work('w1'), work('w2')]);
+    world.clock.advance({ minutes: 1 });
+    await Promise.all([work('w1'), work('w2')]);
+    const { items } = await saver.api('depositClaims', {});
+    expect(
+      items
+        .map((item) => [item.bank, item.insuredMinor, item.claimMinor, item.status])
+        .toSorted((a, b) => (a[0]! < b[0]! ? -1 : 1)),
+    ).toEqual([
+      ['بنك المدى', '50000000', '20000000', 'paid'],
+      ['بنك الواحة', '20000000', '0', 'paid'],
+    ]);
+    // إعادة العامل ما تصرف التغطية مرتين.
+    expect(await world.balance(saver)).toBe(90_000_000n);
+  },
 };
 
 async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: string) {
@@ -660,7 +732,6 @@ async function signContract(player: TestPlayer, dailyWageMinor: bigint, from: st
 
 /** حالات أنظمتها في مراحل لاحقة. منطقها الحسابي الخالص مغطى في economy.qa.test.ts حيث أمكن. */
 const LATER: Record<string, string> = {
-  'BANK-01': 'المرحلة 4: تصفية البنوك',
   'EVT-01': 'المرحلة 5: الفعاليات',
 };
 

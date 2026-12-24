@@ -414,7 +414,7 @@ describe('البطاقات والحسابات (القسم 10)', () => {
 
   it('عمليتان متزامنتان ما تتجاوزان حد اليوم، والاسترجاع يرجّع الحد والمبلغ', async () => {
     const player = await world.player('عمر', 1_000_000n);
-    const [card] = (await player.api('cards', {})).cards;
+    const [card] = (await player.api('cards', { query: {} })).cards;
     await player.api('updateCard', {
       params: { id: card!.id },
       body: { dailyLimitMinor: '100000' },
@@ -435,7 +435,9 @@ describe('البطاقات والحسابات (القسم 10)', () => {
       }),
     );
     expect(await world.balance(player)).toBe(1_000_000n);
-    expect((await player.api('cards', {})).cards[0]).toMatchObject({ spentTodayMinor: '0' });
+    expect((await player.api('cards', { query: {} })).cards[0]).toMatchObject({
+      spentTodayMinor: '0',
+    });
     const { charges } = await player.api('cardCharges', { params: { id: card!.id } });
     expect(charges).toEqual([expect.objectContaining({ refunded: true, subject: 'سلة تجريبية' })]);
   });
@@ -443,7 +445,7 @@ describe('البطاقات والحسابات (القسم 10)', () => {
   it('المجمّدة ترفض الشراء ويوصل الحساب الوارد، والحد يرجع مع اليوم الجديد', async () => {
     const player = await world.player('فهد', 50_000n);
     const payer = await world.player('نورة', 50_000n);
-    const [card] = (await player.api('cards', {})).cards;
+    const [card] = (await player.api('cards', { query: {} })).cards;
     await player.api('updateCard', { params: { id: card!.id }, body: { frozen: true } });
     await expect(buy(player, 1_000n)).rejects.toMatchObject({ code: 'CARD_FROZEN' });
     await world.transfer(payer, player, 1_000n);
@@ -500,7 +502,9 @@ describe('البطاقات والحسابات (القسم 10)', () => {
       once(),
     );
     await player.api('closeAccount', { params: { id: player.accountId } });
-    expect((await player.api('cards', {})).cards[0]).toMatchObject({ accountId: extra.id });
+    expect((await player.api('cards', { query: {} })).cards[0]).toMatchObject({
+      accountId: extra.id,
+    });
     const pounds = await player.api(
       'openAccount',
       { body: { currency: 'GBP', name: 'جنيه' } },

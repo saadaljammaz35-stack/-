@@ -46,7 +46,7 @@ export const incomeHandlers = (deps: Deps): Pick<Handlers, keyof typeof incomeRo
   study: (_input, { actor }) => study.study(deps, actor),
   enrol: ({ body }, { actor, key }) => study.enrol(deps, actor, key, body),
 
-  cards: (_input, { actor }) => cards.cards(deps, actor),
+  cards: ({ query }, { actor }) => cards.cards(deps, actor, query.accountId),
   issueCard: ({ body }, { actor, key }) => cards.issueCard(deps, actor, key, body),
   updateCard: ({ params, body }, { actor }) => cards.updateCard(deps, actor, params.id, body),
   cancelCard: async ({ params }, { actor }) => {

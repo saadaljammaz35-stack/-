@@ -251,6 +251,7 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
         throw new AppError('ASSET_BUSY');
       }
       if (row.develops_until !== null) throw new AppError('ASSET_BUSY');
+      if (row.pledged_to !== null) throw new AppError('ASSET_PLEDGED');
       await trx
         .updateTable('properties')
         .set({ locked_by: lock })

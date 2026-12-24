@@ -207,6 +207,56 @@ describe('الإجراءات الحساسة', () => {
   });
 });
 
+describe('البنك المركزي', () => {
+  it('قرار التقييد والرفع والتصفية بسبب مسجل، ولصلاحية المالية فقط', async () => {
+    const finance = await admin('finance');
+    const auditor = await admin('auditor');
+    const support = await admin('support');
+    expect((await rejection(support('adminBanks', {}))).code).toBe('FORBIDDEN');
+    const of = async () =>
+      (await auditor('adminBanks', {})).items.find((bank) => bank.name === 'بنك المدى')!;
+    const mada = await of();
+    expect(mada).toMatchObject({ kind: 'private', status: 'open', ownMinor: '25000000000' });
+    const params = { id: mada.id };
+    const reason = 'نسبة السيولة تحتاج مراجعة';
+    const restrict = { action: 'restrict', activity: 'deposits', reason } as const;
+    expect((await rejection(auditor('adminOrderBank', { params, body: restrict }))).code).toBe(
+      'FORBIDDEN',
+    );
+    await finance('adminOrderBank', { params, body: restrict });
+    expect(await of()).toMatchObject({
+      status: 'restricted',
+      restrictions: [{ activity: 'deposits', reason, byRule: false }],
+    });
+    const player = await world.player('مودع', 1_000_000n);
+    const deposit = () =>
+      player.api(
+        'openDeposit',
+        { body: { product: 'week', amountMinor: '200000', bankId: mada.id } },
+        { idempotencyKey: randomUUID() },
+      );
+    expect((await rejection(deposit())).code).toBe('BANK_UNAVAILABLE');
+    await finance('adminOrderBank', { params, body: { ...restrict, action: 'lift' } });
+    expect(await of()).toMatchObject({ status: 'open', restrictions: [] });
+    await deposit();
+    await finance('adminOrderBank', { params, body: { action: 'liquidate', reason } });
+    expect((await of()).status).toBe('closed');
+    const sumu = (await auditor('adminBanks', {})).items.find((bank) => bank.kind === 'system')!;
+    expect(
+      (
+        await rejection(
+          finance('adminOrderBank', {
+            params: { id: sumu.id },
+            body: { action: 'liquidate', reason },
+          }),
+        )
+      ).code,
+    ).toBe('BANK_UNAVAILABLE');
+    const log = (await auditor('adminAudit', { query: {} })).items.map((item) => item.action);
+    expect(log.slice(0, 3)).toEqual(['bank.liquidate', 'bank.lift', 'bank.restrict']);
+  });
+});
+
 describe('المراقبة', () => {
   it('النظرة العامة والمطابقة على بيانات حقيقية', async () => {
     const owner = await admin('owner');

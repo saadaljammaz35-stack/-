@@ -5,6 +5,7 @@ import { transact } from '../db/tx.ts';
 import type { DbOrTrx, Deps } from '../deps.ts';
 import { AppError, found } from '../errors.ts';
 import { newId, randomDigits } from '../util/ids.ts';
+import { bankById, termsAt } from './bank-terms.ts';
 import { emit } from './events.ts';
 import { wealthOf } from './finance.ts';
 import { once } from './idempotency.ts';
@@ -63,17 +64,19 @@ async function offersFor(
   deps: Deps,
   actor: PlayerActor,
   owned: readonly CardDto[],
+  bankId: string,
 ): Promise<CardOfferDto[]> {
-  const [products, { netMinor }] = await Promise.all([
+  const [products, { netMinor }, terms] = await Promise.all([
     setting(db, 'cards.products', deps.clock.now()),
     wealthOf(db, actor, deps.clock.now()),
+    termsAt(db, bankId, deps.clock.now()),
   ]);
   return (Object.entries(products.value) as [ProductId, (typeof products.value)[ProductId]][])
     .filter(([id]) => id !== 'basic')
     .map(([id, product]) => ({
       product: id,
       name: product.name,
-      feeMinor: product.feeMinor,
+      feeMinor: ((BigInt(product.feeMinor) * BigInt(terms.card_fee_bps)) / 10_000n).toString(),
       maxDailyLimitMinor: product.maxDailyMinor,
       cashbackBps: product.cashbackBps,
       minWealthMinor: product.minWealthMinor,
@@ -82,9 +85,17 @@ async function offersFor(
     }));
 }
 
-export async function cards(deps: Deps, actor: PlayerActor) {
-  const owned = await cardsOf(deps.db, deps, actor);
-  return { cards: owned, offers: await offersFor(deps.db, deps, actor, owned) };
+/** عروض بنك الحساب المختار، أو الأساسي. لكل بنك سعر إصداره. */
+export async function cards(deps: Deps, actor: PlayerActor, accountId?: string) {
+  const [owned, account] = await Promise.all([
+    cardsOf(deps.db, deps, actor),
+    wallet(deps.db, actor, { accountId }),
+  ]);
+  return {
+    cards: owned,
+    accountId: account.id,
+    offers: await offersFor(deps.db, deps, actor, owned, account.bankId),
+  };
 }
 
 async function cardById(deps: Deps, actor: PlayerActor, id: string): Promise<CardDto> {
@@ -95,7 +106,7 @@ export async function issueCard(
   deps: Deps,
   actor: PlayerActor,
   key: string,
-  input: { product: ProductId; label: string },
+  input: { product: ProductId; label: string; accountId?: string | undefined },
 ): Promise<CardDto> {
   const { id } = await once(
     deps,
@@ -109,7 +120,8 @@ export async function issueCard(
     async (trx) => {
       await lockFor(trx, 'cards', actor.characterId);
       const owned = await cardsOf(trx, deps, actor);
-      const offer = (await offersFor(trx, deps, actor, owned)).find(
+      const account = await wallet(trx, actor, { accountId: input.accountId });
+      const offer = (await offersFor(trx, deps, actor, owned, account.bankId)).find(
         (item) => item.product === input.product,
       );
       if (offer === undefined || owned.length >= MAX_CARDS) throw new AppError('LIMIT_REACHED');
@@ -118,18 +130,23 @@ export async function issueCard(
         throw new AppError('NOT_ELIGIBLE', { minWealthMinor: offer.minWealthMinor });
       }
       const now = deps.clock.now();
-      const account = await wallet(trx, actor);
       const cardId = newId(deps);
       const fee = BigInt(offer.feeMinor);
       if (fee > 0n) {
+        const bank = await bankById(trx, actor.worldId, account.bankId);
         await pay(trx, deps, {
           owner: actor,
+          accountId: account.id,
+          currency: 'SAR',
           amountMinor: fee,
           kind: 'card_fee',
           entryKind: 'card_fee',
           subject: `البطاقة ${offer.name}`,
           dedupeKey: `card-fee:${cardId}`,
-          to: { system: 'fees' },
+          to:
+            bank.ledger_account_id === null
+              ? { system: 'fees' }
+              : { ledgerId: bank.ledger_account_id, entryKind: 'system' },
         });
       }
       await trx

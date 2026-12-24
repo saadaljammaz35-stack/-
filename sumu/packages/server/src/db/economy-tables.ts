@@ -136,6 +136,7 @@ export interface EconomyTables {
     rent_ask_minor: bigint | null;
     tenant_due_at: Date | null;
     develops_until: Date | null;
+    pledged_to: string | null;
     created_at: Date;
     updated_at: Date;
   };

@@ -502,6 +502,32 @@ export const AdminJob = z.object({
   finishedAt: Instant.nullable(),
 });
 
+/** بنك كما تشوفه الرقابة: أرقام مجمعة بدون كشف أي عميل. */
+export const AdminBank = z.object({
+  id: Id,
+  name: z.string(),
+  kind: z.enum(['system', 'private', 'player']),
+  status: z.enum(['open', 'restricted', 'closed']),
+  founder: z.object({ name: z.string(), publicNo: PublicNo }).nullable(),
+  ownMinor: Minor,
+  capitalMinor: Minor,
+  depositsMinor: Minor,
+  accounts: z.number().int(),
+  lentMinor: Minor,
+  badMinor: Minor,
+  lendingLimitMinor: Minor,
+  restrictions: z.array(
+    z.object({
+      activity: z.enum(['lending', 'deposits', 'accounts']),
+      reason: z.string(),
+      byRule: z.boolean(),
+      since: Instant,
+      reviewing: z.boolean(),
+    }),
+  ),
+  openedAt: Instant,
+});
+
 export const AdminSetting = z.object({
   key: z.string(),
   label: z.string(),

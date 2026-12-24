@@ -244,7 +244,7 @@ export async function equityOf(
   now: Date,
   depth = 0,
 ): Promise<Equity> {
-  const [ledger, stock, branches, properties, claims, holdings, policy] = await Promise.all([
+  const [ledger, stock, branches, properties, claims, loans, holdings, policy] = await Promise.all([
     db
       .selectFrom('ledger_accounts')
       .select(['balance_minor', 'held_minor'])
@@ -276,6 +276,13 @@ export async function equityOf(
       .where('status', '=', 'open')
       .execute(),
     db
+      .selectFrom('loans')
+      .select(['principal_minor', 'paid_principal'])
+      .where('borrower_kind', '=', 'company')
+      .where('borrower_id', '=', company.id)
+      .where('status', 'not in', ['closed', 'written_off'])
+      .execute(),
+    db
       .selectFrom('company_shares as s')
       .innerJoin('companies as c', 'c.id', 's.company_id')
       .selectAll('c')
@@ -300,7 +307,9 @@ export async function equityOf(
     (sum, row) => sum + marketValueOf(row as PropertyRow, now),
     0n,
   );
-  const debt = claims.reduce((sum, row) => sum + row.amount_minor - row.paid_minor, 0n);
+  const debt =
+    claims.reduce((sum, row) => sum + row.amount_minor - row.paid_minor, 0n) +
+    loans.reduce((sum, row) => sum + row.principal_minor - row.paid_principal, 0n);
   let shares = 0n;
   if (depth < 4) {
     for (const holding of holdings) {

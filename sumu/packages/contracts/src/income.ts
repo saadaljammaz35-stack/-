@@ -582,8 +582,14 @@ export const incomeRoutes = {
     method: 'GET',
     path: '/v1/cards',
     auth: 'player',
-    summary: 'بطاقات اللاعب والمتاح إصداره',
-    response: z.object({ cards: z.array(Card), offers: z.array(CardOffer) }),
+    summary: 'بطاقات اللاعب والمتاح إصداره من بنك الحساب المختار',
+    query: z.object({ accountId: Id.optional() }),
+    response: z.object({
+      cards: z.array(Card),
+      /** الحساب اللي أسعار الإصدار من بنكه. */
+      accountId: Id,
+      offers: z.array(CardOffer),
+    }),
   }),
   issueCard: route({
     method: 'POST',
@@ -591,9 +597,13 @@ export const incomeRoutes = {
     auth: 'player',
     idempotent: true,
     summary: 'إصدار بطاقة إضافية بعد فحص الأهلية',
-    body: z.object({ product: CardProductId, label: z.string().trim().min(2).max(24) }),
+    body: z.object({
+      product: CardProductId,
+      label: z.string().trim().min(2).max(24),
+      accountId: Id.optional(),
+    }),
     response: Card,
-    errors: ['NOT_ELIGIBLE', 'INSUFFICIENT_FUNDS', 'LIMIT_REACHED'],
+    errors: ['NOT_ELIGIBLE', 'INSUFFICIENT_FUNDS', 'LIMIT_REACHED', 'NOT_FOUND'],
   }),
   updateCard: route({
     method: 'PATCH',
@@ -746,7 +756,7 @@ export const incomeRoutes = {
       bankId: Id.optional(),
     }),
     response: TermDeposit,
-    errors: ['NOT_FOUND', 'INSUFFICIENT_FUNDS', 'AMOUNT_TOO_SMALL'],
+    errors: ['NOT_FOUND', 'INSUFFICIENT_FUNDS', 'AMOUNT_TOO_SMALL', 'BANK_UNAVAILABLE'],
   }),
   breakDeposit: route({
     method: 'POST',

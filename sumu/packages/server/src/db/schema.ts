@@ -7,6 +7,7 @@ import type {
 } from '@sumu/contracts';
 import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
+import type { BankingTables } from './banking-tables.ts';
 import type { EconomyTables } from './economy-tables.ts';
 import type { IncomeTables } from './income-tables.ts';
 import type { WorldTables } from './world-tables.ts';
@@ -15,7 +16,7 @@ import type { WorldTables } from './world-tables.ts';
 type Json<T> = ColumnType<T, unknown, unknown>;
 type Defaulted<T> = Generated<T>;
 
-export interface DB extends IncomeTables, EconomyTables, WorldTables {
+export interface DB extends IncomeTables, EconomyTables, WorldTables, BankingTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {
@@ -113,6 +114,17 @@ export interface DB extends IncomeTables, EconomyTables, WorldTables {
     name_ar: string;
     kind: 'system' | 'private' | 'player';
     status: 'open' | 'restricted' | 'closed';
+    owner_id: string | null;
+    ledger_account_id: string | null;
+    capital_minor: Generated<bigint>;
+    colour: Generated<string>;
+    emblem: Generated<string>;
+    slogan: Generated<string>;
+    reputation_ppm: Generated<number>;
+    tellers: Generated<number>;
+    trouble_since: Date | null;
+    settled_through: Date | null;
+    closed_at: Date | null;
     created_at: Date;
   };
   ledger_accounts: {

@@ -27,9 +27,11 @@ import type { FineEvidence } from '../db/world-tables.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { AppError, found } from '../errors.ts';
 import { newId, newReference, randomDigits } from '../util/ids.ts';
+import { recordCredit } from './credit-log.ts';
 import { emit, notify } from './events.ts';
 import { wealthOf } from './finance.ts';
 import { once } from './idempotency.ts';
+import { character } from './party.ts';
 import type { PlayerActor } from './players.ts';
 import { type Owner, pay, receive } from './wallet.ts';
 import { activeRestriction } from './whereabouts.ts';
@@ -665,8 +667,18 @@ export async function payFine(deps: Deps, actor: PlayerActor, key: string, id: s
         .set({ status: 'paid', transaction_id: paid.transactionId, closed_at: deps.clock.now() })
         .where('id', '=', id)
         .execute();
+      if (row.due_at >= deps.clock.now()) {
+        await recordCredit(trx, deps, actor.worldId, character(actor.characterId), {
+          kind: 'fine_paid',
+          subject: row.subject,
+          sourceKey: `fine-paid:${id}`,
+          source: { kind: 'fine', id },
+          amountMinor: row.amount_minor,
+          currency: 'SAR',
+        });
+      }
       await emit(trx, deps, actor.worldId, [
-        { characterId: actor.characterId, types: ['government', 'balance'] },
+        { characterId: actor.characterId, types: ['government', 'balance', 'banking'] },
       ]);
       return { entryId: paid.entryId, balanceMinor: paid.balanceMinor.toString() };
     },
