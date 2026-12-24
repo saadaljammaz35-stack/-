@@ -49,7 +49,7 @@ import { closeHold, openLedgerAccount, placeHold } from './ledger.ts';
 import { accountOf, audienceOf, character, company as firm, settle } from './party.ts';
 import { payClock } from './payroll.ts';
 import { characterByPublicNo, type PlayerActor } from './players.ts';
-import { marketValueOf, type PropertyRow } from './property-value.ts';
+import { buildingSpend, marketValueOf, type PropertyRow } from './property-value.ts';
 import { setting } from './settings.ts';
 
 export type CompanyRow = Selectable<DB['companies']>;
@@ -319,7 +319,7 @@ export async function equityOf(
     10_000n;
   const property = properties.reduce(
     (sum, row) => sum + marketValueOf(row as PropertyRow, now),
-    0n,
+    await buildingSpend(db, firm(company.id), company.currency, now),
   );
   const debt =
     claims.reduce((sum, row) => sum + row.amount_minor - row.paid_minor, 0n) +

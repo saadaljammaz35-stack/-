@@ -8,6 +8,8 @@ import type { CompanyRow } from './companies.ts';
 type Step = (trx: Trx, deps: Deps, company: CompanyRow) => Promise<void>;
 
 export interface CompanyEnd {
+  /** أول خطوة: يوقف التشغيل ويفك ما يقفل الأصول، قبل أي بيع أو تصفية. */
+  readonly stop?: Step;
   /** قبل التصفية الإجبارية: المرهون يُباع لدائنه أولاً. */
   readonly seize?: Step;
   /** بيع أصول الوحدة لخزينة الشركة. */
@@ -25,7 +27,7 @@ export const registerCompanyEnd = (hooks: CompanyEnd): void => {
 };
 
 export async function companyStep(
-  step: 'seize' | 'sell' | 'settle' | 'writeOff',
+  step: 'stop' | 'seize' | 'sell' | 'settle' | 'writeOff',
   trx: Trx,
   deps: Deps,
   company: CompanyRow,

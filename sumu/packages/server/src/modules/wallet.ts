@@ -195,6 +195,11 @@ interface Movement {
   readonly currency?: CurrencyCode;
   readonly occurredAt?: Date;
   readonly metadata?: Record<string, unknown>;
+  /**
+   * مبلغ محجوز بعملته الأصلية، مثل تذكرة بالضمان: يخرج منه هذا القدر كاملاً، واللاعب يستلم ما دفعه
+   * بعملته، والفرق (استرجاع نقدي سابق) يرجع للسوق.
+   */
+  readonly held?: { readonly currency: CurrencyCode; readonly amountMinor: bigint };
 }
 
 export interface Moved extends PostResult {
@@ -222,6 +227,28 @@ async function move(
     currency: input.currency,
   });
   const { currency } = leg;
+  const { held } = input;
+  const system = (kind: SystemAccountKind, of: CurrencyCode) =>
+    systemAccountId(trx, input.owner.worldId, kind, of);
+  // الضمان بعملة ثانية يمر بحسابي التسوية، فتتوازن كل عملة وحدها.
+  const fromHeld = async (kind: SystemAccountKind): Promise<PostingInput[]> => {
+    invariant(held !== undefined && signed > 0n, 'held funds only pay a player');
+    const line = (accountId: string, amountMinor: bigint, of: CurrencyCode): PostingInput => ({
+      accountId,
+      amountMinor,
+      currency: of,
+      entryKind: 'system',
+    });
+    const other = held.currency === currency ? 'market' : 'clearing';
+    const rest = held.currency === currency ? held.amountMinor - signed : held.amountMinor;
+    return [
+      line(await system(kind, held.currency), -held.amountMinor, held.currency),
+      ...(rest === 0n ? [] : [line(await system(other, held.currency), rest, held.currency)]),
+      ...(held.currency === currency
+        ? []
+        : [line(await system('clearing', currency), -signed, currency)]),
+    ];
+  };
   const posted = await post(trx, deps, {
     worldId: input.owner.worldId,
     kind: input.kind,
@@ -246,20 +273,26 @@ async function move(
           ? { counterpartyId: other.characterId }
           : {}),
       })),
-      'system' in other
-        ? {
-            accountId: await systemAccountId(trx, input.owner.worldId, other.system, currency),
-            amountMinor: -signed,
-            entryKind: 'system',
-            counterpartyId: input.owner.characterId,
-          }
-        : {
-            accountId: other.ledgerId,
-            amountMinor: -signed,
-            entryKind: other.entryKind,
-            subject: input.subject,
-            counterpartyId: input.owner.characterId,
-          },
+      ...('system' in other && held !== undefined
+        ? await fromHeld(other.system)
+        : 'system' in other
+          ? [
+              {
+                accountId: await system(other.system, currency),
+                amountMinor: -signed,
+                entryKind: 'system' as const,
+                counterpartyId: input.owner.characterId,
+              },
+            ]
+          : [
+              {
+                accountId: other.ledgerId,
+                amountMinor: -signed,
+                entryKind: other.entryKind,
+                subject: input.subject,
+                counterpartyId: input.owner.characterId,
+              },
+            ]),
     ],
   });
   const mine = posted.entries.find((entry) => entry.accountId === leg.wallet.ledgerId);
@@ -411,6 +444,7 @@ export async function refundCharge(
     readonly subject: string;
     /** نصيب الاسترجاع بنقاط الأساس. غيابه يعني كامل المبلغ. */
     readonly bps?: number;
+    readonly held?: Movement['held'];
   },
 ): Promise<Moved> {
   const now = deps.clock.now();
@@ -458,5 +492,6 @@ export async function refundCharge(
     subject: input.subject,
     dedupeKey: `refund:${input.transactionId}`,
     from: input.from,
+    ...(input.held === undefined ? {} : { held: input.held }),
   });
 }

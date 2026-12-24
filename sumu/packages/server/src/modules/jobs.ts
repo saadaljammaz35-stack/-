@@ -8,11 +8,13 @@ import { sql } from 'kysely';
 import { json, transact } from '../db/tx.ts';
 import type { Deps, Trx } from '../deps.ts';
 import { newId } from '../util/ids.ts';
+import { flyAirlines, leaseRounds } from './airlines.ts';
 import { closeAuctions, openWeeklies } from './auctions.ts';
 import { bankRounds, bankWatch } from './banks.ts';
 import { openPrepared, tickBranches } from './branches.ts';
 import { closeProposals, expireDrafts } from './companies.ts';
 import { companyDays, troubledCompanies } from './company-pay.ts';
+import { constructionRounds } from './construction.ts';
 import { watchCredit } from './credit.ts';
 import { saveIndexes, tickBatch } from './exchange.ts';
 import { trimTrades, watchTrading } from './exchange-events.ts';
@@ -95,6 +97,9 @@ const HANDLERS = {
   'banks.day': batches('banks.day', bankRounds),
   'banks.watch': batches('banks.watch', bankWatch),
   'banks.payouts': batches('banks.payouts', payLiquidations),
+  'airlines.fly': batches('airlines.fly', flyAirlines),
+  'airlines.lease': batches('airlines.lease', leaseRounds),
+  'construction.rounds': batches('construction.rounds', constructionRounds),
   'exchange.tick': batches('exchange.tick', tickBatch),
   'exchange.offers': batches('exchange.offers', closeOffers),
   'exchange.index': async (trx, deps) => saveIndexes(trx, deps),
@@ -202,6 +207,9 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'banks.day', everyMinutes: 15 },
   { kind: 'banks.watch', everyMinutes: 1 },
   { kind: 'banks.payouts', everyMinutes: 1 },
+  { kind: 'airlines.fly', everyMinutes: 5 },
+  { kind: 'airlines.lease', everyMinutes: 5 },
+  { kind: 'construction.rounds', everyMinutes: 1 },
   { kind: 'exchange.tick', everyMinutes: 1 },
   { kind: 'exchange.offers', everyMinutes: 1 },
   { kind: 'exchange.index', everyMinutes: 5 },

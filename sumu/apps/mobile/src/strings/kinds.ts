@@ -117,6 +117,7 @@ export const noticeTitles = {
   auction_sold: about('انباع في المزاد', 'انباع في المزاد:'),
   auction_unsold: about('ما انباع في المزاد', 'رجع لك من المزاد:'),
   construction_done: about('اكتمل البناء', 'اكتمل بناء'),
+  construction_update: about('جديد في مشروعك', 'مشروعك:'),
   loan_due: about('قسطك قرب', 'قرب قسط'),
   loan_late: about('تأخر قسطك', 'تأخر قسط'),
   loan_closed: about('قفلت تمويلك', 'قفلت'),

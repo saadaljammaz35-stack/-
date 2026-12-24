@@ -6,7 +6,14 @@
  * القيم هنا هي الإصدار الأول الذي يُزرع في جدول economy_settings، ومنه يقرأ الخادم.
  * المبالغ نصوص عشرية صحيحة بالهللات.
  */
+import { AIRLINE_POLICY, type AirlinePolicy } from './airline.ts';
 import { BANK_POLICY, type BankPolicy } from './banking.ts';
+import {
+  BUILD_ANCHORS,
+  type BuildAnchors,
+  CONSTRUCTION_POLICY,
+  type ConstructionPolicy,
+} from './construction.ts';
 import { CREDIT_POLICY, type CreditPolicy } from './credit.ts';
 import { EXCHANGE_POLICY, type ExchangePolicy } from './exchange.ts';
 import type { UpgradePrices } from './freelance.ts';
@@ -284,6 +291,24 @@ export const SETTINGS = {
     'proposed',
     '§21: الجلسات والرسوم وحدود السعر والانزلاق والطرح',
     'سوق الأسهم',
+  ),
+  'airline.policy': define<AirlinePolicy>(
+    AIRLINE_POLICY,
+    'proposed',
+    '§23: أسطول ومسارات وسعة وتسعير وطاقم؛ المقادير مقترحة',
+    'شركات الطيران',
+  ),
+  'construction.anchors': define<BuildAnchors>(
+    BUILD_ANCHORS,
+    'approved',
+    '§22: 6 ساعات للمحل و30 يوماً للحي السكني',
+    'مدة بناء المحل والحي بالساعات',
+  ),
+  'construction.policy': define<ConstructionPolicy>(
+    CONSTRUCTION_POLICY,
+    'proposed',
+    '§22: مدد الأبنية الوسطى في إعدادات قابلة للاختبار',
+    'مشاريع البناء',
   ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;

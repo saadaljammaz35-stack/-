@@ -6,6 +6,7 @@ import { releaseBanks } from './banks.ts';
 import { controls, LIVE } from './companies.ts';
 import { closeCompany } from './company-pay.ts';
 import { listedStock } from './company-listing.ts';
+import { releaseProjects } from './construction.ts';
 import { surrenderStocks } from './exchange-events.ts';
 import { withdraw, withdrawOffers } from './listings.ts';
 import { finishLoans, seizeLoans } from './loans.ts';
@@ -102,6 +103,7 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
   await seizeLoans(trx, deps, character(id));
   await finishLoans(trx, deps, character(id));
   await releaseBanks(trx, deps, id);
+  await releaseProjects(trx, deps, character(id), 'حذف الحساب');
   const owned = await trx
     .selectFrom('properties')
     .selectAll()

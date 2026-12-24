@@ -65,6 +65,15 @@ export const CITIES: Readonly<Record<CityId, CityDef>> = {
   },
 };
 
+/** توقيت المدينة المحلي. */
+export const CITY_ZONES: Readonly<Record<CityId, string>> = {
+  riyadh: 'Asia/Riyadh',
+  jeddah: 'Asia/Riyadh',
+  dammam: 'Asia/Riyadh',
+  dubai: 'Asia/Dubai',
+  london: 'Europe/London',
+};
+
 export const isCityId = (value: string): value is CityId => Object.hasOwn(CITIES, value);
 
 export interface DistrictDef {

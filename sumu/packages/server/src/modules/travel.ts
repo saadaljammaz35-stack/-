@@ -821,6 +821,7 @@ export async function bookTrip(
           paid_account: paid.walletId,
           paid_currency: paid.currency,
           paid_minor: paid.ownMinor - paid.cashbackMinor,
+          escrow_minor: plan.payTo === 'escrow' ? plan.priceMinor : 0n,
           departs_at: plan.departsAt,
           arrives_at: plan.arrivesAt,
           booked_at: now,
@@ -856,8 +857,13 @@ export async function cancelBooked(
   const now = deps.clock.now();
   const owner = { worldId: row.world_id, characterId: row.character_id };
   const refund = (row.paid_minor * BigInt(bps)) / 10_000n;
-  const player = row.flight_id === null ? undefined : await flightCompany(trx, row.flight_id);
-  const from = { system: player === undefined ? ('market' as const) : ('escrow' as const) };
+  // تذكرة شركة لاعب فلوسها بالضمان بعملة الشركة، والاسترجاع يخرج منها بنفس النسبة.
+  const kept = row.escrow_minor;
+  const from = { system: kept === 0n ? ('market' as const) : ('escrow' as const) };
+  const held =
+    kept === 0n
+      ? {}
+      : { held: { currency: row.currency, amountMinor: (kept * BigInt(bps)) / 10_000n } };
   if (refund > 0n) {
     invariant(row.transaction_id !== null, 'paid trip lost its transaction');
     if (row.by_card) {
@@ -867,6 +873,7 @@ export async function cancelBooked(
         from,
         subject,
         bps,
+        ...held,
       });
     } else {
       await receive(trx, deps, {
@@ -878,12 +885,18 @@ export async function cancelBooked(
         subject,
         dedupeKey: `trip-refund:${row.id}`,
         from,
+        ...held,
       });
     }
   }
   await trx
     .updateTable('trips')
-    .set({ status: 'cancelled', refund_minor: refund, closed_at: now })
+    .set({
+      status: 'cancelled',
+      refund_minor: refund,
+      closed_at: now,
+      escrow_minor: refund > 0n ? kept - (kept * BigInt(bps)) / 10_000n : kept,
+    })
     .where('id', '=', row.id)
     .where('status', '=', 'booked')
     .execute();
@@ -905,16 +918,6 @@ export async function cancelBooked(
       .execute();
   }
 }
-
-const flightCompany = async (db: DbOrTrx, flightId: string) =>
-  (
-    await db
-      .selectFrom('flights as f')
-      .innerJoin('airlines as a', 'a.id', 'f.airline_id')
-      .select('a.company_id')
-      .where('f.id', '=', flightId)
-      .executeTakeFirst()
-  )?.company_id ?? undefined;
 
 /** الإلغاء قبل الإقلاع. إلغاء الأولى يلغي اللي بعدها لأنها تبدأ من وجهتها. */
 export async function cancelTrip(

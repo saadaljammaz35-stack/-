@@ -45,7 +45,7 @@ import { hqOutlook, setHeadquarters as applyHeadquarters } from './freelance.ts'
 import { once } from './idempotency.ts';
 import { character, company as firm, eventsFor, type PartyRef, settle } from './party.ts';
 import type { PlayerActor } from './players.ts';
-import { factsOf, marketValueOf, type PropertyRow } from './property-value.ts';
+import { buildingSpend, factsOf, marketValueOf, type PropertyRow } from './property-value.ts';
 import { setting } from './settings.ts';
 
 type LeaseRow = Selectable<DB['leases']>;
@@ -62,7 +62,7 @@ const STOCKED: Partial<Record<PropertyType, number>> = {
   shop: 2,
   office: 2,
   building: 1,
-  land: 1,
+  land: 2,
   warehouse: 2,
   factory: 2,
   farm: 2,
@@ -79,8 +79,8 @@ function draw(deps: Deps, worldId: string, type: PropertyType, place: DistrictDe
   const kind = PROPERTY_TYPES[type];
   const roll = () => randomInt(deps.random, 10_000) / 10_000;
   const [low, high] = kind.area;
-  // الأصغر أكثر من الأكبر، والمساحة مقربة لرقم مقروء.
-  const raw = low + (high - low) * roll() ** 1.6;
+  // الأصغر أكثر من الأكبر، والمساحة مقربة لرقم مقروء. الأراضي الكبيرة نادرة.
+  const raw = low + (high - low) * roll() ** (type === 'land' ? 3 : 1.6);
   const step = raw >= 1_000 ? 50 : raw >= 100 ? 5 : 1;
   const now = deps.clock.now();
   return {
@@ -541,7 +541,11 @@ export async function log(
     .execute();
 }
 
-async function mayManage(db: DbOrTrx, actor: PlayerActor, row: PropertyRow): Promise<PartyRef> {
+export async function mayManage(
+  db: DbOrTrx,
+  actor: PlayerActor,
+  row: PropertyRow,
+): Promise<PartyRef> {
   const owner = ownerOf(row);
   if (owner === null || row.world_id !== actor.worldId) throw new AppError('NOT_FOUND');
   if (owner.kind === 'character') {
@@ -916,6 +920,7 @@ const TENANTS: Partial<Record<PropertyType, readonly string[]>> = {
   building: ['شركة إدارة أملاك', 'سكن موظفين'],
   hotel: ['مشغّل فنادق'],
   tower: ['مجموعة استثمارية'],
+  quarter: ['شركة إدارة مجتمعات سكنية'],
 };
 
 /** يفتح عقد إيجار على عقار مقفل. المستأجر شركة لاعب أو مستأجر من النظام. */
@@ -1406,7 +1411,7 @@ registerWealthSource(async (db, owner, now) => {
     kind: 'property',
     assetsMinor: rows.reduce(
       (sum, row) => sum + toRiyals(marketValueOf(row, now), row.currency, now),
-      0n,
+      await buildingSpend(db, character(owner.characterId), 'SAR', now),
     ),
   };
 });

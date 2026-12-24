@@ -1015,6 +1015,7 @@ export async function closeCompany(trx: Trx, deps: Deps, company: CompanyRow): P
     .executeTakeFirst();
   if (listed !== undefined) throw new AppError('ASSET_BUSY');
   await catchUp(trx, deps, company, deps.clock.now());
+  await companyStep('stop', trx, deps, company);
   await liquidate(trx, deps, company, 'إقفال الشركة');
   await companyStep('settle', trx, deps, company);
   const { availableMinor } = await accountOf(trx, company.world_id, firm(company.id));
@@ -1041,6 +1042,7 @@ export async function closeCompany(trx: Trx, deps: Deps, company: CompanyRow): P
 async function bankrupt(trx: Trx, deps: Deps, company: CompanyRow): Promise<string[]> {
   const now = deps.clock.now();
   await withdrawListings(trx, deps, company);
+  await companyStep('stop', trx, deps, company);
   await companyStep('seize', trx, deps, company);
   const people = await liquidate(trx, deps, company, 'إفلاس الشركة');
   const { availableMinor } = await accountOf(trx, company.world_id, firm(company.id));

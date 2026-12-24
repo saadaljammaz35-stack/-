@@ -181,6 +181,31 @@ export const PROPERTY_ART: Readonly<Record<PropertyType, string>> = {
     stroke('M84 106V78M116 106V78', '#8D5C2C', 3.4) +
     box(74, 56, 52, 28, 3, GREEN) +
     fill('M100 61L111 70H107V78H93V70H89Z', LIT),
+  quarter:
+    fill('M0 112C50 104 150 104 200 112V124H0Z', '#9CC583') +
+    fill('M88 124L96 100H106L116 124Z', '#C49A63') +
+    stroke('M101 104V122', '#FFFFFF', 1.4, ' stroke-dasharray="4 3.4"') +
+    box(74, 30, 52, 34, 2, 'url(#sand)') +
+    crown(74, 30, 52, '#D9A876', 6.5) +
+    windows(80, 38, 4, 2, 6.4, 6, 11, 10) +
+    [16, 60, 118, 162]
+      .map((x, i) => {
+        const y = i === 1 || i === 2 ? 66 : 72;
+        const tone = i % 2 === 0 ? WALL : CLAY;
+        return (
+          box(x - 8, y, 38, GROUND - y - 4, 2, tone) +
+          crown(x - 8, y, 38, i % 2 === 0 ? '#E9D3AE' : '#D9A876', 6.3) +
+          windows(x - 2, y + 8, 2, 1, 8, 8, 16, 0, () => i % 2 === 0) +
+          fill(`M${x + 7} ${GROUND - 4}V${GROUND - 14}A4 4 0 0 1 ${x + 15} ${GROUND - 14}V${GROUND - 4}Z`, '#0A5F4B')
+        );
+      })
+      .join('') +
+    box(95, 14, 10, 18, 2, CLAY) +
+    fill('M94 14A6 6 0 0 1 106 14Z', '#0E7C62') +
+    stroke('M100 8V3', GOLD, 1.8) +
+    `<g transform="translate(0 -3)">${palm(50, 34, 0.75)}${palm(152, 34, 0.75)}</g>` +
+    bush(92) +
+    bush(112),
   building:
     box(52, 18, 58, 94, 3, WALL) +
     box(110, 42, 42, 70, 3, CLAY) +

@@ -13,6 +13,7 @@ import { GOOD_ART, goodArt } from './goods.ts';
 import { homeCard } from './home-card.ts';
 import { CITY_ART, cityArt, PROPERTY_ART, propertyArt } from './places.ts';
 import { bankCard, transferStrip } from './skyline.ts';
+import { VEHICLE_ART, vehicleArt } from './vehicles.ts';
 
 const root = join(import.meta.dirname, '../..');
 const assets = join(root, 'apps/mobile/assets');
@@ -22,7 +23,8 @@ const images = join(assets, 'images');
 const goods = join(assets, 'goods');
 const property = join(assets, 'property');
 const cities = join(assets, 'cities');
-for (const folder of [icons, avatars, images, goods, property, cities]) {
+const vehicles = join(assets, 'vehicles');
+for (const folder of [icons, avatars, images, goods, property, cities, vehicles]) {
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
 }
@@ -44,6 +46,7 @@ const picture = (svg: string, folder: string, name: string) =>
   sharp(Buffer.from(svg)).webp({ quality: 92, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(folder, `${name}.webp`));
 const APP_IDS = Object.keys(APP_ICONS) as (keyof typeof APP_ICONS)[];
 const PROPERTY_IDS = Object.keys(PROPERTY_ART) as (keyof typeof PROPERTY_ART)[];
+const VEHICLE_IDS = Object.keys(VEHICLE_ART) as (keyof typeof VEHICLE_ART)[];
 await Promise.all([
   card('bank-card', bankCard(), 395),
   card('transfer-strip', transferStrip(), 393),
@@ -57,6 +60,7 @@ await Promise.all([
   ...Object.keys(GOOD_ART).map((id) => picture(goodArt(id, 264), goods, id)),
   ...PROPERTY_IDS.map((id) => picture(propertyArt(id, 900), property, id)),
   ...CITY_ART.map((id) => picture(cityArt(id, 900), cities, id)),
+  ...VEHICLE_IDS.map((id) => picture(vehicleArt(id, 720), vehicles, id)),
 ]);
 
 /** الشعار على لوحة مربعة بعرض نسبي، للأيقونة التكيفية وشاشة البداية. */
@@ -110,6 +114,10 @@ ${list(PROPERTY_IDS, 'property')}
 
 export const cityPictures: Readonly<Record<string, ImageSourcePropType>> = {
 ${list(CITY_ART, 'cities')}
+};
+
+export const vehiclePictures: Readonly<Record<string, ImageSourcePropType>> = {
+${list(VEHICLE_IDS, 'vehicles')}
 };
 
 export const cardArt = {

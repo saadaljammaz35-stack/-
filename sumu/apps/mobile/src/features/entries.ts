@@ -114,6 +114,7 @@ const NOTICE_ICONS: Readonly<Record<NotificationDto['kind'], IconName>> = {
   auction_sold: 'gavel',
   auction_unsold: 'gavel',
   construction_done: 'crane',
+  construction_update: 'crane',
   loan_due: 'calendar',
   loan_late: 'alert',
   loan_closed: 'check',

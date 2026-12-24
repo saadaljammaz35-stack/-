@@ -167,7 +167,9 @@ export interface WorldTables {
     colour: string;
     company_id: string | null;
     status: Generated<'active' | 'closed'>;
+    founded_by: ColumnType<string | null, string | null | undefined, string | null>;
     created_at: Date;
+    updated_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
   };
   flights: {
     id: string;
@@ -205,6 +207,7 @@ export interface WorldTables {
     paid_currency: CurrencyCode;
     paid_minor: bigint;
     refund_minor: Generated<bigint>;
+    escrow_minor: Generated<bigint>;
     departs_at: Date;
     arrives_at: Date;
     booked_at: Date;

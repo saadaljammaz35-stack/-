@@ -22,6 +22,7 @@ import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
 import { exchangeHandlers } from './exchange-handlers.ts';
 import { incomeHandlers } from './income-handlers.ts';
+import { venturesHandlers } from './ventures-handlers.ts';
 import { worldHandlers } from './world-handlers.ts';
 
 type ActorFor<A> = A extends 'player'
@@ -146,6 +147,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...worldHandlers(deps),
     ...bankingHandlers(deps),
     ...exchangeHandlers(deps),
+    ...venturesHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {

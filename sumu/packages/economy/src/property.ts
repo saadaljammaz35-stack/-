@@ -32,7 +32,8 @@ export type PropertyType =
   | 'building'
   | 'hotel'
   | 'tower'
-  | 'palace';
+  | 'palace'
+  | 'quarter';
 
 const type = (
   id: PropertyType,
@@ -53,11 +54,13 @@ export const PROPERTY_TYPES: Readonly<Record<PropertyType, PropertyTypeDef>> = {
   warehouse: type('warehouse', 'مستودع', 0.8, [300, 1_400], 480, 0.25, 'industrial'),
   factory: type('factory', 'مصنع', 1.1, [800, 3_600], 460, 0.4, 'industrial'),
   farm: type('farm', 'مزرعة', 0.14, [6_000, 30_000], 380, 0.1, 'industrial'),
-  land: type('land', 'أرض', 0.6, [350, 2_400], 0, 0, 'any'),
+  land: type('land', 'أرض', 0.6, [350, 9_000], 0, 0, 'any'),
   building: type('building', 'عمارة سكنية', 1, [900, 2_600], 450, 0.6),
   hotel: type('hotel', 'فندق', 1.35, [1_800, 6_000], 430, 0.7),
   tower: type('tower', 'برج أعمال', 1.6, [6_000, 24_000], 400, 1),
   palace: type('palace', 'قصر', 2.2, [2_500, 9_000], 0, 0.9),
+  // ما ينباع من السوق: يطلع من مشاريع اللاعبين فقط.
+  quarter: type('quarter', 'حي سكني', 1.15, [6_000, 16_000], 430, 0.5),
 };
 export const PROPERTY_TYPE_IDS = Object.keys(PROPERTY_TYPES) as PropertyType[];
 
