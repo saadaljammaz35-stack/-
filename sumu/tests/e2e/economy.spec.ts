@@ -2,32 +2,10 @@ import { expect, test } from '@playwright/test';
 import { goodOf } from '@sumu/economy';
 import { characterId, fund, hurry, sql } from './database.ts';
 import { browserFontScale, layoutProblems } from './layout.ts';
-import { Phone, url } from './phone.ts';
+import { Phone } from './phone.ts';
+import { inspect, segment, visit } from './steps.ts';
 
 const GOODS = { shoes: goodOf('shoes')!.name };
-const WIDTHS = [320, 414, 768] as const;
-
-/** يفحص الشاشة الحالية على أصغر مقاس والمعتمد والجهاز اللوحي، ويرجع للمعتمد. */
-async function inspect(phone: Phone, screen: string, names: readonly string[] = []) {
-  const found: string[] = [];
-  for (const width of WIDTHS) {
-    await phone.page.setViewportSize({ width, height: width === 320 ? 568 : 896 });
-    await phone.page.waitForTimeout(200);
-    const problems = await layoutProblems(phone.page, { mayShorten: names });
-    found.push(...problems.map((problem) => `${screen} ${width}: ${problem}`));
-  }
-  await phone.page.setViewportSize({ width: 414, height: 896 });
-  return found;
-}
-
-const segment = (phone: Phone, name: string) =>
-  phone.page.getByRole('radio', { name, exact: true }).filter({ visible: true }).last().click();
-
-const visit = async (phone: Phone, path: string, testId: string) => {
-  await phone.page.goto(`${url()}${path}`);
-  await phone.see(testId);
-};
-
 test('من رأس المال إلى أول بيعة: شركة وفرع وطلب وشحنة وبيع ورواتب من الشاشات', async ({
   browser,
 }) => {

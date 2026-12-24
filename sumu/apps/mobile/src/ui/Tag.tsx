@@ -28,7 +28,12 @@ export function Tag({
   return (
     <View style={[styles.tag, { backgroundColor: look.back }]}>
       {icon === undefined ? null : <Icon name={icon} size={15} color={look.text} weight={2} />}
-      <Txt v="caption" w="bold" maxFontSizeMultiplier={1.5} style={{ color: look.text }}>
+      <Txt
+        v="caption"
+        w="bold"
+        maxFontSizeMultiplier={1.5}
+        style={[styles.text, { color: look.text }]}
+      >
         {text}
       </Txt>
     </View>
@@ -47,6 +52,8 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     paddingHorizontal: 9,
     paddingVertical: 3,
+    maxWidth: '100%',
   },
+  text: { flexShrink: 1 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
 });

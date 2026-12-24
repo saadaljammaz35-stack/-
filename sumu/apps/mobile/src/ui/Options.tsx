@@ -29,11 +29,14 @@ export function Options<T extends string | number>({
   readonly testID?: string;
 }) {
   // المبلغ ينزل تحت الاسم إذا ضاق السطر، بدل ما ينقسم.
-  const { cramped } = useLayout();
+  const { cramped, width, margin, fontScale } = useLayout();
+  const room = (width - margin * 2) * 0.4;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.list}>
       {options.map((option) => {
         const active = option.value === value;
+        const length = option.side?.replace(/[\u200e\u200f]/g, '').length ?? 0;
+        const below = cramped || length * 8.6 * fontScale > room;
         return (
           <Press
             key={option.value}
@@ -69,13 +72,13 @@ export function Options<T extends string | number>({
                     {option.hint}
                   </Txt>
                 )}
-                {option.side === undefined || !cramped ? null : (
+                {option.side === undefined || !below ? null : (
                   <Txt w="bold" c="inkStrong">
                     {option.side}
                   </Txt>
                 )}
               </View>
-              {option.side === undefined || cramped ? null : (
+              {option.side === undefined || below ? null : (
                 <Txt w="bold" c="inkStrong" style={styles.sideText}>
                   {option.side}
                 </Txt>

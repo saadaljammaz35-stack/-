@@ -217,17 +217,24 @@ function Plans({ project }: { readonly project: ProjectDetailsDto }) {
   );
 }
 
-function Offers({ project }: { readonly project: ProjectDetailsDto }) {
+function Offers({
+  project,
+  onChosen,
+}: {
+  readonly project: ProjectDetailsDto;
+  readonly onChosen?: () => void;
+}) {
   const act = useAct();
   const [contractorId, setContractor] = useState(project.offers[0]?.contractorId ?? '');
   const [supply, setSupply] = useState(project.supplies[0]?.id ?? 'local');
-  const choose = () => {
+  const choose = async () => {
     const body = { contractorId, supply };
-    return act.run(
+    const done = await act.run(
       `offer:${project.id}:${JSON.stringify(body)}`,
       (options) => api('chooseContractor', { params: { id: project.id }, body }, options),
       { touch: BUILD_TOUCH, done: t.build.offered },
     );
+    if (done !== undefined) onChosen?.();
   };
   return (
     <Section title={t.build.offers}>
@@ -279,7 +286,7 @@ function Sign({ project }: { readonly project: ProjectDetailsDto }) {
   const [changing, setChanging] = useState(false);
   const { contract } = project;
   if (contract === null) return null;
-  if (changing) return <Offers project={project} />;
+  if (changing) return <Offers project={project} onChosen={() => setChanging(false)} />;
   const sign = () =>
     act.run(
       `sign-build:${project.id}:${contract.version}`,
