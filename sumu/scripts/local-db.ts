@@ -7,8 +7,8 @@ import {
   createAdmin,
   createCharacter,
   type Deps,
-  ensureReferenceData,
   migrate,
+  prepare,
   register,
   silentLogger,
 } from '@sumu/server';
@@ -105,7 +105,7 @@ export async function seedDevAccounts(url: string): Promise<readonly DevAccount[
     return JSON.parse(readFileSync(ACCOUNTS_FILE, 'utf8')) as DevAccount[];
   const password = () => randomBytes(9).toString('base64url');
   const accounts = await withDeps(url, 'development', async (deps) => {
-    await ensureReferenceData(deps);
+    await prepare(deps);
     const created: DevAccount[] = [];
     for (const [username, displayName, avatar] of [
       ['tester_one', 'لاعب التجربة الأول', 'falcon'],

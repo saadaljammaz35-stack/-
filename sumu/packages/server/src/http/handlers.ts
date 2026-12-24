@@ -20,6 +20,7 @@ import * as transfers from '../modules/transfers.ts';
 import { landDue } from '../modules/travel.ts';
 import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
+import { exchangeHandlers } from './exchange-handlers.ts';
 import { incomeHandlers } from './income-handlers.ts';
 import { worldHandlers } from './world-handlers.ts';
 
@@ -144,6 +145,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...economyHandlers(deps),
     ...worldHandlers(deps),
     ...bankingHandlers(deps),
+    ...exchangeHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {
@@ -202,6 +204,20 @@ export function createHandlers(deps: Deps): Handlers {
     adminOrderBank: async ({ params, body }, { actor }) => {
       admin.requirePermission(actor, 'banks.order');
       await adminWorld.adminOrderBank(deps, actor, params.id, body);
+      return ok;
+    },
+    adminExchange: async (_input, { actor }) => {
+      admin.requirePermission(actor, 'exchange.read');
+      return adminWorld.adminExchange(deps);
+    },
+    adminOrderStock: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'exchange.order');
+      await adminWorld.adminOrderStock(deps, actor, params.id, body);
+      return ok;
+    },
+    adminCloseStockFlag: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'exchange.order');
+      await adminWorld.adminCloseStockFlag(deps, actor, params.id, body);
       return ok;
     },
     adminSettings: async (_input, { actor }) => {

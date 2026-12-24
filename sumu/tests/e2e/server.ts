@@ -5,7 +5,7 @@ import { chmodSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AdminRoleDto } from '@sumu/contracts';
-import { createAdmin, ensureReferenceData, migrate, silentLogger } from '@sumu/server';
+import { createAdmin, migrate, prepare, silentLogger } from '@sumu/server';
 import { createDeps, createPool } from '@sumu/server/node';
 import {
   freePort,
@@ -47,7 +47,7 @@ export default async function setup(): Promise<() => Promise<void>> {
     }),
     log: silentLogger,
   };
-  await ensureReferenceData(deps);
+  await prepare(deps);
   const password = randomBytes(12).toString('base64url');
   for (const role of ['owner', 'support', 'auditor'] satisfies AdminRoleDto[]) {
     await createAdmin(deps, {

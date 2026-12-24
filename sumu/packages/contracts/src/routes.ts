@@ -2,6 +2,7 @@ import { z } from './zod.ts';
 import { byId, cursor, Ok, route, type RouteDef } from './define.ts';
 import { economyRoutes } from './economy.ts';
 import { bankingRoutes } from './banking.ts';
+import { exchangeRoutes } from './exchange.ts';
 import { worldRoutes } from './world.ts';
 import { incomeRoutes } from './income.ts';
 import * as s from './schemas.ts';
@@ -239,6 +240,17 @@ export const adminRoutes = {
     ]),
     response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'BANK_UNAVAILABLE'],
   }),
+  adminExchange: route({ method: 'GET', path: '/admin/v1/exchange', auth: 'admin', summary: 'حالة الأسهم وبلاغات التداول المشتبه', response: s.AdminExchange }),
+  adminOrderStock: route({
+    method: 'POST', path: '/admin/v1/stocks/{id}/orders', auth: 'admin', summary: 'إيقاف تداول سهم أو استئنافه بسبب مسجل ومعلن', params: byId,
+    body: z.object({ action: z.enum(['halt', 'resume']), reason: z.string().trim().min(10).max(300) }),
+    response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'STAGE_PASSED'],
+  }),
+  adminCloseStockFlag: route({
+    method: 'POST', path: '/admin/v1/stock-flags/{id}/close', auth: 'admin', summary: 'نتيجة مراجعة بلاغ تداول. لا تعاقب أحداً من نفسها', params: byId,
+    body: z.object({ outcome: z.enum(['cleared', 'confirmed']), note: z.string().trim().min(10).max(300) }),
+    response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'STAGE_PASSED'],
+  }),
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
 
@@ -248,6 +260,7 @@ export const playerRoutes = {
   ...economyRoutes,
   ...worldRoutes,
   ...bankingRoutes,
+  ...exchangeRoutes,
 } as const satisfies Record<
   string,
   RouteDef

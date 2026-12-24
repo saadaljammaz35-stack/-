@@ -4,7 +4,7 @@
  */
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
-import { createAdmin, ensureReferenceData, reconcile } from '@sumu/server';
+import { createAdmin, prepare, reconcile } from '@sumu/server';
 import { ADMIN_ROLES } from '@sumu/contracts';
 import {
   dropLocalDatabase,
@@ -36,7 +36,7 @@ async function run(work: (url: string) => Promise<void>): Promise<void> {
 
 async function applyMigrations(url: string): Promise<void> {
   const applied = await migrateDatabase(url);
-  await withDeps(url, env, ensureReferenceData);
+  await withDeps(url, env, prepare);
   console.log(applied.length === 0 ? 'القاعدة على آخر إصدار.' : `رُحّلت: ${applied.join('، ')}`);
 }
 

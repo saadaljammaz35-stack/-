@@ -21,7 +21,9 @@ export async function attempt<T>(
     await sql`release savepoint step`.execute(trx);
     return result;
   } catch (error) {
+    // التحرير بعد التراجع ضروري: بدونه تتراجع خطوة أكبر إلى هذي النقطة بدل نقطتها.
     await sql`rollback to savepoint step`.execute(trx);
+    await sql`release savepoint step`.execute(trx);
     onError(error);
     return undefined;
   }

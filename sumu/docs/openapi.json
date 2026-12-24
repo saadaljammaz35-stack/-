@@ -9908,6 +9908,28 @@
                       "kind",
                       "publicNo"
                     ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "ipo"
+                      },
+                      "offerBps": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9000
+                      },
+                      "priceMinor": {
+                        "$ref": "#/components/schemas/PositiveMinor"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "offerBps",
+                      "priceMinor"
+                    ]
                   }
                 ]
               }
@@ -10044,7 +10066,7 @@
             }
           },
           "409": {
-            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nCOMPANY_BLOCKED: على الشركة ذمم ما انسددت. سددها عشان تكمل التوسع والتوظيف\nSTAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nCOMPANY_BLOCKED: على الشركة ذمم ما انسددت. سددها عشان تكمل التوسع والتوظيف\nSTAGE_PASSED: هذي الخطوة خلصت من قبل\nNOT_ELIGIBLE: باقي عليك شروط ما اكتملت",
             "content": {
               "application/json": {
                 "schema": {
@@ -17991,6 +18013,1244 @@
         }
       }
     },
+    "/v1/exchanges": {
+      "get": {
+        "operationId": "exchanges",
+        "summary": "أسواق الأسهم وأوقاتها ومؤشراتها",
+        "tags": [
+          "exchanges"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serverTime": {
+                      "$ref": "#/components/schemas/Instant"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Exchange"
+                      }
+                    }
+                  },
+                  "required": [
+                    "serverTime",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks": {
+      "get": {
+        "operationId": "stocks",
+        "summary": "أسهم سوق بالبحث والترتيب",
+        "tags": [
+          "stocks"
+        ],
+        "parameters": [
+          {
+            "name": "exchange",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "riyadh",
+              "type": "string",
+              "enum": [
+                "riyadh",
+                "dubai",
+                "london"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "value",
+              "type": "string",
+              "enum": [
+                "name",
+                "rising",
+                "falling",
+                "volume",
+                "value"
+              ]
+            }
+          },
+          {
+            "name": "watched",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Stock"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{id}": {
+      "get": {
+        "operationId": "stock",
+        "summary": "السهم: العمق والحدود والقوائم والإفصاحات وملكيتك",
+        "tags": [
+          "stocks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{id}/chart": {
+      "get": {
+        "operationId": "stockChart",
+        "summary": "رسم السعر من الصفقات المسجلة فقط",
+        "tags": [
+          "stocks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "range": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "week",
+                        "month",
+                        "year"
+                      ]
+                    },
+                    "enough": {
+                      "type": "boolean"
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "$ref": "#/components/schemas/Instant"
+                          },
+                          "closeMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "volume": {
+                            "type": "string",
+                            "pattern": "^\\d+$"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "closeMinor",
+                          "volume"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "range",
+                    "enough",
+                    "points"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{id}/orders/preview": {
+      "post": {
+        "operationId": "previewOrder",
+        "summary": "أثر الأمر ورسومه قبل إرساله",
+        "tags": [
+          "stocks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "buy",
+                      "sell"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "limit",
+                      "market"
+                    ]
+                  },
+                  "shares": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,11}$"
+                  },
+                  "limitMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "slippageBps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "side",
+                  "kind",
+                  "shares"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CURRENCY_MISMATCH: عملة الحسابين مختلفة. حوّلها من الصرف بين حساباتك أول",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{id}/orders": {
+      "post": {
+        "operationId": "placeOrder",
+        "summary": "أمر شراء أو بيع بسعر محدد أو بسعر السوق",
+        "tags": [
+          "stocks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "buy",
+                      "sell"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "limit",
+                      "market"
+                    ]
+                  },
+                  "shares": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,11}$"
+                  },
+                  "limitMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "slippageBps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "side",
+                  "kind",
+                  "shares"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MARKET_CLOSED: السوق مقفل الحين. حط أمر بسعر محدد وينفذ مع الافتتاح\nNO_LIQUIDITY: ما فيه أحد يبيع أو يشتري هذا السهم الحين. جرّب أمر بسعر محدد\nPRICE_OUT_OF_RANGE: السعر برا حدود اليوم المسموحة لهذا السهم\nSELF_TRADE: عندك أمر معاكس بنفس السعر. ألغه أول، ما ينفع تتداول مع نفسك\nINSUFFICIENT_FUNDS: رصيدك ما يكفي\nNO_STOCK: المخزون ما يكفي لهذي العملية\nCURRENCY_MISMATCH: عملة الحسابين مختلفة. حوّلها من الصرف بين حساباتك أول\nLIMIT_REACHED: وصلت الحد المسموح\nTRADE_BANNED: عليك منع تداول. سببه ومدته في الخدمات الحكومية\nSTOCK_HALTED: تداول هذا السهم موقوف. السبب معلن في صفحته",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-orders/{id}/cancel": {
+      "post": {
+        "operationId": "cancelOrder",
+        "summary": "إلغاء ما بقي من أمر مفتوح",
+        "tags": [
+          "stock-orders"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/portfolio": {
+      "get": {
+        "operationId": "portfolio",
+        "summary": "محفظة الأسهم والأوامر والاكتتابات",
+        "tags": [
+          "portfolio"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portfolio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{id}/alerts": {
+      "post": {
+        "operationId": "addStockAlert",
+        "summary": "تنبيه عند وصول سعر",
+        "tags": [
+          "stocks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "above",
+                      "below"
+                    ]
+                  },
+                  "priceMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                },
+                "required": [
+                  "direction",
+                  "priceMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "above",
+                        "below"
+                      ]
+                    },
+                    "priceMinor": {
+                      "$ref": "#/components/schemas/Minor"
+                    },
+                    "firedAt": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Instant"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "direction",
+                    "priceMinor",
+                    "firedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-alerts/{id}": {
+      "delete": {
+        "operationId": "removeStockAlert",
+        "summary": "حذف تنبيه سعر",
+        "tags": [
+          "stock-alerts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-news": {
+      "get": {
+        "operationId": "stockNews",
+        "summary": "آخر إفصاحات الشركات المدرجة",
+        "tags": [
+          "stock-news"
+        ],
+        "parameters": [
+          {
+            "name": "exchange",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "riyadh",
+                "dubai",
+                "london"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StockNews"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-offers": {
+      "get": {
+        "operationId": "stockOffers",
+        "summary": "الطروحات العامة المفتوحة وآخر ما أُقفل",
+        "tags": [
+          "stock-offers"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StockOffer"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/{id}/offer-preview": {
+      "post": {
+        "operationId": "previewOffer",
+        "summary": "شروط طرح الشركة وأثره على ملاكها قبل التصويت",
+        "tags": [
+          "companies"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "offerBps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9000
+                  },
+                  "priceMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  }
+                },
+                "required": [
+                  "offerBps"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_ELIGIBLE: باقي عليك شروط ما اكتملت",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-offers/{id}/subscriptions": {
+      "post": {
+        "operationId": "subscribeOffer",
+        "summary": "اكتتاب بحجز المبلغ، والزائد يرجع بعد التخصيص",
+        "tags": [
+          "stock-offers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shares": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,11}$"
+                  },
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "shares"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOffer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nOFFER_CLOSED: الطرح تقفّل\nCURRENCY_MISMATCH: عملة الحسابين مختلفة. حوّلها من الصرف بين حساباتك أول\nLIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-subscriptions/{id}/cancel": {
+      "post": {
+        "operationId": "cancelSubscription",
+        "summary": "سحب الاكتتاب قبل إقفال الطرح",
+        "tags": [
+          "stock-subscriptions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOffer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "OFFER_CLOSED: الطرح تقفّل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/v1/login": {
       "post": {
         "operationId": "adminLogin",
@@ -19873,6 +21133,279 @@
           },
           "409": {
             "description": "BANK_UNAVAILABLE: هذي الخدمة موقوفة عند هذا البنك حالياً. جرّب بنك ثاني",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/exchange": {
+      "get": {
+        "operationId": "adminExchange",
+        "summary": "حالة الأسهم وبلاغات التداول المشتبه",
+        "tags": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminExchange"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/stocks/{id}/orders": {
+      "post": {
+        "operationId": "adminOrderStock",
+        "summary": "إيقاف تداول سهم أو استئنافه بسبب مسجل ومعلن",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "halt",
+                      "resume"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "action",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/stock-flags/{id}/close": {
+      "post": {
+        "operationId": "adminCloseStockFlag",
+        "summary": "نتيجة مراجعة بلاغ تداول. لا تعاقب أحداً من نفسها",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "cleared",
+                      "confirmed"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
             "content": {
               "application/json": {
                 "schema": {
@@ -21778,6 +23311,8 @@
               "bank_opened",
               "insured",
               "trade_filled",
+              "stock_alert",
+              "shares_allotted",
               "flight_landed",
               "flight_cancelled",
               "service_done",
@@ -25301,7 +26836,8 @@
                   "type": "string",
                   "enum": [
                     "character",
-                    "company"
+                    "company",
+                    "system"
                   ]
                 },
                 "companyId": {
@@ -30126,6 +31662,1560 @@
         ],
         "additionalProperties": false
       },
+      "Exchange": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "riyadh",
+              "dubai",
+              "london"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "opensAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "closesAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "hours": {
+            "type": "object",
+            "properties": {
+              "opens": {
+                "type": "string"
+              },
+              "closes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "opens",
+              "closes"
+            ],
+            "additionalProperties": false
+          },
+          "index": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "changeBps": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "history": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "value",
+              "changeBps",
+              "history"
+            ],
+            "additionalProperties": false
+          },
+          "stocks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rising": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "falling": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "currency",
+          "open",
+          "opensAt",
+          "closesAt",
+          "hours",
+          "index",
+          "stocks",
+          "rising",
+          "falling"
+        ],
+        "additionalProperties": false
+      },
+      "Stock": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string"
+          },
+          "exchange": {
+            "type": "string",
+            "enum": [
+              "riyadh",
+              "dubai",
+              "london"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offering",
+              "listed",
+              "halted",
+              "delisted"
+            ]
+          },
+          "playerOwned": {
+            "type": "boolean"
+          },
+          "lastMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "traded": {
+            "type": "boolean"
+          },
+          "changeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "changeBps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "volume": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "liquidity": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "none"
+            ]
+          },
+          "watched": {
+            "type": "boolean"
+          },
+          "myShares": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "spark": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "sector",
+          "exchange",
+          "currency",
+          "status",
+          "playerOwned",
+          "lastMinor",
+          "traded",
+          "changeMinor",
+          "changeBps",
+          "volume",
+          "liquidity",
+          "watched",
+          "myShares",
+          "spark"
+        ],
+        "additionalProperties": false
+      },
+      "StockDetails": {
+        "type": "object",
+        "properties": {
+          "stock": {
+            "$ref": "#/$defs/Stock"
+          },
+          "serverTime": {
+            "$ref": "#/$defs/Instant"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "haltReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              },
+              "opensAt": {
+                "$ref": "#/$defs/Instant"
+              },
+              "closesAt": {
+                "$ref": "#/$defs/Instant"
+              }
+            },
+            "required": [
+              "open",
+              "opensAt",
+              "closesAt"
+            ],
+            "additionalProperties": false
+          },
+          "day": {
+            "type": "object",
+            "properties": {
+              "openMinor": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "highMinor": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lowMinor": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "previousMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "valueMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "playerVolume": {
+                "type": "string",
+                "pattern": "^\\d+$"
+              },
+              "systemVolume": {
+                "type": "string",
+                "pattern": "^\\d+$"
+              }
+            },
+            "required": [
+              "openMinor",
+              "highMinor",
+              "lowMinor",
+              "previousMinor",
+              "valueMinor",
+              "playerVolume",
+              "systemVolume"
+            ],
+            "additionalProperties": false
+          },
+          "band": {
+            "type": "object",
+            "properties": {
+              "lowMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "highMinor": {
+                "$ref": "#/$defs/Minor"
+              }
+            },
+            "required": [
+              "lowMinor",
+              "highMinor"
+            ],
+            "additionalProperties": false
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "bids": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "priceMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^\\d+$"
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "priceMinor",
+                    "shares",
+                    "mine"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "asks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "priceMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^\\d+$"
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "priceMinor",
+                    "shares",
+                    "mine"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "bids",
+              "asks"
+            ],
+            "additionalProperties": false
+          },
+          "totalShares": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "capMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "fees": {
+            "type": "object",
+            "properties": {
+              "brokerBps": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "bankBps": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "slippageBps": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "maxSlippageBps": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "brokerBps",
+              "bankBps",
+              "slippageBps",
+              "maxSlippageBps"
+            ],
+            "additionalProperties": false
+          },
+          "orderDays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "shares": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "reserved": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "averageMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "costMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "valueMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "unrealisedMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "realisedMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "dividendsMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "feesMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "ownershipPpm": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "shares",
+                  "reserved",
+                  "averageMinor",
+                  "costMinor",
+                  "valueMinor",
+                  "unrealisedMinor",
+                  "realisedMinor",
+                  "dividendsMinor",
+                  "feesMinor",
+                  "ownershipPpm"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/StockOrder"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "above",
+                    "below"
+                  ]
+                },
+                "priceMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "firedAt": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Instant"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "priceMinor",
+                "firedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "no": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "$ref": "#/$defs/Instant"
+                },
+                "to": {
+                  "$ref": "#/$defs/Instant"
+                },
+                "revenueMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "profitMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "assetsMinor": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "debtMinor": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "dividendMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "perShareMilli": {
+                  "type": "string",
+                  "pattern": "^-?\\d+$"
+                }
+              },
+              "required": [
+                "no",
+                "from",
+                "to",
+                "revenueMinor",
+                "profitMinor",
+                "assetsMinor",
+                "debtMinor",
+                "dividendMinor",
+                "perShareMilli"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dividends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "totalMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "perShareMilli": {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                },
+                "recordAt": {
+                  "$ref": "#/$defs/Instant"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "announced",
+                    "paid",
+                    "cancelled"
+                  ]
+                },
+                "myMinor": {
+                  "$ref": "#/$defs/Minor"
+                }
+              },
+              "required": [
+                "id",
+                "totalMinor",
+                "perShareMilli",
+                "recordAt",
+                "status",
+                "myMinor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "news": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/StockNews"
+            }
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ppm": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "name",
+                "ppm"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "trades": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "priceMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "shares": {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "player",
+                    "mixed",
+                    "system"
+                  ]
+                },
+                "at": {
+                  "$ref": "#/$defs/Instant"
+                }
+              },
+              "required": [
+                "id",
+                "priceMinor",
+                "shares",
+                "source",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stock",
+          "serverTime",
+          "bio",
+          "companyId",
+          "haltReason",
+          "session",
+          "day",
+          "band",
+          "book",
+          "totalShares",
+          "capMinor",
+          "fees",
+          "orderDays",
+          "position",
+          "orders",
+          "alerts",
+          "reports",
+          "dividends",
+          "news",
+          "owners",
+          "trades"
+        ],
+        "additionalProperties": false
+      },
+      "StockOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stockId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "limit",
+              "market"
+            ]
+          },
+          "shares": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "filled": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "priceMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "averageMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spentMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "feeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "heldMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "filled",
+              "cancelled",
+              "expired"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "stockId",
+          "code",
+          "name",
+          "currency",
+          "side",
+          "kind",
+          "shares",
+          "filled",
+          "priceMinor",
+          "averageMinor",
+          "spentMinor",
+          "feeMinor",
+          "heldMinor",
+          "status",
+          "reason",
+          "expiresAt",
+          "createdAt",
+          "closedAt",
+          "company"
+        ],
+        "additionalProperties": false
+      },
+      "StockNews": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stockId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "results",
+              "dividend",
+              "owner",
+              "management",
+              "halt",
+              "trouble",
+              "offer"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "at": {
+            "$ref": "#/$defs/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "stockId",
+          "code",
+          "name",
+          "kind",
+          "title",
+          "body",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "OrderPreview": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "limit",
+              "market"
+            ]
+          },
+          "shares": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "expected": {
+            "type": "object",
+            "properties": {
+              "shares": {
+                "type": "string",
+                "pattern": "^\\d+$"
+              },
+              "valueMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "averageMinor": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "shares",
+              "valueMinor",
+              "averageMinor"
+            ],
+            "additionalProperties": false
+          },
+          "capMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "fees": {
+            "type": "object",
+            "properties": {
+              "brokerMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "bankMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "totalMinor": {
+                "$ref": "#/$defs/Minor"
+              }
+            },
+            "required": [
+              "brokerMinor",
+              "bankMinor",
+              "totalMinor"
+            ],
+            "additionalProperties": false
+          },
+          "cashMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "availableMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "availableAfterMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "sharesBefore": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "sharesAfter": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "ownershipPpm": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "marketOpen": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "side",
+          "kind",
+          "shares",
+          "currency",
+          "expected",
+          "capMinor",
+          "fees",
+          "cashMinor",
+          "availableMinor",
+          "availableAfterMinor",
+          "sharesBefore",
+          "sharesAfter",
+          "ownershipPpm",
+          "marketOpen",
+          "warnings",
+          "problem"
+        ],
+        "additionalProperties": false
+      },
+      "Portfolio": {
+        "type": "object",
+        "properties": {
+          "valueMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "costMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "unrealisedMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "realisedMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "dividendsMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "todayMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stock": {
+                  "$ref": "#/$defs/Stock"
+                },
+                "position": {
+                  "type": "object",
+                  "properties": {
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^\\d+$"
+                    },
+                    "reserved": {
+                      "type": "string",
+                      "pattern": "^\\d+$"
+                    },
+                    "averageMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "costMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "valueMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "unrealisedMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "realisedMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "dividendsMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "feesMinor": {
+                      "$ref": "#/$defs/Minor"
+                    },
+                    "ownershipPpm": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "shares",
+                    "reserved",
+                    "averageMinor",
+                    "costMinor",
+                    "valueMinor",
+                    "unrealisedMinor",
+                    "realisedMinor",
+                    "dividendsMinor",
+                    "feesMinor",
+                    "ownershipPpm"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "stock",
+                "position"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/StockOrder"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/StockOrder"
+            }
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/StockOffer"
+            }
+          }
+        },
+        "required": [
+          "valueMinor",
+          "costMinor",
+          "unrealisedMinor",
+          "realisedMinor",
+          "dividendsMinor",
+          "todayMinor",
+          "items",
+          "orders",
+          "history",
+          "offers"
+        ],
+        "additionalProperties": false
+      },
+      "StockOffer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stockId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "exchange": {
+            "type": "string",
+            "enum": [
+              "riyadh",
+              "dubai",
+              "london"
+            ]
+          },
+          "shares": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "priceMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "raiseMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "offerPpm": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "valueMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "fairMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "demandShares": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "coveragePpm": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "minShares": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "minFillPpm": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "cancelled"
+            ]
+          },
+          "closesAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "shares": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "allotted": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "heldMinor": {
+                    "$ref": "#/$defs/Minor"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "allotted",
+                      "refunded",
+                      "cancelled"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "shares",
+                  "allotted",
+                  "heldMinor",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "stockId",
+          "companyId",
+          "code",
+          "name",
+          "sector",
+          "bio",
+          "currency",
+          "exchange",
+          "shares",
+          "priceMinor",
+          "raiseMinor",
+          "offerPpm",
+          "valueMinor",
+          "fairMinor",
+          "demandShares",
+          "coveragePpm",
+          "minShares",
+          "minFillPpm",
+          "status",
+          "closesAt",
+          "mine"
+        ],
+        "additionalProperties": false
+      },
+      "OfferPreview": {
+        "type": "object",
+        "properties": {
+          "exchange": {
+            "type": "string",
+            "enum": [
+              "riyadh",
+              "dubai",
+              "london"
+            ]
+          },
+          "exchangeName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "met": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "met"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "shares": {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "priceMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "raiseMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "feeMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "fairMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "priceRange": {
+            "type": "object",
+            "properties": {
+              "lowMinor": {
+                "$ref": "#/$defs/Minor"
+              },
+              "highMinor": {
+                "$ref": "#/$defs/Minor"
+              }
+            },
+            "required": [
+              "lowMinor",
+              "highMinor"
+            ],
+            "additionalProperties": false
+          },
+          "valueAfterMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "debtMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "minFillPpm": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "holders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "beforePpm": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "afterPpm": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "control": {
+                  "type": "string",
+                  "enum": [
+                    "keeps",
+                    "loses",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "beforePpm",
+                "afterPpm",
+                "control"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "clauses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "exchange",
+          "exchangeName",
+          "currency",
+          "checks",
+          "eligible",
+          "shares",
+          "priceMinor",
+          "raiseMinor",
+          "feeMinor",
+          "fairMinor",
+          "priceRange",
+          "valueAfterMinor",
+          "debtMinor",
+          "hours",
+          "minFillPpm",
+          "holders",
+          "clauses"
+        ],
+        "additionalProperties": false
+      },
       "AdminMe": {
         "type": "object",
         "properties": {
@@ -30527,6 +33617,187 @@
           "drifted",
           "unbalanced",
           "moneySupply"
+        ],
+        "additionalProperties": false
+      },
+      "AdminExchange": {
+        "type": "object",
+        "properties": {
+          "stocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "exchange": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "SAR",
+                    "AED",
+                    "GBP"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "offering",
+                    "listed",
+                    "halted",
+                    "delisted",
+                    "cancelled"
+                  ]
+                },
+                "playerOwned": {
+                  "type": "boolean"
+                },
+                "lastMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "changeBps": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "playerVolume": {
+                  "type": "string"
+                },
+                "systemVolume": {
+                  "type": "string"
+                },
+                "openOrders": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "haltReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tickedAt": {
+                  "$ref": "#/$defs/Instant"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name",
+                "exchange",
+                "currency",
+                "status",
+                "playerOwned",
+                "lastMinor",
+                "changeBps",
+                "playerVolume",
+                "systemVolume",
+                "openOrders",
+                "haltReason",
+                "tickedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "SAR",
+                    "AED",
+                    "GBP"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "circular",
+                    "linked"
+                  ]
+                },
+                "parties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "shares": {
+                  "type": "string"
+                },
+                "valueMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "trades": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "cleared",
+                    "confirmed"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "$ref": "#/$defs/Instant"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name",
+                "currency",
+                "kind",
+                "parties",
+                "shares",
+                "valueMinor",
+                "trades",
+                "status",
+                "note",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stocks",
+          "flags"
         ],
         "additionalProperties": false
       }

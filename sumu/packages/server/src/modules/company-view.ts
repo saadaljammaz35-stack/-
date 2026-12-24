@@ -43,6 +43,7 @@ import {
   LIVE,
   proposalDto,
   shareholders,
+  SYSTEM_INVESTORS,
 } from './companies.ts';
 import { nextDues } from './company-pay.ts';
 import { completedCourses, experienceOf } from './experience.ts';
@@ -353,6 +354,7 @@ async function holderDtos(
   net: bigint,
 ): Promise<CompanyDetailsDto['holders']> {
   const rows = await shareholders(db, company.id);
+  const system = { name: SYSTEM_INVESTORS, public_no: '' };
   const ids = (kind: string) =>
     rows.filter((row) => row.holder_kind === kind).map((row) => row.holder_id);
   const [people, firms] = await Promise.all([
@@ -374,14 +376,17 @@ async function holderDtos(
   const known = new Map([...people, ...firms].map((row) => [row.id, row]));
   return rows
     .toSorted((a, b) => (a.shares > b.shares ? -1 : 1))
-    .map((row) => ({
-      name: known.get(row.holder_id)?.name ?? '',
-      kind: row.holder_kind,
-      companyId: row.holder_kind === 'company' ? row.holder_id : null,
-      publicNo: known.get(row.holder_id)?.public_no ?? '',
-      sharePpm: sharePpm(row.shares, company.total_shares),
-      valueMinor: shareValueMinor(net, row.shares, company.total_shares).toString(),
-    }));
+    .map((row) => {
+      const holder = row.holder_kind === 'system' ? system : known.get(row.holder_id);
+      return {
+        name: holder?.name ?? '',
+        kind: row.holder_kind,
+        companyId: row.holder_kind === 'company' ? row.holder_id : null,
+        publicNo: holder?.public_no ?? '',
+        sharePpm: sharePpm(row.shares, company.total_shares),
+        valueMinor: shareValueMinor(net, row.shares, company.total_shares).toString(),
+      };
+    });
 }
 
 async function partnerDtos(db: DbOrTrx, id: string): Promise<CompanyDetailsDto['partners']> {

@@ -1,0 +1,241 @@
+import type { CurrencyCode, ExchangeId, SectorId } from '@sumu/economy';
+import type { ColumnType, Generated, GeneratedAlways } from 'kysely';
+import type { HolderKind, PartyKind } from './economy-tables.ts';
+
+type Json<T> = ColumnType<T, unknown, unknown>;
+
+export type StockStatus = 'offering' | 'listed' | 'halted' | 'delisted' | 'cancelled';
+export type StockNewsKind =
+  'listing' | 'results' | 'dividend' | 'owner' | 'management' | 'halt' | 'trouble' | 'offer';
+
+/** جداول سوق الأسهم كما في 0009_exchange.sql. */
+export interface ExchangeTables {
+  server_state: { key: string; value: string; created_at: Date };
+  stock_exchanges: {
+    world_id: string;
+    id: ExchangeId;
+    currency: CurrencyCode;
+    divisor: ColumnType<string, string | number, string | number>;
+    market_seed: string;
+    created_at: Date;
+  };
+  exchange_days: {
+    world_id: string;
+    exchange_id: ExchangeId;
+    day_key: string;
+    open_index: bigint;
+    close_index: bigint;
+  };
+  stocks: {
+    id: string;
+    world_id: string;
+    exchange_id: ExchangeId;
+    code: string;
+    name: string;
+    sector: SectorId;
+    bio: Generated<string>;
+    company_id: string | null;
+    seed: string;
+    base_minor: bigint;
+    total_shares: bigint;
+    vol: number;
+    payout_bps: number;
+    status: StockStatus;
+    halt_reason: string | null;
+    last_minor: bigint | null;
+    fair_minor: bigint;
+    fair_at: Date;
+    prev_close_minor: bigint;
+    limit_bps: number;
+    day_key: string;
+    open_minor: bigint | null;
+    high_minor: bigint | null;
+    low_minor: bigint | null;
+    volume: Generated<bigint>;
+    system_volume: Generated<bigint>;
+    value_minor: Generated<bigint>;
+    pressure_bps: Generated<number>;
+    reported_no: Generated<number>;
+    ticked_at: Date;
+    listed_at: Date | null;
+    created_at: Date;
+    updated_at: Date;
+  };
+  stock_positions: {
+    world_id: string;
+    stock_id: string;
+    holder_kind: HolderKind;
+    holder_id: string;
+    shares: bigint;
+    reserved: Generated<bigint>;
+    cost_minor: Generated<bigint>;
+    updated_at: Date;
+  };
+  stock_results: {
+    world_id: string;
+    stock_id: string;
+    holder_kind: PartyKind;
+    holder_id: string;
+    realised_minor: Generated<bigint>;
+    dividends_minor: Generated<bigint>;
+    fees_minor: Generated<bigint>;
+    updated_at: Date;
+  };
+  stock_orders: {
+    id: string;
+    seq: GeneratedAlways<bigint>;
+    world_id: string;
+    stock_id: string;
+    side: 'buy' | 'sell';
+    kind: 'limit' | 'market';
+    source: 'player' | 'system';
+    party_kind: PartyKind | null;
+    party_id: string | null;
+    placed_by: string | null;
+    account_id: string | null;
+    quantity: bigint;
+    filled: Generated<bigint>;
+    price_minor: bigint;
+    spent_minor: Generated<bigint>;
+    fee_minor: Generated<bigint>;
+    hold_id: string | null;
+    status: Generated<'open' | 'filled' | 'cancelled' | 'expired'>;
+    close_reason: string | null;
+    expires_at: Date | null;
+    created_at: Date;
+    closed_at: Date | null;
+  };
+  stock_trades: {
+    id: string;
+    world_id: string;
+    stock_id: string;
+    price_minor: bigint;
+    shares: bigint;
+    source: 'player' | 'mixed' | 'system';
+    buy_order_id: string | null;
+    sell_order_id: string | null;
+    buyer_kind: PartyKind | null;
+    buyer_id: string | null;
+    buyer_actor: string | null;
+    seller_kind: PartyKind | null;
+    seller_id: string | null;
+    seller_actor: string | null;
+    buyer_fee: Generated<bigint>;
+    seller_fee: Generated<bigint>;
+    transaction_id: string | null;
+    created_at: Date;
+  };
+  stock_candles: {
+    world_id: string;
+    stock_id: string;
+    day_key: string;
+    open_minor: bigint;
+    high_minor: bigint;
+    low_minor: bigint;
+    close_minor: bigint;
+    volume: bigint;
+    system_volume: bigint;
+    value_minor: bigint;
+  };
+  stock_alerts: {
+    id: string;
+    world_id: string;
+    character_id: string;
+    stock_id: string;
+    direction: 'above' | 'below';
+    price_minor: bigint;
+    created_at: Date;
+    fired_at: Date | null;
+  };
+  stock_reports: {
+    world_id: string;
+    stock_id: string;
+    no: number;
+    from_at: Date;
+    to_at: Date;
+    revenue_minor: bigint;
+    profit_minor: bigint;
+    assets_minor: bigint | null;
+    debt_minor: bigint | null;
+    dividend_minor: Generated<bigint>;
+    published_at: Date;
+  };
+  stock_news: {
+    id: string;
+    world_id: string;
+    stock_id: string;
+    kind: StockNewsKind;
+    title: string;
+    body: string;
+    created_at: Date;
+  };
+  stock_dividends: {
+    id: string;
+    world_id: string;
+    stock_id: string;
+    total_minor: bigint;
+    record_at: Date;
+    status: Generated<'announced' | 'paid' | 'cancelled'>;
+    hold_id: string | null;
+    source_key: string;
+    announced_at: Date;
+    closed_at: Date | null;
+  };
+  stock_dividend_payments: {
+    world_id: string;
+    dividend_id: string;
+    holder_kind: PartyKind;
+    holder_id: string;
+    shares: bigint;
+    amount_minor: bigint;
+    paid_at: Date;
+  };
+  stock_offers: {
+    id: string;
+    world_id: string;
+    stock_id: string;
+    company_id: string;
+    proposal_id: string;
+    shares: bigint;
+    price_minor: bigint;
+    status: Generated<'open' | 'done' | 'cancelled'>;
+    demand_shares: Generated<bigint>;
+    system_shares: Generated<bigint>;
+    sold_shares: Generated<bigint>;
+    opens_at: Date;
+    closes_at: Date;
+    closed_at: Date | null;
+    close_reason: string | null;
+  };
+  stock_subscriptions: {
+    id: string;
+    world_id: string;
+    offer_id: string;
+    party_kind: PartyKind;
+    party_id: string;
+    placed_by: string;
+    account_id: string | null;
+    shares: bigint;
+    allotted: Generated<bigint>;
+    hold_id: string;
+    status: Generated<'open' | 'allotted' | 'refunded' | 'cancelled'>;
+    created_at: Date;
+    closed_at: Date | null;
+  };
+  stock_flags: {
+    id: string;
+    world_id: string;
+    stock_id: string;
+    kind: 'circular' | 'linked';
+    pair_key: string;
+    day_key: string;
+    parties: Json<{ kind: PartyKind; id: string; name: string }[]>;
+    shares: bigint;
+    value_minor: bigint;
+    trades: number;
+    status: Generated<'open' | 'cleared' | 'confirmed'>;
+    note: string | null;
+    created_at: Date;
+    closed_at: Date | null;
+  };
+}

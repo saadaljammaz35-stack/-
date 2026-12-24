@@ -13,12 +13,15 @@ import type {
 } from '@sumu/contracts';
 import {
   allocateByWeights,
+  convertMinor,
   districtOf,
+  EXCHANGES,
   goodIndex,
   goodOf,
   isSectorId,
   lastDailyOccurrence,
   localMinor,
+  offerShares,
   SECTORS,
   SHARE_SCALE,
   sharePpm,
@@ -28,8 +31,8 @@ import {
   toRiyals,
 } from '@sumu/economy';
 import type { Selectable } from 'kysely';
-import type { CompanyRole, PartyKind, ProposalKind } from '../db/economy-tables.ts';
-import { lockFor } from '../db/lock.ts';
+import type { CompanyRole, HolderKind, PartyKind, ProposalKind } from '../db/economy-tables.ts';
+import { attempt, lockFor } from '../db/lock.ts';
 import type { DB } from '../db/schema.ts';
 import { json, transact, violatedConstraint } from '../db/tx.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
@@ -37,6 +40,7 @@ import { AppError, found, invariant } from '../errors.ts';
 import { newId, randomDigits } from '../util/ids.ts';
 import { isReservedName, searchKey } from '../util/text.ts';
 import { book, booksOf, dayKey, pnl } from './books.ts';
+import { listedStock, listing, type OfferTerms } from './company-listing.ts';
 import { closeCompany, mergeCompany, nextDues } from './company-pay.ts';
 import { emit, notify } from './events.ts';
 import { registerWealthSource } from './finance.ts';
@@ -121,6 +125,8 @@ export async function controls(
   for (const holder of holders) {
     if (holder.holder_kind === 'character') {
       if (holder.holder_id === characterId) held += holder.shares;
+    } else if (holder.holder_kind === 'system') {
+      continue;
     } else if (depth < 4 && (await controls(db, characterId, holder.holder_id, depth + 1))) {
       held += holder.shares;
     }
@@ -236,7 +242,7 @@ export interface Equity {
 
 /**
  * صافي قيمة الشركة. المخزون بأقل من التكلفة وسعر الجملة، والتجهيزات بقيمة بيعها، والعقار بقيمته،
- * وحصص الشركات التابعة بقيمتها الدفترية. الذمم المفتوحة تُطرح.
+ * وحصص الشركات التابعة بقيمتها الدفترية، وأسهم السوق بآخر سعر. الذمم المفتوحة تُطرح.
  */
 export async function equityOf(
   db: DbOrTrx,
@@ -244,55 +250,63 @@ export async function equityOf(
   now: Date,
   depth = 0,
 ): Promise<Equity> {
-  const [ledger, stock, branches, properties, claims, loans, holdings, policy] = await Promise.all([
-    db
-      .selectFrom('ledger_accounts')
-      .select(['balance_minor', 'held_minor'])
-      .where('id', '=', company.ledger_account_id)
-      .executeTakeFirstOrThrow(),
-    db
-      .selectFrom('stock_items as s')
-      .innerJoin('branches as b', 'b.id', 's.branch_id')
-      .select(['s.good_id', 's.quantity', 's.cost_minor', 'b.city_id'])
-      .where('s.company_id', '=', company.id)
-      .where('s.quantity', '>', 0)
-      .execute(),
-    db
-      .selectFrom('branches')
-      .select('equipment_minor')
-      .where('company_id', '=', company.id)
-      .where('status', '<>', 'closed')
-      .execute(),
-    db
-      .selectFrom('properties')
-      .selectAll()
-      .where('owner_kind', '=', 'company')
-      .where('owner_id', '=', company.id)
-      .execute(),
-    db
-      .selectFrom('company_claims')
-      .select(['amount_minor', 'paid_minor'])
-      .where('company_id', '=', company.id)
-      .where('status', '=', 'open')
-      .execute(),
-    db
-      .selectFrom('loans')
-      .select(['principal_minor', 'paid_principal'])
-      .where('borrower_kind', '=', 'company')
-      .where('borrower_id', '=', company.id)
-      .where('status', 'not in', ['closed', 'written_off'])
-      .execute(),
-    db
-      .selectFrom('company_shares as s')
-      .innerJoin('companies as c', 'c.id', 's.company_id')
-      .selectAll('c')
-      .select('s.shares as own_shares')
-      .where('s.holder_kind', '=', 'company')
-      .where('s.holder_id', '=', company.id)
-      .where('c.status', 'in', LIVE)
-      .execute(),
-    setting(db, 'company.policy', now),
-  ]);
+  const [ledger, stock, branches, properties, claims, loans, holdings, traded, policy] =
+    await Promise.all([
+      db
+        .selectFrom('ledger_accounts')
+        .select(['balance_minor', 'held_minor'])
+        .where('id', '=', company.ledger_account_id)
+        .executeTakeFirstOrThrow(),
+      db
+        .selectFrom('stock_items as s')
+        .innerJoin('branches as b', 'b.id', 's.branch_id')
+        .select(['s.good_id', 's.quantity', 's.cost_minor', 'b.city_id'])
+        .where('s.company_id', '=', company.id)
+        .where('s.quantity', '>', 0)
+        .execute(),
+      db
+        .selectFrom('branches')
+        .select('equipment_minor')
+        .where('company_id', '=', company.id)
+        .where('status', '<>', 'closed')
+        .execute(),
+      db
+        .selectFrom('properties')
+        .selectAll()
+        .where('owner_kind', '=', 'company')
+        .where('owner_id', '=', company.id)
+        .execute(),
+      db
+        .selectFrom('company_claims')
+        .select(['amount_minor', 'paid_minor'])
+        .where('company_id', '=', company.id)
+        .where('status', '=', 'open')
+        .execute(),
+      db
+        .selectFrom('loans')
+        .select(['principal_minor', 'paid_principal'])
+        .where('borrower_kind', '=', 'company')
+        .where('borrower_id', '=', company.id)
+        .where('status', 'not in', ['closed', 'written_off'])
+        .execute(),
+      db
+        .selectFrom('company_shares as s')
+        .innerJoin('companies as c', 'c.id', 's.company_id')
+        .selectAll('c')
+        .select('s.shares as own_shares')
+        .where('s.holder_kind', '=', 'company')
+        .where('s.holder_id', '=', company.id)
+        .where('c.status', 'in', LIVE)
+        .execute(),
+      db
+        .selectFrom('stock_positions as p')
+        .innerJoin('stocks as s', 's.id', 'p.stock_id')
+        .select(['p.shares', 's.last_minor', 's.prev_close_minor', 's.exchange_id'])
+        .where('p.holder_kind', '=', 'company')
+        .where('p.holder_id', '=', company.id)
+        .execute(),
+      setting(db, 'company.policy', now),
+    ]);
   const stockValue = stock.reduce((sum, row) => {
     const item = goodOf(row.good_id);
     if (item === undefined) return sum;
@@ -310,7 +324,17 @@ export async function equityOf(
   const debt =
     claims.reduce((sum, row) => sum + row.amount_minor - row.paid_minor, 0n) +
     loans.reduce((sum, row) => sum + row.principal_minor - row.paid_principal, 0n);
-  let shares = 0n;
+  let shares = traded.reduce(
+    (sum, row) =>
+      sum +
+      convertMinor(
+        (row.last_minor ?? row.prev_close_minor) * row.shares,
+        EXCHANGES[row.exchange_id].currency,
+        company.currency,
+        now,
+      ),
+    0n,
+  );
   if (depth < 4) {
     for (const holding of holdings) {
       const inner = await equityOf(db, holding, now, depth + 1);
@@ -1128,6 +1152,7 @@ type ProposalRow = Selectable<DB['company_proposals']>;
 export type ProposalInput =
   | { readonly kind: 'dividend' | 'raise'; readonly amountMinor: string }
   | { readonly kind: 'close' }
+  | { readonly kind: 'ipo'; readonly offerBps: number; readonly priceMinor: string }
   | { readonly kind: 'merge'; readonly intoId: string }
   | { readonly kind: 'ceo'; readonly publicNo: string | null };
 
@@ -1151,6 +1176,38 @@ const holdersOf = (db: DbOrTrx, companyId: string) =>
     .execute();
 
 export const shareholders = holdersOf;
+
+/** مستثمرو السوق ملاك بلا صوت، فأسهمهم خارج نصاب القرارات العادية. */
+export const SYSTEM_INVESTORS = 'مستثمرو السوق';
+const holderName = (holder: Awaited<ReturnType<typeof holdersOf>>[number]) =>
+  holder.name ?? (holder.holder_kind === 'system' ? SYSTEM_INVESTORS : 'مساهم');
+
+/** ما يساويه القرار من الأصوات. الإقفال والاندماج والطرح تحتاج أغلبية كل الأسهم المصدرة. */
+function quorumOf(
+  company: Pick<CompanyRow, 'total_shares'>,
+  kind: ProposalKind,
+  holders: readonly { holder_kind: HolderKind; shares: bigint }[],
+): bigint {
+  if (kind === 'close' || kind === 'merge' || kind === 'ipo') return company.total_shares;
+  const silent = holders.reduce(
+    (sum, holder) => sum + (holder.holder_kind === 'system' ? holder.shares : 0n),
+    0n,
+  );
+  return company.total_shares - silent;
+}
+
+/** الأسهم الجديدة مقابل زيادة رأس المال: المدرجة بسعر السوق، وغيرها بصافي قيمتها. */
+async function freshShares(
+  db: DbOrTrx,
+  company: CompanyRow,
+  amountMinor: bigint,
+  now: Date,
+): Promise<bigint> {
+  const stock = await listedStock(db, company.id);
+  if (stock !== undefined) return amountMinor / (stock.last_minor ?? stock.prev_close_minor);
+  const equity = await equityOf(db, company, now);
+  return sharesForRaise(amountMinor, equity.net, company.total_shares);
+}
 
 async function titleOf(db: DbOrTrx, row: ProposalRow): Promise<string> {
   switch (row.kind) {
@@ -1188,7 +1245,7 @@ async function effectsOf(
 ): Promise<ProposalDto['effects']> {
   const holders = await holdersOf(db, company.id);
   if (holders.length === 0) return [];
-  const name = (holder: (typeof holders)[number]) => holder.name ?? 'مساهم';
+  const name = holderName;
   if (row.kind === 'dividend') {
     const parts = allocateByWeights(
       BigInt(row.payload['amountMinor'] ?? '0'),
@@ -1200,12 +1257,7 @@ async function effectsOf(
     }));
   }
   if (row.kind === 'raise') {
-    const equity = await equityOf(db, company, now);
-    const fresh = sharesForRaise(
-      BigInt(row.payload['amountMinor'] ?? '0'),
-      equity.net,
-      company.total_shares,
-    );
+    const fresh = await freshShares(db, company, BigInt(row.payload['amountMinor'] ?? '0'), now);
     const total = company.total_shares + fresh;
     return holders.map((holder) => {
       const own = holder.shares + (holder.holder_id === row.proposer_id ? fresh : 0n);
@@ -1215,6 +1267,16 @@ async function effectsOf(
         text: `من ${pct(sharePpm(holder.shares, company.total_shares))}% إلى ${pct(sharePpm(own, total))}%`,
       };
     });
+  }
+  if (row.kind === 'ipo') {
+    const total =
+      company.total_shares +
+      offerShares(company.total_shares, Number(row.payload['offerBps'] ?? '0'));
+    const pct = (value: number) => (value / 10_000).toFixed(2);
+    return holders.map((holder) => ({
+      name: name(holder),
+      text: `من ${pct(sharePpm(holder.shares, company.total_shares))}% إلى ${pct(sharePpm(holder.shares, total))}% إذا انباع كل الطرح`,
+    }));
   }
   if (row.kind === 'close') {
     const equity = await equityOf(db, company, now);
@@ -1233,11 +1295,11 @@ export async function proposalDto(
   company: CompanyRow,
   row: ProposalRow,
 ): Promise<ProposalDto> {
-  const votes = await db
-    .selectFrom('company_votes')
-    .selectAll()
-    .where('proposal_id', '=', row.id)
-    .execute();
+  const [votes, holders] = await Promise.all([
+    db.selectFrom('company_votes').selectAll().where('proposal_id', '=', row.id).execute(),
+    holdersOf(db, company.id),
+  ]);
+  const quorum = quorumOf(company, row.kind, holders);
   const total = (approve: boolean) =>
     votes.filter((vote) => vote.approve === approve).reduce((sum, vote) => sum + vote.shares, 0n);
   return {
@@ -1246,8 +1308,8 @@ export async function proposalDto(
     title: await titleOf(db, row),
     effects: row.status === 'open' ? await effectsOf(db, company, row, deps.clock.now()) : [],
     status: row.status,
-    approvePpm: sharePpm(total(true), company.total_shares),
-    rejectPpm: sharePpm(total(false), company.total_shares),
+    approvePpm: sharePpm(total(true), quorum),
+    rejectPpm: sharePpm(total(false), quorum),
     myVote: votes.find((vote) => vote.holder_id === actor.characterId)?.approve ?? null,
     result: row.result,
     closesAt: row.closes_at.toISOString(),
@@ -1283,7 +1345,15 @@ export async function propose(
       let holdId: string | null = null;
       const proposalId = newId(deps);
       const kind: ProposalKind = input.kind;
-      if (input.kind === 'dividend') {
+      // أثناء الاكتتاب ثابتة شروط الشركة اللي اكتتب الناس عليها، إلا تعيين المدير.
+      if (input.kind !== 'ceo' && (await listedStock(trx, companyId))?.status === 'offering') {
+        throw new AppError('OFFER_OPEN');
+      }
+      if (input.kind === 'ipo') {
+        payload['offerBps'] = String(input.offerBps);
+        payload['priceMinor'] = input.priceMinor;
+        await listing().check(trx, deps, company, offerTerms(payload));
+      } else if (input.kind === 'dividend') {
         payload['amountMinor'] = input.amountMinor;
         await requireClean(trx, companyId);
         await checkDividend(trx, deps, company, BigInt(input.amountMinor));
@@ -1397,6 +1467,7 @@ async function castVote(
   const holders = await holdersOf(trx, company.id);
   const mine: { kind: PartyKind; id: string; shares: bigint }[] = [];
   for (const holder of holders) {
+    if (holder.holder_kind === 'system') continue;
     const own =
       holder.holder_kind === 'character'
         ? holder.holder_id === actor.characterId
@@ -1431,8 +1502,9 @@ async function castVote(
     .execute();
   const sum = (value: boolean) =>
     votes.filter((vote) => vote.approve === value).reduce((acc, vote) => acc + vote.shares, 0n);
-  if (sum(true) * 2n > company.total_shares) await execute(trx, deps, company, row);
-  else if (sum(false) * 2n >= company.total_shares) {
+  const quorum = quorumOf(company, row.kind, holders);
+  if (sum(true) * 2n > quorum) await execute(trx, deps, company, row);
+  else if (sum(false) * 2n >= quorum) {
     await finish(trx, deps, row, 'rejected', 'رفضه أغلب الملاك');
   }
 }
@@ -1454,22 +1526,33 @@ async function finish(
     .execute();
 }
 
+const offerTerms = (payload: Readonly<Record<string, string>>): OfferTerms => ({
+  offerBps: Number(payload['offerBps'] ?? '0'),
+  priceMinor: BigInt(payload['priceMinor'] ?? '0'),
+});
+
 async function execute(trx: Trx, deps: Deps, company: CompanyRow, row: ProposalRow): Promise<void> {
   const now = deps.clock.now();
+  const stock = await listedStock(trx, company.id);
+  if (row.kind !== 'ceo' && stock?.status === 'offering') throw new AppError('OFFER_OPEN');
   switch (row.kind) {
     case 'dividend': {
       const amount = BigInt(row.payload['amountMinor'] ?? '0');
       await requireClean(trx, company.id);
       await checkDividend(trx, deps, company, amount);
+      if (stock !== undefined) {
+        await finish(trx, deps, row, 'done', 'انعلن التوزيع، ويُدفع لمن يملك السهم وقت الاستحقاق');
+        await listing().dividend(trx, deps, company, amount, `proposal:${row.id}`);
+        return;
+      }
       await finish(trx, deps, row, 'done', 'توزعت الأرباح');
       await distribute(trx, deps, company, amount, 'dividend', `dividend:${row.id}`);
       return;
     }
     case 'raise': {
       const amount = BigInt(row.payload['amountMinor'] ?? '0');
-      const equity = await equityOf(trx, company, now);
-      const fresh = sharesForRaise(amount, equity.net, company.total_shares);
-      invariant(fresh > 0n, 'raise is too small for one share');
+      const fresh = await freshShares(trx, company, amount, now);
+      if (fresh <= 0n) throw new AppError('AMOUNT_TOO_SMALL');
       await finish(trx, deps, row, 'done', 'انضاف رأس المال وتعدلت الحصص');
       await settle(trx, deps, {
         worldId: company.world_id,
@@ -1493,6 +1576,7 @@ async function execute(trx: Trx, deps: Deps, company: CompanyRow, row: ProposalR
         .where('id', '=', company.id)
         .execute();
       await addShares(trx, deps, company, 'character', row.proposer_id, fresh, amount);
+      await listing().resized(trx, deps, company.id, company.total_shares + fresh);
       return;
     }
     case 'ceo': {
@@ -1505,6 +1589,16 @@ async function execute(trx: Trx, deps: Deps, company: CompanyRow, row: ProposalR
           .execute();
       } else await assignRole(trx, deps, company, target, 'ceo', null);
       await finish(trx, deps, row, 'done', 'تم التعيين');
+      await listing().notice(
+        trx,
+        deps,
+        company.id,
+        'management',
+        `تغيير في إدارة ${company.name}`,
+        target === undefined
+          ? 'أُعفي المدير التنفيذي بقرار الملاك.'
+          : `تعيّن ${row.payload['name'] ?? 'مدير جديد'} مديراً تنفيذياً بقرار الملاك.`,
+      );
       return;
     }
     case 'close': {
@@ -1518,8 +1612,11 @@ async function execute(trx: Trx, deps: Deps, company: CompanyRow, row: ProposalR
       await finish(trx, deps, row, 'done', `اندمجت في ${into.name}`);
       return;
     }
-    case 'ipo':
-      return invariant(false, 'the exchange opens in its own phase');
+    case 'ipo': {
+      await finish(trx, deps, row, 'done', 'انفتح الاكتتاب للجمهور');
+      await listing().open(trx, deps, company, row.id, offerTerms(row.payload));
+      return;
+    }
   }
 }
 
@@ -1568,19 +1665,23 @@ export async function closeProposals(trx: Trx, deps: Deps): Promise<boolean> {
       .execute();
     const sum = (value: boolean) =>
       votes.filter((item) => item.approve === value).reduce((acc, item) => acc + item.shares, 0n);
-    // الإقفال والاندماج ما يمران بالسكوت: لازم أغلبية كل الحصص، وهي تنحسم لحظة التصويت.
-    const needsAll = row.kind === 'close' || row.kind === 'merge';
+    // الإقفال والاندماج والطرح ما تمر بالسكوت: لازم أغلبية كل الحصص، وهي تنحسم لحظة التصويت.
+    const needsAll = row.kind === 'close' || row.kind === 'merge' || row.kind === 'ipo';
+    const quorum = quorumOf(company, row.kind, await holdersOf(trx, company.id));
     const passed =
-      isLive(company) &&
-      !needsAll &&
-      sum(true) > sum(false) &&
-      sum(true) * 4n >= company.total_shares;
+      isLive(company) && !needsAll && sum(true) > sum(false) && sum(true) * 4n >= quorum;
     if (!passed) await finish(trx, deps, row, 'rejected', 'انتهت المدة بلا أغلبية');
     else {
-      try {
-        await execute(trx, deps, company, row);
-      } catch (error) {
-        if (!(error instanceof AppError)) throw error;
+      let problem: unknown;
+      await attempt(
+        trx,
+        () => execute(trx, deps, company, row),
+        (error) => {
+          problem = error;
+        },
+      );
+      if (problem !== undefined) {
+        if (!(problem instanceof AppError)) throw problem;
         await finish(trx, deps, row, 'failed', 'تعذر التنفيذ لأن الشروط تغيرت');
       }
     }
@@ -1647,7 +1748,11 @@ export async function distribute(
       dedupeKey: `${dedupe}:${holder.holder_id}`,
       currency: company.currency,
       from: firm(company.id),
-      to: { kind: holder.holder_kind, id: holder.holder_id },
+      // نصيب مستثمري السوق يرجع لحساب السوق اللي دفع ثمن أسهمهم.
+      to:
+        holder.holder_kind === 'system'
+          ? { system: 'market' }
+          : { kind: holder.holder_kind, id: holder.holder_id },
       amountMinor: part,
       fromKind: kind,
       toKind: kind,

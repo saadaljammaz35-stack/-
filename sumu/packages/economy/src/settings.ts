@@ -8,6 +8,7 @@
  */
 import { BANK_POLICY, type BankPolicy } from './banking.ts';
 import { CREDIT_POLICY, type CreditPolicy } from './credit.ts';
+import { EXCHANGE_POLICY, type ExchangePolicy } from './exchange.ts';
 import type { UpgradePrices } from './freelance.ts';
 import { LOAN_POLICY, type LoanPolicy } from './lending.ts';
 
@@ -277,6 +278,12 @@ export const SETTINGS = {
     'proposed',
     '§12: حدود البنك المركزي',
     'رقابة البنوك وحدود أسعارها',
+  ),
+  'exchange.policy': define<ExchangePolicy>(
+    EXCHANGE_POLICY,
+    'proposed',
+    '§21: الجلسات والرسوم وحدود السعر والانزلاق والطرح',
+    'سوق الأسهم',
   ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;

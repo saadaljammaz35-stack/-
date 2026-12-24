@@ -5,6 +5,8 @@ import { withdrawBids } from './auctions.ts';
 import { releaseBanks } from './banks.ts';
 import { controls, LIVE } from './companies.ts';
 import { closeCompany } from './company-pay.ts';
+import { listedStock } from './company-listing.ts';
+import { surrenderStocks } from './exchange-events.ts';
 import { withdraw, withdrawOffers } from './listings.ts';
 import { finishLoans, seizeLoans } from './loans.ts';
 import { character } from './party.ts';
@@ -76,6 +78,9 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
     .execute();
   for (const { id: companyId } of companies) {
     if (!(await controls(trx, id, companyId))) continue;
+    // المدرجة لها ملاك غيره: أسهمه تروح لمستثمري السوق والشركة تكمل.
+    const stock = await listedStock(trx, companyId);
+    if (stock !== undefined && stock.status !== 'offering') continue;
     await attempt(
       trx,
       async () => {
@@ -92,6 +97,7 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
       () => undefined,
     );
   }
+  await surrenderStocks(trx, deps, character(id), false);
   // المرهون يُباع لبنكه، والباقي ينسد من رصيد الحساب أو يصير خسارة على البنك.
   await seizeLoans(trx, deps, character(id));
   await finishLoans(trx, deps, character(id));

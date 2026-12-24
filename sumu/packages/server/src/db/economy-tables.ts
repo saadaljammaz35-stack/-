@@ -3,6 +3,8 @@ import type { ColumnType, Generated } from 'kysely';
 
 type Json<T> = ColumnType<T, unknown, unknown>;
 export type PartyKind = 'character' | 'company';
+/** مالك الحصص: طرف حقيقي، أو مستثمرو النظام بعد الطرح العام. */
+export type HolderKind = PartyKind | 'system';
 
 export type CompanyStatus = 'draft' | 'active' | 'restructuring' | 'bankrupt' | 'closed' | 'merged';
 export type CompanyRole = 'ceo' | 'accountant' | 'branch_manager' | 'auditor';
@@ -67,7 +69,7 @@ export interface EconomyTables {
   company_shares: {
     world_id: string;
     company_id: string;
-    holder_kind: PartyKind;
+    holder_kind: HolderKind;
     holder_id: string;
     shares: bigint;
     reserved: Generated<bigint>;

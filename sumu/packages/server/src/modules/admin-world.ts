@@ -1,11 +1,14 @@
-/** قرارات الجهات العامة من لوحة الإدارة: البنك المركزي. كل قرار بسبب مسجل باسم المشرف. */
-import type { AdminBankDto, RouteParsed } from '@sumu/contracts';
+/** قرارات الجهات العامة من لوحة الإدارة: البنك المركزي وهيئة السوق. كل قرار بسبب مسجل باسم المشرف. */
+import type { AdminBankDto, AdminExchangeDto, RouteParsed } from '@sumu/contracts';
 import { PLAY_WORLD } from '../db/reference-data.ts';
+import { lockFor } from '../db/lock.ts';
 import { transact } from '../db/tx.ts';
 import type { Deps } from '../deps.ts';
+import { AppError, found } from '../errors.ts';
 import { type AdminActor, audit } from './admin.ts';
 import { bankFunds } from './bank-funds.ts';
 import { orderBank } from './banks.ts';
+import { addNews, currencyOf, priceOf } from './exchange.ts';
 
 const playWorld = async (deps: Deps): Promise<string> =>
   (
@@ -91,6 +94,157 @@ export async function adminOrderBank(
       target: bank.name_ar,
       reason: order.reason,
       details: order.action === 'liquidate' ? {} : { activity: order.activity },
+    });
+  });
+}
+
+/* ---------- هيئة السوق ---------- */
+
+export async function adminExchange(deps: Deps): Promise<AdminExchangeDto> {
+  const worldId = await playWorld(deps);
+  const [stocks, orders, flags] = await Promise.all([
+    deps.db
+      .selectFrom('stocks')
+      .selectAll()
+      .where('world_id', '=', worldId)
+      .where('status', '<>', 'cancelled')
+      .orderBy('exchange_id')
+      .orderBy('name')
+      .limit(500)
+      .execute(),
+    deps.db
+      .selectFrom('stock_orders')
+      .select('stock_id')
+      .select((eb) => eb.fn.countAll<bigint>().as('count'))
+      .where('world_id', '=', worldId)
+      .where('status', '=', 'open')
+      .where('source', '=', 'player')
+      .groupBy('stock_id')
+      .execute(),
+    deps.db
+      .selectFrom('stock_flags as f')
+      .innerJoin('stocks as s', 's.id', 'f.stock_id')
+      .selectAll('f')
+      .select(['s.code', 's.name', 's.exchange_id'])
+      .where('f.world_id', '=', worldId)
+      .orderBy('f.status', 'desc')
+      .orderBy('f.created_at', 'desc')
+      .limit(100)
+      .execute(),
+  ]);
+  return {
+    stocks: stocks.map((stock) => ({
+      id: stock.id,
+      code: stock.code,
+      name: stock.name,
+      exchange: stock.exchange_id,
+      currency: currencyOf(stock),
+      status: stock.status,
+      playerOwned: stock.company_id !== null,
+      lastMinor: priceOf(stock).toString(),
+      changeBps: Number(
+        ((priceOf(stock) - stock.prev_close_minor) * 10_000n) / stock.prev_close_minor,
+      ),
+      playerVolume: stock.volume.toString(),
+      systemVolume: stock.system_volume.toString(),
+      openOrders: Number(orders.find((row) => row.stock_id === stock.id)?.count ?? 0),
+      haltReason: stock.halt_reason,
+      tickedAt: stock.ticked_at.toISOString(),
+    })),
+    flags: flags.map((flag) => ({
+      id: flag.id,
+      code: flag.code,
+      name: flag.name,
+      currency: currencyOf(flag),
+      kind: flag.kind,
+      parties: flag.parties.map((party) => party.name),
+      shares: flag.shares.toString(),
+      valueMinor: flag.value_minor.toString(),
+      trades: flag.trades,
+      status: flag.status,
+      note: flag.note,
+      createdAt: flag.created_at.toISOString(),
+    })),
+  };
+}
+
+/** إيقاف التداول قرار معلن بسببه. الأوامر المفتوحة تبقى مكانها وتقدر تنلغي. */
+export async function adminOrderStock(
+  deps: Deps,
+  actor: AdminActor,
+  id: string,
+  order: RouteParsed<'adminOrderStock'>['body'],
+): Promise<void> {
+  const worldId = await playWorld(deps);
+  await transact(deps, async (trx) => {
+    await lockFor(trx, 'stock', id);
+    const stock = found(
+      await trx
+        .selectFrom('stocks')
+        .selectAll()
+        .where('id', '=', id)
+        .where('world_id', '=', worldId)
+        .executeTakeFirst(),
+    );
+    const halting = order.action === 'halt';
+    if (stock.status !== (halting ? 'listed' : 'halted')) throw new AppError('STAGE_PASSED');
+    await trx
+      .updateTable('stocks')
+      .set({
+        status: halting ? 'halted' : 'listed',
+        halt_reason: halting ? order.reason : null,
+        updated_at: deps.clock.now(),
+      })
+      .where('id', '=', id)
+      .execute();
+    await addNews(
+      trx,
+      deps,
+      stock,
+      'halt',
+      halting ? `وقف تداول ${stock.name}` : `رجع تداول ${stock.name}`,
+      order.reason,
+    );
+    await audit(trx, deps, {
+      adminId: actor.adminId,
+      action: `stock.${order.action}`,
+      target: `${stock.code} ${stock.name}`,
+      reason: order.reason,
+      details: {},
+    });
+  });
+}
+
+export async function adminCloseStockFlag(
+  deps: Deps,
+  actor: AdminActor,
+  id: string,
+  input: RouteParsed<'adminCloseStockFlag'>['body'],
+): Promise<void> {
+  const worldId = await playWorld(deps);
+  await transact(deps, async (trx) => {
+    const flag = found(
+      await trx
+        .selectFrom('stock_flags')
+        .innerJoin('stocks', 'stocks.id', 'stock_flags.stock_id')
+        .select(['stock_flags.id', 'stock_flags.status', 'stock_flags.kind', 'stocks.code'])
+        .where('stock_flags.id', '=', id)
+        .where('stock_flags.world_id', '=', worldId)
+        .forUpdate('stock_flags')
+        .executeTakeFirst(),
+    );
+    if (flag.status !== 'open') throw new AppError('STAGE_PASSED');
+    await trx
+      .updateTable('stock_flags')
+      .set({ status: input.outcome, note: input.note, closed_at: deps.clock.now() })
+      .where('id', '=', id)
+      .execute();
+    await audit(trx, deps, {
+      adminId: actor.adminId,
+      action: `stock_flag.${input.outcome}`,
+      target: `${flag.code} ${flag.kind}`,
+      reason: input.note,
+      details: {},
     });
   });
 }

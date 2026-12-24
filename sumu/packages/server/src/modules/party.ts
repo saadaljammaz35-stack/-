@@ -15,6 +15,8 @@ import { type Leg, legOf, legPostings, wallet } from './wallet.ts';
 export interface PartyRef {
   readonly kind: PartyKind;
   readonly id: string;
+  /** حساب بعينه للاعب، حين يكون المبلغ محجوزاً منه. */
+  readonly accountId?: string;
 }
 export type Side = PartyRef | { readonly system: SystemAccountKind };
 
@@ -130,6 +132,7 @@ export async function settle(trx: Trx, deps: Deps, input: Settlement): Promise<S
         side: role === 'from' ? 'pay' : 'receive',
         needMinor: own.reduce((sum, fee) => sum + fee.amountMinor, input.amountMinor),
         currency,
+        accountId: side.accountId,
       },
     );
   };

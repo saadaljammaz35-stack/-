@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { runDueJobs } from '@sumu/server';
+import { loadNoiseKey, runDueJobs } from '@sumu/server';
 import { createDeps, createPool, loadConfig } from '@sumu/server/node';
 import manifest from '../package.json' with { type: 'json' };
 
@@ -17,6 +17,7 @@ const stop = new AbortController();
 process.on('SIGTERM', () => stop.abort());
 process.on('SIGINT', () => stop.abort());
 
+await loadNoiseKey(deps);
 deps.log.info('worker.started', { workerId });
 while (!stop.signal.aborted) {
   try {

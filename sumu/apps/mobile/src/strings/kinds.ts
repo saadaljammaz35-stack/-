@@ -123,6 +123,8 @@ export const noticeTitles = {
   bank_opened: about('بنكك جاهز', 'افتتحت'),
   insured: about('عوّضك ضمان الودائع', 'عوّضك الضمان عن'),
   trade_filled: about('تنفذ أمرك', 'تنفذ أمرك على'),
+  stock_alert: about('وصل السهم سعرك', 'وصل سعرك:'),
+  shares_allotted: about('طلعت نتيجة الاكتتاب', 'نتيجة اكتتاب'),
   flight_landed: about('وصلت رحلتك', 'وصلت'),
   flight_cancelled: about('التغت رحلتك', 'التغت رحلة'),
   service_done: about('خلصت معاملتك', 'خلصت معاملة'),

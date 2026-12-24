@@ -417,7 +417,8 @@ export const CompanyDetails = z
     holders: z.array(
       z.object({
         name: z.string(),
-        kind: PartyKind,
+        /** system = مستثمرو السوق في شركة مدرجة. */
+        kind: z.enum(['character', 'company', 'system']),
         companyId: Id.nullable(),
         publicNo: z.string(),
         sharePpm: int,
@@ -1011,9 +1012,14 @@ export const economyRoutes = {
       z.object({ kind: z.literal('close') }),
       z.object({ kind: z.literal('merge'), intoId: Id }),
       z.object({ kind: z.literal('ceo'), publicNo: PublicNo.nullable() }),
+      z.object({
+        kind: z.literal('ipo'),
+        offerBps: int.min(1).max(9_000),
+        priceMinor: PositiveMinor,
+      }),
     ]),
     response: Proposal,
-    errors: ['FORBIDDEN', 'INSUFFICIENT_FUNDS', 'COMPANY_BLOCKED', 'STAGE_PASSED'],
+    errors: ['FORBIDDEN', 'INSUFFICIENT_FUNDS', 'COMPANY_BLOCKED', 'STAGE_PASSED', 'NOT_ELIGIBLE'],
   }),
   vote: route({
     method: 'POST',

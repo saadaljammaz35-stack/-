@@ -2,6 +2,16 @@
  * حركة أسعار محددة سلفاً لكل يوم وموضوع: نفس اليوم يعطي نفس السعر في كل قراءة، فالرسم البياني
  * يعرض أسعاراً بيع بها فعلاً وليس منحنى مصنوعاً، ولا يوجد اتجاه صاعد مضمون.
  */
+
+/**
+ * الخادم يركّب هنا دالة بمفتاح سري من قاعدته، فلا يُحسب سعر بكرة من الكود المنشور.
+ * بدونها تبقى الأرقام ثابتة ومعروفة، وهذا ما تحتاجه الاختبارات والمحاكاة.
+ */
+let keyed: ((text: string) => number) | null = null;
+export const keyNoise = (unit: ((text: string) => number) | null): void => {
+  keyed = unit;
+};
+
 function hash(text: string): number {
   let value = 0x811c9dc5;
   for (let index = 0; index < text.length; index += 1) {
@@ -15,7 +25,8 @@ function hash(text: string): number {
 }
 
 /** عدد ثابت من 0 إلى 1 لكل نص. */
-export const unitOf = (seed: string): number => hash(seed) / 0xffffffff;
+export const unitOf = (seed: string): number =>
+  keyed === null ? hash(seed) / 0xffffffff : keyed(seed);
 
 /** موجة ناعمة بين ‎-1 و1: مرتكز عشوائي كل `span` أيام وتدرّج سلس بينها. */
 export function wave(seed: string, day: number, span = 6): number {

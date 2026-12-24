@@ -1,7 +1,7 @@
 import type { Server } from 'node:http';
 import { serve } from '@hono/node-server';
 import { getConnInfo } from '@hono/node-server/conninfo';
-import { createApp, ensureReferenceData } from '@sumu/server';
+import { createApp, prepare } from '@sumu/server';
 import { createDeps, createPool, loadConfig } from '@sumu/server/node';
 import { Hono } from 'hono';
 import manifest from '../package.json' with { type: 'json' };
@@ -13,7 +13,7 @@ const pool = createPool(config.databaseUrl, config.poolSize);
 const deps = createDeps(pool, config);
 pool.on('error', (error) => deps.log.error('db.idle_client_failed', { message: error.message }));
 
-await ensureReferenceData(deps);
+await prepare(deps);
 
 const api = createApp(deps, {
   clientIp: (c) => {

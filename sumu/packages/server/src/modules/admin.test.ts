@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AdminRoleDto, ApiClient } from '@sumu/contracts';
 import { describe, expect, it } from 'vitest';
+import { json } from '../db/tx.ts';
 import { PASSWORD, rejection, useWorld } from '../testing/index.ts';
 import { createAdmin } from './admin.ts';
 
@@ -254,6 +255,66 @@ describe('البنك المركزي', () => {
     ).toBe('BANK_UNAVAILABLE');
     const log = (await auditor('adminAudit', { query: {} })).items.map((item) => item.action);
     expect(log.slice(0, 3)).toEqual(['bank.liquidate', 'bank.lift', 'bank.restrict']);
+  });
+});
+
+describe('هيئة السوق', () => {
+  it('إيقاف السهم واستئنافه معلن، والبلاغ يتقفل بنتيجة بلا عقوبة', async () => {
+    const finance = await admin('finance');
+    const auditor = await admin('auditor');
+    const support = await admin('support');
+    expect((await rejection(support('adminExchange', {}))).code).toBe('FORBIDDEN');
+    const of = async () =>
+      (await auditor('adminExchange', {})).stocks.find((stock) => stock.code === 'SNBL')!;
+    const stock = await of();
+    expect(stock).toMatchObject({ status: 'listed', playerOwned: false, exchange: 'riyadh' });
+    const params = { id: stock.id };
+    const halt = { action: 'halt', reason: 'خبر جوهري ينتظر توضيح الشركة' } as const;
+    expect((await rejection(auditor('adminOrderStock', { params, body: halt }))).code).toBe(
+      'FORBIDDEN',
+    );
+    await finance('adminOrderStock', { params, body: halt });
+    expect(await of()).toMatchObject({ status: 'halted', haltReason: halt.reason });
+    expect((await rejection(finance('adminOrderStock', { params, body: halt }))).code).toBe(
+      'STAGE_PASSED',
+    );
+    const player = await world.player('متابع', 1_000_000n);
+    const page = await player.api('stock', { params });
+    expect(page.stock.status).toBe('halted');
+    expect(page.news[0]).toMatchObject({ kind: 'halt', body: halt.reason });
+    await finance('adminOrderStock', { params, body: { ...halt, action: 'resume' } });
+    expect((await of()).status).toBe('listed');
+
+    const flag = randomUUID();
+    await world.db
+      .insertInto('stock_flags')
+      .values({
+        id: flag,
+        world_id: player.me.world.id,
+        stock_id: stock.id,
+        kind: 'circular',
+        pair_key: 'a:b',
+        day_key: '2026-07-01',
+        parties: json([{ kind: 'character', id: player.characterId, name: 'متابع' }]),
+        shares: 400n,
+        value_minor: 2_000_000n,
+        trades: 4,
+        created_at: world.clock.now(),
+      })
+      .execute();
+    const input = {
+      params: { id: flag },
+      body: { outcome: 'cleared', note: 'بيع وشراء عادي في يوم واحد' } as const,
+    };
+    await finance('adminCloseStockFlag', input);
+    expect((await rejection(finance('adminCloseStockFlag', input))).code).toBe('STAGE_PASSED');
+    expect((await auditor('adminExchange', {})).flags[0]).toMatchObject({
+      status: 'cleared',
+      parties: ['متابع'],
+      note: input.body.note,
+    });
+    const log = (await auditor('adminAudit', { query: {} })).items.map((item) => item.action);
+    expect(log.slice(0, 3)).toEqual(['stock_flag.cleared', 'stock.resume', 'stock.halt']);
   });
 });
 

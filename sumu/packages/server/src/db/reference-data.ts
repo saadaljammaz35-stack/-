@@ -3,6 +3,7 @@ import type { Deps, Trx } from '../deps.ts';
 import { openWeekly } from '../modules/auctions.ts';
 import { writeTerms } from '../modules/bank-terms.ts';
 import { openJobMarket } from '../modules/careers.ts';
+import { openExchanges } from '../modules/exchange-events.ts';
 import { openLedgerAccount, post, systemAccountId } from '../modules/ledger.ts';
 import { stockProperties } from '../modules/property.ts';
 import { newId } from '../util/ids.ts';
@@ -211,6 +212,7 @@ export async function ensureReferenceData(deps: Deps): Promise<void> {
     await openJobMarket(trx, deps, id);
     await stockProperties(trx, deps, id);
     await openWeekly(trx, deps, id);
+    await openExchanges(trx, deps, id);
   });
 }
 

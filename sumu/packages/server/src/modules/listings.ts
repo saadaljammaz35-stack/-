@@ -17,6 +17,7 @@ import { addBelongings, takeBelongings } from './belongings.ts';
 import { book } from './books.ts';
 import { catchUp } from './branches.ts';
 import { access, addShares, isLive, requireLive } from './companies.ts';
+import { listedStock } from './company-listing.ts';
 import { settleCrew } from './company-pay.ts';
 import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
@@ -280,6 +281,8 @@ const ADAPTERS: Record<AssetKindDto, Adapter> = {
         await trx.selectFrom('companies').selectAll().where('id', '=', assetId).executeTakeFirst(),
       );
       requireLive(company);
+      // المدرجة لها سوق واحد بسعر معلن، فما تنعرض أسهمها خارجه.
+      if ((await listedStock(trx, assetId)) !== undefined) throw new AppError('LISTED_COMPANY');
       const row = found(
         await trx
           .selectFrom('company_shares')

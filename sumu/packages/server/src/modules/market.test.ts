@@ -204,6 +204,7 @@ describe('العقار (القسم 22)', () => {
       { params: { id: target.id }, body: { priceMinor: target.priceMinor! } },
       once(),
     );
+    const { development } = view;
     const value = BigInt(view.valueMinor);
     const plan = view.develop!;
     view = await owner.api(
@@ -226,7 +227,7 @@ describe('العقار (القسم 22)', () => {
     world.clock.advance({ hours: plan.hours + 1 });
     await work();
     view = await owner.api('property', { params: { id: target.id } });
-    expect(view.development).toBe(1);
+    expect(view.development).toBe(development + 1);
     expect(BigInt(view.valueMinor)).toBeGreaterThan(value);
     const before = await world.balance(owner);
     const key = once();

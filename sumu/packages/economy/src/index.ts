@@ -4,6 +4,7 @@ export * from './careers.ts';
 export * from './credit.ts';
 export * from './currencies.ts';
 export * from './decisions.ts';
+export * from './exchange.ts';
 export * from './freelance.ts';
 export * from './fx.ts';
 export * from './goods.ts';

@@ -120,6 +120,8 @@ const NOTICE_ICONS: Readonly<Record<NotificationDto['kind'], IconName>> = {
   bank_opened: 'bank',
   insured: 'shield',
   trade_filled: 'chart',
+  stock_alert: 'bell',
+  shares_allotted: 'layers',
   flight_landed: 'plane',
   flight_cancelled: 'plane',
   service_done: 'check',

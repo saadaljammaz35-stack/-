@@ -63,6 +63,11 @@ export default async function setup(project: TestProject) {
     config: testConfig,
     log: silentLogger,
   });
+  // ستة وعشرين سهماً تتحرك كل دقيقة تبطئ كل ملف ما يخصها. ملف السوق يشغّلها من عنده.
+  await db
+    .updateTable('stocks')
+    .set({ ticked_at: new Date('2100-01-01T00:00:00Z') })
+    .execute();
   await db.destroy();
 
   project.provide('pgUrl', urlOf('postgres'));

@@ -5,6 +5,7 @@ import { api, auth, can, useToken } from './api.ts';
 import { label } from './labels.ts';
 import { Audit } from './pages/Audit.tsx';
 import { Banks } from './pages/Banks.tsx';
+import { Exchange } from './pages/Exchange.tsx';
 import { Jobs } from './pages/Jobs.tsx';
 import { Ledger } from './pages/Ledger.tsx';
 import { Login } from './pages/Login.tsx';
@@ -32,6 +33,12 @@ const PAGES: readonly Page[] = [
   { path: '/players', title: 'اللاعبون', permission: 'players.read', render: () => <Players /> },
   { path: '/ledger', title: 'الدفتر', permission: 'ledger.read', render: () => <Ledger /> },
   { path: '/banks', title: 'البنوك', permission: 'banks.read', render: (me) => <Banks me={me} /> },
+  {
+    path: '/exchange',
+    title: 'الأسهم',
+    permission: 'exchange.read',
+    render: (me) => <Exchange me={me} />,
+  },
   { path: '/jobs', title: 'المهام', permission: 'jobs.read', render: (me) => <Jobs me={me} /> },
   {
     path: '/settings',

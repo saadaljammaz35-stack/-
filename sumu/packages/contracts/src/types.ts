@@ -28,5 +28,6 @@ export type AdminOverviewDto = z.output<typeof s.AdminOverview>;
 export type AdminPlayerDetailsDto = z.output<typeof s.AdminPlayerDetails>;
 export type AdminJobDto = z.output<typeof s.AdminJob>;
 export type AdminBankDto = z.output<typeof s.AdminBank>;
+export type AdminExchangeDto = z.output<typeof s.AdminExchange>;
 export type LedgerCheckDto = z.output<typeof s.LedgerCheck>;
 export type AdminSettingDto = z.output<typeof s.AdminSetting>;

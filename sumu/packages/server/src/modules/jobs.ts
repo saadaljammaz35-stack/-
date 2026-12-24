@@ -14,6 +14,9 @@ import { openPrepared, tickBranches } from './branches.ts';
 import { closeProposals, expireDrafts } from './companies.ts';
 import { companyDays, troubledCompanies } from './company-pay.ts';
 import { watchCredit } from './credit.ts';
+import { saveIndexes, tickBatch } from './exchange.ts';
+import { trimTrades, watchTrading } from './exchange-events.ts';
+import { closeOffers } from './exchange-offers.ts';
 import { autoCollectBatch, notifyFull } from './freelance.ts';
 import { expireOffers } from './listings.ts';
 import { payLiquidations } from './liquidation.ts';
@@ -92,6 +95,10 @@ const HANDLERS = {
   'banks.day': batches('banks.day', bankRounds),
   'banks.watch': batches('banks.watch', bankWatch),
   'banks.payouts': batches('banks.payouts', payLiquidations),
+  'exchange.tick': batches('exchange.tick', tickBatch),
+  'exchange.offers': batches('exchange.offers', closeOffers),
+  'exchange.index': async (trx, deps) => saveIndexes(trx, deps),
+  'exchange.watch': async (trx, deps) => watchTrading(trx, deps),
   'ledger.reconcile': async (trx, deps) => {
     await reconcile(trx, deps);
   },
@@ -129,6 +136,7 @@ const HANDLERS = {
         ),
       )
       .execute();
+    await trimTrades(trx, ago(8));
     await trx.deleteFrom('fx_quotes').where('created_at', '<', ago(7)).execute();
     await trx.deleteFrom('loan_quotes').where('created_at', '<', ago(7)).execute();
     await trx
@@ -194,6 +202,10 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'banks.day', everyMinutes: 15 },
   { kind: 'banks.watch', everyMinutes: 1 },
   { kind: 'banks.payouts', everyMinutes: 1 },
+  { kind: 'exchange.tick', everyMinutes: 1 },
+  { kind: 'exchange.offers', everyMinutes: 1 },
+  { kind: 'exchange.index', everyMinutes: 5 },
+  { kind: 'exchange.watch', everyMinutes: 15 },
   { kind: 'ledger.reconcile', everyMinutes: 15 },
   { kind: 'demo.purge', everyMinutes: 30 },
   { kind: 'housekeeping', everyMinutes: 360 },

@@ -1,4 +1,5 @@
 export * from './deps.ts';
+export { prepare } from './boot.ts';
 export { AppError } from './errors.ts';
 export { migrate, type Migration, type SqlRunner } from './db/migrate.ts';
 export { ensureReferenceData, PLAY_WORLD, SUMU_BANK, TRAINING_TASK } from './db/reference-data.ts';
@@ -12,4 +13,5 @@ export { PLAYER_CHANNEL } from './modules/events.ts';
 export { runDueJobs } from './modules/jobs.ts';
 export { reconcile } from './modules/monitoring.ts';
 export { createCharacter } from './modules/players.ts';
+export { loadNoiseKey } from './util/noise-key.ts';
 export { scryptHasher, SCRYPT_DEFAULT, type ScryptDerive } from './util/crypto.ts';

@@ -12,6 +12,7 @@ export const LIMITS = {
   'search.player': { max: 60, windowSec: 60 },
   'quote.player': { max: 60, windowSec: 60 },
   'fx.quote': { max: 60, windowSec: 60 },
+  'stocks.order': { max: 60, windowSec: 60 },
   'admin.login': { max: 10, windowSec: 900 },
 } as const;
 

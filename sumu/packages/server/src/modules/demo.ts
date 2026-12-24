@@ -11,6 +11,7 @@ import { type Device, type OpenedSession, openSession } from './auth.ts';
 import { post, type PostingInput, systemAccountId } from './ledger.ts';
 import { openWeekly } from './auctions.ts';
 import { openJobMarket } from './careers.ts';
+import { openExchanges } from './exchange-events.ts';
 import { insertCharacter } from './players.ts';
 import { openStudio, stockProperties } from './property.ts';
 import { limit } from './rate-limit.ts';
@@ -53,6 +54,7 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
     await openJobMarket(trx, deps, worldId);
     await stockProperties(trx, deps, worldId, ['riyadh']);
     await openWeekly(trx, deps, worldId);
+    await openExchanges(trx, deps, worldId, ['riyadh']);
 
     const addUser = async () => {
       const userId = newId(deps);
