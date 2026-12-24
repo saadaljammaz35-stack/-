@@ -73,6 +73,7 @@ const ICONS: Readonly<Record<EntryKind, IconName>> = {
   club_income: 'ball',
   referral_reward: 'users',
   ad_income: 'megaphone',
+  ad_spend: 'megaphone',
 };
 
 export const entryIcon = (kind: EntryKind): IconName => ICONS[kind];

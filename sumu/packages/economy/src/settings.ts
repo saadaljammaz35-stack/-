@@ -26,6 +26,7 @@ import { EXCHANGE_POLICY, type ExchangePolicy } from './exchange.ts';
 import type { UpgradePrices } from './freelance.ts';
 import { JUSTICE_POLICY, type JusticePolicy } from './justice.ts';
 import { LOAN_POLICY, type LoanPolicy } from './lending.ts';
+import { SOCIAL_POLICY, type SocialPolicy } from './social.ts';
 
 export type SettingStatus = 'approved' | 'proposed';
 
@@ -337,6 +338,12 @@ export const SETTINGS = {
     'مواعيد الفعاليات وجولاتها',
   ),
   'leaders.every_minutes': define(5, 'approved', '§26', 'كل كم دقيقة تتحدث الصدارة'),
+  'social.policy': define<SocialPolicy>(
+    SOCIAL_POLICY,
+    'proposed',
+    '§27: إعلان موسوم وأرباح موثقة عند الأهلية وما ترتبط بالنقرات',
+    'حدود المجتمع وتسعير الإعلان وأهلية صناع المحتوى',
+  ),
   'demo.world_hours': define(72, 'proposed', '§29 فصل عالم العرض', 'عمر عالم العرض بالساعات'),
 } as const;
 

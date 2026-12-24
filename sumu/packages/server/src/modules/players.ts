@@ -24,6 +24,7 @@ import { isReservedName, searchKey } from '../util/text.ts';
 import { primaryAccount } from './bank.ts';
 import { nextContest } from './contest-next.ts';
 import { emit, notify } from './events.ts';
+import { dropFollows } from './follows.ts';
 import { freelanceSummary } from './freelance.ts';
 import { once } from './idempotency.ts';
 import { membershipAt } from './membership.ts';
@@ -643,16 +644,20 @@ export async function setBlocked(
   const target = found(await characterByPublicNo(deps.db, actor.worldId, publicNo));
   if (target.id === actor.characterId) throw new AppError('VALIDATION', { field: 'publicNo' });
   if (blocked) {
-    await deps.db
-      .insertInto('player_blocks')
-      .values({
-        world_id: actor.worldId,
-        blocker_id: actor.characterId,
-        blocked_id: target.id,
-        created_at: deps.clock.now(),
-      })
-      .onConflict((oc) => oc.columns(['blocker_id', 'blocked_id']).doNothing())
-      .execute();
+    await transact(deps, async (trx) => {
+      await trx
+        .insertInto('player_blocks')
+        .values({
+          world_id: actor.worldId,
+          blocker_id: actor.characterId,
+          blocked_id: target.id,
+          created_at: deps.clock.now(),
+        })
+        .onConflict((oc) => oc.columns(['blocker_id', 'blocked_id']).doNothing())
+        .execute();
+      // الحظر يفك المتابعة من الطرفين.
+      await dropFollows(trx, actor.characterId, target.id);
+    });
   } else {
     await deps.db
       .deleteFrom('player_blocks')

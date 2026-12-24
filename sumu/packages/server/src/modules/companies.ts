@@ -46,6 +46,7 @@ import { emit, notify } from './events.ts';
 import { registerWealthSource, tally } from './finance.ts';
 import { once } from './idempotency.ts';
 import { closeHold, openLedgerAccount, placeHold } from './ledger.ts';
+import { headline } from './news.ts';
 import { accountOf, audienceOf, character, company as firm, settle } from './party.ts';
 import { payClock } from './payroll.ts';
 import { characterByPublicNo, type PlayerActor } from './players.ts';
@@ -703,6 +704,19 @@ async function activate(trx: Trx, deps: Deps, companyId: string): Promise<void> 
       link: { type: 'module', id: 'company_hub', ref: companyId },
     });
   }
+  await headline(trx, deps, {
+    worldId: company.world_id,
+    topic: 'company',
+    cityId: company.city_id,
+    title: `انطلقت شركة ${company.name}`,
+    body:
+      company.form === 'holding'
+        ? 'شركة قابضة جديدة دخلت السوق.'
+        : `شركة جديدة في قطاع ${sector.name} فتحت أبوابها.`,
+    link: { type: 'module', id: 'community', ref: `company:${companyId}` },
+    sourceKey: `company:${companyId}:active`,
+    at: now,
+  });
 }
 
 /** يلغي تأسيساً لم يكتمل ويفك كل حجوزاته. */

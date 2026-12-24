@@ -8,6 +8,7 @@ import { transact } from '../db/tx.ts';
 import type { Deps } from '../deps.ts';
 import { newId } from '../util/ids.ts';
 import { type Device, type OpenedSession, openSession } from './auth.ts';
+import { seedCommunity } from './demo-community.ts';
 import { post, type PostingInput, systemAccountId } from './ledger.ts';
 import { openWeekly } from './auctions.ts';
 import { openJobMarket } from './careers.ts';
@@ -81,6 +82,7 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
       .where('character_id', '=', visitor.characterId)
       .execute();
 
+    const contacts: string[] = [];
     for (const [index, [displayName, avatar]] of CONTACTS.entries()) {
       const contact = await insertCharacter(trx, deps, {
         worldId,
@@ -102,7 +104,9 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
           created_at: dayOne(10),
         })
         .execute();
+      contacts.push(contact.characterId);
     }
+    await seedCommunity(trx, deps, { worldId, visitorId: visitor.characterId, contacts });
 
     await trx
       .insertInto('employment_contracts')

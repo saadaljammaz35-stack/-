@@ -24,6 +24,7 @@ import { dayKey, recentDays } from './books.ts';
 import { emit, notify } from './events.ts';
 import { tally, type Wealth, wealthOf, wealthOfMany } from './finance.ts';
 import { once } from './idempotency.ts';
+import { headline } from './news.ts';
 import { cardsById, type PlayerActor } from './players.ts';
 import { setting } from './settings.ts';
 
@@ -233,6 +234,20 @@ async function crown(trx: Trx, deps: Deps, worldId: string): Promise<void> {
       kind: 'system',
       subject: `صرت رقم ${place} في الثروة على مستوى سُمُوّ. ${honour.name} لك ما دمت بمكانك`,
       link: { type: 'module', id: 'leaders' },
+    });
+    if (place !== 1) continue;
+    const { display_name: name } = await trx
+      .selectFrom('characters')
+      .select('display_name')
+      .where('id', '=', id)
+      .executeTakeFirstOrThrow();
+    await headline(trx, deps, {
+      worldId,
+      topic: 'city',
+      title: `${name} صار رقم واحد في الثروة`,
+      body: 'الترتيب يتحدث كل خمس دقايق من صافي ثروة كل لاعب.',
+      link: { type: 'module', id: 'leaders' },
+      sourceKey: `wealth-top:${dayKey(now)}:${id}`,
     });
   }
   await emit(

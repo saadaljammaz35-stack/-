@@ -45,6 +45,8 @@ export interface EconomyTables {
     total_shares: Generated<bigint>;
     capital_minor: bigint;
     reputation: Generated<number>;
+    followers: Generated<number>;
+    verified: Generated<boolean>;
     settled_through: Date;
     trouble_since: Date | null;
     merged_into: string | null;

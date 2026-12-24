@@ -12,6 +12,7 @@ import { flyAirlines, leaseRounds } from './airlines.ts';
 import { closeAuctions, openWeeklies } from './auctions.ts';
 import { bankRounds, bankWatch } from './banks.ts';
 import { openPrepared, tickBranches } from './branches.ts';
+import { closeCampaigns, payCreators } from './campaigns.ts';
 import { closeProposals, expireDrafts } from './companies.ts';
 import { companyDays, troubledCompanies } from './company-pay.ts';
 import { constructionRounds } from './construction.ts';
@@ -33,9 +34,11 @@ import { snapshotLeaders, trimLeaders } from './leaders.ts';
 import { payLiquidations } from './liquidation.ts';
 import { collectLoans } from './loans.ts';
 import { finishRuns } from './manufacturing.ts';
+import { trimMedia } from './media.ts';
 import { notifyEnded } from './membership.ts';
 import { decideRequests } from './government.ts';
 import { reconcile } from './monitoring.ts';
+import { dailyNews } from './news.ts';
 import { payrollBatch } from './payroll.ts';
 import { propertyRounds, restockWorlds } from './property.ts';
 import { autoSaveBatch, matureBatch } from './savings.ts';
@@ -117,6 +120,9 @@ const HANDLERS = {
   'contests.rank': batches('contests.rank', rankContests),
   'contests.pay': batches('contests.pay', payContests),
   'leaders.snapshot': async (trx, deps) => snapshotLeaders(trx, deps),
+  'news.daily': async (trx, deps) => dailyNews(trx, deps),
+  'social.campaigns': batches('social.campaigns', closeCampaigns),
+  'social.creators': async (trx, deps) => payCreators(trx, deps),
   'exchange.tick': batches('exchange.tick', tickBatch),
   'exchange.offers': batches('exchange.offers', closeOffers),
   'exchange.index': async (trx, deps) => saveIndexes(trx, deps),
@@ -161,6 +167,7 @@ const HANDLERS = {
     await trimTrades(trx, ago(8));
     await trimPractice(trx, ago(7));
     await trimLeaders(trx, ago(7));
+    await trimMedia(trx, ago(1));
     await trx.deleteFrom('fx_quotes').where('created_at', '<', ago(7)).execute();
     await trx.deleteFrom('loan_quotes').where('created_at', '<', ago(7)).execute();
     await trx
@@ -236,6 +243,9 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'contests.rank', everyMinutes: 1 },
   { kind: 'contests.pay', everyMinutes: 1 },
   { kind: 'leaders.snapshot', everyMinutes: 5 },
+  { kind: 'news.daily', everyMinutes: 15 },
+  { kind: 'social.campaigns', everyMinutes: 1 },
+  { kind: 'social.creators', everyMinutes: 1 },
   { kind: 'exchange.tick', everyMinutes: 1 },
   { kind: 'exchange.offers', everyMinutes: 1 },
   { kind: 'exchange.index', everyMinutes: 5 },

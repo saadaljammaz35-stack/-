@@ -84,6 +84,7 @@ export const CATEGORY_OF: Readonly<Record<EntryKind, CategoryDto | null>> = {
   club_income: 'community',
   referral_reward: 'community',
   ad_income: 'community',
+  ad_spend: 'community',
 
   transfer_in: 'transfers',
   transfer_out: 'transfers',

@@ -24,6 +24,7 @@ import { createBankAccount, sumuBankId } from './accounts.ts';
 import { type BankRow, ownCash } from './bank-terms.ts';
 import { emit, notify } from './events.ts';
 import { post, type PostingInput, systemAccountId } from './ledger.ts';
+import { headline } from './news.ts';
 import type { PlayerActor } from './players.ts';
 import { setting } from './settings.ts';
 import type { Owner } from './wallet.ts';
@@ -92,6 +93,18 @@ export async function decideLiquidation(
     .where('bank_id', '=', bank.id)
     .where('status', '=', 'open')
     .execute();
+  await headline(trx, deps, {
+    worldId: bank.world_id,
+    topic: 'bank',
+    title: input.kind === 'voluntary' ? `${bank.name_ar} يقفل بطلب مؤسسه` : `تصفية ${bank.name_ar}`,
+    body:
+      input.kind === 'voluntary'
+        ? 'العملاء يستلمون ودائعهم كاملة قبل ما ينقفل.'
+        : 'العملاء يستلمون المؤمّن من ودائعهم، والباقي من بيع أصول البنك.',
+    link: { type: 'module', id: 'main_bank', ref: `bank:${bank.id}` },
+    sourceKey: `bank:${bank.id}:closed`,
+    at: now,
+  });
   const shortfall = await sellPortfolio(trx, deps, bank);
 
   const rates = Object.fromEntries(

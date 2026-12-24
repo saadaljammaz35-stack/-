@@ -211,6 +211,7 @@ export const ENTRY_KINDS = [
   'club_income',
   'referral_reward',
   'ad_income',
+  'ad_spend',
 ] as const;
 export const EntryKind = z.enum(ENTRY_KINDS);
 

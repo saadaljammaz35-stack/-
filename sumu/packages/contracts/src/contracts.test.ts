@@ -5,6 +5,23 @@ import { buildOpenApi } from './openapi.ts';
 import { routes } from './routes.ts';
 import { DisplayName, Username } from './schemas.ts';
 
+describe('المسارات', () => {
+  it('ما فيه مسار يبلع مسار ثاني بعده', () => {
+    const list = Object.values(routes);
+    const hidden = list.flatMap((first, index) =>
+      list.slice(index + 1).flatMap((later) => {
+        const [a, b] = [first.path.split('/'), later.path.split('/')];
+        const swallows =
+          first.method === later.method &&
+          a.length === b.length &&
+          a.every((part, at) => part === b[at] || part.startsWith('{'));
+        return swallows ? [`${first.path} > ${later.path}`] : [];
+      }),
+    );
+    expect(hidden).toEqual([]);
+  });
+});
+
 describe('وحدات الجوال', () => {
   it('عالم العرض: 3 بارزة و12 في تطبيقاتي و9 في أخرى كما في الصورة', () => {
     expect(MODULES.filter((module) => module.placement === 'featured')).toHaveLength(3);

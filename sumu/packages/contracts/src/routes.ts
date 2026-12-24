@@ -5,6 +5,7 @@ import { economyRoutes } from './economy.ts';
 import { bankingRoutes } from './banking.ts';
 import { exchangeRoutes } from './exchange.ts';
 import { AdminCase, AdminReport, justiceRoutes } from './justice.ts';
+import { adminSocialRoutes, socialRoutes } from './social.ts';
 import { venturesRoutes } from './ventures.ts';
 import { worldRoutes } from './world.ts';
 import { incomeRoutes } from './income.ts';
@@ -269,6 +270,7 @@ export const adminRoutes = {
     response: Ok, errors: ['NOT_FOUND', 'FORBIDDEN', 'STAGE_PASSED', 'VALIDATION'],
   }),
   ...adminArenaRoutes,
+  ...adminSocialRoutes,
   adminCases: route({ method: 'GET', path: '/admin/v1/cases', auth: 'admin', summary: 'القضايا وأحكامها للاطلاع', response: z.object({ items: z.array(AdminCase) }) }),
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
@@ -283,6 +285,7 @@ export const playerRoutes = {
   ...venturesRoutes,
   ...justiceRoutes,
   ...arenaRoutes,
+  ...socialRoutes,
 } as const satisfies Record<
   string,
   RouteDef

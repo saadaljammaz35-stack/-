@@ -11,6 +11,7 @@ import type { ArenaTables } from './arena-tables.ts';
 import type { BankingTables } from './banking-tables.ts';
 import type { ExchangeTables } from './exchange-tables.ts';
 import type { JusticeTables } from './justice-tables.ts';
+import type { SocialTables } from './social-tables.ts';
 import type { VenturesTables } from './ventures-tables.ts';
 import type { EconomyTables } from './economy-tables.ts';
 import type { IncomeTables } from './income-tables.ts';
@@ -29,7 +30,8 @@ export interface DB
     ExchangeTables,
     VenturesTables,
     JusticeTables,
-    ArenaTables {
+    ArenaTables,
+    SocialTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
   cities: {
@@ -94,6 +96,10 @@ export interface DB
     honour: 1 | 2 | 3 | null;
     verified: Defaulted<boolean>;
     frame: string | null;
+    bio: Defaulted<string>;
+    message_policy: Defaulted<'open' | 'requests' | 'closed'>;
+    followers: Defaulted<number>;
+    following: Defaulted<number>;
     status: Defaulted<'active' | 'deleted'>;
     event_seq: Defaulted<bigint>;
     created_at: Date;

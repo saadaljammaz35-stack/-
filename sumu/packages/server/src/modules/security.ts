@@ -41,6 +41,8 @@ export interface ReportSource {
   ) => Promise<{ owner: PartyRef; content: string } | null>;
   readonly content: (db: DbOrTrx, id: string) => Promise<string | null>;
   readonly remove: (trx: Trx, deps: Deps, id: string, reason: string) => Promise<void>;
+  /** ينبّه صاحب المحتوى بنفسه، فما يوصله تنبيهين عن نفس الإزالة. */
+  readonly tellsOwner?: boolean;
 }
 const SOURCES = new Map<string, ReportSource>();
 export const registerReportSource = (kind: string, source: ReportSource): void => {
@@ -578,8 +580,9 @@ export async function adminDecideReport(
         break;
       case 'removal': {
         if (row.ref_kind === null || row.ref_id === null) throw new AppError('VALIDATION');
-        await SOURCES.get(row.ref_kind)?.remove(trx, deps, row.ref_id, input.note);
-        await warn(`انشال محتوى لك: ${input.note}`);
+        const source = SOURCES.get(row.ref_kind);
+        await source?.remove(trx, deps, row.ref_id, input.note);
+        if (source?.tellsOwner !== true) await warn(`انشال محتوى لك: ${input.note}`);
         break;
       }
       case 'suspension': {

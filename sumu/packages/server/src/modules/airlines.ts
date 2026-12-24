@@ -72,6 +72,7 @@ import {
 import { registerCompanyEnd } from './company-end.ts';
 import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
+import { headline } from './news.ts';
 import { accountOf, audienceOf, company as firm, settle } from './party.ts';
 import type { PlayerActor } from './players.ts';
 import { setting } from './settings.ts';
@@ -803,6 +804,15 @@ export async function foundAirline(
           updated_at: now,
         })
         .execute();
+      await headline(trx, deps, {
+        worldId: actor.worldId,
+        topic: 'aviation',
+        cityId: company.city_id,
+        title: `انطلقت ${input.name}`,
+        body: `شركة طيران جديدة برمز ${input.code} تملكها ${company.name}.`,
+        link: { type: 'module', id: 'aviation', ref: airlineId },
+        sourceKey: `airline:${airlineId}`,
+      });
       await tellCompany(trx, deps, actor.worldId, company.id);
       return { id: airlineId };
     },
@@ -1226,12 +1236,13 @@ export const openRoute = (
   id: string,
   input: { planeId: string; from: string; to: string; everyMinutes: number; fares: FaresDto },
 ) =>
-  act(deps, actor, key, 'airlines.route', id, input, 'manage', async (trx, _row, company, now) => {
+  act(deps, actor, key, 'airlines.route', id, input, 'manage', async (trx, row, company, now) => {
     await requireClean(trx, company.id);
     const policy = await policyOf(trx, now);
     const plane = await lockPlane(trx, input.planeId);
     if (plane.airline_id !== id) throw new AppError('NOT_FOUND');
     if ((await openRouteOf(trx, plane.id)) !== undefined) throw new AppError('ASSET_BUSY');
+    const routeId = newId(deps);
     const { from, to, km, shortest } = checkPair(
       modelOf(plane.model),
       input.from,
@@ -1246,7 +1257,7 @@ export const openRoute = (
     await trx
       .insertInto('airline_routes')
       .values({
-        id: newId(deps),
+        id: routeId,
         world_id: actor.worldId,
         airline_id: id,
         plane_id: plane.id,
@@ -1261,6 +1272,15 @@ export const openRoute = (
         updated_at: now,
       })
       .execute();
+    await headline(trx, deps, {
+      worldId: actor.worldId,
+      topic: 'aviation',
+      cityId: from,
+      title: `${row.name} فتحت خط ${CITIES[from].name} و${CITIES[to].name}`,
+      body: 'التذاكر معروضة الحين في تطبيق السفر.',
+      link: { type: 'module', id: 'aviation', ref: id },
+      sourceKey: `route:${routeId}`,
+    });
   });
 
 const lockRoute = async (trx: Trx, airlineId: string, id: string): Promise<RouteRow> =>

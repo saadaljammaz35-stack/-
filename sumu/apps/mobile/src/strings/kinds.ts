@@ -84,6 +84,7 @@ export const entryKinds = {
   club_income: about('دخل النادي', 'دخل'),
   referral_reward: only('مكافأة دعوة صديق'),
   ad_income: about('دخل إعلان', 'إعلان'),
+  ad_spend: about('مصروف إعلان', 'إعلان'),
 } satisfies Readonly<Record<EntryKind, Title>>;
 
 /** عنوان كل تنبيه. */

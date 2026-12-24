@@ -10,11 +10,13 @@ import {
   civilAt,
   dealerMinor,
   DISTRICTS,
+  formatMinor,
   goodOf,
   GOODS,
   instantOf,
   RIYADH,
   shopPriceMinor,
+  toRiyals,
   VEHICLE_CLASSES,
   VEHICLES,
 } from '@sumu/economy';
@@ -30,6 +32,7 @@ import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
 import { closeHold, placeHold } from './ledger.ts';
 import { adapterOf } from './listings.ts';
+import { headline } from './news.ts';
 import {
   accountOf,
   character,
@@ -507,6 +510,9 @@ export async function closeAuctions(trx: Trx, deps: Deps): Promise<boolean> {
   return rows.length === BATCH;
 }
 
+/** أقل مبلغ بالهلل يستاهل خبر: 50 ألف ريال. */
+const NEWSWORTHY = 5_000_000n;
+
 async function close(trx: Trx, deps: Deps, row: AuctionRow, now: Date): Promise<void> {
   const seller = sellerRef(row);
   const top = await trx
@@ -565,6 +571,18 @@ async function close(trx: Trx, deps: Deps, row: AuctionRow, now: Date): Promise<
       currency: row.currency,
       link,
     });
+    // الصفقات الكبيرة خبر، بدون اسم المشتري.
+    if (toRiyals(top.amount_minor, row.currency, now) >= NEWSWORTHY) {
+      await headline(trx, deps, {
+        worldId: row.world_id,
+        topic: 'auction',
+        title: `انباع بالمزاد: ${row.title}`,
+        body: `رسا على ${formatMinor(top.amount_minor, row.currency)}.`,
+        link,
+        sourceKey: `auction:${row.id}`,
+        at: now,
+      });
+    }
   } else if (seller !== null) {
     await adapterOf(row.asset_kind).release(trx, deps, found(row.asset_id), 1n, seller);
   } else if (row.asset_kind === 'property' && row.asset_id !== null) {

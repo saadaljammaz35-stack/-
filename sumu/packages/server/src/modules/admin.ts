@@ -41,6 +41,8 @@ const ALL = [
   'reports.sensitive',
   'contests.read',
   'contests.manage',
+  'content.read',
+  'content.moderate',
 ] as const;
 export type Permission = (typeof ALL)[number];
 
@@ -61,8 +63,15 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'exchange.read',
     'exchange.order',
   ],
-  support: ['players.read', 'courts.read', 'reports.read', 'reports.decide'],
-  content: ['players.read', 'players.suspend', 'reports.read', 'reports.decide'],
+  support: ['players.read', 'courts.read', 'reports.read', 'reports.decide', 'content.read'],
+  content: [
+    'players.read',
+    'players.suspend',
+    'reports.read',
+    'reports.decide',
+    'content.read',
+    'content.moderate',
+  ],
   events: ['settings.read', 'jobs.read', 'players.read', 'contests.read', 'contests.manage'],
   auditor: [
     'overview',
@@ -77,6 +86,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'banks.read',
     'exchange.read',
     'contests.read',
+    'content.read',
   ],
 };
 

@@ -12,7 +12,9 @@ import { surrenderStocks } from './exchange-events.ts';
 import { withdraw, withdrawOffers } from './listings.ts';
 import { finishLoans, seizeLoans } from './loans.ts';
 import { character } from './party.ts';
+import { releaseMessages } from './messages.ts';
 import { returnToMarket } from './property.ts';
+import { releaseSocial } from './social.ts';
 import { releaseTrips } from './travel.ts';
 import { releaseVehicles } from './vehicles.ts';
 
@@ -59,6 +61,8 @@ export async function retireCharacters(
 
 /** العروض والمزايدات تنفك، والشركة اللي يسيطر عليها تنقفل بحقوق عمالها، والعقار يرجع للسوق. */
 async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
+  await releaseSocial(trx, deps, id);
+  await releaseMessages(trx, deps, id);
   const listed = await trx
     .selectFrom('listings')
     .selectAll()

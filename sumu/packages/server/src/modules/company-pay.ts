@@ -44,6 +44,7 @@ import { recordCredit } from './credit-log.ts';
 import { emit, notify } from './events.ts';
 import { addExperience } from './experience.ts';
 import { withdraw } from './listings.ts';
+import { headline } from './news.ts';
 import { accountOf, audienceOf, company as firm, type PartyRef, settle } from './party.ts';
 import {
   graceEnd,
@@ -1122,6 +1123,16 @@ async function bankrupt(trx: Trx, deps: Deps, company: CompanyRow): Promise<stri
     .set({ status: 'bankrupt', closed_at: now, updated_at: now })
     .where('id', '=', company.id)
     .execute();
+  await headline(trx, deps, {
+    worldId: company.world_id,
+    topic: 'company',
+    cityId: company.city_id,
+    title: `أفلست شركة ${company.name}`,
+    body: 'انباعت أصولها، وحقوق العمال انصرفت قبل الدائنين والملاك.',
+    link: { type: 'module', id: 'community', ref: `company:${company.id}` },
+    sourceKey: `company:${company.id}:bankrupt`,
+    at: now,
+  });
   for (const characterId of await audienceOf(trx, company.id)) {
     await notify(trx, deps, {
       worldId: company.world_id,

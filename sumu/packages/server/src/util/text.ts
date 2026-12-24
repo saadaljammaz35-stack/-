@@ -15,6 +15,12 @@ export function searchKey(text: string): string {
     .trim();
 }
 
+/** سطر واحد مختصر من نص طويل، للإشعارات والقوائم. */
+export function excerpt(text: string, max = 60): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length <= max ? line : `${line.slice(0, max - 1).trimEnd()}…`;
+}
+
 const RESERVED = [
   'سمو',
   'سمو اللعبه',

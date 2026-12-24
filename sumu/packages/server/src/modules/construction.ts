@@ -49,6 +49,7 @@ import { access, LIVE } from './companies.ts';
 import { registerCompanyEnd } from './company-end.ts';
 import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
+import { headline } from './news.ts';
 import { company as firm, eventsFor, type PartyRef, settle } from './party.ts';
 import type { PlayerActor } from './players.ts';
 import { factsOf, marketValueOf, type PropertyRow } from './property-value.ts';
@@ -851,6 +852,16 @@ async function handOver(trx: Trx, deps: Deps, row: ProjectRow, at: Date): Promis
     paid_minor: row.paid_minor,
   });
   await announce(trx, deps, row, 'done', title, 'construction_done');
+  await headline(trx, deps, {
+    worldId: row.world_id,
+    topic: 'property',
+    cityId: property.city_id,
+    title: `اكتمل ${title}`,
+    body: `بناء جديد بمساحة ${facts.area} م² دخل السوق.`,
+    link: { type: 'module', id: 'real_estate', ref: property.id },
+    sourceKey: `build:${row.id}`,
+    at,
+  });
 }
 
 /** يمشّي المشروع لحد الحين: مراجعة التصريح، ونهاية كل مرحلة بموعدها حتى لو تأخرت الجولة. */

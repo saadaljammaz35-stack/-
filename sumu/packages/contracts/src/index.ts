@@ -8,6 +8,7 @@ export * from './income.ts';
 export * from './justice.ts';
 export * from './modules.ts';
 export * from './routes.ts';
+export * from './social.ts';
 export * from './types.ts';
 export * from './ventures.ts';
 export * from './world.ts';

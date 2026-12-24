@@ -6,6 +6,7 @@ import type { Deps } from '../deps.ts';
 import { AppError } from '../errors.ts';
 import { authenticateAdmin } from '../modules/admin.ts';
 import { authenticate } from '../modules/auth.ts';
+import { mediaFile } from '../modules/media.ts';
 import { toHex } from '../util/crypto.ts';
 import { type Context, createHandlers } from './handlers.ts';
 
@@ -33,17 +34,28 @@ export function createApp(deps: Deps, options: AppOptions = {}): Hono {
   );
   app.use('*', async (c, next) => {
     await next();
-    c.header('cache-control', 'no-store');
+    if (c.res.headers.get('cache-control') === null) c.header('cache-control', 'no-store');
     c.header('x-content-type-options', 'nosniff');
     c.header('referrer-policy', 'no-referrer');
   });
-  app.use(
-    '*',
-    bodyLimit({
-      maxSize: 64 * 1024,
-      onError: (c) => failure(c, 'VALIDATION', newRequestId(deps), {}),
-    }),
-  );
+  const limited = (maxSize: number) =>
+    bodyLimit({ maxSize, onError: (c) => failure(c, 'VALIDATION', newRequestId(deps), {}) });
+  const [small, picture] = [limited(64 * 1024), limited(600 * 1024)];
+  app.use('*', (c, next) => (c.req.path === routes.uploadMedia.path ? picture : small)(c, next));
+
+  // الصورة عنوانها عشوائي وما ينعرض إلا إذا انرفقت بمحتوى منشور. مشغل الصور في الجوال ما يرسل رمزاً.
+  app.get('/media/:key', async (c) => {
+    const key = c.req.param('key');
+    const file = /^[0-9a-f]{32}$/.test(key) ? await mediaFile(deps.db, key) : undefined;
+    if (file === undefined) return failure(c, 'NOT_FOUND', newRequestId(deps), {});
+    return c.body(new Uint8Array(file.bytes), 200, {
+      'content-type': file.mime,
+      'content-disposition': 'inline',
+      'content-security-policy': "default-src 'none'",
+      'cross-origin-resource-policy': 'cross-origin',
+      'cache-control': 'private, max-age=3600',
+    });
+  });
 
   for (const [name, definition] of Object.entries(routes) as [RouteName, RouteDef][]) {
     const handler = handlers[name] as unknown as (

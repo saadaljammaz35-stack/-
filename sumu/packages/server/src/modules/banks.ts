@@ -57,6 +57,7 @@ import { registerWealthSource, tally } from './finance.ts';
 import { once } from './idempotency.ts';
 import { openLedgerAccount, post, type PostingInput, systemAccountId } from './ledger.ts';
 import { decideLiquidation } from './liquidation.ts';
+import { headline } from './news.ts';
 import { character } from './party.ts';
 import { characterByPublicNo, cardColumns, playerCard, type PlayerActor } from './players.ts';
 import { setting } from './settings.ts';
@@ -366,6 +367,14 @@ export async function foundBank(
         amountMinor: capital,
         currency: 'SAR',
         link: { type: 'module', id: 'main_bank', ref: `bank:${bankId}` },
+      });
+      await headline(trx, deps, {
+        worldId: actor.worldId,
+        topic: 'bank',
+        title: `افتتح ${name}`,
+        body: 'بنك جديد بترخيص البنك المركزي، وودائعه مؤمّنة للحد المعلن.',
+        link: { type: 'module', id: 'main_bank', ref: `bank:${bankId}` },
+        sourceKey: `bank:${bankId}:open`,
       });
       await emit(trx, deps, actor.worldId, [
         { characterId: actor.characterId, types: ['banking', 'balance', 'notification'] },
@@ -1205,6 +1214,14 @@ export async function orderBank(
       )
       .execute();
     await trx.updateTable('banks').set({ status: 'restricted' }).where('id', '=', id).execute();
+    await headline(trx, deps, {
+      worldId,
+      topic: 'bank',
+      title: `البنك المركزي قيّد نشاطاً في ${row.name_ar}`,
+      body: order.reason,
+      link: { type: 'module', id: 'main_bank', ref: `bank:${id}` },
+      sourceKey: `bank:${id}:restrict:${now.toISOString()}`,
+    });
   } else {
     await trx
       .updateTable('bank_restrictions')

@@ -11,6 +11,7 @@ import * as adminWorld from '../modules/admin-world.ts';
 import * as security from '../modules/security.ts';
 import * as auth from '../modules/auth.ts';
 import * as contests from '../modules/contests.ts';
+import * as studio from '../modules/studio.ts';
 import * as bank from '../modules/bank.ts';
 import * as demo from '../modules/demo.ts';
 import * as inbox from '../modules/inbox.ts';
@@ -21,6 +22,7 @@ import * as tasks from '../modules/tasks.ts';
 import * as transfers from '../modules/transfers.ts';
 import { landDue } from '../modules/travel.ts';
 import { arenaHandlers } from './arena-handlers.ts';
+import { socialHandlers } from './social-handlers.ts';
 import { bankingHandlers } from './banking-handlers.ts';
 import { economyHandlers } from './economy-handlers.ts';
 import { exchangeHandlers } from './exchange-handlers.ts';
@@ -154,6 +156,7 @@ export function createHandlers(deps: Deps): Handlers {
     ...venturesHandlers(deps),
     ...justiceHandlers(deps),
     ...arenaHandlers(deps),
+    ...socialHandlers(deps),
 
     adminLogin: ({ body }, { ip }) => admin.adminLogin(deps, ip, body),
     adminLogout: async (_input, { actor }) => {
@@ -257,6 +260,30 @@ export function createHandlers(deps: Deps): Handlers {
     adminDecideAppeal: async ({ params, body }, { actor }) => {
       admin.requirePermission(actor, 'contests.manage');
       await contests.decideAppeal(deps, actor, params.id, body);
+      return ok;
+    },
+    adminContent: ({ query }, { actor }) => {
+      admin.requirePermission(actor, 'content.read');
+      return studio.adminContent(deps, query.q);
+    },
+    adminDecideVerification: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'content.moderate');
+      await studio.decideVerification(deps, actor, params.id, body);
+      return ok;
+    },
+    adminRevokeVerification: async ({ body }, { actor }) => {
+      admin.requirePermission(actor, 'content.moderate');
+      await studio.revokeVerification(deps, actor, body);
+      return ok;
+    },
+    adminRemovePost: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'content.moderate');
+      await studio.adminRemovePost(deps, actor, params.id, body.reason);
+      return ok;
+    },
+    adminDecideRemoval: async ({ params, body }, { actor }) => {
+      admin.requirePermission(actor, 'content.moderate');
+      await studio.adminDecideRemoval(deps, actor, params.id, body);
       return ok;
     },
     adminSettings: async (_input, { actor }) => {

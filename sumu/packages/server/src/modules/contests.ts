@@ -47,6 +47,7 @@ import { emit, notify } from './events.ts';
 import { addFine } from './government.ts';
 import { once } from './idempotency.ts';
 import { openLedgerAccount, post, systemAccountId } from './ledger.ts';
+import { headline } from './news.ts';
 import { playWorld } from './play-world.ts';
 import {
   cardColumns,
@@ -979,6 +980,36 @@ export async function rankContests(trx: Trx, deps: Deps): Promise<boolean> {
 }
 
 /** يصرف جوائز نتيجة معلنة. كل فائز بقيد واحد مفتاحه الفعالية واللاعب ونسخة النتيجة. */
+/** خبر النتائج بأسماء الثلاثة الأوائل. */
+async function tellResults(
+  trx: Trx,
+  deps: Deps,
+  contest: { readonly id: string; readonly world_id: string; readonly name: string },
+): Promise<void> {
+  const top = await trx
+    .selectFrom('contest_results as r')
+    .innerJoin('characters as p', 'p.id', 'r.character_id')
+    .select(['r.place', 'p.display_name'])
+    .where('r.contest_id', '=', contest.id)
+    .where('r.place', '<=', 3)
+    .where('r.prize_minor', '>', 0n)
+    .orderBy('r.place')
+    .execute();
+  const [first, ...rest] = top;
+  if (first === undefined) return;
+  await headline(trx, deps, {
+    worldId: contest.world_id,
+    topic: 'event',
+    title: `${first.display_name} الأول في ${contest.name}`,
+    body:
+      rest.length === 0
+        ? 'النتائج والجوائز معلنة في صفحة الفعالية.'
+        : `بعده ${rest.map((row) => row.display_name).join(' ثم ')}. النتائج كاملة في صفحة الفعالية.`,
+    link: { type: 'module', id: 'contests', ref: contest.id },
+    sourceKey: `contest:${contest.id}`,
+  });
+}
+
 export async function payContests(trx: Trx, deps: Deps): Promise<boolean> {
   const now = deps.clock.now();
   const rows = await trx
@@ -1062,13 +1093,13 @@ export async function payContests(trx: Trx, deps: Deps): Promise<boolean> {
       .where('character_id', '=', row.character_id)
       .execute();
   }
-  await sql`
+  const { rows: final } = await sql<{ id: string; world_id: string; name: string }>`
     update contests c set status = 'final', closed_at = coalesce(closed_at, ${now})
      where c.status = 'paying' and not exists (
        select 1 from contest_results r
-        where r.contest_id = c.id and r.paid_minor < r.prize_minor and r.paid_at is null)`.execute(
-    trx,
-  );
+        where r.contest_id = c.id and r.paid_minor < r.prize_minor and r.paid_at is null)
+     returning c.id, c.world_id, c.name`.execute(trx);
+  for (const contest of final) await tellResults(trx, deps, contest);
   return rows.length === PAY_BATCH;
 }
 
