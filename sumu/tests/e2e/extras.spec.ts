@@ -94,7 +94,7 @@ test('الملاحظات: تنكتب وتنبحث وتنعدل وتنحذف، و
   await phone.fill('note-body', 'مورد القهوة\nيرد بعد العصر');
   await phone.tap('back');
   await phone.see('confirm-sheet');
-  await phone.page.keyboard.press('Escape');
+  await phone.escape();
   await phone.tap('pin-note');
   await phone.tap('save-note');
   await phone.see('notes');

@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { ServerSheet } from '../../features/ServerSheet.tsx';
 import { api, messageOf } from '../../lib/api.ts';
 import { thisDevice } from '../../lib/device.ts';
-import { canChooseServer } from '../../lib/server.ts';
+import { canChooseServer, server } from '../../lib/server.ts';
 import { session, signedIn } from '../../lib/session.ts';
 import { useStore } from '../../lib/store.ts';
 import { t } from '../../strings/index.ts';
@@ -24,7 +24,8 @@ export default function Welcome() {
   const reason = useStore(session, (state) => (state.status === 'out' ? state.reason : 'none'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [serverOpen, setServerOpen] = useState(false);
+  // نسخة تجربة توها مثبتة ما تعرف خادمها: نسأل عنه أول شي، بدل ما يدور اللاعب على الزر.
+  const [serverOpen, setServerOpen] = useState(canChooseServer && server.get() === '');
 
   const demo = async () => {
     setBusy(true);

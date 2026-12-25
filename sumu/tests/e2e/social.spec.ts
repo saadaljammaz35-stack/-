@@ -195,11 +195,11 @@ test('الأندية من الصفر: تأسيس وتوقيع وتشكيلة و�
   await phone.tap('slot-0');
   await phone.see('slot-sheet');
   await check('slot-sheet', ['نادي القمة']);
-  await phone.page.keyboard.press('Escape');
+  await phone.escape();
   await phone.tap('open-tactics');
   await phone.see('tactics-sheet');
   await check('tactics', ['نادي القمة']);
-  await phone.page.keyboard.press('Escape');
+  await phone.escape();
   await visit(phone, `/clubs/team/${team.id}?tab=matches`, 'team');
   await phone.tap('enter-trial');
   await phone.see('tournament');

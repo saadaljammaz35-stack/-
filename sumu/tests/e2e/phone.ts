@@ -88,6 +88,11 @@ export class Phone {
   }
 
   tap = (testId: string) => this.id(testId).click();
+  /** زر الهروب يقفل النافذة المفتوحة، بعد ما تصير هي اللي تسمع لوحة المفاتيح. */
+  async escape(): Promise<void> {
+    await expect(this.page.locator('[role="dialog"]').last()).toBeVisible();
+    await this.page.keyboard.press('Escape');
+  }
   /** أول صف ينطبق عليه الوصف المقروء. */
   tapRow = (testId: string, label: RegExp) =>
     this.page

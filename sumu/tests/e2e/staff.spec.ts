@@ -123,7 +123,7 @@ test('ملف الموظف بين جوالين: نشر بدلات، توظيف، 
   await boss.tap('deduct-pay');
   await boss.see('deduct-sheet');
   await expect(boss.page.getByText('السجل ما يثبت سبب للخصم هالأسبوع')).toBeVisible();
-  await boss.page.keyboard.press('Escape');
+  await boss.escape();
   const day = new Date(Date.now() + 3 * 3_600_000 - 86_400_000).toISOString().slice(0, 10);
   await sql(
     `insert into work_days (contract_id, world_id, character_id, day_key, status, created_at)
@@ -153,7 +153,7 @@ test('ملف الموظف بين جوالين: نشر بدلات، توظيف، 
   await worker.tap('sheet-action');
   await expect(worker.page.getByTestId('note-sheet')).toHaveCount(0);
   await worker.see('outcome');
-  await worker.page.keyboard.press('Escape');
+  await worker.escape();
 
   // إجازة من رصيده، وصاحب العمل يوافق.
   await sql('update employment_contracts set paid_days = 15 where id = $1', [contract.id]);
@@ -169,7 +169,7 @@ test('ملف الموظف بين جوالين: نشر بدلات، توظيف، 
   await look(boss, 'people');
   await boss.tap('objection');
   await boss.see('change-sheet');
-  await boss.page.keyboard.press('Escape');
+  await boss.escape();
   await boss.tap('approve-leave');
   await worker.see('leave-approved');
   await look(worker, 'contract-leave');
@@ -201,7 +201,7 @@ test('ملف الموظف بين جوالين: نشر بدلات، توظيف، 
   await boss.tap('offer-overtime');
   await boss.see('overtime-sheet');
   await look(boss, 'overtime-sheet');
-  await boss.page.keyboard.press('Escape');
+  await boss.escape();
 
   // الإنهاء بدون سبب مثبت: تعويضه ومستحقاته توصله، والعقد ينتهي عنده.
   await boss.tap('dismiss');

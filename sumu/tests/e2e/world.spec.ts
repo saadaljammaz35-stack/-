@@ -81,7 +81,7 @@ test('السفر من الشاشة: حجز لجدة وعدّاد على الرئ
       await phone.tap('sheet-action');
       await gone(phone, 'insure-sheet');
     } else {
-      await phone.page.keyboard.press('Escape');
+      await phone.escape();
       await gone(phone, `${action}-sheet`);
     }
   }
@@ -193,7 +193,7 @@ test('التمويل والبنوك من الشاشة: عرض وعقد وقسط�
     await button.last().click();
     await phone.see(`${sheet}-sheet`);
     await check(`${sheet}-sheet`);
-    await phone.page.keyboard.press('Escape');
+    await phone.escape();
     await gone(phone, `${sheet}-sheet`);
   }
   await visit(phone, '/contracts', 'contracts');
@@ -241,7 +241,7 @@ test('التمويل والبنوك من الشاشة: عرض وعقد وقسط�
     await phone.tap(`desk-${sheet}`);
     await phone.see(`${sheet}-sheet`);
     await check(`desk-${sheet}`, ['بنك الديرة']);
-    await phone.page.keyboard.press('Escape');
+    await phone.escape();
     await gone(phone, `${sheet}-sheet`);
   }
   // بطاقات البنك بشروط صاحبه.
@@ -295,7 +295,7 @@ test('الأسهم من الشاشة: شراء وبيع ومحفظة وتنبي�
   await phone.tap('stock-alert');
   await phone.see('alert-sheet');
   await check('alert-sheet');
-  await phone.page.keyboard.press('Escape');
+  await phone.escape();
   await gone(phone, 'alert-sheet');
   await visit(phone, '/stocks/portfolio', 'portfolio');
   await phone.see(`holding-${stock.code}`);
