@@ -292,3 +292,42 @@ describe('طلب شراء بين اللاعبين (القسم 20)', () => {
     expect(left).toEqual([{ status: 'cancelled' }]);
   });
 });
+
+describe('مؤشرات العقار (القسم 24)', () => {
+  it('المؤشر نفسه في السوق، والصفقات من البيع الفعلي في الحي بمتوسط سعرها', async () => {
+    const buyer = await world.player('مشتري عقار', 900_000_000n);
+    const query = { cityId: 'jeddah' };
+    const market = await buyer.api('properties', { query });
+    const before = await buyer.api('propertyMarket', { query });
+    expect(before.indexBps).toBe(market.indexBps);
+    expect(before.history).toHaveLength(30);
+    expect(before.history.at(-1)).toBe(market.indexBps);
+    expect(before.deals).toBe(0);
+    expect(before.districts.every(({ averageMinor }) => averageMinor === null)).toBe(true);
+    // عقارين من نفس الحي.
+    const place = before.districts.find(
+      ({ id }) => market.items.filter((item) => item.districtId === id).length >= 2,
+    )!;
+    const two = market.items.filter(({ districtId }) => districtId === place.id).slice(0, 2);
+    for (const item of two) {
+      await buyer.api(
+        'buyProperty',
+        { params: { id: item.id }, body: { priceMinor: item.priceMinor! } },
+        once(),
+      );
+    }
+    const after = await buyer.api('propertyMarket', { query });
+    const paid = two.reduce((sum, item) => sum + BigInt(item.priceMinor!), 0n);
+    expect(after.deals).toBe(2);
+    expect(after.districts.find(({ id }) => id === place.id)).toMatchObject({
+      deals: 2,
+      averageMinor: ((paid + 1n) / 2n).toString(),
+    });
+    // خارج النافذة تطلع من الحساب، والمدينة الغلط مرفوضة.
+    world.clock.advance({ hours: 24 * 31 });
+    expect((await buyer.api('propertyMarket', { query })).deals).toBe(0);
+    expect((await rejection(buyer.api('propertyMarket', { query: { cityId: 'mars' } }))).code).toBe(
+      'NOT_FOUND',
+    );
+  });
+});

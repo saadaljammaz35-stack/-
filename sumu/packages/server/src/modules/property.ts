@@ -12,6 +12,7 @@ import {
   developmentCostMinor,
   developmentHours,
   DISTRICTS,
+  districtsIn,
   type DistrictDef,
   fairRentMinor,
   hqFactor,
@@ -31,7 +32,7 @@ import {
   tenantWaitHours,
   toRiyals,
 } from '@sumu/economy';
-import type { Selectable } from 'kysely';
+import { type Selectable, sql } from 'kysely';
 import type { DB } from '../db/schema.ts';
 import { transact } from '../db/tx.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
@@ -407,6 +408,53 @@ export async function properties(deps: Deps, actor: PlayerActor, cityId: string 
   };
 }
 
+const INDEX_DAYS = 30;
+
+/** مؤشرات العقار (القسم 24): من مؤشر المدينة المعلن وصفقات العالم الفعلية. */
+export async function propertyMarket(deps: Deps, actor: PlayerActor, cityId?: string) {
+  const city = cityId ?? (await cityOf(deps.db, actor.characterId));
+  if (!isCityId(city)) throw new AppError('NOT_FOUND');
+  const now = deps.clock.now();
+  const day = (back: number) => new Date(now.getTime() - back * 24 * HOUR_MS);
+  const index = (at: Date) => Math.round(propertyIndex(city, at) * 10_000);
+  const sales = await deps.db
+    .selectFrom('property_history as h')
+    .innerJoin('properties as p', 'p.id', 'h.property_id')
+    .select((eb) => [
+      'p.district_id',
+      eb.fn.countAll<string>().as('deals'),
+      sql<string>`round(avg(h.price_minor))::text`.as('average'),
+    ])
+    .where('h.world_id', '=', actor.worldId)
+    .where('p.city_id', '=', city)
+    .where('h.kind', 'in', ['bought', 'sold', 'auctioned'])
+    .where('h.price_minor', 'is not', null)
+    .where('h.created_at', '>', day(INDEX_DAYS))
+    .groupBy('p.district_id')
+    .execute();
+  const byDistrict = new Map(sales.map((row) => [row.district_id, row]));
+  const today = index(now);
+  return {
+    cityId: city,
+    cityName: CITIES[city].name,
+    currency: CITIES[city].currency,
+    indexBps: today,
+    weekBps: Math.round((today / index(day(7)) - 1) * 10_000),
+    history: Array.from({ length: INDEX_DAYS }, (_, at) => index(day(INDEX_DAYS - 1 - at))),
+    deals: sales.reduce((total, row) => total + Number(row.deals), 0),
+    districts: districtsIn(city).map((place) => {
+      const sold = byDistrict.get(place.id);
+      return {
+        id: place.id,
+        name: place.name,
+        perMeterMinor: Math.round((place.perMeter * 100 * today) / 10_000).toString(),
+        deals: Number(sold?.deals ?? 0),
+        averageMinor: sold?.average ?? null,
+      };
+    }),
+  };
+}
+
 export async function myProperties(deps: Deps, actor: PlayerActor) {
   const { db } = deps;
   const held = await db
@@ -556,6 +604,12 @@ export async function mayManage(
   return owner;
 }
 
+/** مقر انتقلت ملكيته، ولو جبراً: ما اكتمل قبلها بأثره، وما بعدها بدون أثره. */
+async function leaveHeadquarters(trx: Trx, deps: Deps, row: PropertyRow): Promise<void> {
+  if (row.use !== 'hq' || row.owner_kind !== 'character' || row.owner_id === null) return;
+  await applyHeadquarters(trx, deps, row.owner_id, null);
+}
+
 /** ينقل الصك لمشترٍ جديد مع سداد وقع في المعاملة نفسها. العقد الساري يكمل مع المالك الجديد. */
 export async function transferProperty(
   trx: Trx,
@@ -566,6 +620,7 @@ export async function transferProperty(
   via: 'bought' | 'sold' | 'auctioned' = 'sold',
 ): Promise<void> {
   const now = deps.clock.now();
+  await leaveHeadquarters(trx, deps, row);
   const lease = await activeLease(trx, row.id);
   await trx
     .updateTable('properties')
@@ -790,6 +845,7 @@ export async function returnToMarket(
   reason: string,
 ): Promise<void> {
   const now = deps.clock.now();
+  await leaveHeadquarters(trx, deps, row);
   const lease = await activeLease(trx, row.id);
   if (lease !== undefined) await endLease(trx, deps, lease, reason);
   await trx

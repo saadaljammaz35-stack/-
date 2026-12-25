@@ -133,6 +133,13 @@ export default function Government() {
                     title={t.government.courts}
                     subtitle={t.government.courtsBody}
                     onPress={() => router.push('/courts')}
+                  />
+                  <NavRow
+                    testID="open-property-market"
+                    icon="building"
+                    title={t.propertyMarket.title}
+                    subtitle={t.propertyMarket.body}
+                    onPress={() => router.push('/property/market')}
                     last
                   />
                 </Card>

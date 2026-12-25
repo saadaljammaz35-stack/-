@@ -256,6 +256,7 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
     'properties',
     'property',
     'myProperties',
+    'propertyMarket',
     'freelance',
     'premises',
     'projects',

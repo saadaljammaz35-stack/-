@@ -17,8 +17,8 @@ import { Txt } from '../ui/Txt.tsx';
 /** غياب أقصر من كذا ما يقفل الشاشة: رد على رسالة ورجع. */
 const AWAY_MS = 60_000;
 
-/** تنفتح مرة لكل تشغيل، حتى لو أعيد بناء شاشات اللعبة. */
-let opened = false;
+/** فتحها اللاعب في هذا التشغيل، أو كانت مقفلة من الإعدادات. تبقى حتى لو أعيد بناء شاشات اللعبة. */
+let passed = false;
 
 /**
  * شاشة قفل اللعبة: شكل اختياري مثل جوال اللاعب. ما فيها ساعة ولا رصيد ولا نص التنبيه (القسم 7)،
@@ -27,12 +27,12 @@ let opened = false;
 export function LockScreen({ home }: { readonly home: HomeDto }) {
   const { lockScreen, wallpaper } = home.phone;
   const insets = useSafeAreaInsets();
-  const [locked, setLocked] = useState(() => lockScreen && !opened);
+  const [locked, setLocked] = useState(() => lockScreen && !passed);
   const leftAt = useRef<number | null>(null);
-  opened = true;
 
   useEffect(() => {
     if (!lockScreen) {
+      passed = true;
       setLocked(false);
       return undefined;
     }
@@ -95,7 +95,10 @@ export function LockScreen({ home }: { readonly home: HomeDto }) {
             testID="unlock"
             kind="light"
             label={t.lock.open}
-            onPress={() => setLocked(false)}
+            onPress={() => {
+              passed = true;
+              setLocked(false);
+            }}
           />
         </View>
       </View>

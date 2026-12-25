@@ -38,12 +38,15 @@ export function Quantity({
   value,
   max,
   onChange,
+  open = false,
   testID = 'quantity',
 }: {
   readonly label?: string;
   readonly value: number;
   readonly max: number;
   readonly onChange: (value: number) => void;
+  /** الحد سقف للإدخال وليس كمية متاحة، فما نكتب «المتاح». */
+  readonly open?: boolean;
   readonly testID?: string;
 }) {
   const [text, setText] = useState(String(value));
@@ -64,7 +67,7 @@ export function Quantity({
         if (parsed !== null) onChange(Math.min(max, parsed));
       }}
       onBlur={() => setText(String(value))}
-      hint={t.market.left(max.toLocaleString('en-US'))}
+      hint={open ? undefined : t.market.left(max.toLocaleString('en-US'))}
     />
   );
 }

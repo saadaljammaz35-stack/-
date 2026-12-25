@@ -341,6 +341,10 @@ describe('تمويل الأصول', () => {
   it('التعثر يبيع المرهون ويرجع الزايد لصاحبه مرة وحدة', async () => {
     const { player, home, quote } = await financedHome('خالد', 40_000_000n);
     const loan = await sign(player, quote);
+    // المرهون مقر للعمل الحر: يستمر أثره لين ينباع جبراً، ثم يروح معه.
+    await player.api('setHeadquarters', { params: { id: home.id }, body: { on: true } });
+    const working = await player.api('startFreelance', {});
+    expect(working.hqFactorPpm).toBeGreaterThan(1_000_000);
     await world.db
       .updateTable('employment_contracts')
       .set({ status: 'ended', ends_at: world.clock.now(), ended_reason: 'انتهى' })
@@ -354,6 +358,8 @@ describe('تمويل الأصول', () => {
     expect((await player.api('myProperties', {})).items.map((item) => item.id)).not.toContain(
       home.id,
     );
+    const freelance = await player.api('freelance', {});
+    expect(freelance).toMatchObject({ hqFactorPpm: 1_000_000, hqLabel: null });
     const back = await world.balance(player);
     // نص القيمة كان مدفوعاً، فالزايد بعد البيع الفوري كبير ويرجع له.
     expect(back).toBeGreaterThan(BigInt(home.priceMinor!) / 5n);

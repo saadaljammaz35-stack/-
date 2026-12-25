@@ -19,7 +19,10 @@ export default defineConfig({
       {
         test: {
           name: 'server',
-          include: ['packages/server/src/**/*.test.ts', 'tests/qa/acceptance.qa.test.ts'],
+          include: [
+            'packages/server/src/**/*.test.ts',
+            'tests/qa/{acceptance,boundaries}.qa.test.ts',
+          ],
           globalSetup: ['packages/server/src/testing/global-setup.ts'],
           testTimeout: 60_000,
           hookTimeout: 60_000,

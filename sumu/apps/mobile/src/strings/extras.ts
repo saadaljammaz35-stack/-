@@ -4,6 +4,7 @@ import { counted } from '../lib/format.ts';
 type Names<K extends string> = Readonly<Record<K, string>>;
 const POINTS = { one: 'نقطة', two: 'نقطتين', few: 'نقاط', many: 'نقطة' };
 const UNITS = { one: 'وحدة', two: 'وحدتين', few: 'وحدات', many: 'وحدة' };
+const DEALS = { one: 'صفقة وحدة', two: 'صفقتين', few: 'صفقات', many: 'صفقة' } as const;
 const DAYS = { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم' };
 
 export const extraStrings = {
@@ -199,5 +200,21 @@ export const extraStrings = {
     sold: (total: string) => `انباعت ووصلك ${total}`,
     cancel: 'ألغِ الطلب',
     cancelled: 'التغى الطلب ورجع لك الباقي من ثمنه',
+  },
+
+  propertyMarket: {
+    title: 'مؤشرات العقار',
+    body: 'سعر المتر والصفقات في كل حي',
+    city: 'المدينة',
+    week: 'التغير في أسبوع',
+    index: 'مستوى الأسعار من سعر الأساس',
+    history: 'مؤشر المدينة في آخر 30 يوم',
+    districts: 'الأحياء',
+    deals: (n: number) => (n === 0 ? 'ما فيه صفقات في آخر 30 يوم' : counted(n, DEALS)),
+    noDeals: 'ما فيه صفقات في آخر 30 يوم',
+    average: (deals: string, price: string) => `${deals}، متوسطها ${price}`,
+    perMeter: 'سعر المتر',
+    source: 'الصفقات من مبيعات اللاعبين والسوق الفعلية، وسعر المتر للسكني العادي في الحي.',
+    browse: 'تصفح العقارات',
   },
 } as const;

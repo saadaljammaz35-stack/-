@@ -401,7 +401,7 @@ function AskSheet({
           />
         </View>
       )}
-      <Quantity testID="ask-quantity" value={quantity} max={100_000} onChange={setQuantity} />
+      <Quantity testID="ask-quantity" value={quantity} max={100_000} open onChange={setQuantity} />
       <MoneyField
         testID="ask-price"
         label={t.wanted.price}

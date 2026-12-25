@@ -14,11 +14,13 @@ import { useHome, useRead } from '../../lib/queries.ts';
 import { t } from '../../strings/index.ts';
 import { Hero } from '../../ui/Hero.tsx';
 import { Item } from '../../ui/Item.tsx';
+import { useLayout } from '../../ui/layout.ts';
 import { Load } from '../../ui/Load.tsx';
 import { Money } from '../../ui/Money.tsx';
 import { Card, Detail, NavRow, Section, ToggleRow } from '../../ui/Rows.tsx';
 import { Screen } from '../../ui/Screen.tsx';
 import { Segments } from '../../ui/Segments.tsx';
+import { Tags } from '../../ui/Tag.tsx';
 import { Txt } from '../../ui/Txt.tsx';
 
 type Tab = keyof typeof t.trader.tabs;
@@ -84,6 +86,7 @@ function Profit() {
         label={t.trader.quantity}
         value={quantity}
         max={100_000}
+        open
         onChange={setQuantity}
       />
       <MoneyField
@@ -177,6 +180,7 @@ function SupplierTable({ goods }: { readonly goods: readonly MarketGoodDto[] }) 
         label={t.trader.quantity}
         value={quantity}
         max={100_000}
+        open
         onChange={setQuantity}
       />
       {quotes.map((quote) => (
@@ -264,6 +268,7 @@ function Prices() {
   const query = useRead('cityMarket', {});
   const router = useRouter();
   const [mover, setMover] = useState<Mover>('all');
+  const { narrow } = useLayout();
   return (
     <Load query={query}>
       {({ goods }) => {
@@ -298,10 +303,16 @@ function Prices() {
                   subtitle={good.unit}
                   minor={good.priceMinor}
                   currency={good.currency}
-                  trailing={<Change bps={good.changeBps} />}
+                  trailing={narrow ? undefined : <Change bps={good.changeBps} />}
                   onPress={() => router.push({ pathname: '/market/[id]', params: { id: good.id } })}
                   last={index === shown.length - 1}
-                />
+                >
+                  {narrow ? (
+                    <Tags>
+                      <Change bps={good.changeBps} />
+                    </Tags>
+                  ) : null}
+                </Item>
               ))}
             </Card>
           </>

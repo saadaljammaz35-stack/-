@@ -833,6 +833,33 @@ export const economyRoutes = {
       items: z.array(Property),
     }),
   }),
+  propertyMarket: route({
+    method: 'GET',
+    path: '/v1/properties/index',
+    auth: 'player',
+    summary: 'مؤشرات العقار: مؤشر المدينة وسعر المتر والصفقات في كل حي',
+    query: z.object({ cityId: z.string().max(20).optional() }),
+    response: z.object({
+      cityId: z.string(),
+      cityName: z.string(),
+      currency: Currency,
+      indexBps: int,
+      weekBps: int,
+      /** آخر 30 يوم، والأخير اليوم. */
+      history: z.array(int),
+      deals: int,
+      districts: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          perMeterMinor: Minor,
+          deals: int,
+          /** متوسط سعر الصفقة، أو فاضي إذا ما صار بيع. */
+          averageMinor: Minor.nullable(),
+        }),
+      ),
+    }),
+  }),
   myProperties: route({
     method: 'GET',
     path: '/v1/properties/mine',

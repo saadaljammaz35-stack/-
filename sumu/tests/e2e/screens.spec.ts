@@ -69,6 +69,13 @@ async function tour(phone: Phone, options: Tour): Promise<string[]> {
   await go('/city', 'city', 'city');
   await go('/about', 'about', 'about');
   await go('/settings', 'settings', 'settings');
+  await go('/settings/look', 'look', 'look');
+  await go('/notes', 'notes', 'notes');
+  await go('/notes/new', 'note-editor', 'note-editor');
+  await go('/trader', 'trader', 'trader');
+  await go('/games', 'games', 'games');
+  await go('/games/cashier', 'cashier', 'cashier');
+  await go('/market?tab=wanted', 'wanted', 'market');
   await go('/freelance', 'freelance', 'freelance');
   await go('/membership', 'membership', 'membership');
   await go('/jobs?tab=open', 'jobs-open', 'jobs');

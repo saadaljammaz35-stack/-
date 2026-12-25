@@ -2,7 +2,7 @@ import { MAX_NOTE_LENGTH } from '@sumu/contracts';
 import { space } from '@sumu/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { useAct } from '../../../features/useAct.ts';
 import { api } from '../../../lib/api.ts';
 import { useBack } from '../../../lib/nav.ts';
@@ -54,6 +54,8 @@ function Editor({
   const lose = changed && text.trim() !== '';
 
   useEffect(() => {
+    // زر الرجوع في أندرويد بس.
+    if (Platform.OS !== 'android') return undefined;
     const watch = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!lose) return false;
       setAsking('leave');

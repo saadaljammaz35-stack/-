@@ -45,6 +45,7 @@ export const economyHandlers = (deps: Deps): Pick<Handlers, keyof typeof economy
   },
 
   properties: ({ query }, { actor }) => property.properties(deps, actor, query.cityId),
+  propertyMarket: ({ query }, { actor }) => property.propertyMarket(deps, actor, query.cityId),
   myProperties: (_input, { actor }) => property.myProperties(deps, actor),
   property: ({ params }, { actor }) => property.propertyDetails(deps, actor, params.id),
   buyProperty: ({ params, body }, { actor, key }) =>
