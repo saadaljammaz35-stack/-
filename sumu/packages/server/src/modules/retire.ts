@@ -21,6 +21,7 @@ import { releaseSocial } from './social.ts';
 import { endSubscriptions } from './subscriptions.ts';
 import { releaseTrips } from './travel.ts';
 import { releaseVehicles } from './vehicles.ts';
+import { dropFiles } from './work-record.ts';
 
 export async function retireCharacters(
   trx: Trx,
@@ -44,6 +45,7 @@ export async function retireCharacters(
       .where('filled', '>', 0)
       .execute();
   }
+  await dropFiles(trx, ids, now);
   await trx
     .updateTable('job_applications')
     .set({ status: 'declined', updated_at: now })

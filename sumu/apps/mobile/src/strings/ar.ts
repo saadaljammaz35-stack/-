@@ -12,6 +12,7 @@ import { socialStrings } from './social.ts';
 import { stockStrings } from './stocks.ts';
 import { storeStrings } from './store.ts';
 import { venturesStrings } from './ventures.ts';
+import { workStrings } from './work.ts';
 import { worldStrings } from './world.ts';
 
 const APPS = { one: 'تطبيق واحد', two: 'تطبيقين', few: 'تطبيقات', many: 'تطبيق' };
@@ -609,6 +610,7 @@ export const ar = {
   ...worldStrings,
   ...bankingStrings,
   ...paymentStrings,
+  ...workStrings,
   ...venturesStrings,
   ...stockStrings,
   ...justiceStrings,

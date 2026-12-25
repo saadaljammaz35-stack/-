@@ -70,7 +70,10 @@ async function finishOwn(deps: Deps, actor: PlayerActor): Promise<void> {
   if (due !== undefined) await transact(deps, (trx) => finishCourses(trx, deps, actor.characterId));
 }
 
-async function present(db: DbOrTrx, actor: PlayerActor): Promise<CourseDto[]> {
+export async function present(
+  db: DbOrTrx,
+  actor: Pick<PlayerActor, 'characterId'>,
+): Promise<CourseDto[]> {
   const [enrolled, points] = await Promise.all([
     db.selectFrom('enrolments').selectAll().where('character_id', '=', actor.characterId).execute(),
     experienceOf(db, actor.characterId),
@@ -118,6 +121,47 @@ export async function study(deps: Deps, actor: PlayerActor) {
   };
 }
 
+/** يبدأ دورة بعد التحقق من شروطها. من يدفع يحدده المستدعي: اللاعب أو صاحب عمله. */
+export async function startCourse(
+  trx: Trx,
+  deps: Deps,
+  actor: Pick<PlayerActor, 'characterId' | 'worldId'>,
+  course: CourseDef,
+  pay: () => Promise<void>,
+): Promise<void> {
+  await lockFor(trx, 'study', actor.characterId);
+  const current = (await present(trx, actor)).find((item) => item.id === course.id);
+  if (current?.status === 'locked') throw new AppError('NOT_ELIGIBLE');
+  if (current?.status !== 'open') throw new AppError('STAGE_PASSED');
+  const busy = await trx
+    .selectFrom('enrolments')
+    .select(['course_id', 'ends_at'])
+    .where('character_id', '=', actor.characterId)
+    .where('completed_at', 'is', null)
+    .executeTakeFirst();
+  if (busy !== undefined) {
+    throw new AppError('BUSY_STUDYING', { endsAt: busy.ends_at.toISOString() });
+  }
+  await pay();
+  const now = deps.clock.now();
+  await trx
+    .insertInto('enrolments')
+    .values({
+      id: newId(deps),
+      world_id: actor.worldId,
+      character_id: actor.characterId,
+      course_id: course.id,
+      price_minor: course.priceMinor,
+      starts_at: now,
+      ends_at: new Date(now.getTime() + course.hours * 3_600_000),
+      created_at: now,
+    })
+    .execute();
+  await emit(trx, deps, actor.worldId, [
+    { characterId: actor.characterId, types: ['study', 'balance', 'cards'] },
+  ]);
+}
+
 export async function enrol(
   deps: Deps,
   actor: PlayerActor,
@@ -136,21 +180,8 @@ export async function enrol(
       request: input,
     },
     async (trx) => {
-      await lockFor(trx, 'study', actor.characterId);
-      const current = (await present(trx, actor)).find((item) => item.id === course.id);
-      if (current?.status === 'locked') throw new AppError('NOT_ELIGIBLE');
-      if (current?.status !== 'open') throw new AppError('STAGE_PASSED');
-      const busy = await trx
-        .selectFrom('enrolments')
-        .select(['course_id', 'ends_at'])
-        .where('character_id', '=', actor.characterId)
-        .where('completed_at', 'is', null)
-        .executeTakeFirst();
-      if (busy !== undefined) {
-        throw new AppError('BUSY_STUDYING', { endsAt: busy.ends_at.toISOString() });
-      }
-      const now = deps.clock.now();
-      if (course.priceMinor > 0n) {
+      await startCourse(trx, deps, actor, course, async () => {
+        if (course.priceMinor === 0n) return;
         await chargeCard(trx, deps, {
           owner: actor,
           amountMinor: course.priceMinor,
@@ -161,23 +192,7 @@ export async function enrol(
           cardId: input.cardId,
           to: { system: 'market' },
         });
-      }
-      await trx
-        .insertInto('enrolments')
-        .values({
-          id: newId(deps),
-          world_id: actor.worldId,
-          character_id: actor.characterId,
-          course_id: course.id,
-          price_minor: course.priceMinor,
-          starts_at: now,
-          ends_at: new Date(now.getTime() + course.hours * 3_600_000),
-          created_at: now,
-        })
-        .execute();
-      await emit(trx, deps, actor.worldId, [
-        { characterId: actor.characterId, types: ['study', 'balance', 'cards'] },
-      ]);
+      });
       return {};
     },
   );

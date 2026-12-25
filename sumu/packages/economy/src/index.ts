@@ -29,3 +29,4 @@ export * from './time.ts';
 export * from './transfers.ts';
 export * from './travel.ts';
 export * from './vehicles.ts';
+export * from './work-files.ts';

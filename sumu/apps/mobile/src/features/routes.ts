@@ -80,6 +80,12 @@ export function moduleHref(id: ModuleId, ref?: string): Href | null {
     if (id === 'city_market' && ref.startsWith('good:')) {
       return { pathname: '/market/[id]', params: { id: ref.slice(5) } };
     }
+    if (id === 'company_hub' && ref.startsWith('people:')) {
+      return { pathname: '/company/people', params: { id: ref.slice(7) } };
+    }
+    if (id === 'jobs' && ref.startsWith('contract:')) {
+      return { pathname: '/jobs/contract/[id]', params: { id: ref.slice(9) } };
+    }
     if (id === 'jobs') return { pathname: '/jobs/[id]', params: { id: ref } };
     if (id === 'main_bank' && ref === 'claims') return '/bank/banks';
     if (id === 'main_bank' && ref.startsWith('bank:')) {

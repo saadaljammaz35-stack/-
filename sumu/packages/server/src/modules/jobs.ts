@@ -49,6 +49,7 @@ import { payrollBatch } from './payroll.ts';
 import { propertyRounds, restockWorlds } from './property.ts';
 import { autoSaveBatch, matureBatch } from './savings.ts';
 import { runSchedules } from './schedules.ts';
+import { sweepWorkFiles } from './work-requests.ts';
 import { reportRounds } from './security.ts';
 import { finishCourses } from './study.ts';
 import { arriveShipments } from './supply.ts';
@@ -104,6 +105,7 @@ const HANDLERS = {
   'business.day': batches('business.day', companyDays),
   'business.claims': batches('business.claims', troubledCompanies),
   'companies.drafts': batches('companies.drafts', expireDrafts),
+  'work.answers': batches('work.answers', sweepWorkFiles),
   'companies.proposals': batches('companies.proposals', closeProposals),
   'shipments.arrive': batches('shipments.arrive', arriveShipments),
   'production.finish': batches('production.finish', finishRuns),
@@ -239,6 +241,7 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'business.day', everyMinutes: 1 },
   { kind: 'business.claims', everyMinutes: 5 },
   { kind: 'companies.drafts', everyMinutes: 5 },
+  { kind: 'work.answers', everyMinutes: 5 },
   { kind: 'companies.proposals', everyMinutes: 1 },
   { kind: 'shipments.arrive', everyMinutes: 1 },
   { kind: 'production.finish', everyMinutes: 1 },

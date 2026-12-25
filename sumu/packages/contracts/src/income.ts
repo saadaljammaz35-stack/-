@@ -1,6 +1,7 @@
 import { z } from './zod.ts';
 import { byId, Ok, route } from './define.ts';
 import { BankAccount, Currency, Id, Instant, Minor, PositiveMinor } from './schemas.ts';
+import { PayAdjustment, WorkDayStatusSchema, WorkFile } from './work-files.ts';
 
 /** عقود المرحلة الثانية: العمل الحر والعضوية والوظائف والدراسة والبطاقات والادخار والمدير المالي. */
 
@@ -180,8 +181,15 @@ export const Payslip = z
     startsAt: Instant,
     endsAt: Instant,
     baseMinor: Minor,
+    /** مجموع البدلات، ومنه بدل النقل. */
     allowanceMinor: Minor,
+    transportMinor: Minor,
     bonusMinor: Minor,
+    /** عمولة وإضافي ومكافآت وتعويض، وتفصيلها في السطور. */
+    extraMinor: Minor,
+    deductionMinor: Minor,
+    attendance: WorkDayStatusSchema,
+    lines: z.array(PayAdjustment),
     dueMinor: Minor,
     paidMinor: Minor,
     coveredMinor: Minor,
@@ -551,9 +559,9 @@ export const incomeRoutes = {
     method: 'GET',
     path: '/v1/careers/contracts/{id}',
     auth: 'player',
-    summary: 'تفاصيل العقد وكشوف رواتبه',
+    summary: 'تفاصيل العقد وكشوف رواتبه وملف الموظف',
     params: byId,
-    response: Contract.extend({ payslips: z.array(Payslip) }),
+    response: Contract.extend({ payslips: z.array(Payslip), file: WorkFile }),
     errors: ['NOT_FOUND'],
   }),
   resign: route({

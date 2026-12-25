@@ -5,14 +5,17 @@
  */
 import type { CompanyJobDto, ForecastDto, PropertyDto } from '@sumu/contracts';
 import {
+  ABSENCES_FOR_DISMISSAL,
   CITIES,
   DISTRICTS,
+  type EmploymentKind,
   fairRentMinor,
   forecastBranch,
+  dismissalMinor,
+  leastWageMinor,
   localMinor,
   MAX_LEVEL,
   maxStaff,
-  MIN_DAILY_WAGE,
   premisesRentMinor,
   PROPERTY_TYPE_IDS,
   type PropertyType,
@@ -57,6 +60,7 @@ import { setting } from './settings.ts';
 import { freeUnits, lockStock } from './stock.ts';
 import { branchById } from './supply.ts';
 import { sellGoods, wholesalePrice } from './wholesale.ts';
+import { absencesOf } from './work-record.ts';
 
 /* ---------- المكان ---------- */
 
@@ -692,6 +696,10 @@ export async function postJob(
     dailyWageMinor: string;
     seats: number;
     shift: readonly [number, number];
+    kind?: EmploymentKind | undefined;
+    housingMinor: string;
+    transportMinor: string;
+    commissionBps: number;
   },
 ): Promise<CompanyJobDto> {
   const id = newId(deps);
@@ -702,8 +710,11 @@ export async function postJob(
     await requireClean(trx, companyId);
     const sector = SECTORS[company.sector];
     const wage = BigInt(input.dailyWageMinor);
-    const least = localMinor(MIN_DAILY_WAGE, branch.city_id);
-    if (wage < least) throw new AppError('AMOUNT_TOO_SMALL', { minMinor: least.toString() });
+    const least = leastWageMinor(sector.field, branch.city_id);
+    if (wage < least) throw new AppError('WAGE_TOO_LOW', { minMinor: least.toString() });
+    const transport = BigInt(input.transportMinor);
+    const allowance = BigInt(input.housingMinor) + transport;
+    if (allowance > wage) throw new AppError('VALIDATION', { field: 'housingMinor' });
     const hours = input.shift[1] - input.shift[0];
     if (hours < 4 || hours > 12) throw new AppError('VALIDATION', { field: 'shift' });
     const taken = await trx
@@ -727,10 +738,13 @@ export async function postJob(
         title: input.title,
         city_id: branch.city_id,
         field: sector.field,
-        kind: hours >= 8 ? 'full' : 'part',
+        kind: input.kind ?? (hours >= 8 ? 'full' : 'part'),
         shift_start: input.shift[0],
         shift_end: input.shift[1],
         daily_wage_minor: wage,
+        allowance_minor: allowance,
+        transport_minor: transport,
+        commission_bps: input.commissionBps,
         currency: company.currency,
         seats: input.seats,
         sort: -1,
@@ -775,11 +789,16 @@ export async function closeJob(deps: Deps, actor: PlayerActor, id: string): Prom
   });
 }
 
+/**
+ * الفصل: بدون سبب مثبت له تعويض، وبسبب الغياب يلزمه ثلاثة أيام غياب مسجلة خلال أسبوعين. الحقوق
+ * الباقية (جزء اليوم والإجازات ونهاية الخدمة) تنصرف في الحالتين.
+ */
 export async function endEmployment(
   deps: Deps,
   actor: PlayerActor,
   key: string,
   id: string,
+  input: { cause: 'none' | 'absence'; note: string },
 ): Promise<void> {
   await once(
     deps,
@@ -788,7 +807,7 @@ export async function endEmployment(
       worldId: actor.worldId,
       scope: 'company.end_employment',
       key,
-      request: { id },
+      request: { id, input },
     },
     async (trx) => {
       const seen = found(
@@ -815,7 +834,21 @@ export async function endEmployment(
         .forUpdate()
         .executeTakeFirstOrThrow();
       if (contract.status !== 'active') throw new AppError('STAGE_PASSED');
-      await endContract(trx, deps, contract, `إنهاء العقد من ${company.name}`);
+      const absent = input.cause === 'absence';
+      if (absent) {
+        const days = await absencesOf(trx, id, deps.clock.now());
+        if (days.length < ABSENCES_FOR_DISMISSAL) {
+          throw new AppError('NO_PROOF', { have: days.length, need: ABSENCES_FOR_DISMISSAL });
+        }
+      }
+      const why = absent ? 'غياب متكرر بدون إجازة' : `إنهاء العقد من ${company.name}`;
+      await endContract(
+        trx,
+        deps,
+        contract,
+        input.note === '' ? why : `${why}: ${input.note}`,
+        absent ? 0n : dismissalMinor(contract.daily_wage_minor, contract.paid_days),
+      );
       await notify(trx, deps, {
         worldId: actor.worldId,
         characterId: contract.character_id,

@@ -1,4 +1,5 @@
 import type { CompanyDetailsDto, PlayerCardDto } from '@sumu/contracts';
+import { isSectorId, leastWageMinor, SECTORS } from '@sumu/economy';
 import { colors, space } from '@sumu/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ import { MoneyField, useAmount } from '../../../features/MoneyField.tsx';
 import { CompanyLogo } from '../../../features/pictures.tsx';
 import { PlayerSearch } from '../../../features/PlayerSearch.tsx';
 import { useAct } from '../../../features/useAct.ts';
+import { allowanceOf } from '../../../features/work.tsx';
 import { api } from '../../../lib/api.ts';
 import { useServerNow } from '../../../lib/clock.ts';
 import { bps, counted, dayLabel, hourOf, money, percent, when } from '../../../lib/format.ts';
@@ -31,10 +33,9 @@ import { Load } from '../../../ui/Load.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { Options } from '../../../ui/Options.tsx';
 import { Progress } from '../../../ui/Progress.tsx';
-import { Card, Detail, NavRow, Section } from '../../../ui/Rows.tsx';
+import { Card, Detail, NavRow, Section, ToggleRow } from '../../../ui/Rows.tsx';
 import { Screen } from '../../../ui/Screen.tsx';
 import { Segments } from '../../../ui/Segments.tsx';
-import { ConfirmSheet } from '../../../ui/ConfirmSheet.tsx';
 import { Empty } from '../../../ui/States.tsx';
 import { Stats } from '../../../ui/Stats.tsx';
 import { Stepper } from '../../../ui/Stepper.tsx';
@@ -490,13 +491,15 @@ function Branches({ data }: PartProps) {
 /* ---------- الفريق ---------- */
 
 function Team({ data, open }: PartProps) {
+  const router = useRouter();
   const act = useAct();
   const show = minor(data);
-  const [leaving, setLeaving] = useState<CompanyDetailsDto['employees'][number] | null>(null);
   const [mandate, setMandate] = useState<CompanyDetailsDto['roles'][number] | null>(null);
   const people = may(data, 'people');
+  const manages = may(data, 'manage');
   return (
     <>
+      {manages && data.company.status === 'active' ? <Waiting id={data.company.id} /> : null}
       <Section title={t.company.team}>
         {data.employees.length === 0 ? (
           <Empty icon="users" title={t.company.noTeam} body={t.company.noTeamBody} />
@@ -508,11 +511,25 @@ function Team({ data, open }: PartProps) {
                 testID="employee"
                 icon="person"
                 title={person.player.displayName}
-                subtitle={[person.title, person.branch].filter((part) => part !== null).join('، ')}
+                subtitle={[
+                  person.title,
+                  person.branch,
+                  person.today === 'present' ? null : t.work.dayStatus[person.today],
+                ]
+                  .filter((part) => part !== null)
+                  .join('، ')}
                 minor={person.dailyWageMinor}
                 currency={data.company.currency}
                 note={t.company.productivity(percent(person.productivityPpm))}
-                {...(people ? { onPress: () => setLeaving(person) } : {})}
+                {...(manages
+                  ? {
+                      onPress: () =>
+                        router.push({
+                          pathname: '/company/employee/[id]',
+                          params: { id: person.contractId },
+                        }),
+                    }
+                  : {})}
                 last={index === data.employees.length - 1}
               />
             ))}
@@ -619,27 +636,30 @@ function Team({ data, open }: PartProps) {
           ) : null}
         </Section>
       ) : null}
-      <ConfirmSheet
-        open={leaving !== null}
-        title={t.company.dismiss}
-        body={`${t.company.dismissBody(leaving?.player.displayName ?? '')} ${t.company.jobWage}: ${show(leaving?.dailyWageMinor ?? '0')}`}
-        action={t.company.dismiss}
-        danger
-        onClose={() => setLeaving(null)}
-        onConfirm={() => {
-          const contractId = leaving?.contractId;
-          setLeaving(null);
-          if (contractId === undefined) return;
-          void act.run(
-            `dismiss:${contractId}`,
-            (options) => api('endEmployment', { params: { id: contractId } }, options),
-            { touch: COMPANY_TOUCH, done: t.company.dismissed },
-          );
-        }}
-      />
     </>
   );
 }
+
+/** باب الموارد البشرية، ومعه عدد اللي ينتظر قراراً. */
+function Waiting({ id }: { readonly id: string }) {
+  const router = useRouter();
+  const query = useRead('companyPeople', { params: { id } });
+  const count = (query.data?.applicants.length ?? 0) + (query.data?.leaves.length ?? 0);
+  return (
+    <Card tone={count === 0 ? 'plain' : 'mint'}>
+      <NavRow
+        testID="open-people"
+        icon="users"
+        title={t.staff.row}
+        subtitle={count === 0 ? t.staff.rowHint : t.staff.waiting(count)}
+        onPress={() => router.push({ pathname: '/company/people', params: { id } })}
+        last
+      />
+    </Card>
+  );
+}
+
+const JOB_KINDS = ['full', 'part', 'flexible', 'remote'] as const;
 
 function JobSheet({ data, onClose }: SheetProps) {
   const act = useAct();
@@ -648,7 +668,22 @@ function JobSheet({ data, onClose }: SheetProps) {
   const [seats, setSeats] = useState(1);
   const [from, setFrom] = useState(9);
   const [to, setTo] = useState(17);
-  const wage = useAmount(data.company.currency);
+  const [kind, setKind] = useState<(typeof JOB_KINDS)[number]>('full');
+  const [extras, setExtras] = useState(false);
+  const [commission, setCommission] = useState(0);
+  const { currency, sector } = data.company;
+  const wage = useAmount(currency);
+  const housing = useAmount(currency);
+  const transport = useAmount(currency);
+  const home = allowanceOf(housing);
+  const ride = allowanceOf(transport);
+  const city = data.branches.find(({ id }) => id === branch)?.cityId;
+  const least =
+    city === undefined || !isSectorId(sector) ? 0n : leastWageMinor(SECTORS[sector].field, city);
+  const leastText = t.staff.leastWage(money(least.toString(), currency));
+  const low = wage.minor !== null && wage.minor < least;
+  const wide =
+    extras && wage.minor !== null && home !== null && ride !== null && home + ride > wage.minor;
   const publish = async () => {
     if (wage.minor === null) return;
     const body = {
@@ -657,6 +692,14 @@ function JobSheet({ data, onClose }: SheetProps) {
       dailyWageMinor: wage.minor.toString(),
       seats,
       shift: [from, to] as [number, number],
+      kind,
+      ...(extras
+        ? {
+            housingMinor: String(home ?? 0n),
+            transportMinor: String(ride ?? 0n),
+            commissionBps: commission,
+          }
+        : {}),
     };
     const done = await act.run(
       `job:${JSON.stringify(body)}`,
@@ -675,7 +718,14 @@ function JobSheet({ data, onClose }: SheetProps) {
       error={act.error}
       action={{
         label: t.company.postJob,
-        disabled: title.trim().length < 2 || wage.minor === null || to - from < 4 || to - from > 12,
+        disabled:
+          title.trim().length < 2 ||
+          wage.minor === null ||
+          low ||
+          wide ||
+          (extras && (home === null || ride === null)) ||
+          to - from < 4 ||
+          to - from > 12,
         onPress: () => void publish(),
       }}
     >
@@ -694,7 +744,13 @@ function JobSheet({ data, onClose }: SheetProps) {
           options={data.branches.map(({ id, name }) => ({ value: id, label: name }))}
         />
       )}
-      <MoneyField testID="job-wage" label={t.company.jobWage} input={wage} />
+      <MoneyField
+        testID="job-wage"
+        label={t.company.jobWage}
+        input={wage}
+        hint={leastText}
+        problem={low ? leastText : null}
+      />
       <Stepper label={t.company.jobSeats} value={seats} max={50} onChange={setSeats} />
       <Stepper
         label={`${t.company.jobShift} ${t.company.jobFrom}`}
@@ -712,6 +768,44 @@ function JobSheet({ data, onClose }: SheetProps) {
         format={hourOf}
         onChange={setTo}
       />
+      <Segments
+        label={t.staff.kind}
+        value={kind}
+        onChange={setKind}
+        options={JOB_KINDS.map((value) => ({ value, label: t.jobs.kinds[value] }))}
+      />
+      <Txt v="label" c="inkSoft">
+        {t.staff.kindHint[kind]}
+      </Txt>
+      <ToggleRow
+        testID="job-extras"
+        title={t.staff.extrasToggle}
+        subtitle={t.staff.extrasHint}
+        value={extras}
+        onChange={setExtras}
+        last
+      />
+      {extras ? (
+        <>
+          <MoneyField testID="job-housing" label={t.work.housing} input={housing} />
+          <MoneyField
+            testID="job-transport"
+            label={t.work.transport}
+            input={transport}
+            problem={wide ? t.staff.allowanceTop : null}
+          />
+          <Stepper
+            testID="job-commission"
+            label={t.staff.commission}
+            value={commission}
+            min={0}
+            max={500}
+            step={50}
+            format={bps}
+            onChange={setCommission}
+          />
+        </>
+      ) : null}
       <Txt v="label" c="inkSoft">
         {t.company.jobHint}
       </Txt>

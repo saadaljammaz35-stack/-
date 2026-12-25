@@ -28,10 +28,11 @@ import type { BranchRow, CompanyRow } from './companies.ts';
 import { tellCompany } from './companies.ts';
 import { completedCourses, experienceOf } from './experience.ts';
 import { company as firm, settle } from './party.ts';
-import { comfortOf, productivityOf, withComfort, workplaceOf } from './productivity.ts';
+import { comfortOf, productivityOf, withComfort, withRecord, workplaceOf } from './productivity.ts';
 import { type StockRow, unitCost } from './stock.ts';
 import { restock } from './supply.ts';
 import { sellGoods } from './wholesale.ts';
+import { overtimeOn, presenceNow } from './work-record.ts';
 
 /** زبائن المدينة يتوزعون بالساعة، والجولة ربعها حتى تتحرك المبيعات قدام اللاعب. */
 export const TICK_MS = 15 * 60_000;
@@ -64,19 +65,26 @@ export async function workersOf(db: DbOrTrx, branchId: string, at: Date): Promis
     .execute();
   const [first] = contracts;
   if (first === undefined) return [];
-  const workplace = await workplaceOf(db, first);
+  const [workplace, presence, overtime] = await Promise.all([
+    workplaceOf(db, first),
+    presenceNow(db, contracts, at),
+    overtimeOn(db, contracts, dayKey(at)),
+  ]);
   const workers: Worker[] = [];
   for (const contract of contracts) {
+    // الغايب عن مدينة دوامه والمجاز ما يضيفون لقدرة الفرع، وراتبهم على عقدهم.
+    if (presence.get(contract.id) !== 'present') continue;
     const [points, done, comfort] = await Promise.all([
       experienceOf(db, contract.character_id),
       completedCourses(db, contract.character_id),
       comfortOf(db, contract.character_id, at),
     ]);
+    const conditions = await withRecord(db, withComfort(workplace, comfort), contract.id, at);
     workers.push({
       contractId: contract.id,
       from: contract.shift_start,
-      to: contract.shift_end,
-      ppm: productivityOf(contract, points, done, 0, withComfort(workplace, comfort)).awayPpm,
+      to: Math.min(24, contract.shift_end + (overtime.get(contract.id) ?? 0)),
+      ppm: productivityOf(contract, points, done, 0, conditions).awayPpm,
     });
   }
   return workers;

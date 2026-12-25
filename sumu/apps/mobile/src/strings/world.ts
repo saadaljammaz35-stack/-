@@ -319,6 +319,7 @@ export const worldStrings = {
     comfortHint: (max: string) => `كل ما زادت، زادت إنتاجية دوامك وأنت غايب. أعلى حد ${max}`,
     adds: (percent: string) => `+${percent} راحة`,
     lasts: (time: string) => `لمدة ${time}`,
+    covered: 'تأمين وظيفتك غطى نصفه',
     active: (left: string) => `شغّالة، باقي ${left}`,
     buy: (price: string) => `اشترك بـ${price}`,
     renew: (price: string) => `مدّدها بـ${price}`,

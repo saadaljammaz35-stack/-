@@ -297,6 +297,8 @@ export const Perk = z
     name: z.string(),
     about: z.string(),
     priceMinor: Minor,
+    /** التأمين الصحي من وظيفتك غطى نصف السعر، والسعر هنا بعده. */
+    covered: z.boolean(),
     currency: Currency,
     hours: int,
     comfortPpm: int,

@@ -304,6 +304,7 @@ export const Forecast = z.object({
 export const BranchCard = z.object({
   id: Id,
   name: z.string(),
+  cityId: z.string(),
   cityName: z.string(),
   districtName: z.string(),
   level: int,
@@ -348,6 +349,8 @@ export const Employee = z.object({
   dailyWageMinor: Minor,
   paidDays: int,
   productivityPpm: int,
+  /** في مدينة الدوام الحين، أو غايب عنها، أو في إجازة. */
+  today: z.enum(['present', 'away', 'leave']),
   startsAt: Instant,
 });
 
@@ -1087,9 +1090,14 @@ export const economyRoutes = {
       dailyWageMinor: PositiveMinor,
       seats: int.min(1).max(50),
       shift: z.tuple([Hour, Hour]),
+      /** بدونها: كامل من ثمان ساعات فأكثر، وجزئي لما دونها. */
+      kind: z.enum(['full', 'part', 'flexible', 'remote']).optional(),
+      housingMinor: Minor.default('0'),
+      transportMinor: Minor.default('0'),
+      commissionBps: int.min(0).max(500).default(0),
     }),
     response: CompanyJob,
-    errors: ['COMPANY_BLOCKED', 'AMOUNT_TOO_SMALL'],
+    errors: ['COMPANY_BLOCKED', 'WAGE_TOO_LOW'],
   }),
   closeJob: route({
     method: 'DELETE',
@@ -1104,10 +1112,13 @@ export const economyRoutes = {
     path: '/v1/company-employees/{id}/end',
     auth: 'player',
     idempotent: true,
-    summary: 'إنهاء عقد موظف بعد تصفية مستحقاته',
+    summary: 'إنهاء عقد موظف بعد تصفية مستحقاته. بدون غياب مثبت له تعويض',
     params: byId,
+    body: z
+      .object({ cause: z.enum(['none', 'absence']).default('none'), note: Text(200).default('') })
+      .default({ cause: 'none', note: '' }),
     response: Ok,
-    errors: ['INSUFFICIENT_FUNDS'],
+    errors: ['STAGE_PASSED', 'NO_PROOF'],
   }),
   branchForecast: route({
     method: 'GET',

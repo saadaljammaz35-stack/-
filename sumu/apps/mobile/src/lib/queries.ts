@@ -218,7 +218,7 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
   profile: [keys.home],
   phone: [keys.home],
   freelance: [keys.home, ...names('freelance')],
-  career: [keys.home, ...names('careers', 'contract', 'payslips')],
+  career: [keys.home, ...names('careers', 'contract', 'payslips', 'employeeFile', 'companyPeople')],
   study: names('study', 'careers'),
   cards: names('cards', 'cardCharges'),
   savings: names('savings', 'finance'),
@@ -237,6 +237,8 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
     ...names(
       'companies',
       'company',
+      'companyPeople',
+      'employeeFile',
       'branch',
       'premises',
       'branchForecast',

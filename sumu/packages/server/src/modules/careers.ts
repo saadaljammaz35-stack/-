@@ -25,6 +25,7 @@ import {
   nextDailyOccurrence,
   RIYADH,
   shiftsClash,
+  SYSTEM_TRANSPORT_BPS,
   TASK_BONUS_BPS,
   WORK_TASKS_PER_PERIOD,
   civilDateKey,
@@ -49,9 +50,10 @@ import {
 } from './payroll.ts';
 import type { PlayerActor } from './players.ts';
 import { audienceOf } from './party.ts';
-import { comfortOf, productivityOf, withComfort, workplaceOf } from './productivity.ts';
+import { conditionsOf, productivityOf } from './productivity.ts';
 import { requirePresence } from './whereabouts.ts';
 import { setting } from './settings.ts';
+import { adjustmentDto, attendanceOf, closeFile, workFile } from './work-record.ts';
 
 const MAX_OPEN_APPLICATIONS = 4;
 
@@ -74,6 +76,7 @@ export async function openJobMarket(trx: Trx, deps: Deps, worldId: string): Prom
         shift_end: job.shift[1],
         daily_wage_minor: job.wageMinor,
         allowance_minor: job.allowanceMinor,
+        transport_minor: (job.allowanceMinor * BigInt(SYSTEM_TRANSPORT_BPS)) / 10_000n,
         currency: 'SAR' as const,
         required_experience: job.experience,
         required_course: job.course ?? null,
@@ -89,6 +92,7 @@ export async function openJobMarket(trx: Trx, deps: Deps, worldId: string): Prom
         title: eb.ref('excluded.title'),
         daily_wage_minor: eb.ref('excluded.daily_wage_minor'),
         allowance_minor: eb.ref('excluded.allowance_minor'),
+        transport_minor: eb.ref('excluded.transport_minor'),
         required_experience: eb.ref('excluded.required_experience'),
         required_course: eb.ref('excluded.required_course'),
         seats: eb.fn<number>('greatest', ['excluded.seats', 'job_openings.filled']),
@@ -248,10 +252,7 @@ export async function contractDto(
     player.points,
     player.done,
     tasksDone,
-    withComfort(
-      await workplaceOf(db, contract),
-      await comfortOf(db, contract.character_id, nextAt ?? now),
-    ),
+    await conditionsOf(db, contract, nextAt ?? now),
   );
   return {
     id: contract.id,
@@ -458,6 +459,37 @@ async function lockApplication(
   return row;
 }
 
+/** يوصل للمتقدم عرض العمل بمهلته: بعد جواب المقابلة، أو مباشرة من صاحب العمل. */
+export async function sendOffer(
+  trx: Trx,
+  deps: Deps,
+  application: Pick<ApplicationRow, 'id' | 'world_id' | 'character_id'>,
+  opening: Pick<OpeningRow, 'title' | 'employer_name' | 'daily_wage_minor' | 'currency'>,
+): Promise<void> {
+  const now = deps.clock.now();
+  const { value: hours } = await setting(trx, 'careers.offer_hours', now);
+  await trx
+    .updateTable('job_applications')
+    .set({
+      status: 'offer',
+      offer_wage_minor: opening.daily_wage_minor,
+      offer_expires_at: new Date(now.getTime() + hours * 3_600_000),
+      updated_at: now,
+    })
+    .where('id', '=', application.id)
+    .execute();
+  await notify(trx, deps, {
+    worldId: application.world_id,
+    characterId: application.character_id,
+    eventKey: `job-offer:${application.id}`,
+    kind: 'job_offer',
+    subject: `${opening.title} في ${opening.employer_name}`,
+    amountMinor: opening.daily_wage_minor,
+    currency: opening.currency,
+    link: { type: 'module', id: 'jobs' },
+  });
+}
+
 export async function interview(
   deps: Deps,
   actor: PlayerActor,
@@ -482,28 +514,7 @@ export async function interview(
         .where('id', '=', id)
         .execute();
     } else {
-      const { value: hours } = await setting(trx, 'careers.offer_hours', now);
-      const expires = new Date(now.getTime() + hours * 3_600_000);
-      await trx
-        .updateTable('job_applications')
-        .set({
-          status: 'offer',
-          offer_wage_minor: opening.daily_wage_minor,
-          offer_expires_at: expires,
-          updated_at: now,
-        })
-        .where('id', '=', id)
-        .execute();
-      await notify(trx, deps, {
-        worldId: actor.worldId,
-        characterId: actor.characterId,
-        eventKey: `job-offer:${id}`,
-        kind: 'job_offer',
-        subject: `${opening.title} في ${opening.employer_name}`,
-        amountMinor: opening.daily_wage_minor,
-        currency: opening.currency,
-        link: { type: 'module', id: 'jobs' },
-      });
+      await sendOffer(trx, deps, row, opening);
     }
     await emit(trx, deps, actor.worldId, [
       { characterId: actor.characterId, types: ['career', 'notification'] },
@@ -576,10 +587,13 @@ export async function endContract(
   deps: Deps,
   contract: ContractRow,
   reason: string,
+  /** تعويض الفصل بدون سبب مثبت. الاستقالة وإقفال الشركة بدونه. */
+  compensationMinor = 0n,
 ): Promise<void> {
   const now = deps.clock.now();
   const clock = await payClock(trx, now);
   const current = await payThrough(trx, deps, contract, clock);
+  await closeFile(trx, deps, current, compensationMinor);
   await settleFinal(trx, deps, current, clock);
   await trx
     .updateTable('employment_contracts')
@@ -702,6 +716,8 @@ export async function accept(
           job_title: opening.title,
           daily_wage_minor: application.offer_wage_minor ?? opening.daily_wage_minor,
           allowance_minor: opening.allowance_minor,
+          transport_minor: opening.transport_minor,
+          commission_bps: opening.commission_bps,
           currency: opening.currency,
           opening_id: opening.id,
           company_id: opening.company_id,
@@ -762,10 +778,12 @@ async function ownContract(deps: Deps, actor: PlayerActor, id: string): Promise<
 }
 
 export async function contractDetails(deps: Deps, actor: PlayerActor, id: string) {
-  return {
-    ...(await ownContract(deps, actor, id)),
-    payslips: await payslips(deps, actor, id),
-  };
+  const [contract, slips, file] = await Promise.all([
+    ownContract(deps, actor, id),
+    payslips(deps, actor, id),
+    contractRow(deps.db, actor, id).then((row) => workFile(deps.db, row, deps.clock.now())),
+  ]);
+  return { ...contract, payslips: slips, file };
 }
 
 export async function resign(
@@ -805,22 +823,44 @@ export async function resign(
   return ownContract(deps, actor, id);
 }
 
-export async function payslips(
+export const payslips = (
   deps: Deps,
   actor: PlayerActor,
   contractId?: string,
+): Promise<PayslipDto[]> =>
+  payslipsOf(deps.db, { characterId: actor.characterId, contractId }, deps.clock.now());
+
+/** كشوف لاعب كلها، أو كشوف عقد واحد لصاحب العمل. كل كشف معه سطور الزيادة والخصم. */
+export async function payslipsOf(
+  db: DbOrTrx,
+  of: { readonly characterId: string; readonly contractId?: string | undefined },
+  now: Date,
 ): Promise<PayslipDto[]> {
-  let query = deps.db
+  let query = db
     .selectFrom('payroll_entries as p')
     .innerJoin('employment_contracts as c', 'c.id', 'p.contract_id')
     .selectAll('p')
     .select(['c.job_title', 'c.employer_name', 'c.currency'])
-    .where('p.character_id', '=', actor.characterId)
+    .where('p.character_id', '=', of.characterId)
     .orderBy('p.ends_at', 'desc')
     .orderBy('p.id', 'desc')
     .limit(60);
-  if (contractId !== undefined) query = query.where('p.contract_id', '=', contractId);
-  return (await query.execute()).map((row) => ({
+  if (of.contractId !== undefined) query = query.where('p.contract_id', '=', of.contractId);
+  const rows = await query.execute();
+  const extras =
+    rows.length === 0
+      ? []
+      : await db
+          .selectFrom('pay_adjustments')
+          .selectAll()
+          .where(
+            'payroll_entry_id',
+            'in',
+            rows.map((row) => row.id),
+          )
+          .orderBy('created_at')
+          .execute();
+  return rows.map((row) => ({
     id: row.id,
     contractId: row.contract_id,
     title: row.job_title,
@@ -830,7 +870,14 @@ export async function payslips(
     endsAt: row.ends_at.toISOString(),
     baseMinor: row.base_minor.toString(),
     allowanceMinor: row.allowance_minor.toString(),
+    transportMinor: row.transport_minor.toString(),
     bonusMinor: row.bonus_minor.toString(),
+    extraMinor: row.extra_minor.toString(),
+    deductionMinor: row.deduction_minor.toString(),
+    attendance: row.attendance,
+    lines: extras
+      .filter((item) => item.payroll_entry_id === row.id)
+      .map((item) => adjustmentDto(item, now)),
     dueMinor: row.due_minor.toString(),
     paidMinor: row.paid_minor.toString(),
     coveredMinor: row.covered_minor.toString(),
@@ -843,7 +890,7 @@ export async function payslips(
 /* ---------- مهام الدوام ---------- */
 
 /** مدينة الدوام من فرع الشركة أو من فرصة العمل. عقد العرض بدون مدينة. */
-async function workCityOf(db: DbOrTrx, contract: ContractRow): Promise<string | null> {
+export async function workCityOf(db: DbOrTrx, contract: ContractRow): Promise<string | null> {
   if (contract.branch_id !== null) {
     const branch = await db
       .selectFrom('branches')
@@ -877,7 +924,11 @@ export async function openWorkTask(
       if (city !== null) await requirePresence(trx, actor.characterId, now, city);
     }
     const clock = await payClock(trx, now);
-    const periodKey = civilDateKey(nextDailyOccurrence(now, clock.at, clock.zone), RIYADH);
+    const cutoff = nextDailyOccurrence(now, clock.at, clock.zone);
+    const periodKey = civilDateKey(cutoff, RIYADH);
+    if ((await attendanceOf(trx, contract, periodKey, cutoff)) === 'leave') {
+      throw new AppError('ON_LEAVE');
+    }
     // مهمة فترة سابقة لم تُحل تسقط ولا تُحسب للفترة الجديدة.
     await trx
       .deleteFrom('work_tasks')

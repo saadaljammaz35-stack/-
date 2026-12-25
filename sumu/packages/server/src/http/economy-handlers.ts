@@ -89,8 +89,8 @@ export const economyHandlers = (deps: Deps): Pick<Handlers, keyof typeof economy
     await ops.closeJob(deps, actor, params.id);
     return ok;
   },
-  endEmployment: async ({ params }, { actor, key }) => {
-    await ops.endEmployment(deps, actor, key, params.id);
+  endEmployment: async ({ params, body }, { actor, key }) => {
+    await ops.endEmployment(deps, actor, key, params.id, body);
     return ok;
   },
 

@@ -73,6 +73,7 @@ export default function Perks() {
                   >
                     <Tags>
                       <Tag text={t.perks.adds(String(item.comfortPpm / 10_000))} tone="gold" />
+                      {item.covered ? <Tag text={t.perks.covered} icon="shield" /> : null}
                       {item.activeUntil === null ? null : (
                         <Tag text={t.perks.active(leftUntil(item.activeUntil, now))} icon="check" />
                       )}

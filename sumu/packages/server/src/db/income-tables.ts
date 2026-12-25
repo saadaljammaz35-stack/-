@@ -1,4 +1,11 @@
-import type { CurrencyCode, Decision, EmploymentKind, FieldId, UpgradeKind } from '@sumu/economy';
+import type {
+  CurrencyCode,
+  Decision,
+  EmploymentKind,
+  FieldId,
+  UpgradeKind,
+  WorkDayStatus,
+} from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
 
 type Json<T> = ColumnType<T, unknown, unknown>;
@@ -84,6 +91,8 @@ export interface IncomeTables {
     shift_end: number;
     daily_wage_minor: bigint;
     allowance_minor: Generated<bigint>;
+    transport_minor: Generated<bigint>;
+    commission_bps: Generated<number>;
     currency: CurrencyCode;
     required_experience: Generated<number>;
     required_course: string | null;
@@ -122,7 +131,11 @@ export interface IncomeTables {
     ends_at: Date;
     base_minor: bigint;
     allowance_minor: bigint;
+    transport_minor: Generated<bigint>;
     bonus_minor: Generated<bigint>;
+    extra_minor: Generated<bigint>;
+    deduction_minor: Generated<bigint>;
+    attendance: Generated<WorkDayStatus>;
     due_minor: bigint;
     paid_minor: bigint;
     covered_minor: Generated<bigint>;

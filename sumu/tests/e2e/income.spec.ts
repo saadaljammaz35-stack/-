@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { characterId, hurry, sql } from './database.ts';
 import { Phone, url } from './phone.ts';
+import { segment } from './steps.ts';
 
 /** يرجّع بداية المحطة للوراء كأن اللاعب غاب، والخادم يحسب الدورات بنفسه. */
 const away = (id: string, hours: number) =>
@@ -109,7 +110,9 @@ test('وظيفة كاملة من الشاشة: تقديم ومقابلة وتف�
   await expect.poll(() => phone.text('home-balance')).not.toBe('0 ر.س');
   await phone.tap('home-salary');
   await phone.tap('open-contract');
+  await segment(phone, 'الراتب');
   await phone.see('payslip');
+  await segment(phone, 'العقد');
   await phone.tap('resign');
   await phone.tap('sheet-action');
   await expect(phone.page.getByTestId('resign')).toHaveCount(0);

@@ -51,11 +51,12 @@ import { mandateOf } from './company-payments.ts';
 import { completedCourses, experienceOf } from './experience.ts';
 import { knowHow, licencesOf, researchPrice, runDto } from './manufacturing.ts';
 import { cardColumns, playerCard, type PlayerActor } from './players.ts';
-import { productivityOf, workplaceOf } from './productivity.ts';
+import { conditionsOf, productivityOf } from './productivity.ts';
 import { setting } from './settings.ts';
 import { freeUnits, type StockRow, unitCost } from './stock.ts';
 import { branchById, needsOf, shipmentDtos } from './supply.ts';
 import { wholesalePrice } from './wholesale.ts';
+import { presenceNow } from './work-record.ts';
 
 const riyals = (minor: bigint) => Math.round(Math.abs(Number(minor)) / 100).toLocaleString('en-US');
 
@@ -120,7 +121,8 @@ async function branchCards(
     return {
       id: branch.id,
       name: branch.name,
-      cityName: place === undefined ? '' : cityName(place.cityId),
+      cityId: branch.city_id,
+      cityName: cityName(branch.city_id),
       districtName: place?.name ?? '',
       level: branch.level,
       status: branch.status,
@@ -230,7 +232,7 @@ export async function companyDetails(
       holdingDtos(db, company, now),
       partnerDtos(db, id),
       roleDtos(db, id, names, now),
-      employeeDtos(db, company, names),
+      employeeDtos(db, company, names, now),
       db
         .selectFrom('job_openings')
         .selectAll()
@@ -442,6 +444,7 @@ async function employeeDtos(
   db: DbOrTrx,
   company: CompanyRow,
   names: ReadonlyMap<string, string>,
+  now: Date,
 ): Promise<EmployeeDto[]> {
   const contracts = await db
     .selectFrom('employment_contracts')
@@ -450,9 +453,10 @@ async function employeeDtos(
     .where('status', '=', 'active')
     .orderBy('created_at')
     .execute();
+  const presence = await presenceNow(db, contracts, now);
   const list: EmployeeDto[] = [];
   for (const contract of contracts) {
-    const [player, points, done, workplace] = await Promise.all([
+    const [player, points, done, conditions] = await Promise.all([
       db
         .selectFrom('characters as c')
         .innerJoin('cities', 'cities.id', 'c.city_id')
@@ -461,7 +465,7 @@ async function employeeDtos(
         .executeTakeFirstOrThrow(),
       experienceOf(db, contract.character_id),
       completedCourses(db, contract.character_id),
-      workplaceOf(db, contract),
+      conditionsOf(db, contract, now),
     ]);
     list.push({
       contractId: contract.id,
@@ -470,7 +474,8 @@ async function employeeDtos(
       branch: contract.branch_id === null ? null : (names.get(contract.branch_id) ?? null),
       dailyWageMinor: contract.daily_wage_minor.toString(),
       paidDays: contract.paid_days,
-      productivityPpm: productivityOf(contract, points, done, 0, workplace).awayPpm,
+      productivityPpm: productivityOf(contract, points, done, 0, conditions).awayPpm,
+      today: presence.get(contract.id) ?? 'present',
       startsAt: contract.starts_at.toISOString(),
     });
   }

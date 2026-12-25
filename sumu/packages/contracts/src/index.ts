@@ -9,6 +9,8 @@ export * from './income.ts';
 export * from './justice.ts';
 export * from './modules.ts';
 export * from './payments.ts';
+export * from './work-files.ts';
+export * from './work-routes.ts';
 export * from './routes.ts';
 export * from './social.ts';
 export * from './store.ts';

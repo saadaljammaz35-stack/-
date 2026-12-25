@@ -1,7 +1,16 @@
 /** الصحة والضيافة والاتصالات (القسم 6): خدمات بالبطاقة ترفع راحتك، والراحة ترفع إنتاجية دوامك. */
 import type { PerkDto } from '@sumu/contracts';
-import { CITIES, isCityId, localMinor, MAX_COMFORT_PPM, PERKS, perkOf } from '@sumu/economy';
-import type { Deps } from '../deps.ts';
+import {
+  CITIES,
+  HEALTH_COVER_BPS,
+  isCityId,
+  localMinor,
+  MAX_COMFORT_PPM,
+  type PerkDef,
+  PERKS,
+  perkOf,
+} from '@sumu/economy';
+import type { DbOrTrx, Deps } from '../deps.ts';
 import { AppError, found } from '../errors.ts';
 import { newId } from '../util/ids.ts';
 import { emit } from './events.ts';
@@ -12,23 +21,39 @@ import { activePerks } from './productivity.ts';
 import { chargeCard } from './wallet.ts';
 import { requirePresence } from './whereabouts.ts';
 
-const priceOf = (id: string, cityId: string) => {
-  const perk = found(perkOf(id));
-  return { perk, priceMinor: localMinor(perk.riyals, cityId) };
+/** عقد دوام كامل ساري يعني تأمين صحي من جهة العمل. */
+const insuredAt = async (db: DbOrTrx, characterId: string): Promise<boolean> =>
+  (await db
+    .selectFrom('employment_contracts')
+    .select('id')
+    .where('character_id', '=', characterId)
+    .where('status', '=', 'active')
+    .where('kind', '=', 'full')
+    .limit(1)
+    .executeTakeFirst()) !== undefined;
+
+/** السعر عليك: خدمات الصحة يغطي التأمين نصفها، والباقي بسعر المدينة. */
+const priceOf = (perk: PerkDef, cityId: string, insured: boolean): bigint => {
+  const full = localMinor(perk.riyals, cityId);
+  return insured && perk.kind === 'health'
+    ? full - (full * BigInt(HEALTH_COVER_BPS)) / 10_000n
+    : full;
 };
 
 export async function perks(deps: Deps, actor: PlayerActor) {
   const now = deps.clock.now();
-  const [place, active] = await Promise.all([
+  const [place, active, insured] = await Promise.all([
     placeOfPlayer(deps.db, actor.characterId),
     activePerks(deps.db, actor.characterId, now),
+    insuredAt(deps.db, actor.characterId),
   ]);
   const items: PerkDto[] = PERKS.map((perk) => ({
     id: perk.id,
     kind: perk.kind,
     name: perk.name,
     about: perk.about,
-    priceMinor: localMinor(perk.riyals, place.id).toString(),
+    priceMinor: priceOf(perk, place.id, insured).toString(),
+    covered: insured && perk.kind === 'health',
     currency: place.currency,
     hours: perk.hours,
     comfortPpm: perk.comfortPpm,
@@ -64,7 +89,8 @@ export async function buyPerk(
       const now = deps.clock.now();
       await requirePresence(trx, actor.characterId, now);
       const place = await placeOfPlayer(trx, actor.characterId);
-      const { perk, priceMinor } = priceOf(input.perk, place.id);
+      const perk = found(perkOf(input.perk));
+      const priceMinor = priceOf(perk, place.id, await insuredAt(trx, actor.characterId));
       if (priceMinor.toString() !== input.priceMinor) {
         throw new AppError('PRICE_CHANGED', { priceMinor: priceMinor.toString() });
       }

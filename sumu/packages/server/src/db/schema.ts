@@ -19,6 +19,7 @@ import type { StoreTables } from './store-tables.ts';
 import type { VenturesTables } from './ventures-tables.ts';
 import type { EconomyTables } from './economy-tables.ts';
 import type { IncomeTables } from './income-tables.ts';
+import type { WorkTables } from './work-tables.ts';
 import type { WorldTables } from './world-tables.ts';
 
 /** أنواع الجداول كما في db/migrations. الأعداد الكبيرة bigint والتواقيت Date. */
@@ -39,6 +40,7 @@ export interface DB
     ClubTables,
     PaymentTables,
     ReportTables,
+    WorkTables,
     StoreTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
@@ -370,6 +372,9 @@ export interface DB
     shift_start: Defaulted<number>;
     shift_end: Defaulted<number>;
     allowance_minor: Defaulted<bigint>;
+    /** نصيب النقل من البدلات، والباقي سكن. */
+    transport_minor: Defaulted<bigint>;
+    commission_bps: Defaulted<number>;
     slot: Defaulted<'main' | 'side'>;
     /** آخر صرف مكتمل. كل ما بعده مستحق، وبه تُسترجع الفترات الفائتة بالترتيب. */
     paid_through: Defaulted<Date>;

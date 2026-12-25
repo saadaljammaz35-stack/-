@@ -22,9 +22,10 @@ import { addClaim } from './claims.ts';
 import { emit, notify } from './events.ts';
 import { addExperience, completedCourses, experienceOf } from './experience.ts';
 import { accountOf, company as firm, settle } from './party.ts';
-import { comfortOf, productivityOf, withComfort, workplaceOf } from './productivity.ts';
+import { conditionsOf, productivityOf } from './productivity.ts';
 import { setting } from './settings.ts';
 import { receive } from './wallet.ts';
+import { type Extras, extrasOf, hasPending, settleExtras, stampDay } from './work-record.ts';
 
 export type ContractRow = Selectable<DB['employment_contracts']>;
 
@@ -47,7 +48,11 @@ export interface PeriodDue {
   readonly endsAt: Date;
   readonly baseMinor: bigint;
   readonly allowanceMinor: bigint;
+  /** نصيب النقل من البدلات. */
+  readonly transportMinor: bigint;
   readonly bonusMinor: bigint;
+  /** العمولة والإضافي والمكافآت والخصم المسبب، وحضور اليوم. */
+  readonly extras: Extras;
   readonly dueMinor: bigint;
   readonly tasksDone: number;
   /** يوم عمل كامل، ويُحسب في نهاية الخدمة. */
@@ -78,14 +83,18 @@ export async function periodDue(
   const allowanceMinor = proratedMinor(contract.allowance_minor, worked, whole);
   const bonusMinor =
     (contract.daily_wage_minor * BigInt(TASK_BONUS_BPS) * BigInt(tasksDone)) / 10_000n;
+  const wageMinor = baseMinor + allowanceMinor;
+  const extras = await extrasOf(db, contract, period.key, until, wageMinor, until < cutoff);
   return {
     key: period.key,
     startsAt: new Date(from),
     endsAt: until,
     baseMinor,
     allowanceMinor,
+    transportMinor: proratedMinor(contract.transport_minor, worked, whole),
     bonusMinor,
-    dueMinor: baseMinor + allowanceMinor + bonusMinor,
+    extras,
+    dueMinor: wageMinor + bonusMinor + extras.extraMinor - extras.deductionMinor,
     tasksDone,
     fullDay: worked >= whole,
   };
@@ -106,7 +115,7 @@ interface Paid {
 }
 
 /** يدفع من جهة النظام كاملاً، أو من خزينة الشركة بقدر المتاح فيها. */
-async function payFromEmployer(
+export async function payFromEmployer(
   trx: Trx,
   deps: Deps,
   contract: ContractRow,
@@ -169,19 +178,12 @@ export async function payPeriod(
   share?: { readonly payMinor: bigint; readonly payrollId: string },
 ): Promise<bigint> {
   const owner = { worldId: contract.world_id, characterId: contract.character_id };
-  const [points, done, workplace, comfort] = await Promise.all([
+  const [points, done, conditions] = await Promise.all([
     experienceOf(trx, contract.character_id),
     completedCourses(trx, contract.character_id),
-    workplaceOf(trx, contract),
-    comfortOf(trx, contract.character_id, due.endsAt),
+    conditionsOf(trx, contract, due.endsAt),
   ]);
-  const { productivityPpm } = productivityOf(
-    contract,
-    points,
-    done,
-    due.tasksDone,
-    withComfort(workplace, comfort),
-  );
+  const { productivityPpm } = productivityOf(contract, points, done, due.tasksDone, conditions);
   const paid = await payFromEmployer(trx, deps, contract, {
     amountMinor: share?.payMinor ?? due.dueMinor,
     kind: 'salary',
@@ -204,7 +206,11 @@ export async function payPeriod(
       ends_at: due.endsAt,
       base_minor: due.baseMinor,
       allowance_minor: due.allowanceMinor,
+      transport_minor: due.transportMinor,
       bonus_minor: due.bonusMinor,
+      extra_minor: due.extras.extraMinor,
+      deduction_minor: due.extras.deductionMinor,
+      attendance: due.extras.attendance,
       due_minor: due.dueMinor,
       paid_minor: paid.paidMinor,
       productivity_ppm: productivityPpm,
@@ -214,6 +220,8 @@ export async function payPeriod(
       created_at: deps.clock.now(),
     })
     .execute();
+  await settleExtras(trx, deps, contract, due.key, due.extras, entryId);
+  await stampDay(trx, contract, due.key, deps.clock.now(), { status: due.extras.attendance });
   if (contract.company_id !== null) {
     await book(
       trx,
@@ -308,7 +316,7 @@ export async function settleFinal(
   clock: PayClock,
 ): Promise<void> {
   const now = deps.clock.now();
-  if (now > contract.paid_through) {
+  if (now > contract.paid_through || (await hasPending(trx, contract.id))) {
     const cutoff = nextDailyOccurrence(contract.paid_through, clock.at, clock.zone);
     const due = await periodDue(trx, contract, clock, cutoff, now);
     await payPeriod(trx, deps, contract, due, `${due.key}:final`);

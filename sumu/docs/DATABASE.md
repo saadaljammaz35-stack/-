@@ -2,7 +2,7 @@
 
 يكتبه `pnpm db:docs` من القاعدة نفسها بعد تشغيل كل الترحيلات. لا تعدّله بيدك.
 
-180 جدول، و304 علاقة. كل جدول لعب فيه `world_id`، والعلاقات مركّبة معه، فما يقدر سجل في عالم العرض يشير لسجل في عالم اللعب.
+185 جدول، و319 علاقة. كل جدول لعب فيه `world_id`، والعلاقات مركّبة معه، فما يقدر سجل في عالم العرض يشير لسجل في عالم اللعب.
 
 ## القيود اللي تحمي من التكرار
 
@@ -123,7 +123,7 @@ erDiagram
 | الجدول | الأعمدة | وصفه |
 | --- | --- | --- |
 | `beneficiaries` | 9 |  |
-| `employment_contracts` | 23 | الحد الأدنى من العقد الوظيفي ليظهر الراتب القادم. تتوسع أعمدته في المرحلة الثانية. |
+| `employment_contracts` | 25 | الحد الأدنى من العقد الوظيفي ليظهر الراتب القادم. تتوسع أعمدته في المرحلة الثانية. |
 | `notifications` | 11 |  |
 | `player_events` | 5 | أحداث المزامنة: إشارات بلا مبالغ، بترتيب تسلسلي لكل لاعب. |
 | `task_assignments` | 15 |  |
@@ -195,9 +195,9 @@ erDiagram
 | `freelance_profiles` | 24 |  |
 | `freelance_upgrades` | 8 | كل مستوى يُشترى مرة واحدة. |
 | `job_applications` | 15 |  |
-| `job_openings` | 23 |  |
+| `job_openings` | 25 |  |
 | `memberships` | 12 |  |
-| `payroll_entries` | 19 |  |
+| `payroll_entries` | 23 |  |
 | `savings_goals` | 13 |  |
 | `term_deposits` | 15 |  |
 | `work_tasks` | 10 |  |
@@ -698,4 +698,35 @@ erDiagram
   characters ||--o{ transfer_schedules : "owner_id"
   characters ||--o{ transfer_schedules : "receiver_id"
   currencies ||--o{ transfer_schedules : "currency"
+```
+
+## القسمان 13 و14: ملف الموظف. الحضور والإجازة والإضافي والمكافأة والخصم المسبب والترقية والتقييم.
+
+الملف: `db/migrations/0018_work_files.sql`
+
+| الجدول | الأعمدة | وصفه |
+| --- | --- | --- |
+| `pay_adjustments` | 16 | كل زيادة أو خصم سطر مستقل بسببه، ويدخل كشفاً واحداً بس. |
+| `work_days` | 8 | يوم العمل بتوقيت الورديات. الغياب يعني إنه مو في مدينة الدوام، وإقفال التطبيق ما ينحسب غياب. |
+| `work_leaves` | 13 |  |
+| `work_offers` | 20 | عرض من صاحب العمل على موظف قائم: تعديل عقد أو إضافي أو تدريب. ما يسري شي بدون قبول الموظف. |
+| `work_reviews` | 12 | تقييم المدير: أثره محدود، وعليه اعتراض يحتكم للسجل المقاس. |
+
+```mermaid
+erDiagram
+  characters ||--o{ pay_adjustments : "character_id"
+  characters ||--o{ pay_adjustments : "created_by"
+  employment_contracts ||--o{ pay_adjustments : "contract_id"
+  payroll_entries ||--o{ pay_adjustments : "payroll_entry_id"
+  characters ||--o{ work_days : "character_id"
+  employment_contracts ||--o{ work_days : "contract_id"
+  characters ||--o{ work_leaves : "character_id"
+  characters ||--o{ work_leaves : "decided_by"
+  employment_contracts ||--o{ work_leaves : "contract_id"
+  characters ||--o{ work_offers : "character_id"
+  characters ||--o{ work_offers : "created_by"
+  employment_contracts ||--o{ work_offers : "contract_id"
+  characters ||--o{ work_reviews : "character_id"
+  characters ||--o{ work_reviews : "created_by"
+  employment_contracts ||--o{ work_reviews : "contract_id"
 ```

@@ -628,7 +628,6 @@ export const SPOILAGE_PCT = 4;
 
 /** إنتاجية موظف النظام ثابتة، وموظف اللاعب من 30% إلى 100%. */
 export const SYSTEM_STAFF_PPM = 550_000;
-export const MIN_DAILY_WAGE = 180;
 export const staffNeeded = (sector: SectorDef, level: number): number =>
   Math.ceil(sector.baseStaff * (1 + 0.6 * (level - 1)));
 export const maxStaff = (sector: SectorDef, level: number): number =>

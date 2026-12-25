@@ -2,7 +2,9 @@
 import {
   ACTIVE_MINUTES_PER_TASK,
   awayProductivityPpm,
+  careOf,
   effectiveExperience,
+  managerWithStars,
   MAX_COMFORT_PPM,
   periodProductivityPpm,
   type ProductivityFactors,
@@ -10,12 +12,15 @@ import {
 import type { DbOrTrx } from '../deps.ts';
 import { type ExperienceMap, trainingShare } from './experience.ts';
 import type { ContractRow } from './payroll.ts';
+import { careRecord } from './work-record.ts';
 
 /** مقترح: ما يوفره صاحب العمل. شركات اللاعبين ترفعه بالمعدات والرضا في مرحلتها. */
 export interface Workplace {
   readonly manager: number;
   readonly equipment: number;
   readonly satisfaction: number;
+  /** زيادة التزام من تسجيل الحضور باليد. */
+  readonly care?: number;
 }
 
 export const SYSTEM_WORKPLACE: Workplace = { manager: 0.7, equipment: 0.6, satisfaction: 0.75 };
@@ -73,6 +78,34 @@ export const withComfort = (workplace: Workplace, comfortPpm: number): Workplace
   satisfaction: Math.min(1, workplace.satisfaction + comfortPpm / 1_000_000),
 });
 
+/** سجل العامل نفسه: تقييم مديره بأثر محدود، وحضوره المسجل هالأسبوع. */
+export async function withRecord(
+  db: DbOrTrx,
+  workplace: Workplace,
+  contractId: string,
+  at: Date,
+): Promise<Workplace> {
+  const { stars, checkIns } = await careRecord(db, contractId, at);
+  return {
+    ...workplace,
+    manager: managerWithStars(workplace.manager, stars),
+    care: careOf(checkIns),
+  };
+}
+
+/** كل ما يأثر على إنتاجية عقد في لحظة: جهة العمل وراحة العامل وسجله. */
+export async function conditionsOf(
+  db: DbOrTrx,
+  contract: Pick<ContractRow, 'id' | 'character_id' | 'company_id' | 'branch_id'>,
+  at: Date,
+): Promise<Workplace> {
+  const [workplace, comfort] = await Promise.all([
+    workplaceOf(db, contract),
+    comfortOf(db, contract.character_id, at),
+  ]);
+  return withRecord(db, withComfort(workplace, comfort), contract.id, at);
+}
+
 export function factorsOf(
   contract: ContractRow,
   points: ExperienceMap,
@@ -81,7 +114,7 @@ export function factorsOf(
 ): ProductivityFactors {
   return {
     skill: effectiveExperience(points, contract.field) / 60,
-    commitment: 0.4 + contract.paid_days / 50,
+    commitment: 0.4 + contract.paid_days / 50 + (workplace.care ?? 0),
     manager: workplace.manager,
     training: trainingShare(contract.field, done),
     equipment: workplace.equipment,

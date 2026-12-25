@@ -58,6 +58,7 @@ import { factsOf, type PropertyRow } from './property-value.ts';
 import { setting } from './settings.ts';
 import { costOf } from './stock.ts';
 import { cancelIncoming } from './supply.ts';
+import { applyAccepted } from './work-record.ts';
 import { sellGoods } from './wholesale.ts';
 
 /* ---------- مستحقات فترة ---------- */
@@ -257,6 +258,7 @@ async function closeDay(
         })
         .where('id', '=', contract.id)
         .execute();
+      await applyAccepted(trx, contract.id, cutoff);
       // نقطة خبرة في المجال عن كل يوم، مثل جهات النظام.
       await addExperience(
         trx,
