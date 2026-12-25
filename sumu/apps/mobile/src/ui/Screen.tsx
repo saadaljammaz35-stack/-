@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../lib/store.ts';
 import { connection } from '../lib/connection.ts';
+import { useThemePaper } from '../lib/looks.ts';
 import { useBack } from '../lib/nav.ts';
 import { t } from '../strings/index.ts';
 import { IconButton } from './IconButton.tsx';
@@ -58,7 +59,7 @@ export function Screen({
   refreshing = false,
   scroll = true,
   showOffline = true,
-  background = colors.paper,
+  background: ground = colors.paper,
   style,
   scrollRef,
   onGrow,
@@ -67,6 +68,9 @@ export function Screen({
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const { margin } = useLayout();
+  const paper = useThemePaper();
+  const plain = ground === colors.paper || ground === colors.bankPaper;
+  const background = plain && paper !== null ? paper : ground;
   const goBack = useBack(fallback);
   const online = useStore(connection, (state) => state.online);
   const bottom = nav ? 0 : insets.bottom;

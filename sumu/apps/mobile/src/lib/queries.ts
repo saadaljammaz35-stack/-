@@ -6,7 +6,7 @@ import type {
   RouteOutput,
   routes,
 } from '@sumu/contracts';
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api } from './api.ts';
 import { reached } from './connection.ts';
 import { queryClient } from './query.ts';
@@ -60,15 +60,17 @@ export function usePreview<N extends Extract<PreviewName, RouteName>>(
   });
 }
 
+export const homeQuery = queryOptions({
+  queryKey: keys.home,
+  queryFn: async ({ signal }) => {
+    const home = await api('home', {}, { signal });
+    reached(home.serverTime);
+    return home;
+  },
+});
+
 export function useHome() {
-  return useQuery({
-    queryKey: keys.home,
-    queryFn: async ({ signal }) => {
-      const home = await api('home', {}, { signal });
-      reached(home.serverTime);
-      return home;
-    },
-  });
+  return useQuery(homeQuery);
 }
 
 export function useAccounts() {
@@ -216,7 +218,7 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
   study: names('study', 'careers'),
   cards: names('cards', 'cardCharges'),
   savings: names('savings', 'finance'),
-  membership: [keys.home, ...names('membership', 'freelance')],
+  membership: [keys.home, ...names('membership', 'freelance', 'store', 'finance', 'playerPage')],
   market: names(
     'cityMarket',
     'marketGood',

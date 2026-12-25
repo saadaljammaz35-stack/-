@@ -2,9 +2,9 @@ import type { TransferDto } from '@sumu/contracts';
 import { ERRORS, isErrorCode } from '@sumu/contracts';
 import { colors, space } from '@sumu/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Platform, Share, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { maskedNo } from '../../../features/BalanceCards.tsx';
-import { copyText } from '../../../features/copy.ts';
+import { shareText } from '../../../features/copy.ts';
 import { useHidden } from '../../../features/phone.ts';
 import { Reference } from '../../../features/Reference.tsx';
 import { fullDate, money } from '../../../lib/format.ts';
@@ -27,7 +27,7 @@ const feeText = ({ feeMinor, currency }: TransferDto): string | null =>
       : money(feeMinor, currency, { decimals: 'always' });
 
 /** نص المشاركة يحمل دائماً عبارة أنها عملية افتراضية (القسم 9). */
-function shareText(transfer: TransferDto): string {
+function receiptText(transfer: TransferDto): string {
   const sent = transfer.direction === 'sent';
   const fee = feeText(transfer);
   return [
@@ -39,12 +39,6 @@ function shareText(transfer: TransferDto): string {
     `${t.receipt.reference}: ${transfer.reference}`,
     t.common.virtual,
   ].join('\n');
-}
-
-async function share(transfer: TransferDto): Promise<void> {
-  const message = shareText(transfer);
-  if (Platform.OS === 'web') await copyText(message);
-  else await Share.share({ message });
 }
 
 export default function Receipt() {
@@ -87,7 +81,7 @@ export default function Receipt() {
           <IconButton
             icon="share"
             label={t.receipt.share}
-            onPress={() => void share(transfer).catch(() => undefined)}
+            onPress={() => void shareText(receiptText(transfer)).catch(() => undefined)}
             testID="share-receipt"
           />
         )

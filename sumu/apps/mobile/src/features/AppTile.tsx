@@ -1,6 +1,7 @@
 import type { ModuleId } from '@sumu/contracts';
 import { colors } from '@sumu/ui';
 import { Image, StyleSheet, View } from 'react-native';
+import { useLooks } from '../lib/looks.ts';
 import { appIcons } from '../theme/art.ts';
 import { useLayout } from '../ui/layout.ts';
 import { Press } from '../ui/Press.tsx';
@@ -32,16 +33,49 @@ export function useGrid(): Grid {
   return { cell, icon, row: icon + 7.5 + 44 * grown, labelScale };
 }
 
-export function AppGlyph({ id, size }: { readonly id: ModuleId; readonly size: number }) {
-  return (
+/** أيقونة التطبيق بالشكل اللي اختاره اللاعب: الأصلي أو دائري أو بحد ذهبي. */
+export function AppGlyph({
+  id,
+  size,
+  look,
+}: {
+  readonly id: ModuleId;
+  readonly size: number;
+  /** معاينة شكل قبل لبسه. */
+  readonly look?: string | null;
+}) {
+  const worn = useLooks().icons;
+  const shape = look === undefined ? worn : look;
+  const image = (inner: number) => (
     <Image
       source={appIcons[id]}
-      style={{ width: size, height: size }}
+      style={{ width: inner, height: inner }}
       accessible={false}
       aria-hidden
       fadeDuration={0}
     />
   );
+  if (shape === 'icons_round') {
+    // الصورة أكبر من الدائرة شوي، عشان زوايا الأيقونة ما تبان.
+    return (
+      <View style={[styles.round, { width: size, height: size, borderRadius: size / 2 }]}>
+        {image(size * 1.1)}
+      </View>
+    );
+  }
+  if (shape === 'icons_ring') {
+    return (
+      <View
+        style={[
+          styles.ring,
+          { width: size, height: size, borderRadius: size * 0.29, borderColor: colors.gold },
+        ]}
+      >
+        {image(size - 7)}
+      </View>
+    );
+  }
+  return image(size);
 }
 
 export function AppLabel({ id }: { readonly id: ModuleId }) {
@@ -93,6 +127,8 @@ export function AppTile({
 }
 
 const styles = StyleSheet.create({
+  round: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  ring: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 14, lineHeight: 21, marginTop: 8, paddingHorizontal: 2 },
   badge: {
     position: 'absolute',

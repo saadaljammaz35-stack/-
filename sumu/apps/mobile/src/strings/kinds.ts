@@ -142,7 +142,7 @@ export const noticeTitles = {
   match_result: about('نتيجة مباراة', 'نتيجة'),
   club_offer: (news) => news ?? 'خبر من ناديك',
   club_unpaid: about('خزينة ناديك ما تغطي التزاماته', 'خزينة ناديك ما تكفي:'),
-  referral: (name) => `${name ?? 'صديقك'} انضم بدعوتك`,
+  referral: (name) => (name === null ? 'وصلت مكافأة دعوتك' : `${name} كمّل الشرط ووصلت مكافأتك`),
   system: about('رسالة من النظام', 'النظام:'),
 } satisfies Readonly<Record<NotificationDto['kind'], Title>>;
 

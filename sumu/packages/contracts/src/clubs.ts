@@ -93,7 +93,13 @@ export const ClubContract = z
   .meta({ id: 'ClubContract' });
 
 export const SquadMember = z
-  .object({ person: ClubPerson, contract: ClubContract, slot: z.number().int().nullable() })
+  .object({
+    person: ClubPerson,
+    contract: ClubContract,
+    slot: z.number().int().nullable(),
+    /** سعر بيعه لنادي خارجي الحين. null للطاقم وللاعب الحقيقي. */
+    abroadMinor: Minor.nullable(),
+  })
   .meta({ id: 'SquadMember' });
 
 export const ClubTransfer = z

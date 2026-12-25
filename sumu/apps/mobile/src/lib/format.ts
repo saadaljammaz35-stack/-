@@ -88,6 +88,7 @@ export function when(iso: string, now: Date, timeZone: string = RIYADH): string 
   const days = dayIndex(today) - dayIndex(at);
   if (days === 0) return `اليوم ${clock(at)}`;
   if (days === 1) return `أمس ${clock(at)}`;
+  if (days === -1) return `بكرة ${clock(at)}`;
   const year = at.year === today.year ? '' : ` ${at.year}`;
   return `${at.day} ${MONTHS[at.month - 1]}${year}، ${clock(at)}`;
 }

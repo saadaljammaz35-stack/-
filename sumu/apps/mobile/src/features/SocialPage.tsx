@@ -126,7 +126,7 @@ export function SocialPageView({ page }: { readonly page: SocialPageDto }) {
           ) : null}
         </View>
       )}
-      {company?.stockId == null ? null : (
+      {company === null || company.stockId === null ? null : (
         <Button
           kind="secondary"
           icon="chart"

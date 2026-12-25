@@ -3,7 +3,8 @@ import { colors } from '@sumu/ui';
 import type { ReactNode } from 'react';
 import { ImageBackground, type ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { t } from '../strings/index.ts';
-import { cardArt } from '../theme/art.ts';
+import { useLooks } from '../lib/looks.ts';
+import { cardArt, cardLooks } from '../theme/art.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { useLayout } from '../ui/layout.ts';
 import { Money } from '../ui/Money.tsx';
@@ -85,8 +86,10 @@ export function BankCard({
   readonly width: number;
 }) {
   const s = width / 395;
+  const { card } = useLooks();
+  const art = (card === null ? undefined : cardLooks[card]) ?? cardArt;
   return (
-    <Surface source={cardArt.bank} width={width} height={width / 1.7} round={22 * Math.min(1.2, s)}>
+    <Surface source={art.bank} width={width} height={width / 1.7} round={22 * Math.min(1.2, s)}>
       <View
         style={[
           styles.fill,
@@ -168,12 +171,13 @@ export function HomeCard({
   readonly width: number;
 }) {
   const s = width / 372;
+  const { card } = useLooks();
   const small = Math.max(SMALLEST, 14.5 * s);
   const line = { fontSize: small, lineHeight: small * 1.6, color: ON_CARD };
   const bottom = 12 * s;
   return (
     <Surface
-      source={cardArt.home}
+      source={((card === null ? undefined : cardLooks[card]) ?? cardArt).home}
       width={width}
       height={Math.max(120, 140 * s)}
       round={24 * Math.min(1.2, s)}

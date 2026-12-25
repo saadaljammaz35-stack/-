@@ -3,7 +3,7 @@ import { colors, radius, space } from '@sumu/ui';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { AppTile, GRID_MARGIN } from '../../features/AppTile.tsx';
+import { AppGlyph, AppTile, GRID_MARGIN } from '../../features/AppTile.tsx';
 import { HomeCard } from '../../features/BalanceCards.tsx';
 import { changePhone, useToggleHidden } from '../../features/phone.ts';
 import { moduleOf, preview } from '../../features/preview.ts';
@@ -200,12 +200,7 @@ function Featured({ ids }: { readonly ids: readonly ModuleId[] }) {
             onPress={() => open(id)}
             style={[styles.featuredCard, { minHeight: 137 * scale, backgroundColor: look?.back }]}
           >
-            <Image
-              source={appIcons[id]}
-              style={{ width: 63 * scale, height: 63 * scale }}
-              accessible={false}
-              fadeDuration={0}
-            />
+            <AppGlyph id={id} size={63 * scale} />
             <Txt
               w="bold"
               c="inkStrong"

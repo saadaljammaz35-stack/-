@@ -54396,12 +54396,23 @@
                 "type": "null"
               }
             ]
+          },
+          "abroadMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "person",
           "contract",
-          "slot"
+          "slot",
+          "abroadMinor"
         ],
         "additionalProperties": false
       },

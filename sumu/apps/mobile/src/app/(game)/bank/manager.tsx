@@ -11,9 +11,10 @@ import { useRead } from '../../../lib/queries.ts';
 import { t } from '../../../strings/index.ts';
 import { Button } from '../../../ui/Button.tsx';
 import { Hero, HeroText } from '../../../ui/Hero.tsx';
+import { Item } from '../../../ui/Item.tsx';
 import { Load } from '../../../ui/Load.tsx';
 import { Money } from '../../../ui/Money.tsx';
-import { Card, Detail, Section } from '../../../ui/Rows.tsx';
+import { Card, Detail, NavRow, Section } from '../../../ui/Rows.tsx';
 import { Screen } from '../../../ui/Screen.tsx';
 import { Segments } from '../../../ui/Segments.tsx';
 import { Stats } from '../../../ui/Stats.tsx';
@@ -154,6 +155,7 @@ function Report({ summary }: { readonly summary: FinanceSummaryDto }) {
           />
         </>
       )}
+      <Comparison summary={summary} hidden={hidden} />
       <Section title={t.manager.wealth}>
         <Card>
           <Detail label={t.manager.cash} value={show(wealth.cashMinor)} />
@@ -170,6 +172,56 @@ function Report({ summary }: { readonly summary: FinanceSummaryDto }) {
         </Txt>
       </Section>
     </>
+  );
+}
+
+/** تقرير المقارنة مع الذهبية والماسية: كل فئة الحين وقبل، بدون ما يغير أي رقم. */
+function Comparison({
+  summary: { comparison, comparisonTier, currency },
+  hidden,
+}: {
+  readonly summary: FinanceSummaryDto;
+  readonly hidden: boolean;
+}) {
+  const router = useRouter();
+  const show = (minor: bigint) => (hidden ? t.common.hidden : money(minor.toString(), currency));
+  if (comparison === null) {
+    return (
+      <Section title={t.manager.comparison}>
+        <Card>
+          <NavRow
+            testID="comparison-locked"
+            icon="lock"
+            title={t.manager.comparisonLocked(t.membership.tiers[comparisonTier])}
+            subtitle={t.manager.comparisonBody}
+            onPress={() => router.push('/membership')}
+            last
+          />
+        </Card>
+      </Section>
+    );
+  }
+  if (comparison.length === 0) return null;
+  return (
+    <Section title={t.manager.comparison}>
+      <Card testID="comparison">
+        {comparison.map((row, index) => {
+          const net = BigInt(row.inMinor) - BigInt(row.outMinor);
+          const before = BigInt(row.previousInMinor) - BigInt(row.previousOutMinor);
+          return (
+            <Item
+              key={row.category}
+              icon={net > before ? 'up' : net < before ? 'down' : 'minus'}
+              tone={net > before ? 'green' : net < before ? 'red' : 'gray'}
+              title={t.statement.categories[row.category]}
+              subtitle={t.manager.versus(show(before))}
+              value={show(net)}
+              last={index === comparison.length - 1}
+            />
+          );
+        })}
+      </Card>
+    </Section>
   );
 }
 

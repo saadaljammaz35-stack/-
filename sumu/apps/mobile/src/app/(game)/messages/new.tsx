@@ -64,7 +64,7 @@ export default function NewMessage() {
 
   return (
     <Screen
-      testID="new-message"
+      testID="new-thread"
       title={addTo === undefined ? t.messages.new : t.messages.addMembers}
       fallback="/messages"
       footer={

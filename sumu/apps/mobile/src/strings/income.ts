@@ -31,6 +31,16 @@ export const incomeStrings = {
     cancel: 'إيقاف التجديد',
     cancelBody: 'تبقى الميزة لنهاية المدة، وبعدها يرجع الجمع يدوي.',
     cancelled: 'وقف التجديد، والميزة باقية لنهاية المدة',
+    resume: 'رجّع التجديد',
+    resumed: 'رجع التجديد التلقائي',
+    includes: (tier: string) => `الأشكال اللي مع ${tier}`,
+    openStore: 'شف كل الأشكال في المتجر',
+    testing: 'أدوات اختبار الاشتراك',
+    testingBody: 'تحاكي إشعارات متجر التطبيقات. ما تطلع إلا في نسخة الاختبار.',
+    sandbox: { renew: 'جدد المدة', expire: 'أنهِ المدة', refund: 'رد العملية' } as Readonly<
+      Record<'renew' | 'expire' | 'refund', string>
+    >,
+    sandboxDone: 'وصل الإشعار وتحدث اشتراكك',
   },
 
   freelance: {
@@ -372,6 +382,9 @@ export const incomeStrings = {
     count: 'عدد العمليات',
     versus: (value: string) => `الفترة اللي قبل ${value}`,
     noPrevious: 'ما عندك بيانات للفترة اللي قبل',
+    comparison: 'مقارنة بالفترة اللي قبل',
+    comparisonLocked: (tier: string) => `تقرير المقارنة مع ${tier}`,
+    comparisonBody: 'كل مصدر دخل ومصروف، وش زاد ووش نقص',
     chart: 'حركة أموالك',
     chartHint: 'اضغط أي عمود وتشوف أرقامه',
     income: 'من وين جاك',

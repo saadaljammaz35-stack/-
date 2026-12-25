@@ -349,6 +349,10 @@ export async function squadDtos(
     person: found(people.get(person.id)),
     contract: contractDto(contract, club.name, now, policy),
     slot: slotOf.get(person.id) ?? null,
+    abroadMinor:
+      person.character_id === null && person.role === 'player' && contract.status === 'active'
+        ? abroadPrice(person, policy).toString()
+        : null,
   }));
 }
 
