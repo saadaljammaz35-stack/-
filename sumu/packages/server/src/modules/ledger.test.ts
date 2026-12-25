@@ -33,7 +33,7 @@ describe('القيد المزدوج', () => {
     const attempt = transact(world.deps, (trx) =>
       post(trx, world.deps, {
         worldId: player.me.world.id,
-        kind: 'test',
+        kind: 'compensation',
         dedupeKey: randomUUID(),
         currency: 'SAR',
         occurredAt: world.clock.now(),
@@ -91,7 +91,7 @@ describe('القيد المزدوج', () => {
             id,
             world_id: worldId,
             reference: `SM-${id.slice(0, 5)}-${id.slice(9, 13)}X`.toUpperCase(),
-            kind: 'test',
+            kind: 'compensation',
             dedupe_key: id,
             occurred_at: world.clock.now(),
             posted_at: world.clock.now(),
@@ -134,7 +134,7 @@ describe('القيد المزدوج', () => {
       transact(world.deps, (trx) =>
         post(trx, world.deps, {
           worldId: player.me.world.id,
-          kind: 'test',
+          kind: 'compensation',
           dedupeKey,
           currency: 'SAR',
           occurredAt: world.clock.now(),
@@ -249,7 +249,7 @@ describe('الحجوزات', () => {
       expect(await closeHold(trx, world.deps, holdId, 'captured')).toBe(true);
       await post(trx, world.deps, {
         worldId,
-        kind: 'capture',
+        kind: 'market_purchase',
         dedupeKey: `hold:${holdId}`,
         currency: 'SAR',
         occurredAt: world.clock.now(),

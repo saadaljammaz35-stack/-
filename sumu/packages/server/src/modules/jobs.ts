@@ -29,6 +29,7 @@ import {
 import { courtRounds } from './courts.ts';
 import { watchCredit } from './credit.ts';
 import { saveIndexes, tickBatch } from './exchange.ts';
+import { recordDay } from './economy-report.ts';
 import { trimTrades, watchTrading } from './exchange-events.ts';
 import { closeOffers } from './exchange-offers.ts';
 import { autoCollectBatch, notifyFull } from './freelance.ts';
@@ -142,6 +143,7 @@ const HANDLERS = {
   'exchange.offers': batches('exchange.offers', closeOffers),
   'exchange.index': async (trx, deps) => saveIndexes(trx, deps),
   'exchange.watch': async (trx, deps) => watchTrading(trx, deps),
+  'economy.day': batches('economy.day', recordDay),
   'ledger.reconcile': async (trx, deps) => {
     await reconcile(trx, deps);
   },
@@ -276,6 +278,7 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'exchange.index', everyMinutes: 5 },
   { kind: 'exchange.watch', everyMinutes: 15 },
   { kind: 'ledger.reconcile', everyMinutes: 15 },
+  { kind: 'economy.day', everyMinutes: 60 },
   { kind: 'demo.purge', everyMinutes: 30 },
   { kind: 'housekeeping', everyMinutes: 360 },
 ];

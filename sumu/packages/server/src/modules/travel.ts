@@ -784,7 +784,7 @@ export async function bookTrip(
         owner: actor,
         amountMinor: plan.priceMinor,
         currency: plan.currency,
-        kind: 'travel',
+        kind: 'travel' as const,
         entryKind: 'flight_ticket' as const,
         subject: `${CITIES[plan.from].name} – ${CITIES[plan.to].name}`,
         dedupeKey: `trip:${tripId}`,

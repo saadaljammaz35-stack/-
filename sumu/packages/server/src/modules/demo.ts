@@ -2,6 +2,7 @@
  * عالم العرض: عالم مستقل لكل زائر بالقيم الظاهرة في الصور المعتمدة، ينتهي من تلقاء نفسه.
  * معزول بالكامل: لا حساب فيه يصل لعالم اللعب، ولا تختلط أرقامه بالعرض النقدي للاعبين.
  */
+import type { MoneyKind } from '@sumu/contracts';
 import { civilAt, instantOf, lastDailyOccurrence, RIYADH } from '@sumu/economy';
 import { openWorldInstitutions } from '../db/reference-data.ts';
 import { transact } from '../db/tx.ts';
@@ -140,7 +141,7 @@ export async function startDemo(deps: Deps, ip: string, device: Device): Promise
 
     const market = await systemAccountId(trx, worldId, 'market', 'SAR');
     const issuance = await systemAccountId(trx, worldId, 'issuance', 'SAR');
-    const history: [string, Date, bigint, string, PostingInput['entryKind'], string | null][] = [
+    const history: [MoneyKind, Date, bigint, string, PostingInput['entryKind'], string | null][] = [
       ['opening', dayOne(9), 10_000_000n, issuance, 'opening', null],
       ['property_purchase', dayOne(13, 20), -6_400_000n, market, 'property_purchase', 'استوديو'],
       ['rent_income', dayOne(18), 36_000n, market, 'rent_income', 'الاستوديو'],

@@ -472,6 +472,17 @@ export const AdminOverview = z
   })
   .meta({ id: 'AdminOverview' });
 
+export const AdminEconomy = z
+  .object({
+    currency: Currency,
+    days: z.array(z.object({ day: z.string(), supplyMinor: Minor, activePlayers: z.number().int() })),
+    /** صافي كل نوع حركة على اللاعبين وشركاتهم وأنديتهم: موجب دخل عليهم، وسالب طلع منهم. */
+    flows: z.array(z.object({ kind: z.string(), entries: z.number().int(), netMinor: Minor })),
+    /** متوسط الجوائز المعتمدة لليوم بالريال، للمقارنة مع الدخل العادي. */
+    prizesPerDayMinor: Minor,
+  })
+  .meta({ id: 'AdminEconomy' });
+
 export const LedgerCheck = z
   .object({
     checkedAt: Instant,

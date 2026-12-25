@@ -31821,6 +31821,74 @@
         }
       }
     },
+    "/admin/v1/economy": {
+      "get": {
+        "operationId": "adminEconomy",
+        "summary": "مصادر العملة ومصارفها والعرض النقدي، يوم بيوم من الدفتر",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "SAR",
+              "type": "string",
+              "enum": [
+                "SAR",
+                "AED",
+                "GBP"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEconomy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/v1/ledger/check": {
       "post": {
         "operationId": "adminLedgerCheck",
@@ -40884,6 +40952,9 @@
               "equipmentMinor": {
                 "$ref": "#/$defs/Minor"
               },
+              "vehiclesMinor": {
+                "$ref": "#/$defs/Minor"
+              },
               "sharesMinor": {
                 "$ref": "#/$defs/Minor"
               }
@@ -40892,6 +40963,7 @@
               "stockMinor",
               "propertyMinor",
               "equipmentMinor",
+              "vehiclesMinor",
               "sharesMinor"
             ],
             "additionalProperties": false
@@ -55757,6 +55829,79 @@
           "demoWorlds",
           "moneySupply",
           "lastReconciliation"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEconomy": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "supplyMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "activePlayers": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "day",
+                "supplyMinor",
+                "activePlayers"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "netMinor": {
+                  "$ref": "#/$defs/Minor"
+                }
+              },
+              "required": [
+                "kind",
+                "entries",
+                "netMinor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "prizesPerDayMinor": {
+            "$ref": "#/$defs/Minor"
+          }
+        },
+        "required": [
+          "currency",
+          "days",
+          "flows",
+          "prizesPerDayMinor"
         ],
         "additionalProperties": false
       },

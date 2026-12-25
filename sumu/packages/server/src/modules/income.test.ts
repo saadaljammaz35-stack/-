@@ -116,15 +116,17 @@ describe('العمل الحر (القسمان 16 و17)', () => {
   it('رصيد ما يكفي الترقية يرفضها بلا أثر', async () => {
     const player = await world.player();
     await player.api('startFreelance', {});
+    const { upgrades } = await player.api('freelance', {});
+    const { priceMinor } = upgrades.find(({ kind }) => kind === 'skill')!;
     const failed = await rejection(
       player.api(
         'upgradeFreelance',
-        { body: { kind: 'storage', level: 1, priceMinor: '15000' } },
+        { body: { kind: 'skill', level: 1, priceMinor: priceMinor! } },
         once(),
       ),
     );
     expect(failed.code).toBe('INSUFFICIENT_FUNDS');
-    expect((await player.api('freelance', {})).upgrades[1]).toMatchObject({ level: 0 });
+    expect((await player.api('freelance', {})).upgrades).toEqual(upgrades);
   });
 
   it('VIP-01: عضوية تنتهي بعد ساعتين وغياب 7 ساعات = 10,000 تلقائي و20,000 جاهز وساعة توقف', async () => {

@@ -13,6 +13,8 @@ import type {
 } from '@sumu/contracts';
 import {
   allocateByWeights,
+  cityCurrency,
+  cityOfVehicle,
   convertMinor,
   districtOf,
   EXCHANGES,
@@ -52,6 +54,7 @@ import { payClock } from './payroll.ts';
 import { characterByPublicNo, type PlayerActor } from './players.ts';
 import { buildingSpends, marketValueOf, type PropertyRow } from './property-value.ts';
 import { setting } from './settings.ts';
+import { vehicleValue } from './vehicle-value.ts';
 
 export type CompanyRow = Selectable<DB['companies']>;
 export type BranchRow = Selectable<DB['branches']>;
@@ -236,6 +239,8 @@ export interface Equity {
   readonly stock: bigint;
   readonly property: bigint;
   readonly equipment: bigint;
+  /** المركبات والطائرات المملوكة، وتأمين المستأجرة اللي يرجع. */
+  readonly vehicles: bigint;
   readonly shares: bigint;
   readonly debt: bigint;
   readonly net: bigint;
@@ -255,70 +260,96 @@ export async function equitiesOf(
   const ids = [...new Set(companies.map(({ id }) => id))];
   const currencies = new Map(companies.map(({ id, currency }) => [id, currency]));
   const currencyIn = (id: string) => found(currencies.get(id));
-  const [ledgers, stock, branches, properties, building, claims, loans, holdings, traded, policy] =
-    await Promise.all([
-      db
-        .selectFrom('ledger_accounts')
-        .select(['id', 'balance_minor', 'held_minor'])
-        .where(
-          'id',
-          'in',
-          companies.map((row) => row.ledger_account_id),
-        )
-        .execute(),
-      db
-        .selectFrom('stock_items as s')
-        .innerJoin('branches as b', 'b.id', 's.branch_id')
-        .select(['s.company_id', 's.good_id', 's.quantity', 's.cost_minor', 'b.city_id'])
-        .where('s.company_id', 'in', ids)
-        .where('s.quantity', '>', 0)
-        .execute(),
-      db
-        .selectFrom('branches')
-        .select(['company_id', 'equipment_minor'])
-        .where('company_id', 'in', ids)
-        .where('status', '<>', 'closed')
-        .execute(),
-      db
-        .selectFrom('properties')
-        .selectAll()
-        .where('owner_kind', '=', 'company')
-        .where('owner_id', 'in', ids)
-        .execute(),
-      buildingSpends(db, 'company', ids),
-      db
-        .selectFrom('company_claims')
-        .select(['company_id', 'amount_minor', 'paid_minor'])
-        .where('company_id', 'in', ids)
-        .where('status', '=', 'open')
-        .execute(),
-      db
-        .selectFrom('loans')
-        .select(['borrower_id', 'principal_minor', 'paid_principal'])
-        .where('borrower_kind', '=', 'company')
-        .where('borrower_id', 'in', ids)
-        .where('status', 'not in', ['closed', 'written_off'])
-        .execute(),
-      depth < 4
-        ? db
-            .selectFrom('company_shares as s')
-            .innerJoin('companies as c', 'c.id', 's.company_id')
-            .selectAll('c')
-            .select(['s.shares as own_shares', 's.holder_id as parent_id'])
-            .where('s.holder_kind', '=', 'company')
-            .where('s.holder_id', 'in', ids)
-            .where('c.status', 'in', LIVE)
-            .execute()
-        : [],
-      db
-        .selectFrom('stock_positions as p')
-        .innerJoin('stocks as s', 's.id', 'p.stock_id')
-        .select(['p.holder_id', 'p.shares', 's.last_minor', 's.prev_close_minor', 's.exchange_id'])
-        .where('p.holder_kind', '=', 'company')
-        .where('p.holder_id', 'in', ids)
-        .execute(),
-      setting(db, 'company.policy', now),
-    ]);
+  const [
+    ledgers,
+    stock,
+    branches,
+    properties,
+    building,
+    vehicles,
+    deposits,
+    claims,
+    loans,
+    holdings,
+    traded,
+    policy,
+  ] = await Promise.all([
+    db
+      .selectFrom('ledger_accounts')
+      .select(['id', 'balance_minor', 'held_minor'])
+      .where(
+        'id',
+        'in',
+        companies.map((row) => row.ledger_account_id),
+      )
+      .execute(),
+    db
+      .selectFrom('stock_items as s')
+      .innerJoin('branches as b', 'b.id', 's.branch_id')
+      .select(['s.company_id', 's.good_id', 's.quantity', 's.cost_minor', 'b.city_id'])
+      .where('s.company_id', 'in', ids)
+      .where('s.quantity', '>', 0)
+      .execute(),
+    db
+      .selectFrom('branches')
+      .select(['company_id', 'equipment_minor'])
+      .where('company_id', 'in', ids)
+      .where('status', '<>', 'closed')
+      .execute(),
+    db
+      .selectFrom('properties')
+      .selectAll()
+      .where('owner_kind', '=', 'company')
+      .where('owner_id', 'in', ids)
+      .execute(),
+    buildingSpends(db, 'company', ids),
+    db
+      .selectFrom('vehicles')
+      .selectAll()
+      .where('owner_kind', '=', 'company')
+      .where('owner_id', 'in', ids)
+      .execute(),
+    db
+      .selectFrom('airline_planes as p')
+      .innerJoin('airlines as a', 'a.id', 'p.airline_id')
+      .select(['a.company_id', 'p.deposit_minor'])
+      .where('a.company_id', 'in', ids)
+      .where('p.status', '=', 'active')
+      .where('p.deposit_minor', '>', 0n)
+      .execute(),
+    db
+      .selectFrom('company_claims')
+      .select(['company_id', 'amount_minor', 'paid_minor'])
+      .where('company_id', 'in', ids)
+      .where('status', '=', 'open')
+      .execute(),
+    db
+      .selectFrom('loans')
+      .select(['borrower_id', 'principal_minor', 'paid_principal'])
+      .where('borrower_kind', '=', 'company')
+      .where('borrower_id', 'in', ids)
+      .where('status', 'not in', ['closed', 'written_off'])
+      .execute(),
+    depth < 4
+      ? db
+          .selectFrom('company_shares as s')
+          .innerJoin('companies as c', 'c.id', 's.company_id')
+          .selectAll('c')
+          .select(['s.shares as own_shares', 's.holder_id as parent_id'])
+          .where('s.holder_kind', '=', 'company')
+          .where('s.holder_id', 'in', ids)
+          .where('c.status', 'in', LIVE)
+          .execute()
+      : [],
+    db
+      .selectFrom('stock_positions as p')
+      .innerJoin('stocks as s', 's.id', 'p.stock_id')
+      .select(['p.holder_id', 'p.shares', 's.last_minor', 's.prev_close_minor', 's.exchange_id'])
+      .where('p.holder_kind', '=', 'company')
+      .where('p.holder_id', 'in', ids)
+      .execute(),
+    setting(db, 'company.policy', now),
+  ]);
   const inner = await equitiesOf(db, holdings, now, depth + 1);
   const cash = new Map(ledgers.map((row) => [row.id, row]));
   const goods = tally(
@@ -346,6 +377,23 @@ export async function equitiesOf(
     (row) => row.owner_id ?? '',
     (row) => marketValueOf(row as PropertyRow, now),
     property,
+  );
+  const fleet = tally(
+    deposits,
+    (row) => row.company_id ?? '',
+    (row) => row.deposit_minor,
+  );
+  tally(
+    vehicles,
+    (row) => row.owner_id ?? '',
+    (row) =>
+      convertMinor(
+        vehicleValue(row, now),
+        cityCurrency(cityOfVehicle(row.city_id)),
+        currencyIn(row.owner_id ?? ''),
+        now,
+      ),
+    fleet,
   );
   const debt = tally(
     claims,
@@ -384,11 +432,13 @@ export async function equitiesOf(
         stock: goods.get(id) ?? 0n,
         property: property.get(id) ?? 0n,
         equipment: ((equipment.get(id) ?? 0n) * BigInt(policy.value.equipmentResaleBps)) / 10_000n,
+        vehicles: fleet.get(id) ?? 0n,
         shares: shares.get(id) ?? 0n,
         debt: debt.get(id) ?? 0n,
       };
+      const { cash: money, stock: held, debt: owed, ...rest } = parts;
       const net =
-        parts.cash + parts.stock + parts.property + parts.equipment + parts.shares - parts.debt;
+        money + held + rest.property + rest.equipment + rest.vehicles + rest.shares - owed;
       return [id, { ...parts, held: ledger.held_minor, net }];
     }),
   );

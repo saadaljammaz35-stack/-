@@ -520,7 +520,7 @@ async function payProfit(
 ): Promise<void> {
   const bank = await bankById(trx, deposit.world_id, deposit.bank_id);
   const line = {
-    kind: 'deposit_profit',
+    kind: 'deposit_profit' as const,
     entryKind: 'deposit_profit' as const,
     subject: deposit.name,
     dedupeKey: `deposit:${deposit.id}:profit`,

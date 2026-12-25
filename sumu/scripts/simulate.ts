@@ -7,6 +7,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { ApiError, type FreelanceDto } from '@sumu/contracts';
+import { CONTEST_NAMES, CONTEST_PRIZES, CONTEST_CYCLES, JOBS } from '@sumu/economy';
 import { runDueJobs } from '@sumu/server';
 import { sql } from 'kysely';
 import { key, openLab, seeded, type LabPlayer } from './lab.ts';
@@ -210,14 +211,30 @@ async function job({ api }: Player): Promise<void> {
   }
 }
 
-/** الأرخص المفتوح أول، ومنه يطلع للي بعده. */
+/** يختار الدورة اللي تفتح أعلى راتب بخبرته الحالية أو القريبة، والمجانية أول شي. */
 async function study(player: Player): Promise<void> {
   const { courses } = await player.api('study', {});
   if (courses.some(({ status }) => status === 'studying')) return;
+  const { experience } = await player.api('careers', {});
   const budget = await spendable(player);
+  const worth = (id: string) =>
+    Math.max(
+      0,
+      ...JOBS.filter(({ course, cityId }) => course === id && cityId === 'riyadh')
+        .filter((item) => {
+          const have = experience.find(({ id }) => id === item.field)?.effective ?? 0;
+          return item.experience <= have + 10;
+        })
+        .map(({ wageMinor }) => Number(wageMinor)),
+    );
   const next = courses
     .filter(({ status, priceMinor }) => status === 'open' && BigInt(priceMinor) <= budget)
-    .sort((a, b) => Number(a.priceMinor) - Number(b.priceMinor))[0];
+    .map((course) => ({
+      ...course,
+      worth: course.priceMinor === '0' ? Infinity : worth(course.id),
+    }))
+    .filter((course) => course.worth > 0)
+    .sort((a, b) => b.worth - a.worth)[0];
   if (next !== undefined)
     await attempt(() => player.api('enrol', { body: { courseId: next.id } }, key()));
 }
@@ -528,6 +545,31 @@ for (const [title, sign] of [
       ]),
   );
 }
+
+/* الجوائز ما تدخل المحاكاة، لأنها تتبع عدد اللاعبين الفعلي. نقيس حجمها على الدخل العادي. */
+/** أيام الدورة الوحدة، نفس حساب صفحة الاقتصاد في لوحة الإدارة. */
+const CYCLE_DAYS = { daily: 1, weekly: 7, monthly: 365 / 12, yearly: 365 } as const;
+const prizes = CONTEST_CYCLES.map((cycle) => ({
+  cycle,
+  perDay: Number(CONTEST_PRIZES[cycle].poolMinor) / CYCLE_DAYS[cycle],
+}));
+const normal =
+  sides.filter(({ net }) => net > 0).reduce((sum, { net }) => sum + net, 0) / players.length / DAYS;
+const prizeDay = prizes.reduce((sum, { perDay }) => sum + perDay, 0);
+lines.push('#### ضخ الجوائز مقابل الدخل العادي', '');
+table(
+  ['الفعالية', 'مجموع الجوائز', 'المتوسط لكل يوم'],
+  prizes.map(({ cycle, perDay }) => [
+    CONTEST_NAMES[cycle],
+    riyals(Number(CONTEST_PRIZES[cycle].poolMinor)),
+    riyals(perDay),
+  ]),
+);
+lines.push(
+  `الدخل العادي ${riyals(normal)} ريال لكل لاعب باليوم في هذه المحاكاة. الجوائز كلها ${riyals(prizeDay)} باليوم،`,
+  `فتساوي الدخل العادي عند ${Math.round(prizeDay / normal).toLocaleString('en-US')} لاعب نشط، وتنزل لعُشره عند ${Math.round((prizeDay * 10) / normal).toLocaleString('en-US')}.`,
+  '',
+);
 
 lines.push('#### العرض النقدي', '');
 table(

@@ -2,7 +2,7 @@
  * الطرف في الصفقة: لاعب من حسابه الجاري، أو شركة من خزينتها، أو جهة نظام.
  * كل بيع وشراء وإيجار وتوزيع بين الأطراف يمر من `settle`، بقيد واحد متوازن فيه الرسوم.
  */
-import type { EntryKind } from '@sumu/contracts';
+import type { EntryKind, MoneyKind } from '@sumu/contracts';
 import type { CurrencyCode } from '@sumu/economy';
 import type { PartyKind } from '../db/economy-tables.ts';
 import type { SystemAccountKind } from '../db/schema.ts';
@@ -83,7 +83,7 @@ export async function partyName(db: DbOrTrx, party: PartyRef): Promise<string> {
 
 export interface Settlement {
   readonly worldId: string;
-  readonly kind: string;
+  readonly kind: MoneyKind;
   readonly dedupeKey: string;
   readonly currency: CurrencyCode;
   readonly from: Side;

@@ -72,7 +72,7 @@ async function drain(player: TestPlayer, leave = 0n) {
       .executeTakeFirstOrThrow();
     await post(trx, world.deps, {
       worldId: worldId(player),
-      kind: 'test_spend',
+      kind: 'transfer',
       dedupeKey: `spend:${randomUUID()}`,
       currency: 'SAR',
       occurredAt: world.clock.now(),
@@ -546,7 +546,7 @@ describe('البنوك (القسم 12)', () => {
         .executeTakeFirstOrThrow();
       await post(trx, world.deps, {
         worldId: bank.world_id,
-        kind: 'test_loss',
+        kind: 'bank_operations',
         dedupeKey: `loss:${randomUUID()}`,
         currency: 'SAR',
         occurredAt: world.clock.now(),
@@ -798,7 +798,7 @@ describe('تمويل الشركات', () => {
         .executeTakeFirstOrThrow();
       await post(trx, world.deps, {
         worldId: row.world_id,
-        kind: 'test_loss',
+        kind: 'bank_operations',
         dedupeKey: `loss:${randomUUID()}`,
         currency: 'SAR',
         occurredAt: world.clock.now(),

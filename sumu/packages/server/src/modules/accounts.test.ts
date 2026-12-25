@@ -151,6 +151,17 @@ describe('الحساب والجلسات', () => {
     expect((await rejection(world.api(session.token)('me', {}))).code).toBe('UNAUTHENTICATED');
   });
 
+  it('اللي يدخل باستمرار ما تنتهي جلسته، ولو مرت أشهر', async () => {
+    const { token } = await register('daily_player');
+    const api = world.api(token);
+    for (let month = 0; month < 4; month += 1) {
+      world.clock.advance({ hours: 24 * 30 });
+      expect((await api('me', {})).user.username).toBe('daily_player');
+    }
+    world.clock.advance({ hours: 24 * 61 });
+    expect((await rejection(api('me', {}))).code).toBe('UNAUTHENTICATED');
+  });
+
   it('لا أسرار مخزنة نصاً', async () => {
     const session = await register('secretive');
     const user = await world.db

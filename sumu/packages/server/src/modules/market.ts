@@ -235,7 +235,7 @@ export async function buyGood(deps: Deps, actor: PlayerActor, key: string, input
       };
       const charge = {
         owner,
-        kind: 'market_purchase',
+        kind: 'market_purchase' as const,
         entryKind: 'market_purchase' as const,
         subject,
         cardId: input.cardId,

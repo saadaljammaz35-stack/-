@@ -349,6 +349,9 @@ describe('شركات طيران اللاعبين (القسم 23)', () => {
     const { owner, company, line, model } = base;
     const lease = BigInt(model.leaseMinor);
     const cash = await cashOf(company.id);
+    // التأمين فلوس الشركة وترجع لها، فما ينقص من قيمتها.
+    const { assets } = await owner.api('company', { params: { id: company.id } });
+    expect(assets.vehiclesMinor).toBe(model.depositMinor);
     world.clock.advance({ hours: 24, minutes: 1 });
     await Promise.all([work('w1'), work('w2')]);
     expect(await cashOf(company.id)).toBe(cash - lease);
@@ -372,6 +375,7 @@ describe('شركات طيران اللاعبين (القسم 23)', () => {
     const base = await airlineWith('ياسر');
     const { owner, company, line } = base;
     const worldId = owner.me.world.id;
+    const before = await owner.api('company', { params: { id: company.id } });
     const vehicleId = await transact(world.deps, (trx) =>
       makeVehicle(trx, world.deps, {
         worldId,
@@ -385,6 +389,10 @@ describe('شركات طيران اللاعبين (القسم 23)', () => {
     );
     const { desk } = await owner.api('airline', { params: { id: line.id } });
     expect(desk!.free.map((item) => item.vehicleId)).toEqual([vehicleId]);
+    const owned = await owner.api('company', { params: { id: company.id } });
+    const value = BigInt(owned.assets.vehiclesMinor) - BigInt(before.assets.vehiclesMinor);
+    expect(value).toBeGreaterThan(8_000_000_000n);
+    expect(BigInt(owned.equityMinor) - BigInt(before.equityMinor)).toBe(value);
     const params = { airlineId: line.id };
     const joined = await owner.api(
       'addPlane',

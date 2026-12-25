@@ -1,5 +1,5 @@
 /** المركبات (القسم 23): شراء وتأجير وإصلاح وتأمين وفحص وشحن، بسجل يبقى مع المركبة مهما انتقلت. */
-import type { VehicleDetailsDto, VehicleDto, VehicleOfferDto } from '@sumu/contracts';
+import type { MoneyKind, VehicleDetailsDto, VehicleDto, VehicleOfferDto } from '@sumu/contracts';
 import {
   CITIES,
   CITY_IDS,
@@ -27,9 +27,8 @@ import {
   type VehicleModel,
   vehicleModel,
   VEHICLES,
-  vehicleValueMinor,
 } from '@sumu/economy';
-import { type Selectable, sql } from 'kysely';
+import { sql } from 'kysely';
 import type { DB } from '../db/schema.ts';
 import { transact } from '../db/tx.ts';
 import type { DbOrTrx, Deps, Trx } from '../deps.ts';
@@ -52,31 +51,13 @@ import {
   settle,
 } from './party.ts';
 import type { PlayerActor } from './players.ts';
+import { modelOf, type VehicleRow, vehicleValue } from './vehicle-value.ts';
 
-export type VehicleRow = Selectable<DB['vehicles']>;
 const DAY = 86_400_000;
 /** ما ينقص من الحالة لكل يوم تأجير. */
 const RENT_WEAR = 6_000;
 /** رسوم التسجيل واللوحة من السعر. */
 const REGISTRY_BPS = 150n;
-
-const modelOf = (row: Pick<VehicleRow, 'model'>): VehicleModel => {
-  const item = vehicleModel(row.model);
-  invariant(item !== undefined, `unknown vehicle model ${row.model}`);
-  return item;
-};
-
-export const vehicleValue = (row: VehicleRow, now: Date): bigint =>
-  vehicleValueMinor(
-    {
-      model: modelOf(row),
-      cityId: cityOfVehicle(row.city_id),
-      ageDays: Math.max(0, now.getTime() - row.made_at.getTime()) / DAY,
-      mileageKm: row.mileage_km,
-      conditionPpm: row.condition_ppm,
-    },
-    now,
-  );
 
 export const lockVehicle = async (trx: Trx, id: string): Promise<VehicleRow> =>
   found(
@@ -649,7 +630,7 @@ const charge = (
   deps: Deps,
   row: VehicleRow,
   owner: PartyRef,
-  input: { kind: string; key: string; amountMinor: bigint; subject: string; to?: 'insurance' },
+  input: { kind: MoneyKind; key: string; amountMinor: bigint; subject: string; to?: 'insurance' },
 ) =>
   settle(trx, deps, {
     worldId: row.world_id,

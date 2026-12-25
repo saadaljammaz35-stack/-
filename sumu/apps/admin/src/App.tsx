@@ -8,6 +8,7 @@ import { Banks } from './pages/Banks.tsx';
 import { Clubs } from './pages/Clubs.tsx';
 import { Content } from './pages/Content.tsx';
 import { Contests } from './pages/Contests.tsx';
+import { Economy } from './pages/Economy.tsx';
 import { Exchange } from './pages/Exchange.tsx';
 import { Jobs } from './pages/Jobs.tsx';
 import { Ledger } from './pages/Ledger.tsx';
@@ -37,6 +38,7 @@ const PAGES: readonly Page[] = [
   },
   { path: '/players', title: 'اللاعبون', permission: 'players.read', render: () => <Players /> },
   { path: '/ledger', title: 'الدفتر', permission: 'ledger.read', render: () => <Ledger /> },
+  { path: '/economy', title: 'الاقتصاد', permission: 'ledger.read', render: () => <Economy /> },
   { path: '/banks', title: 'البنوك', permission: 'banks.read', render: (me) => <Banks me={me} /> },
   {
     path: '/exchange',

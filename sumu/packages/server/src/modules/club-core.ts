@@ -8,6 +8,7 @@ import type {
   ClubCardDto,
   ClubContractDto,
   ClubPersonDto,
+  MoneyKind,
   PlayerCardDto,
   SquadMemberDto,
 } from '@sumu/contracts';
@@ -146,7 +147,7 @@ export async function clubMoves(
     readonly line: ClubLine;
     readonly amountMinor: bigint;
     readonly with: SystemAccountKind;
-    readonly kind: string;
+    readonly kind: MoneyKind;
     readonly dedupeKey: string;
     readonly subject: string;
     readonly at?: Date;

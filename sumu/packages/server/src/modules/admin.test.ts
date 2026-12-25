@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { AdminRoleDto, ApiClient } from '@sumu/contracts';
+import { civilDateKey, nextDailyOccurrence, RIYADH } from '@sumu/economy';
 import { describe, expect, it } from 'vitest';
 import { json } from '../db/tx.ts';
 import { PASSWORD, rejection, useWorld } from '../testing/index.ts';
 import { createAdmin } from './admin.ts';
+import { runDueJobs } from './jobs.ts';
 
 const world = useWorld();
 let adminCount = 0;
@@ -315,6 +317,54 @@ describe('هيئة السوق', () => {
     });
     const log = (await auditor('adminAudit', { query: {} })).items.map((item) => item.action);
     expect(log.slice(0, 3)).toEqual(['stock_flag.cleared', 'stock.resume', 'stock.halt']);
+  });
+});
+
+describe('مؤشرات الاقتصاد', () => {
+  it('تتسجل من الدفتر بعد نهاية اليوم مرة وحدة، والتحويل بين لاعبين ما ينحسب دخل', async () => {
+    const giver = await world.player('مانح', 90_000n);
+    const taker = await world.player('مستلم');
+    await world.transfer(giver, taker, 40_000n);
+    const worldId = giver.me.world.id;
+    const held = async () => {
+      const { minor } = await world.db
+        .selectFrom('ledger_accounts')
+        .select((eb) => eb.fn.sum<string>('balance_minor').as('minor'))
+        .where('world_id', '=', worldId)
+        .where('currency', '=', 'SAR')
+        .where('kind', 'in', ['customer', 'company', 'club'])
+        .executeTakeFirstOrThrow();
+      return String(minor);
+    };
+    const day = civilDateKey(world.clock.now(), RIYADH);
+    const endOfDay = await held();
+    const midnight = nextDailyOccurrence(world.clock.now(), '00:00', RIYADH);
+    world.clock.set(new Date(midnight.getTime() + 5 * 60_000).toISOString());
+    // حركة بعد نص الليل تخص اليوم الجديد، حتى لو سبقت التسجيل.
+    await world.fund(taker, 7_000n);
+    while ((await runDueJobs(world.deps, 'economy')) > 0);
+    const finance = await admin('finance');
+    const report = await finance('adminEconomy', { query: { days: 1 } });
+    expect(report.days).toEqual([
+      { day, supplyMinor: endOfDay, activePlayers: expect.any(Number) },
+    ]);
+    expect(report.days[0]!.activePlayers).toBeGreaterThanOrEqual(2);
+    expect(report.flows.find(({ kind }) => kind === 'transfer')?.netMinor).toBe('0');
+    const net = report.flows.reduce((sum, { netMinor }) => sum + BigInt(netMinor), 0n);
+    expect(net.toString()).toBe(endOfDay);
+    // 20 مليون يومياً، و50 كل أسبوع، و500 كل شهر، و25 مليار كل سنة.
+    expect(report.prizesPerDayMinor).toBe('11207436399');
+
+    world.clock.advance({ hours: 24 });
+    while ((await runDueJobs(world.deps, 'economy')) > 0);
+    const again = await (await admin('auditor'))('adminEconomy', { query: { days: 30 } });
+    expect(again.days).toHaveLength(2);
+    expect(again.days[0]).toEqual(report.days[0]);
+    const all = again.flows.reduce((sum, { netMinor }) => sum + BigInt(netMinor), 0n);
+    expect(all.toString()).toBe(again.days[1]!.supplyMinor);
+
+    const support = await admin('support');
+    expect((await rejection(support('adminEconomy', { query: {} }))).code).toBe('FORBIDDEN');
   });
 });
 

@@ -404,6 +404,8 @@ export const CompanyDetails = z
       stockMinor: Minor,
       propertyMinor: Minor,
       equipmentMinor: Minor,
+      /** المركبات والطائرات المملوكة، وتأمين الطائرات المستأجرة اللي يرجع. */
+      vehiclesMinor: Minor,
       sharesMinor: Minor,
     }),
     debtMinor: Minor,

@@ -79,13 +79,8 @@ import {
 } from './property.ts';
 import { factsOf, type PropertyRow } from './property-value.ts';
 import { setting } from './settings.ts';
-import {
-  acquireVehicle,
-  dealerPrice,
-  lockVehicle,
-  transferVehicle,
-  vehicleValue,
-} from './vehicles.ts';
+import { vehicleValue } from './vehicle-value.ts';
+import { acquireVehicle, dealerPrice, lockVehicle, transferVehicle } from './vehicles.ts';
 import { legOf, legPostings, receive } from './wallet.ts';
 
 export type LoanRow = Selectable<DB['loans']>;

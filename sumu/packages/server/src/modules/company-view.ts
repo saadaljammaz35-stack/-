@@ -276,6 +276,7 @@ export async function companyDetails(
       stockMinor: equity.stock.toString(),
       propertyMinor: equity.property.toString(),
       equipmentMinor: equity.equipment.toString(),
+      vehiclesMinor: equity.vehicles.toString(),
       sharesMinor: equity.shares.toString(),
     },
     debtMinor: equity.debt.toString(),

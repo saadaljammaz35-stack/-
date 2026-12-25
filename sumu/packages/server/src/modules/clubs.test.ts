@@ -118,7 +118,7 @@ async function drain(clubId: string, keepMinor: bigint) {
     const gap = keepMinor - row.balance_minor;
     await post(trx, world.deps, {
       worldId: row.world_id,
-      kind: 'test_spend',
+      kind: 'transfer',
       dedupeKey: `test:${randomUUID()}`,
       currency: 'SAR',
       occurredAt: world.clock.now(),

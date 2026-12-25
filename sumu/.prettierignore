@@ -9,6 +9,8 @@ playwright-report
 pnpm-lock.yaml
 docs/spec
 docs/openapi.json
+docs/DATABASE.md
+docs/qa/REPORT.md
 docs/screenshots
 apps/mobile/ios
 apps/mobile/android

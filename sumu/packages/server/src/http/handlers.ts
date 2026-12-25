@@ -15,6 +15,7 @@ import * as studio from '../modules/studio.ts';
 import * as bank from '../modules/bank.ts';
 import * as demo from '../modules/demo.ts';
 import * as inbox from '../modules/inbox.ts';
+import { economyReport } from '../modules/economy-report.ts';
 import * as monitoring from '../modules/monitoring.ts';
 import * as players from '../modules/players.ts';
 import { limit } from '../modules/rate-limit.ts';
@@ -172,6 +173,7 @@ export function createHandlers(deps: Deps): Handlers {
       admin.requirePermission(actor, 'overview');
       return monitoring.overview(deps);
     },
+    adminEconomy: ({ query }, { actor }) => economyReport(deps, actor, query),
     adminLedgerCheck: async (_input, { actor }) => {
       admin.requirePermission(actor, 'ledger.check');
       const result = await monitoring.reconcile(deps.db, deps);

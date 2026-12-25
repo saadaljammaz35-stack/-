@@ -57,7 +57,7 @@ export async function setBalance(
     if (gap === 0n) return;
     await post(trx, deps, {
       worldId: account.world_id,
-      kind: 'test_spend',
+      kind: 'transfer',
       dedupeKey: `test:${randomUUID()}`,
       currency: 'SAR',
       occurredAt: deps.clock.now(),

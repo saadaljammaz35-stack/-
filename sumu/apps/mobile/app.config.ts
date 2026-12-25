@@ -40,12 +40,15 @@ const config: ExpoConfig = {
       monochromeImage: './assets/adaptive-monochrome.png',
       backgroundColor: '#024D42',
     },
-    // لا نطلب أي صلاحية غير الإنترنت.
+    // الإنترنت وحالة الشبكة والاهتزاز بس. الباقي تضيفه مكتبات وما نستعمله.
     permissions: ['android.permission.INTERNET', 'android.permission.VIBRATE'],
     blockedPermissions: [
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.ACCESS_WIFI_STATE',
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.USE_FINGERPRINT',
     ],
   },
   web: {

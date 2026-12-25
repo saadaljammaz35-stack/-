@@ -167,16 +167,16 @@ export const JOBS: readonly JobTemplate[] = [
   job('retail_helper', 'مساعد متجر', 'متجر الحي', 'retail', 250, 0),
   job('seller', 'بائع', 'متجر الحي', 'retail', 390, 3),
   job('cashier', 'أمين صندوق', 'أسواق الواحة', 'retail', 520, 8),
-  job('shift_lead', 'مشرف وردية', 'أسواق الواحة', 'retail', 780, 16, {
+  job('shift_lead', 'مشرف وردية', 'أسواق الواحة', 'retail', 1_250, 16, {
     course: 'customer_basics',
     seats: 120,
   }),
-  job('store_manager', 'مدير متجر', 'أسواق الواحة', 'retail', 1_300, 30, {
+  job('store_manager', 'مدير متجر', 'أسواق الواحة', 'retail', 3_200, 30, {
     course: 'retail_mgmt',
     allowance: 80,
     seats: 60,
   }),
-  job('area_manager', 'مدير منطقة', 'أسواق الواحة', 'retail', 2_600, 60, {
+  job('area_manager', 'مدير منطقة', 'أسواق الواحة', 'retail', 9_500, 60, {
     course: 'retail_mgmt',
     allowance: 150,
     seats: 15,
@@ -187,8 +187,8 @@ export const JOBS: readonly JobTemplate[] = [
     shift: [17, 22],
   }),
   job('forklift', 'مشغّل رافعة', 'مستودعات الرمال', 'logistics', 480, 6, { course: 'forklift' }),
-  job('dispatcher', 'منسق شحنات', 'مرسول سمو', 'logistics', 720, 14, { seats: 150 }),
-  job('logistics_manager', 'مدير لوجستي', 'مستودعات الرمال', 'logistics', 1_750, 38, {
+  job('dispatcher', 'منسق شحنات', 'مرسول سمو', 'logistics', 1_100, 14, { seats: 150 }),
+  job('logistics_manager', 'مدير لوجستي', 'مستودعات الرمال', 'logistics', 5_200, 38, {
     course: 'supply_chain',
     allowance: 100,
     seats: 30,
@@ -199,28 +199,28 @@ export const JOBS: readonly JobTemplate[] = [
     course: 'barista',
   }),
   job('waiter', 'مضيف مطعم', 'مطعم الديرة', 'hospitality', 270, 0),
-  job('chef', 'طاهٍ', 'مطعم الديرة', 'hospitality', 690, 12, { course: 'culinary', seats: 100 }),
-  job('hotel_manager', 'مدير فندق', 'فندق النخيل', 'hospitality', 1_950, 40, {
+  job('chef', 'طاهٍ', 'مطعم الديرة', 'hospitality', 1_000, 12, { course: 'culinary', seats: 100 }),
+  job('hotel_manager', 'مدير فندق', 'فندق النخيل', 'hospitality', 6_000, 40, {
     course: 'hotel',
     allowance: 120,
     seats: 20,
   }),
   job('it_support', 'دعم فني', 'تقنيات نجد', 'tech', 450, 0, { course: 'it_basics' }),
-  job('web_dev', 'مطور واجهات', 'تقنيات نجد', 'tech', 950, 8, {
+  job('web_dev', 'مطور واجهات', 'تقنيات نجد', 'tech', 1_200, 8, {
     kind: 'remote',
     course: 'frontend',
     seats: 200,
   }),
-  job('backend_dev', 'مهندس خوادم', 'تقنيات نجد', 'tech', 1_550, 20, {
+  job('backend_dev', 'مهندس خوادم', 'تقنيات نجد', 'tech', 2_800, 20, {
     course: 'backend',
     seats: 100,
   }),
-  job('architect', 'مهندس حلول', 'سحابة طويق', 'tech', 3_200, 45, {
+  job('architect', 'مهندس حلول', 'سحابة طويق', 'tech', 10_500, 45, {
     course: 'cloud',
     allowance: 150,
     seats: 25,
   }),
-  job('cto', 'رئيس التقنية', 'سحابة طويق', 'tech', 7_500, 85, {
+  job('cto', 'رئيس التقنية', 'سحابة طويق', 'tech', 34_000, 85, {
     course: 'leadership',
     allowance: 300,
     seats: 4,
@@ -232,69 +232,69 @@ export const JOBS: readonly JobTemplate[] = [
     course: 'accounting',
     seats: 150,
   }),
-  job('analyst', 'محلل مالي', 'بنك سمو', 'finance', 1_450, 18, { course: 'analysis', seats: 80 }),
-  job('risk_manager', 'مدير مخاطر', 'بنك سمو', 'finance', 3_400, 45, {
+  job('analyst', 'محلل مالي', 'بنك سمو', 'finance', 2_500, 18, { course: 'analysis', seats: 80 }),
+  job('risk_manager', 'مدير مخاطر', 'بنك سمو', 'finance', 11_000, 45, {
     course: 'chartered',
     allowance: 150,
     seats: 12,
   }),
-  job('cfo', 'رئيس مالي', 'مجموعة الهضبة', 'finance', 8_200, 90, {
+  job('cfo', 'رئيس مالي', 'مجموعة الهضبة', 'finance', 40_000, 90, {
     course: 'leadership',
     allowance: 300,
     seats: 3,
   }),
   job('clinic_desk', 'موظف استقبال عيادة', 'عيادات العافية', 'health', 340, 0),
   job('nurse', 'ممرض', 'مستشفى العارض', 'health', 920, 4, { course: 'nursing' }),
-  job('pharmacist', 'صيدلي', 'صيدليات الشفاء', 'health', 1_350, 10, {
+  job('pharmacist', 'صيدلي', 'صيدليات الشفاء', 'health', 1_800, 10, {
     course: 'pharmacy',
     seats: 120,
   }),
-  job('physician', 'طبيب', 'مستشفى العارض', 'health', 3_100, 20, {
+  job('physician', 'طبيب', 'مستشفى العارض', 'health', 5_600, 20, {
     course: 'medicine',
     allowance: 150,
     seats: 50,
   }),
   job('tutor', 'مدرس خصوصي', 'منصة فهيم', 'education', 300, 0, { kind: 'flexible' }),
-  job('teacher', 'معلم', 'مدارس المنار', 'education', 860, 6, { course: 'teaching' }),
-  job('principal', 'مدير مدرسة', 'مدارس المنار', 'education', 2_200, 40, {
+  job('teacher', 'معلم', 'مدارس المنار', 'education', 1_000, 6, { course: 'teaching' }),
+  job('principal', 'مدير مدرسة', 'مدارس المنار', 'education', 6_500, 40, {
     course: 'teaching',
     allowance: 100,
     seats: 20,
   }),
   job('maintenance', 'عامل صيانة', 'صيانة الدار', 'engineering', 260, 0),
   job('electrician', 'فني كهرباء', 'صيانة الدار', 'engineering', 640, 6, { course: 'electrical' }),
-  job('project_engineer', 'مهندس مشروع', 'مقاولات الراسية', 'engineering', 1_850, 18, {
+  job('project_engineer', 'مهندس مشروع', 'مقاولات الراسية', 'engineering', 3_200, 18, {
     course: 'engineering',
     allowance: 80,
     seats: 80,
   }),
-  job('operations_director', 'مدير تشغيل', 'مقاولات الراسية', 'engineering', 5_000, 60, {
+  job('operations_director', 'مدير تشغيل', 'مقاولات الراسية', 'engineering', 18_000, 60, {
     course: 'engineering',
     allowance: 200,
     seats: 8,
   }),
   job('writer', 'كاتب محتوى', 'دار الحكاية', 'media', 320, 0, { kind: 'remote' }),
-  job('designer', 'مصمم هوية', 'دار الحكاية', 'media', 760, 8, {
+  job('designer', 'مصمم هوية', 'دار الحكاية', 'media', 950, 8, {
     kind: 'remote',
     course: 'design',
     seats: 150,
   }),
-  job('marketing_manager', 'مدير تسويق', 'وكالة الصدى', 'media', 2_150, 30, {
+  job('marketing_manager', 'مدير تسويق', 'وكالة الصدى', 'media', 4_800, 30, {
     course: 'marketing',
     allowance: 100,
     seats: 30,
   }),
   job('coordinator', 'منسق إداري', 'مجموعة الهضبة', 'management', 420, 0, { course: 'office' }),
-  job('hr_specialist', 'أخصائي موارد بشرية', 'مجموعة الهضبة', 'management', 980, 12, {
+  job('hr_specialist', 'أخصائي موارد بشرية', 'مجموعة الهضبة', 'management', 1_400, 12, {
     course: 'hr',
     seats: 90,
   }),
-  job('project_manager', 'مدير مشاريع', 'مجموعة الهضبة', 'management', 2_450, 30, {
+  job('project_manager', 'مدير مشاريع', 'مجموعة الهضبة', 'management', 5_400, 30, {
     course: 'projects',
     allowance: 120,
     seats: 30,
   }),
-  job('ceo', 'رئيس تنفيذي', 'مجموعة الهضبة', 'management', 15_000, 120, {
+  job('ceo', 'رئيس تنفيذي', 'مجموعة الهضبة', 'management', 75_000, 120, {
     course: 'leadership',
     allowance: 500,
     seats: 2,
@@ -305,12 +305,12 @@ export const JOBS: readonly JobTemplate[] = [
     cityId: 'jeddah',
   }),
   job('plant_operator', 'مشغّل محطة', 'طاقة الشرقية', 'engineering', 700, 4, { cityId: 'dammam' }),
-  job('safety_officer', 'مسؤول سلامة', 'طاقة الشرقية', 'engineering', 1_250, 14, {
+  job('safety_officer', 'مسؤول سلامة', 'طاقة الشرقية', 'engineering', 1_900, 14, {
     cityId: 'dammam',
     course: 'electrical',
     seats: 80,
   }),
-  job('field_engineer', 'مهندس حقول', 'طاقة الشرقية', 'engineering', 2_700, 28, {
+  job('field_engineer', 'مهندس حقول', 'طاقة الشرقية', 'engineering', 5_800, 28, {
     cityId: 'dammam',
     course: 'engineering',
     allowance: 200,

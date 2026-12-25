@@ -566,6 +566,7 @@ export const economyStrings = {
       stock: 'المخزون',
       property: 'العقارات',
       equipment: 'التجهيزات',
+      vehicles: 'المركبات والطائرات',
       shares: 'حصص في شركات',
       debt: 'عليها',
     },

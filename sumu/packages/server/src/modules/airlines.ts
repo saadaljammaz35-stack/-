@@ -77,7 +77,8 @@ import { accountOf, audienceOf, company as firm, settle } from './party.ts';
 import type { PlayerActor } from './players.ts';
 import { setting } from './settings.ts';
 import { cancelBooked, type CarrierFlight, registerCarriers } from './travel.ts';
-import { lockVehicle, vehicleLog, vehicleValue } from './vehicles.ts';
+import { vehicleValue } from './vehicle-value.ts';
+import { lockVehicle, vehicleLog } from './vehicles.ts';
 import { openTrips } from './whereabouts.ts';
 
 type AirlineRow = Selectable<DB['airlines']>;

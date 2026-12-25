@@ -297,6 +297,7 @@ export async function authenticate(
       's.user_id',
       's.world_id',
       's.last_seen_at',
+      'w.expires_at as world_ends',
       'c.id as character_id',
       'u.status',
       'u.suspended_until',
@@ -313,9 +314,12 @@ export async function authenticate(
     suspended_until: row.suspended_until,
   });
   if (now.getTime() - row.last_seen_at.getTime() > 300_000) {
+    // اللي يلعب باستمرار ما تنتهي جلسته. المدة تنحسب من آخر دخول، إلا العرض له نهاية ثابتة.
+    const { value: days } = await setting(deps.db, 'auth.session_days', now);
+    const expiresAt = new Date(now.getTime() + days * 86_400_000);
     await deps.db
       .updateTable('sessions')
-      .set({ last_seen_at: now })
+      .set({ last_seen_at: now, ...(row.world_ends === null && { expires_at: expiresAt }) })
       .where('id', '=', row.id)
       .execute();
   }

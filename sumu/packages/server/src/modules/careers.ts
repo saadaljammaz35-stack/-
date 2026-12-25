@@ -83,7 +83,19 @@ export async function openJobMarket(trx: Trx, deps: Deps, worldId: string): Prom
         updated_at: now,
       })),
     )
-    .onConflict((oc) => oc.columns(['world_id', 'code']).doNothing())
+    .onConflict((oc) =>
+      oc.columns(['world_id', 'code']).doUpdateSet((eb) => ({
+        employer_name: eb.ref('excluded.employer_name'),
+        title: eb.ref('excluded.title'),
+        daily_wage_minor: eb.ref('excluded.daily_wage_minor'),
+        allowance_minor: eb.ref('excluded.allowance_minor'),
+        required_experience: eb.ref('excluded.required_experience'),
+        required_course: eb.ref('excluded.required_course'),
+        seats: eb.fn<number>('greatest', ['excluded.seats', 'job_openings.filled']),
+        sort: eb.ref('excluded.sort'),
+        updated_at: now,
+      })),
+    )
     .execute();
 }
 

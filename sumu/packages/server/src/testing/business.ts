@@ -132,7 +132,7 @@ export function useBusiness(world: TestWorld) {
         const market = { system: 'market' as const };
         await settle(trx, world.deps, {
           worldId: row.world_id,
-          kind: 'adjust',
+          kind: 'compensation',
           dedupeKey: `adjust:${randomUUID()}`,
           currency: row.currency,
           from: gap > 0n ? market : firm(companyId),

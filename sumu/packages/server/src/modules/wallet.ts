@@ -4,7 +4,7 @@
  * الدفع من الحساب للاستثمارات والالتزامات. والدفع بالبطاقة لمشتريات الحياة اليومية، وعليه حد
  * يومي وتجميد واسترجاع نقدي حسب نوع البطاقة.
  */
-import type { EntryKind } from '@sumu/contracts';
+import type { EntryKind, MoneyKind } from '@sumu/contracts';
 import {
   civilDateKey,
   convertMinor,
@@ -187,7 +187,7 @@ export type Counterparty =
 interface Movement {
   readonly owner: Owner;
   readonly amountMinor: bigint;
-  readonly kind: string;
+  readonly kind: MoneyKind;
   readonly entryKind: EntryKind;
   readonly subject: string | null;
   readonly dedupeKey: string;

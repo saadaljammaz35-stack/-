@@ -170,7 +170,7 @@ export const SETTINGS = {
   'auth.session_days': define(60, 'proposed', '§34 حدود مناسبة للجلسات', 'عمر جلسة اللاعب بالأيام'),
   'auth.admin_session_hours': define(8, 'proposed', '§34', 'عمر جلسة الإدارة بالساعات'),
   'freelance.prices': define<UpgradePrices>(
-    { speed: [100, 250], storage: [80, 70], skill: [430, 75], equipment: [100, 130] },
+    { speed: [100, 250], storage: [10, 3], skill: [430, 75], equipment: [100, 130] },
     'proposed',
     '§18 يطلب منحنى سعر متدرجاً؛ عايرناه بالمحاكاة في scripts/simulate.ts',
     'أسعار ترقيات العمل الحر: أ×المستوى + ب×مربعه',

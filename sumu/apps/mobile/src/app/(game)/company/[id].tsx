@@ -1169,6 +1169,9 @@ function Finances({ data, open }: PartProps) {
           <Detail label={t.company.assetNames.stock} value={show(data.assets.stockMinor)} />
           <Detail label={t.company.assetNames.property} value={show(data.assets.propertyMinor)} />
           <Detail label={t.company.assetNames.equipment} value={show(data.assets.equipmentMinor)} />
+          {data.assets.vehiclesMinor === '0' ? null : (
+            <Detail label={t.company.assetNames.vehicles} value={show(data.assets.vehiclesMinor)} />
+          )}
           <Detail label={t.company.assetNames.shares} value={show(data.assets.sharesMinor)} />
           <Detail label={t.company.assetNames.debt} value={show(data.debtMinor)} />
           <Detail label={t.company.netWorth} value={show(data.equityMinor)} strong last />

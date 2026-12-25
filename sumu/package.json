@@ -21,6 +21,8 @@
     "db:reset": "node scripts/db.ts reset",
     "db:check": "node scripts/db.ts check",
     "db:admin": "node scripts/db.ts admin",
+    "db:drill": "node scripts/restore-drill.ts",
+    "db:docs": "node scripts/schema-doc.ts",
     "art": "node design/art/build.ts",
     "openapi": "node scripts/openapi.ts",
     "openapi:check": "node scripts/openapi.ts --check",
@@ -34,7 +36,7 @@
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "perf": "node scripts/perf.ts",
     "simulate": "node scripts/simulate.ts",
-    "qa:report": "node scripts/qa-report.ts",
+    "qa:report": "vitest run --reporter=default --reporter=json --outputFile.json=test-results/vitest.json; node scripts/qa-report.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm openapi:check && pnpm test"
   },
   "devDependencies": {

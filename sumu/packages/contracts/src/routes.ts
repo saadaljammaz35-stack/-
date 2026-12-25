@@ -202,6 +202,10 @@ export const adminRoutes = {
   adminLogout: route({ method: 'POST', path: '/admin/v1/logout', auth: 'admin', summary: 'خروج الإدارة', response: Ok }),
   adminMe: route({ method: 'GET', path: '/admin/v1/me', auth: 'admin', summary: 'المشرف وصلاحياته', response: s.AdminMe }),
   adminOverview: route({ method: 'GET', path: '/admin/v1/overview', auth: 'admin', summary: 'حالة الخوادم والمهام والدفتر', response: s.AdminOverview }),
+  adminEconomy: route({
+    method: 'GET', path: '/admin/v1/economy', auth: 'admin', summary: 'مصادر العملة ومصارفها والعرض النقدي، يوم بيوم من الدفتر',
+    query: z.object({ days: z.coerce.number().int().min(1).max(90).default(7), currency: s.Currency.default('SAR') }), response: s.AdminEconomy,
+  }),
   adminLedgerCheck: route({ method: 'POST', path: '/admin/v1/ledger/check', auth: 'admin', summary: 'مطابقة الأرصدة المخزنة مع القيود الآن', response: s.LedgerCheck }),
   adminTransactions: route({
     method: 'GET', path: '/admin/v1/ledger/transactions', auth: 'admin', summary: 'بحث المعاملات بالمرجع أو الأحدث',

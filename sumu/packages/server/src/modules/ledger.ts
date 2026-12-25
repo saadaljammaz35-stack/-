@@ -8,7 +8,7 @@
  *   4) إدراج القيود. الأرصدة يحدّثها مشغّل القاعدة، والتوازن يُفحص عند الاعتماد.
  */
 import { randomUUID } from 'node:crypto';
-import type { EntryKind } from '@sumu/contracts';
+import type { EntryKind, MoneyKind } from '@sumu/contracts';
 import type { CurrencyCode } from '@sumu/economy';
 import type { OwnedAccountKind, SystemAccountKind } from '../db/schema.ts';
 import { json } from '../db/tx.ts';
@@ -29,7 +29,7 @@ export interface PostingInput {
 
 export interface PostInput {
   readonly worldId: string;
-  readonly kind: string;
+  readonly kind: MoneyKind;
   readonly dedupeKey: string;
   readonly currency: CurrencyCode;
   readonly occurredAt: Date;

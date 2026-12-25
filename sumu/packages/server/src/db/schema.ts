@@ -12,6 +12,7 @@ import type { BankingTables } from './banking-tables.ts';
 import type { ClubTables } from './club-tables.ts';
 import type { ExchangeTables } from './exchange-tables.ts';
 import type { JusticeTables } from './justice-tables.ts';
+import type { ReportTables } from './report-tables.ts';
 import type { SocialTables } from './social-tables.ts';
 import type { StoreTables } from './store-tables.ts';
 import type { VenturesTables } from './ventures-tables.ts';
@@ -35,6 +36,7 @@ export interface DB
     ArenaTables,
     SocialTables,
     ClubTables,
+    ReportTables,
     StoreTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
