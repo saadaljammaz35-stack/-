@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { json, setFee } from '../testing/fixtures.ts';
 import { rejection, type TestPlayer, useWorld } from '../testing/index.ts';
@@ -373,6 +374,20 @@ describe('العامل', () => {
       await world.db.selectFrom('users').select('id').where('id', '=', demo.me.user.id).execute(),
     ).toEqual([]);
     expect(await world.balance(player)).toBe(12_345n);
+  });
+
+  // جدول العوالم نفسه ينحذف آخر واحد، فالروابط عليه ما تحتاج تأجيل.
+  it('كل رابط بين جداول العالم يقبل التأجيل، فالحذف ينجح مهما كان ترتيب الجداول', async () => {
+    const { rows } = await sql<{ name: string }>`
+      select k.conrelid::regclass || '.' || k.conname as name
+        from pg_constraint k
+       where k.contype = 'f' and not k.condeferrable
+         and exists (select 1 from pg_attribute a
+                      where a.attrelid = k.conrelid and a.attname = 'world_id' and not a.attisdropped)
+         and exists (select 1 from pg_attribute a
+                      where a.attrelid = k.confrelid and a.attname = 'world_id' and not a.attisdropped)
+       order by 1`.execute(world.db);
+    expect(rows).toEqual([]);
   });
 
   it('المطابقة تطلع نظيفة، وتكشف أي تلاعب', async () => {

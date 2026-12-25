@@ -2,12 +2,12 @@
 
 يكتبه `pnpm qa:report` من نتائج تشغيل فعلية. لا تعدّله بيدك.
 
-آخر تشغيل: 2026-12-25 15:03 UTC، على الإصدار `51c0b1c`.
+آخر تشغيل: 2026-12-25 15:15 UTC، على الإصدار `110102f`.
 
 | المجموعة | نجح | فشل |
 | --- | --- | --- |
 | التطبيق بالمتصفح | 71 | 0 |
-| الخادم وقاعدة البيانات | 335 | 0 |
+| الخادم وقاعدة البيانات | 336 | 0 |
 | الوحدات | 211 | 0 |
 
 ## حالات القبول من ملف المشروع
@@ -77,7 +77,7 @@
 | `packages/server/src/modules/market.test.ts` | 6 |
 | `packages/server/src/modules/messages.test.ts` | 6 |
 | `packages/server/src/modules/payments.test.ts` | 13 |
-| `packages/server/src/modules/play.test.ts` | 19 |
+| `packages/server/src/modules/play.test.ts` | 20 |
 | `packages/server/src/modules/social.test.ts` | 14 |
 | `packages/server/src/modules/store.test.ts` | 17 |
 | `packages/server/src/modules/upkeep.test.ts` | 9 |
