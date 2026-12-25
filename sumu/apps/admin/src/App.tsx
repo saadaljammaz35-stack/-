@@ -5,6 +5,9 @@ import { api, auth, can, useToken } from './api.ts';
 import { label } from './labels.ts';
 import { Audit } from './pages/Audit.tsx';
 import { Banks } from './pages/Banks.tsx';
+import { Clubs } from './pages/Clubs.tsx';
+import { Content } from './pages/Content.tsx';
+import { Contests } from './pages/Contests.tsx';
 import { Exchange } from './pages/Exchange.tsx';
 import { Jobs } from './pages/Jobs.tsx';
 import { Ledger } from './pages/Ledger.tsx';
@@ -14,6 +17,7 @@ import { Player } from './pages/Player.tsx';
 import { Players } from './pages/Players.tsx';
 import { Reports } from './pages/Reports.tsx';
 import { Settings } from './pages/Settings.tsx';
+import { Store } from './pages/Store.tsx';
 import { linkTo, navigate, usePath } from './router.ts';
 import { Button, Loading, Problem } from './ui.tsx';
 
@@ -46,6 +50,25 @@ const PAGES: readonly Page[] = [
     permission: 'reports.read',
     render: (me) => <Reports me={me} />,
   },
+  {
+    path: '/content',
+    title: 'المحتوى',
+    permission: 'content.read',
+    render: (me) => <Content me={me} />,
+  },
+  {
+    path: '/contests',
+    title: 'الفعاليات',
+    permission: 'contests.read',
+    render: (me) => <Contests me={me} />,
+  },
+  {
+    path: '/clubs',
+    title: 'الأندية',
+    permission: 'content.read',
+    render: (me) => <Clubs me={me} />,
+  },
+  { path: '/store', title: 'المتجر', permission: 'store.read', render: () => <Store /> },
   { path: '/jobs', title: 'المهام', permission: 'jobs.read', render: (me) => <Jobs me={me} /> },
   {
     path: '/settings',

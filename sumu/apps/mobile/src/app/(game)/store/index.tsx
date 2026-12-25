@@ -177,11 +177,12 @@ function ItemSheet({
 
   const buy = async () => {
     if (price === null) return;
-    await act.run(
+    const done = await act.run(
       `buyItem:${item.id}`,
       (options) => api('buyItem', { params: { id: item.id }, body: { gems: price } }, options),
       { touch: STORE_TOUCH, done: t.store.bought, inline: true },
     );
+    if (done !== undefined) onClose();
   };
   const wear = async (itemId: string | null) => {
     const done = await act.run(

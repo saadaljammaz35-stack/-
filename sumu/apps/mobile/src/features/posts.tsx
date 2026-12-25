@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1, gap: 1 },
   shrink: { flexShrink: 1 },
   more: { width: 44, alignItems: 'center', marginEnd: -8 },
-  bodyPress: { minHeight: 0 },
+  bodyPress: { justifyContent: 'flex-start' },
   replyTo: { minHeight: 0, paddingVertical: 2 },
   text: { fontSize: 16, lineHeight: 26 },
   largeText: { fontSize: 18, lineHeight: 30 },

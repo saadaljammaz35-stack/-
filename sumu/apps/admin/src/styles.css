@@ -420,3 +420,29 @@ fieldset label {
 .login h1 {
   color: var(--green);
 }
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.thumbs img {
+  display: block;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+blockquote {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--line, #dfe7e4);
+  background: #f6f9f7;
+  overflow-wrap: anywhere;
+}

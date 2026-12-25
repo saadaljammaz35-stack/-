@@ -19,7 +19,7 @@ import { useStore } from '../../lib/store.ts';
 import { transferRun } from '../../lib/transfer.ts';
 import { t } from '../../strings/index.ts';
 import { appIcons } from '../../theme/art.ts';
-import { LetterCircle } from '../../ui/Avatar.tsx';
+import { Face } from '../../ui/Face.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { useLayout } from '../../ui/layout.ts';
 import { Logo } from '../../ui/Logo.tsx';
@@ -166,13 +166,7 @@ function Header({ home }: { readonly home: HomeDto }) {
         onPress={() => router.push('/profile')}
         style={round}
       >
-        <LetterCircle
-          name={character.displayName}
-          avatar={character.avatar}
-          size={41}
-          color="#D9EBDF"
-          textColor={colors.greenDarker}
-        />
+        <Face player={character} size={41} />
       </Press>
     </View>
   );

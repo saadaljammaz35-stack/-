@@ -19,7 +19,7 @@ import { SquadSheet } from '../../../features/SquadSheet.tsx';
 import { useAct } from '../../../features/useAct.ts';
 import { api } from '../../../lib/api.ts';
 import { useServerNow } from '../../../lib/clock.ts';
-import { dateOnly, money } from '../../../lib/format.ts';
+import { dateOnly, dayLabel, money } from '../../../lib/format.ts';
 import { useHome, useRead } from '../../../lib/queries.ts';
 import { leftUntil } from '../../../lib/time-left.ts';
 import { t } from '../../../strings/index.ts';
@@ -161,18 +161,18 @@ function Overview({
       <Item
         testID={kind}
         icon={kind === 'venue' ? 'flag' : 'target'}
-        title={`${t.clubs[kind]}، ${t.clubs.level(item.level)}`}
-        subtitle={
+        title={t.clubs[kind]}
+        subtitle={`${t.clubs.level(item.level)}، ${
           item.readyAt === null
             ? t.clubs.upkeep(money(item.upkeepMinor, 'SAR'))
             : t.clubs.building(leftUntil(item.readyAt, now))
-        }
+        }`}
         value={
           club.role !== 'owner' || item.readyAt !== null
             ? undefined
             : item.next === null
               ? t.clubs.topLevel
-              : t.clubs.upgrade(money(item.next.costMinor, 'SAR'))
+              : t.clubs.develop
         }
         onPress={
           club.role === 'owner' && item.readyAt === null && item.next !== null
@@ -371,6 +371,7 @@ function Treasury({
   readonly club: ClubDto;
   readonly onMove: (panel: Panel) => void;
 }) {
+  const now = useServerNow();
   if (club.desk === null) return null;
   const { money: books } = club.desk;
   return (
@@ -411,7 +412,7 @@ function Treasury({
         <Card>
           <View style={styles.chart}>
             <FlowBars
-              buckets={books.days}
+              buckets={books.days.map((day) => ({ ...day, label: dayLabel(day.label, now) }))}
               currency={books.currency}
               hidden={false}
               names={{ in: t.clubs.in, out: t.clubs.out }}

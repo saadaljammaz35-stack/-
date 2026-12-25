@@ -95,6 +95,7 @@ export const clubStrings = {
     facilities: 'المرافق',
     venue: 'الملعب',
     ground: 'مركز التدريب',
+    develop: 'تطوير',
     level: (n: number) => `المستوى ${n}`,
     upkeep: (value: string) => `تشغيله ${value} باليوم`,
     building: (left: string) => `التوسعة تخلص ${left}`,

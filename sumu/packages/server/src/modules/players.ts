@@ -58,6 +58,8 @@ export function characterDto(row: CharacterRow): CharacterDto {
     experience: row.experience,
     cityId: row.city_id,
     searchable: row.searchable,
+    honour: row.honour as CharacterDto['honour'],
+    frame: row.frame,
     createdAt: row.created_at.toISOString(),
   };
 }

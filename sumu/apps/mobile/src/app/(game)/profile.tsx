@@ -12,7 +12,7 @@ import { refresh, useAccounts, useHome } from '../../lib/queries.ts';
 import { setMe } from '../../lib/session.ts';
 import { showToast } from '../../lib/toast.ts';
 import { t } from '../../strings/index.ts';
-import { AvatarImage } from '../../ui/Avatar.tsx';
+import { Face } from '../../ui/Face.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
 import { Icon } from '../../ui/Icon.tsx';
@@ -51,7 +51,7 @@ export default function Profile() {
           </View>
           <View style={styles.person}>
             <View style={styles.photo}>
-              <AvatarImage avatar={character.avatar} size={82} />
+              <Face player={character} size={82} />
             </View>
             <View style={styles.names}>
               <Txt testID="profile-name" v="title" w="bold" style={styles.name}>

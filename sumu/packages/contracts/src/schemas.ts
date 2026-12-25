@@ -80,6 +80,9 @@ export const Character = z
     experience: z.number().int(),
     cityId: z.string(),
     searchable: z.boolean(),
+    /** مركزه بين أول ثلاثة، والإطار اللي لابسه: نفس اللي يشوفه غيره. */
+    honour: z.union([z.literal(1), z.literal(2), z.literal(3)]).nullable(),
+    frame: z.string().nullable(),
     createdAt: Instant,
   })
   .meta({ id: 'Character' });

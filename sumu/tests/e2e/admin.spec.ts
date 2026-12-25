@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
+import { fund } from './database.ts';
 import { Phone, url } from './phone.ts';
 
 async function panel(browser: Browser, role: 'owner' | 'support' | 'auditor'): Promise<Page> {
@@ -114,4 +115,104 @@ test('الإعدادات: تغيير بسبب وإصدار، ثم رجوع لل�
   await auditor.getByRole('link', { name: 'الإعدادات' }).click();
   await expect(auditor.getByText('عمر عالم العرض بالساعات')).toBeVisible();
   await expect(auditor.getByRole('button', { name: 'غيّر القيمة' })).toHaveCount(0);
+});
+
+test('كل صفحات اللوحة تفتح للمالك، والمراجع يقرأ بدون أزرار قرار', async ({ browser }) => {
+  const player = await Phone.open(browser);
+  const { username } = await player.register('مالك نادي');
+  await fund(username, 40_000_000n);
+  await player.enterHome();
+  const api = await player.client();
+  const key = () => ({ idempotencyKey: crypto.randomUUID() });
+  const { founding } = await api('clubs', {});
+  await api(
+    'foundClub',
+    {
+      body: {
+        name: 'نادي اللوحة',
+        crest: 'star',
+        colour: '#0B7A5E',
+        discipline: 'pitch',
+        capitalMinor: '10000000',
+        licenceMinor: founding.licenceMinor,
+      },
+    },
+    key(),
+  );
+  const page = await panel(browser, 'owner');
+  const failures: string[] = [];
+  page.on('pageerror', (error) => failures.push(String(error)));
+  page.on('console', (message) => {
+    if (message.type() === 'error') failures.push(message.text());
+  });
+  for (const [name, heading] of [
+    ['البنوك', /بنوك|البنوك/],
+    ['الأسهم', /الأسهم|الشركات|الأسواق/],
+    ['البلاغات والقضايا', 'بلاغات تنتظر'],
+    ['المحتوى', 'طلبات التوثيق'],
+    ['الفعاليات', 'صناديق الجوائز'],
+    ['الأندية', 'الأندية'],
+    ['المتجر', 'آخر إشعارات المتاجر'],
+    ['المهام', /المهام/],
+  ] as const) {
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    for (const width of [1180, 760]) {
+      await page.setViewportSize({ width, height: 900 });
+      const wide = await page.evaluate(
+        () => (document.scrollingElement?.scrollWidth ?? 0) - document.documentElement.clientWidth,
+      );
+      if (wide > 1) failures.push(`${name} ${width}: أعرض من الشاشة بـ${wide}`);
+    }
+    await page.setViewportSize({ width: 1180, height: 900 });
+  }
+  expect(failures).toEqual([]);
+
+  await page.getByRole('link', { name: 'الأندية', exact: true }).click();
+  const row = page.getByRole('row').filter({ hasText: 'نادي اللوحة' });
+  await row.getByRole('button', { name: 'غيّر الاسم' }).click();
+  await page.getByLabel('الاسم الجديد').fill('نادي النخيل');
+  await page.getByLabel('السبب').fill('الاسم مخالف لشروط التسمية');
+  await page.getByRole('dialog').getByRole('button', { name: 'غيّر الاسم' }).click();
+  await expect(page.getByRole('cell', { name: 'نادي النخيل' })).toBeVisible();
+  expect((await api('clubs', {})).mine[0]?.club.name).toBe('نادي النخيل');
+
+  const auditor = await panel(browser, 'auditor');
+  await auditor.getByRole('link', { name: 'الأندية', exact: true }).click();
+  await expect(auditor.getByRole('cell', { name: 'نادي النخيل' })).toBeVisible();
+  await expect(auditor.getByRole('button', { name: 'غيّر الاسم' })).toHaveCount(0);
+  await player.close();
+});
+
+test('منشور ينزال بسبب، وصاحبه يعترض من جواله، والقبول يرجعه', async ({ browser }) => {
+  const phone = await Phone.open(browser);
+  await phone.register('كاتب');
+  await phone.enterHome();
+  const api = await phone.client();
+  const { id } = await api(
+    'createPost',
+    { body: { body: 'منشور للمراجعة في اللوحة' } },
+    { idempotencyKey: crypto.randomUUID() },
+  );
+  const page = await panel(browser, 'owner');
+  await page.getByRole('link', { name: 'المحتوى', exact: true }).click();
+  const row = page.getByRole('row').filter({ hasText: 'منشور للمراجعة في اللوحة' });
+  await row.getByRole('button', { name: 'إزالة' }).click();
+  await page.getByLabel('السبب').fill('يخالف شروط النشر في المجتمع');
+  await page.getByRole('button', { name: 'أزل المنشور' }).click();
+  await expect(row.getByText('منزال')).toBeVisible();
+
+  await phone.page.goto(`${url()}/community/post/${id}`);
+  await phone.tap('appeal-post');
+  await phone.fill('note', 'أشوف المنشور سليم وما خالف شي');
+  await phone.tap('sheet-action');
+  await page.reload();
+  const appeal = page.getByRole('row').filter({ hasText: 'أشوف المنشور سليم' });
+  await appeal.getByRole('button', { name: 'رد' }).click();
+  await page.getByLabel('السبب').fill('راجعناه وطلع سليم فعلاً');
+  await page.getByRole('button', { name: 'رجّع المنشور' }).click();
+  await expect(appeal).toHaveCount(0);
+  expect((await api('post', { params: { id }, query: {} })).post.status).toBe('live');
+  await phone.close();
 });

@@ -678,6 +678,37 @@ describe('الانتقالات والرعاية', () => {
     expect(holds.map((row) => row.status).sort()).toEqual(['captured', 'released']);
   });
 
+  it('بيع لاعب لنادي خارجي: السعر المعروض بالضبط، ومرة وحدة مهما تكرر الطلب', async () => {
+    const owner = await world.player('مالك يبيع', 60_000_000n);
+    const { id, teamId } = await newClub(owner);
+    const [person] = await fill(owner, id, 1);
+    const [coach] = await market(owner, { role: 'coach', discipline: 'arena' });
+    await sign(owner, id, coach!.person);
+    const members = [...(await team(owner, teamId)).squad, ...(await read(owner, id)).desk!.staff];
+    const mine = members.find((member) => member.person.id === person!.id)!;
+    const staff = members.find((member) => member.person.id === coach!.person.id)!;
+    expect(mine.abroadMinor).not.toBeNull();
+    expect(staff.abroadMinor).toBeNull();
+    const price = BigInt(mine.abroadMinor!);
+    const sell = (contractId: string, priceMinor: bigint, key = once()) =>
+      owner.api(
+        'sellPerson',
+        { params: { id: contractId }, body: { priceMinor: priceMinor.toString() } },
+        key,
+      );
+    expect(await code(sell(mine.contract.id, price + 1n))).toBe('PRICE_CHANGED');
+    expect(await code(sell(staff.contract.id, price))).toBe('NOT_SUITABLE');
+    const before = balance(await read(owner, id));
+    const key = once();
+    await sell(mine.contract.id, price, key);
+    await sell(mine.contract.id, price, key);
+    const after = await read(owner, id);
+    expect(balance(after)).toBe(before + price);
+    expect(await lineOf(id, 'transfer_in')).toBe(price);
+    expect((await team(owner, teamId)).squad).toHaveLength(0);
+    expect(await code(sell(mine.contract.id, price))).toBe('STAGE_PASSED');
+  });
+
   it('عرض انتقال بدون رد ينتهي بيوم ويفك مبلغه', async () => {
     const [seller, buyer] = [
       await world.player('بائع صامت', 60_000_000n),

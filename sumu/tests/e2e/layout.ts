@@ -92,7 +92,8 @@ export function layoutProblems(page: Page, { mayShorten = [] }: LayoutOptions = 
       if (box.width === 0 || !onTop(element, box)) continue;
       const name = short(element.getAttribute('aria-label') ?? element.textContent ?? '');
       if (name === '') problems.push(`زر بلا اسم مقروء: ${element.getAttribute('data-testid')}`);
-      // عناصر داخل النص، مثل رابط في جملة، تأخذ ارتفاع السطر.
+      // عناصر داخل النص، مثل وسم في منشور، تأخذ ارتفاع السطر.
+      if (getComputedStyle(element).display === 'inline') continue;
       if (Math.round(box.height) < 44 || Math.round(box.width) < 40)
         problems.push(
           `زر صغير ${Math.round(box.width)}×${Math.round(box.height)}: ${

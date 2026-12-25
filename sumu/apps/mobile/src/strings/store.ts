@@ -27,7 +27,7 @@ export const storeStrings = {
     price: 'السعر',
     after: 'يبقى لك',
     buy: (price: string) => `خذه بـ${price}`,
-    bought: 'صار من مقتنياتك',
+    bought: 'صار لك ولبسته',
     missing: (n: number) => `ينقصك ${counted(n, GEMS)}`,
     equip: 'البسه',
     worn: 'تغيّر الشكل',
