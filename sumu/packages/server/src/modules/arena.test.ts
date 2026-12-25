@@ -48,6 +48,34 @@ const fund = async (cycle: 'daily' | 'weekly') =>
       .executeTakeFirstOrThrow()
   ).balance_minor;
 
+/**
+ * صندوق اليومي سليم: رصيده يساوي اللي انحجز له ناقص اللي انصرف منه، ويغطي المعلن كامل.
+ * الحجز والصرف شغلتين مستقلتين، فأي وحدة تسبق ما تفرق.
+ */
+async function expectSoundFund(paidMinor: bigint) {
+  const moved = async (sign: '>' | '<') => {
+    const { total } = await world.db
+      .selectFrom('ledger_postings as p')
+      .innerJoin('contest_funds as f', 'f.ledger_account_id', 'p.account_id')
+      .select((eb) => eb.fn.sum<bigint>('p.amount_minor').as('total'))
+      .where('f.cycle', '=', 'daily')
+      .where('p.amount_minor', sign, 0n)
+      .executeTakeFirstOrThrow();
+    return BigInt(total ?? 0);
+  };
+  const { announced } = await world.db
+    .selectFrom('contests')
+    .select((eb) => eb.fn.sum<bigint>('pool_minor').as('announced'))
+    .where('cycle', '=', 'daily')
+    .where('status', '=', 'open')
+    .executeTakeFirstOrThrow();
+  const balance = await fund('daily');
+  expect(-(await moved('<'))).toBe(paidMinor);
+  expect(balance).toBe((await moved('>')) - paidMinor);
+  expect(balance).toBeGreaterThanOrEqual(BigInt(announced));
+  expect(BigInt(announced)).toBe(BigInt(daily.poolMinor));
+}
+
 /** يلعب فعالية كاملة: كل لاعب يختار بترتيب جودة ثابت (0 = الأعلى دائماً). */
 async function play(card: ContestCardDto, choices: readonly (readonly [TestPlayer, number])[]) {
   const row = await planOf(card.id);
@@ -168,8 +196,7 @@ describe('الفعاليات', () => {
     const card = await upcoming(first);
     expect(card.startsAt).toBe('2026-07-02T18:00:00.000Z');
     // فاز أمس واحد بس. الباقي بقي بالصندوق وينحسب من ضمن حجز الجاية.
-    const pool = BigInt(daily.poolMinor);
-    expect(await fund('daily')).toBe(pool * 2n - table[0]!);
+    await expectSoundFund(table[0]!);
     for (const player of players) await join(player, card.id);
     await play(card, [
       [first, 0],
@@ -226,7 +253,7 @@ describe('الفعاليات', () => {
     expect(table[0]).toBe(BigInt(daily.firstMinor));
     const paid = table.slice(0, 3).reduce((sum, prize) => sum + prize, 0n);
     // الصندوق فيه جائزة بكرة كاملة، والباقي من مراكز فاضية محفوظ للي بعدها.
-    expect(await fund('daily')).toBe(BigInt(daily.poolMinor) * 2n - paid);
+    await expectSoundFund(table[0]! + paid);
   });
 
   it('التصحيح بعد اعتراض: فرق موثق، والمستبعد ترجع جائزته، وما أحد يستلم مرتين', async () => {

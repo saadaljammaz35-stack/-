@@ -1,7 +1,7 @@
 import type { BankAccountDto, HomeDto } from '@sumu/contracts';
 import { colors } from '@sumu/ui';
 import type { ReactNode } from 'react';
-import { ImageBackground, type ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { t } from '../strings/index.ts';
 import { useLooks } from '../lib/looks.ts';
 import { cardArt, cardLooks } from '../theme/art.ts';
@@ -37,14 +37,17 @@ function Surface({
   readonly children: ReactNode;
 }) {
   return (
-    <ImageBackground
-      source={source}
-      resizeMode="cover"
+    <View
       style={{ width, height, borderRadius: round, overflow: 'hidden', backgroundColor: '#013C31' }}
-      imageStyle={{ borderRadius: round }}
     >
+      <Image
+        source={source}
+        resizeMode="cover"
+        accessible={false}
+        style={{ position: 'absolute', width, height, borderRadius: round }}
+      />
       {children}
-    </ImageBackground>
+    </View>
   );
 }
 
