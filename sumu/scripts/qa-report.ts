@@ -57,6 +57,8 @@ for (const file of files) {
   if (/vitest.*\.json$/.test(file)) {
     for (const { name, assertionResults } of read<VitestReport>(file).testResults) {
       const path = relative(ROOT, name);
+      // الملحقات الخاصة خارج المستودع، فما تدخل تقريره.
+      if (path.startsWith('private')) continue;
       const unit = !path.includes('packages/server') && !path.includes('acceptance');
       for (const { ancestorTitles, title, status } of assertionResults) {
         if (status !== 'passed' && status !== 'failed') continue;

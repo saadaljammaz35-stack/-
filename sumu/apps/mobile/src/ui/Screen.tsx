@@ -146,7 +146,9 @@ export function Screen({
         {scroll ? (
           <ScrollView
             ref={scrollRef}
-            style={styles.fill}
+            // المتصفح: التمرير بالأسهم يشتغل حتى في شاشة ما فيها أزرار.
+            tabIndex={Platform.OS === 'web' ? 0 : undefined}
+            style={[styles.fill, Platform.OS === 'web' && styles.quiet]}
             contentContainerStyle={{ paddingBottom: (footer || nav ? 0 : bottom) + space.xl }}
             onContentSizeChange={onGrow}
             keyboardShouldPersistTaps="handled"
@@ -187,6 +189,7 @@ export function Screen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  quiet: { outlineWidth: 0 },
   wallpaper: { position: 'absolute', top: 0, bottom: 0, width: '100%', height: '100%' },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingVertical: 6 },

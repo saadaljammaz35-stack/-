@@ -25,6 +25,9 @@ test-results/
 playwright-report/
 .cache/
 
+# ملحقات خاصة بصاحب النشر
+private/
+
 # مشاريع أصلية مولّدة بأمر expo prebuild
 apps/mobile/ios/
 apps/mobile/android/

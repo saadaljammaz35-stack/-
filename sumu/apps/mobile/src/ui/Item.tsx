@@ -84,14 +84,23 @@ export function Item({
   boxed = false,
   testID,
 }: ItemProps) {
-  const { cramped } = useLayout();
   const shown = minor === undefined ? value : hidden ? t.common.hidden : money(minor, currency);
   const spoken =
     minor === undefined ? value : hidden ? t.common.hiddenSpoken : spokenMoney(minor, currency);
   const label = [title, subtitle, spoken, note].filter((part) => part !== undefined).join('، ');
+  // المبلغ الطويل جنب صورة يخنق العنوان، فينزل تحته بدل ما تنقسم كلمات العنوان. العرض تقدير من طول النص.
+  const { cramped, width, margin, fontScale } = useLayout();
+  const row = width - margin * 2 - 28;
+  const longest = Math.max(shown?.length ?? 0, note?.length ?? 0);
+  const room =
+    row -
+    Math.min(longest * 8 * fontScale, row * 0.48) -
+    (leading === undefined && icon === undefined ? 0 : 56) -
+    (trailing === undefined || trailing === null ? 0 : 80);
+  const stacked = cramped || (longest > 0 && room < 108 * fontScale);
   const side =
     shown === undefined && note === undefined ? null : (
-      <View style={cramped ? null : styles.side}>
+      <View style={stacked ? null : styles.side}>
         {shown === undefined ? null : (
           <Txt w="bold" c="inkStrong" style={styles.value}>
             {shown}
@@ -117,9 +126,9 @@ export function Item({
               {subtitle}
             </Txt>
           )}
-          {cramped ? side : null}
+          {stacked ? side : null}
         </View>
-        {cramped ? null : side}
+        {stacked ? null : side}
         {trailing}
       </View>
       {children}

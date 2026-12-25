@@ -16,8 +16,10 @@ const accounts = await seedDevAccounts(database.url);
 
 const optional = (dir: string) =>
   existsSync(join(ROOT, dir, 'index.html')) ? join(ROOT, dir) : '';
+const extension = join(ROOT, 'private/extension.ts');
 const env = {
   ...process.env,
+  ...(existsSync(extension) ? { SERVER_EXTENSION: extension } : {}),
   SUMU_ENV: 'development',
   DATABASE_URL: database.url,
   PORT: String(port),

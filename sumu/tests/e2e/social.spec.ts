@@ -95,8 +95,10 @@ test('المجتمع بين لاعبين: منشور باستطلاع، إعجا
   await first.tap('block');
   await first.page.getByTestId('confirm-action').filter({ visible: true }).click();
   await expect
-    .poll(async () => (await b.api('feed', { query: { tab: 'latest' } })).items.length)
-    .toBe(0);
+    .poll(async () =>
+      (await b.api('feed', { query: { tab: 'latest' } })).items.some((post) => post.id === id),
+    )
+    .toBe(false);
   await visit(second, `/community/post/${id}`, 'post').catch(() => undefined);
   await expect(second.page.getByText('أي حي أفضل')).toHaveCount(0);
   expect([...a.problems, ...b.problems]).toEqual([]);

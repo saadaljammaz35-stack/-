@@ -1,4 +1,6 @@
 import type { Server } from 'node:http';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { serve } from '@hono/node-server';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { createApp, prepare } from '@sumu/server';
@@ -29,9 +31,21 @@ const api = createApp(deps, {
 });
 
 const app = new Hono();
-const { ADMIN_PANEL_DIR: panel, WEB_APP_DIR: web, SUPPORT_EMAIL: support } = process.env;
+const {
+  ADMIN_PANEL_DIR: panel,
+  WEB_APP_DIR: web,
+  SUPPORT_EMAIL: support,
+  SERVER_EXTENSION: extension,
+} = process.env;
 if (!support && config.env === 'production') deps.log.warn('pages.no_support_email', {});
 servePages(app, support || undefined);
+// ملحق خاص بصاحب النشر، ملفه خارج المستودع. بدونه الخادم يشتغل عادي.
+if (extension) {
+  const { extend } = (await import(pathToFileURL(resolve(extension)).href)) as {
+    extend: (target: Hono, services: typeof deps) => Promise<unknown>;
+  };
+  await extend(app, deps);
+}
 if (panel) serveBuild(app, '/panel', panel);
 if (web) serveBuild(app, '', web);
 app.route('/', api);
