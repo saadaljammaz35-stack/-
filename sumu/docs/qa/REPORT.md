@@ -2,13 +2,13 @@
 
 يكتبه `pnpm qa:report` من نتائج تشغيل فعلية. لا تعدّله بيدك.
 
-آخر تشغيل: 2026-12-25 13:16 UTC، على الإصدار `95fc12e`.
+آخر تشغيل: 2026-12-25 15:03 UTC، على الإصدار `51c0b1c`.
 
 | المجموعة | نجح | فشل |
 | --- | --- | --- |
-| الخادم وقاعدة البيانات | 322 | 0 |
+| التطبيق بالمتصفح | 71 | 0 |
+| الخادم وقاعدة البيانات | 335 | 0 |
 | الوحدات | 211 | 0 |
-| التطبيق بالمتصفح | 69 | 0 |
 
 ## حالات القبول من ملف المشروع
 
@@ -65,14 +65,14 @@
 | `packages/server/src/modules/accounts.test.ts` | 23 |
 | `packages/server/src/modules/admin.test.ts` | 15 |
 | `packages/server/src/modules/arena.test.ts` | 9 |
-| `packages/server/src/modules/banking.test.ts` | 17 |
+| `packages/server/src/modules/banking.test.ts` | 18 |
 | `packages/server/src/modules/business.test.ts` | 8 |
-| `packages/server/src/modules/clubs.test.ts` | 17 |
+| `packages/server/src/modules/clubs.test.ts` | 18 |
 | `packages/server/src/modules/companies-more.test.ts` | 11 |
 | `packages/server/src/modules/exchange.test.ts` | 18 |
 | `packages/server/src/modules/extras.test.ts` | 8 |
 | `packages/server/src/modules/income.test.ts` | 22 |
-| `packages/server/src/modules/justice.test.ts` | 21 |
+| `packages/server/src/modules/justice.test.ts` | 22 |
 | `packages/server/src/modules/ledger.test.ts` | 8 |
 | `packages/server/src/modules/market.test.ts` | 6 |
 | `packages/server/src/modules/messages.test.ts` | 6 |
@@ -80,7 +80,8 @@
 | `packages/server/src/modules/play.test.ts` | 19 |
 | `packages/server/src/modules/social.test.ts` | 14 |
 | `packages/server/src/modules/store.test.ts` | 17 |
-| `packages/server/src/modules/ventures.test.ts` | 14 |
+| `packages/server/src/modules/upkeep.test.ts` | 9 |
+| `packages/server/src/modules/ventures.test.ts` | 15 |
 | `packages/server/src/modules/work-files.test.ts` | 10 |
 | `packages/server/src/modules/world.test.ts` | 18 |
 | `tests/e2e/admin.spec.ts` | 6 |
@@ -95,6 +96,7 @@
 | `tests/e2e/staff.spec.ts` | 1 |
 | `tests/e2e/transfer-recovery.spec.ts` | 7 |
 | `tests/e2e/two-players.spec.ts` | 3 |
+| `tests/e2e/update.spec.ts` | 2 |
 | `tests/e2e/world.spec.ts` | 6 |
 | `tests/qa/acceptance.qa.test.ts` | 23 |
 | `tests/qa/boundaries.qa.test.ts` | 6 |
