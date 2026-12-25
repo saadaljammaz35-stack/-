@@ -112,14 +112,16 @@ describe('الإجراءات الحساسة', () => {
       subject: 'بلاغ SUP-104',
       reference: one.reference,
     });
-    const { items } = await finance('adminTransactions', { query: { reference: one.reference } });
+    const { items } = await finance('adminTransactions', {
+      query: { reference: one.reference! },
+    });
     expect(items[0]!.postings.reduce((sum, posting) => sum + BigInt(posting.amountMinor), 0n)).toBe(
       0n,
     );
 
     const over = {
       params,
-      body: { amountMinor: '10000001', ticket: 'SUP-105', reason: 'مبلغ فوق صلاحية مشرف واحد' },
+      body: { amountMinor: '1000000001', ticket: 'SUP-105', reason: 'مبلغ فوق سقف التعويض كله' },
     };
     expect(
       (await rejection(finance('adminCompensate', over, { idempotencyKey: randomUUID() }))).code,
@@ -187,19 +189,201 @@ describe('الإجراءات الحساسة', () => {
         body: { ...body, value, expectedVersion, effectiveFrom },
       });
     expect((await rejection(change('كثير', ttl.version))).code).toBe('VALIDATION');
-    const updated = await change(60, ttl.version);
-    expect(updated).toMatchObject({ version: ttl.version + 1, value: 60 });
+    const updated = await change(100, ttl.version);
+    expect(updated).toMatchObject({ version: ttl.version + 1, value: 100, pending: null });
     expect(updated.history).toHaveLength(2);
-    expect((await rejection(change(90, ttl.version))).code).toBe('SETTING_CONFLICT');
+    expect((await rejection(change(110, ttl.version))).code).toBe('SETTING_CONFLICT');
 
     const later = new Date(world.clock.now().getTime() + 3_600_000).toISOString();
-    const scheduled = await change(45, ttl.version + 1, later);
-    expect(scheduled).toMatchObject({ value: 60, scheduled: { value: 45, effectiveFrom: later } });
+    const scheduled = await change(90, ttl.version + 1, later);
+    expect(scheduled).toMatchObject({ value: 100, scheduled: { value: 90, effectiveFrom: later } });
     world.clock.advance({ hours: 1, seconds: 1 });
     const now = (await owner('adminSettings', {})).settings.find(
       (setting) => setting.key === ttl.key,
     )!;
-    expect(now).toMatchObject({ value: 45, scheduled: null });
+    expect(now).toMatchObject({ value: 90, scheduled: null });
+  });
+
+  it('المراجعة الثانية: التعويض الكبير ما ينزل إلا باعتماد مشرف ثاني، ومرة وحدة', async () => {
+    const player = await world.player('متضرر كبير');
+    const [first, second] = [await admin('finance'), await admin('finance')];
+    const support = await admin('support');
+    const idempotencyKey = randomUUID();
+    const ask = () =>
+      first(
+        'adminCompensate',
+        {
+          params: { publicNo: player.publicNo },
+          body: { amountMinor: '25000000', ticket: 'SUP-201', reason: 'خسارة صفقة بسبب عطل موثق' },
+        },
+        { idempotencyKey },
+      );
+    const asked = await ask();
+    expect(asked).toEqual({ reference: null, approvalId: expect.any(String) as string });
+    expect(await ask()).toEqual(asked);
+    expect(await world.balance(player)).toBe(0n);
+
+    const params = { id: asked.approvalId! };
+    const own = (await first('adminApprovals', {})).items.find(({ id }) => id === params.id)!;
+    expect(own).toMatchObject({ status: 'pending', mine: true, canApprove: false, selfFrom: null });
+    const decide = (who: ApiClient, approve: boolean) =>
+      who('adminDecideApproval', { params, body: { approve, note: 'راجعت البلاغ والسجل' } });
+    expect((await rejection(support('adminApprovals', {}))).code).toBe('FORBIDDEN');
+    expect((await rejection(decide(support, true))).code).toBe('FORBIDDEN');
+    expect((await rejection(decide(first, true))).code).toBe('FORBIDDEN');
+    expect(await world.balance(player)).toBe(0n);
+
+    const results = await Promise.allSettled([decide(second, true), decide(second, true)]);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(await world.balance(player)).toBe(25_000_000n);
+    expect((await rejection(decide(second, false))).code).toBe('STAGE_PASSED');
+    const [entry] = (await player.api('bankTransactions', { query: {} })).items;
+    expect(entry).toMatchObject({ kind: 'compensation', subject: 'بلاغ SUP-201' });
+  });
+
+  it('تغيير واسع في قيمة ينتظر المراجعة، والرفض ما يغير شي، والوحيد ينتظر ساعة تهدئة', async () => {
+    const owner = await admin('owner');
+    const read = async () =>
+      (await owner('adminSettings', {})).settings.find(
+        ({ key }) => key === 'careers.retry_minutes',
+      )!;
+    const before = await read();
+    const change = (value: number) =>
+      owner('adminChangeSetting', {
+        params: { key: before.key },
+        body: {
+          value,
+          expectedVersion: before.version,
+          reason: 'تجربة تغيير واسع في المهلة',
+          effectiveFrom: null,
+        },
+      });
+    const asked = await change(120);
+    expect(asked).toMatchObject({ version: before.version, value: before.value });
+    expect(asked.pending).toMatchObject({ value: 120 });
+    expect((await rejection(change(90))).code).toBe('APPROVAL_PENDING');
+    const decide = (approve: boolean, id: string) =>
+      owner('adminDecideApproval', { params: { id }, body: { approve, note: 'بعد المراجعة' } });
+    // صاحب الطلب يقدر يتراجع عنه.
+    expect(await decide(false, asked.pending!.id)).toMatchObject({ status: 'rejected' });
+    expect(await read()).toMatchObject({ version: before.version, pending: null });
+
+    // ما فيه مشرف ثاني بنفس الصلاحية: ينتظر ساعة ثم يعتمد بنفسه، وكله مسجل.
+    const others = await world.db
+      .updateTable('admin_users')
+      .set({ status: 'disabled' })
+      .where('display_name', '!=', 'مشرف owner')
+      .returning('id')
+      .execute();
+    const owners = await world.db
+      .selectFrom('admin_users')
+      .select('id')
+      .where('status', '=', 'active')
+      .orderBy('created_at')
+      .execute();
+    const rest = owners.slice(0, -1).map(({ id }) => id);
+    if (rest.length > 0) {
+      await world.db
+        .updateTable('admin_users')
+        .set({ status: 'disabled' })
+        .where('id', 'in', rest)
+        .execute();
+    }
+    const again = (await change(120)).pending!;
+    const waiting = (await owner('adminApprovals', {})).items.find(({ id }) => id === again.id);
+    expect(waiting).toMatchObject({ id: again.id, canApprove: false });
+    expect(waiting!.selfFrom).not.toBeNull();
+    expect((await rejection(decide(true, again.id))).code).toBe('FORBIDDEN');
+    world.clock.advance({ hours: 1, seconds: 1 });
+    expect(await decide(true, again.id)).toMatchObject({ status: 'approved', from: before.value });
+    expect(await read()).toMatchObject({ version: before.version + 1, value: 120, pending: null });
+    const log = (await owner('adminAudit', { query: {} })).items.map(({ action }) => action);
+    expect(log.slice(0, 3)).toEqual(['setting.change', 'approval.approve', 'approval.ask']);
+    await world.db
+      .updateTable('admin_users')
+      .set({ status: 'active' })
+      .where('id', 'in', [...others.map(({ id }) => id), ...rest])
+      .execute();
+  });
+
+  it('إيقاف وحدة معطلة: عملياتها توقف، والقراءة والإلغاء والإيصال المكرر شغالين', async () => {
+    const seller = await world.player('بايع موقوف', 5_000_000n);
+    const [finance, support] = [await admin('finance'), await admin('support')];
+    const good = await seller.api('marketGood', { params: { id: 'coffee' } });
+    const buy = (idempotencyKey: string) =>
+      seller.api(
+        'buyGood',
+        {
+          body: {
+            goodId: 'coffee',
+            quantity: 1,
+            unitMinor: good.priceMinor,
+            branchId: null,
+            delivery: false,
+          },
+        },
+        { idempotencyKey },
+      );
+    const done = randomUUID();
+    const first = await buy(done);
+    const mine = (await seller.api('belongings', {})).items.find(
+      ({ goodId }) => goodId === 'coffee',
+    )!;
+    const listing = await seller.api(
+      'createListing',
+      {
+        body: {
+          kind: 'belonging',
+          assetId: mine.id,
+          quantity: 1,
+          unitMinor: '5000',
+          negotiable: false,
+          detail: '',
+        },
+      },
+      { idempotencyKey: randomUUID() },
+    );
+
+    const body = {
+      area: 'market',
+      note: 'نصلح خلل في أسعار السوق ونرجع قريب',
+      reason: 'أسعار غلط ظهرت في بلاغ SUP-300',
+    } as const;
+    expect((await rejection(support('adminPause', { body }))).code).toBe('FORBIDDEN');
+    await finance('adminPause', { body });
+    expect((await rejection(finance('adminPause', { body }))).code).toBe('STAGE_PASSED');
+
+    const refused = await rejection(buy(randomUUID()));
+    expect(refused).toMatchObject({ code: 'MODULE_PAUSED', status: 503 });
+    expect(refused.details).toMatchObject({ area: 'market', note: body.note });
+    // الطلب المكتمل قبل الإيقاف وضاع رده يرجع نفس الإيصال.
+    expect(await buy(done)).toEqual(first);
+    expect((await seller.api('cityMarket', {})).goods.length).toBeGreaterThan(0);
+    await seller.api('cancelListing', { params: { id: listing.id } });
+    const { paused } = await seller.api('home', {});
+    expect(paused).toMatchObject([
+      { area: 'market', modules: ['city_market', 'groceries'], note: body.note },
+    ]);
+
+    const { active } = await support('adminPauses', {});
+    await finance('adminResume', {
+      params: { id: active[0]!.id },
+      body: { reason: 'انصلح الخلل' },
+    });
+    expect((await seller.api('home', {})).paused).toEqual([]);
+    await buy(randomUUID());
+    expect((await support('adminPauses', {})).past[0]).toMatchObject({ area: 'market' });
+  });
+
+  it('صورة السوق: أسعار ومخزون وعروض بلا أسماء، ولصلاحيتها فقط', async () => {
+    const [finance, support] = [await admin('finance'), await admin('support')];
+    expect((await rejection(support('adminMarket', { query: {} }))).code).toBe('FORBIDDEN');
+    const market = await finance('adminMarket', { query: {} });
+    expect(market.cities.length).toBeGreaterThan(3);
+    expect(market.goods.length).toBeGreaterThan(30);
+    expect((await rejection(finance('adminMarket', { query: { cityId: 'mars' } }))).code).toBe(
+      'NOT_FOUND',
+    );
   });
 
   it('سجل الإدارة لا يُعدَّل ولا يُحذف حتى بـ SQL', async () => {

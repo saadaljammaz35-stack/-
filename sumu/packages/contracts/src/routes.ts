@@ -13,6 +13,8 @@ import { worldRoutes } from './world.ts';
 import { incomeRoutes } from './income.ts';
 import { paymentRoutes } from './payments.ts';
 import { workRoutes } from './work-routes.ts';
+import { adminOperationRoutes, phoneRoutes } from './extra-routes.ts';
+import { HOME_WIDGETS, WALLPAPERS } from './phone.ts';
 import * as s from './schemas.ts';
 
 /**
@@ -103,6 +105,9 @@ const coreRoutes = {
         notifyTransfers: z.boolean(),
         notifyRewards: z.boolean(),
         welcomeDone: z.boolean(),
+        lockScreen: z.boolean(),
+        wallpaper: z.enum(WALLPAPERS).nullable(),
+        widgets: z.array(z.enum(HOME_WIDGETS)).max(HOME_WIDGETS.length).nullable(),
       })
       .partial(),
     response: s.PhoneSettings,
@@ -234,13 +239,14 @@ export const adminRoutes = {
   adminCompensate: route({
     method: 'POST', path: '/admin/v1/players/{publicNo}/compensations', auth: 'admin', idempotent: true, summary: 'قيد تعويض معلل مرتبط ببلاغ. لا تعديل مباشر للرصيد', params: z.object({ publicNo: s.PublicNo }),
     body: z.object({ amountMinor: s.PositiveMinor, ticket: z.string().trim().min(3).max(60), reason: z.string().trim().min(10).max(300) }),
-    response: z.object({ reference: z.string() }), errors: ['NOT_FOUND', 'FORBIDDEN', 'LIMIT_PER_TRANSFER'],
+    /** فوق حد المشرف الواحد ينتظر اعتماد مشرف ثاني، ويرجع رقم الطلب بدل المرجع. */
+    response: z.object({ reference: z.string().nullable(), approvalId: s.Id.nullable() }), errors: ['NOT_FOUND', 'FORBIDDEN', 'LIMIT_PER_TRANSFER'],
   }),
   adminSettings: route({ method: 'GET', path: '/admin/v1/settings', auth: 'admin', summary: 'إعدادات التوازن بإصداراتها', response: z.object({ settings: z.array(s.AdminSetting) }) }),
   adminChangeSetting: route({
     method: 'POST', path: '/admin/v1/settings/{key}', auth: 'admin', summary: 'إصدار جديد لإعداد مقترح بسبب وموعد سريان', params: z.object({ key: z.string().max(80) }),
     body: z.object({ value: z.unknown(), expectedVersion: z.number().int(), effectiveFrom: s.Instant.nullable().default(null), reason: z.string().trim().min(10).max(300) }),
-    response: s.AdminSetting, errors: ['FORBIDDEN', 'SETTING_CONFLICT', 'VALIDATION', 'NOT_FOUND'],
+    response: s.AdminSetting, errors: ['FORBIDDEN', 'SETTING_CONFLICT', 'APPROVAL_PENDING', 'VALIDATION', 'NOT_FOUND'],
   }),
   adminBanks: route({ method: 'GET', path: '/admin/v1/banks', auth: 'admin', summary: 'البنوك بأرقامها المجمعة وقيودها', response: z.object({ items: z.array(s.AdminBank) }) }),
   adminOrderBank: route({
@@ -281,6 +287,7 @@ export const adminRoutes = {
   ...adminSocialRoutes,
   ...adminClubRoutes,
   ...adminStoreRoutes,
+  ...adminOperationRoutes,
   adminCases: route({ method: 'GET', path: '/admin/v1/cases', auth: 'admin', summary: 'القضايا وأحكامها للاطلاع', response: z.object({ items: z.array(AdminCase) }) }),
   adminAudit: route({ method: 'GET', path: '/admin/v1/audit', auth: 'admin', summary: 'سجل الإدارة', query: cursor, response: s.Page(s.AuditEntry) }),
 } as const satisfies Record<string, RouteDef>;
@@ -290,6 +297,7 @@ export const playerRoutes = {
   ...incomeRoutes,
   ...paymentRoutes,
   ...workRoutes,
+  ...phoneRoutes,
   ...economyRoutes,
   ...worldRoutes,
   ...bankingRoutes,

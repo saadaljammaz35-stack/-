@@ -230,6 +230,8 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
     'listings',
     'listing',
     'trading',
+    'wantedList',
+    'wanted',
     'shipments',
   ),
   company: [

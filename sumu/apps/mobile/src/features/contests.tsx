@@ -9,6 +9,7 @@ import { type CurrencyCode, civilAt, RIYADH } from '@sumu/economy';
 import { colors } from '@sumu/ui';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { api } from '../lib/api.ts';
 import { useServerNow } from '../lib/clock.ts';
 import { bps, clock, countdown, deviceClock, money } from '../lib/format.ts';
 import { isPast } from '../lib/time-left.ts';
@@ -22,6 +23,7 @@ import { Card, Detail } from '../ui/Rows.tsx';
 import { Tag, Tags, type TagTone } from '../ui/Tag.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { GoodPicture } from './pictures.tsx';
+import { useAct } from './useAct.ts';
 
 export const CONTEST_TOUCH = ['contest', 'notification'] as const;
 
@@ -34,6 +36,29 @@ export const CONTEST_TONE: Readonly<Record<ContestCardDto['status'], TagTone>> =
   final: 'gray',
   cancelled: 'red',
 };
+
+/** تدريب «صفقة الليلة»: يكمل الشغّال أو يفتح واحد جديد، ثم يدخل جولاته. */
+export function usePractice(): {
+  readonly busy: boolean;
+  readonly practise: (current: ContestCardDto | null) => Promise<void>;
+} {
+  const router = useRouter();
+  const act = useAct();
+  const practise = async (current: ContestCardDto | null) => {
+    const contest =
+      current !== null && current.status === 'live'
+        ? current
+        : await act.run(
+            'contest:practice',
+            (options) => api('startPractice', { body: {} }, options),
+            { touch: ['contest'] },
+          );
+    if (contest !== undefined) {
+      router.push({ pathname: '/contests/play/[id]', params: { id: contest.id } });
+    }
+  };
+  return { busy: act.busy !== null, practise };
+}
 
 /** أهم موعد جاي للفعالية: فتح التسجيل، ثم البداية، ثم النهاية. */
 export function nextMoment(

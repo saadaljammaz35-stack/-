@@ -10,51 +10,10 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, can, messageOf } from '../api.ts';
-import { at, count, effective, money } from '../format.ts';
-import { FIELD, impactOf, label } from '../labels.ts';
+import { at, effective } from '../format.ts';
+import { impactOf, label } from '../labels.ts';
 import { Badge, Button, Dialog, Field, Loading, Panel, Problem, Reason } from '../ui.tsx';
-
-/** حقل واحد من القيمة. المبالغ تُعرض وتُكتب بالريال وتُحفظ بالهللة. */
-interface Part {
-  readonly name: string;
-  readonly label: string;
-  readonly kind: 'money' | 'number' | 'text';
-}
-
-const isMoney = (name: string, value: unknown) =>
-  /minor$/i.test(name) && typeof value === 'string' && /^\d+$/.test(value);
-
-function partsOf(key: string, value: unknown): readonly Part[] {
-  const part = (name: string, title: string, item: unknown): Part => ({
-    name,
-    label: title,
-    kind: isMoney(name, item) ? 'money' : typeof item === 'number' ? 'number' : 'text',
-  });
-  if (value !== null && typeof value === 'object') {
-    const order = Object.keys(FIELD);
-    return Object.entries(value)
-      .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
-      .map(([name, item]) => part(name, FIELD[name] ?? name, item));
-  }
-  return [part(key, 'القيمة', value)];
-}
-
-const isPlain = (value: unknown) => value === null || typeof value !== 'object';
-const read = (value: unknown, name: string): unknown =>
-  isPlain(value) ? value : (value as Record<string, unknown>)[name];
-
-function show(part: Part, value: unknown): string {
-  if (part.kind === 'money') return money(String(value));
-  return typeof value === 'number' ? count(value) : String(value);
-}
-
-const describe = (key: string, value: unknown) =>
-  partsOf(key, value)
-    .map((part) => {
-      const text = show(part, read(value, part.name));
-      return isPlain(value) ? text : `${part.label}: ${text}`;
-    })
-    .join('، ');
+import { describe, isPlain, type Part, partsOf, read, show } from '../values.ts';
 
 export function Settings({ me }: { readonly me: AdminMeDto }) {
   const [editing, setEditing] = useState<{ setting: AdminSettingDto; from: unknown } | null>(null);
@@ -136,6 +95,12 @@ function Setting({
             <p className="note warn">
               مجدول: {describe(setting.key, setting.scheduled.value)} من{' '}
               {at(setting.scheduled.effectiveFrom)}
+            </p>
+          )}
+          {setting.pending === null ? null : (
+            <p className="note warn">
+              ينتظر مشرف ثاني: {describe(setting.key, setting.pending.value)}، طلبه{' '}
+              {setting.pending.by}
             </p>
           )}
         </div>

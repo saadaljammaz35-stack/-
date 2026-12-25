@@ -15,6 +15,7 @@ import { CARD_LOOKS, recolour } from './looks.ts';
 import { CITY_ART, cityArt, PROPERTY_ART, propertyArt } from './places.ts';
 import { bankCard, transferStrip } from './skyline.ts';
 import { VEHICLE_ART, vehicleArt } from './vehicles.ts';
+import { wallpaper, WALLPAPERS } from './wallpapers.ts';
 
 const root = join(import.meta.dirname, '../..');
 const assets = join(root, 'apps/mobile/assets');
@@ -25,7 +26,8 @@ const goods = join(assets, 'goods');
 const property = join(assets, 'property');
 const cities = join(assets, 'cities');
 const vehicles = join(assets, 'vehicles');
-for (const folder of [icons, avatars, images, goods, property, cities, vehicles]) {
+const wallpapers = join(assets, 'wallpapers');
+for (const folder of [icons, avatars, images, goods, property, cities, vehicles, wallpapers]) {
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
 }
@@ -66,6 +68,10 @@ await Promise.all([
   ...PROPERTY_IDS.map((id) => picture(propertyArt(id, 900), property, id)),
   ...CITY_ART.map((id) => picture(cityArt(id, 900), cities, id)),
   ...VEHICLE_IDS.map((id) => picture(vehicleArt(id, 720), vehicles, id)),
+  ...WALLPAPERS.flatMap((id) => [
+    picture(wallpaper(id, 'deep'), wallpapers, `${id}_deep`),
+    picture(wallpaper(id, 'light'), wallpapers, `${id}_light`),
+  ]),
 ]);
 
 /** الشعار على لوحة مربعة بعرض نسبي، للأيقونة التكيفية وشاشة البداية. */
@@ -98,7 +104,7 @@ const list = (names: readonly string[], folder: string) =>
 await writeFile(
   join(root, 'apps/mobile/src/theme/art.ts'),
   `// ملف مولّد من design/art/build.ts (pnpm art). لا يُعدّل باليد.
-import type { AvatarKeyDto, ModuleId } from '@sumu/contracts';
+import type { AvatarKeyDto, ModuleId, Wallpaper } from '@sumu/contracts';
 import type { ImageSourcePropType } from 'react-native';
 
 export const appIcons: Readonly<Record<ModuleId, ImageSourcePropType>> = {
@@ -123,6 +129,16 @@ ${list(CITY_ART, 'cities')}
 
 export const vehiclePictures: Readonly<Record<string, ImageSourcePropType>> = {
 ${list(VEHICLE_IDS, 'vehicles')}
+};
+
+/** deep لشاشة القفل، وlight شفافة خلف تطبيقات الرئيسية. */
+export const wallpaperArt: Readonly<
+  Record<Wallpaper, { readonly deep: ImageSourcePropType; readonly light: ImageSourcePropType }>
+> = {
+${WALLPAPERS.map(
+  (id) =>
+    `  ${id}: {\n    deep: require('../../assets/wallpapers/${id}_deep.webp'),\n    light: require('../../assets/wallpapers/${id}_light.webp'),\n  },`,
+).join('\n')}
 };
 
 export const cardArt = {

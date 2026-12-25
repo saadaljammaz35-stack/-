@@ -45,6 +45,11 @@ const ROUTES: Partial<Readonly<Record<ModuleId, Href>>> = {
   clubs: '/clubs',
   membership: '/membership',
   store: '/store',
+  projects: '/projects',
+  credit: '/bank/credit',
+  trader_tools: '/trader',
+  notes: '/notes',
+  games: '/games',
 };
 
 export const moduleRoute = (id: ModuleId): Href | undefined => ROUTES[id];
@@ -74,6 +79,7 @@ export function moduleHref(id: ModuleId, ref?: string): Href | null {
       return { pathname: '/company/treasury', params: { id: ref.slice(9) } };
     }
     if (id === 'city_market' && ref === 'trading') return '/market?tab=trades';
+    if (id === 'city_market' && ref === 'wanted') return '/market?tab=wanted';
     if (id === 'city_market' && ref.startsWith('listing:')) {
       return { pathname: '/market/listing/[id]', params: { id: ref.slice(8) } };
     }

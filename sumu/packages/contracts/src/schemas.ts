@@ -1,5 +1,7 @@
 import { z } from './zod.ts';
 import { MODULE_IDS } from './modules.ts';
+import { PAUSE_AREA_IDS } from './operations.ts';
+import { HOME_WIDGETS, WALLPAPERS } from './phone.ts';
 
 /** المبالغ نصوص عشرية صحيحة من الوحدة الصغرى. JSON لا يعرف bigint والأرقام العائمة ممنوعة. */
 export const Minor = z.string().regex(/^-?\d{1,19}$/).meta({ id: 'Minor', description: 'مبلغ صحيح بالوحدة الصغرى (هللة) كنص عشري', example: '100000' });
@@ -349,7 +351,7 @@ export const NOTIFICATION_KINDS = [
   'order_arrived', 'sold', 'rent_in', 'offer_in', 'offer_accepted', 'offer_rejected', 'partner_invite', 'company_active', 'company_trouble', 'employee_joined', 'dividend', 'outbid', 'auction_won', 'auction_sold', 'auction_unsold', 'construction_done', 'construction_update',
   'loan_due', 'loan_late', 'loan_closed', 'bank_opened', 'insured', 'trade_filled', 'stock_alert', 'shares_allotted', 'flight_landed', 'flight_cancelled', 'service_done', 'service_refused', 'case_update', 'fine',
   'contest_soon', 'prize', 'new_follower', 'post_reply', 'post_like', 'message', 'match_result', 'club_offer', 'club_unpaid', 'referral', 'system',
-  'schedule_missed', 'company_paid', 'work_offer', 'work_note', 'staff_request',
+  'schedule_missed', 'company_paid', 'work_offer', 'work_note', 'staff_request', 'wanted_filled', 'wanted_ended',
 ] as const;
 export const Notification = z
   .object({
@@ -390,6 +392,12 @@ export const PhoneSettings = z
     notifyTransfers: z.boolean(),
     notifyRewards: z.boolean(),
     welcomeDone: z.boolean(),
+    /** شاشة قفل اللعبة. اختيارية ومقفولة أصلاً. */
+    lockScreen: z.boolean(),
+    /** null = بلا خلفية، وهو الشكل الأصلي. */
+    wallpaper: z.enum(WALLPAPERS).nullable(),
+    /** بطاقات الرئيسية الظاهرة بترتيبها. */
+    widgets: z.array(z.enum(HOME_WIDGETS)),
     /** شكل الجوال الشغّال الحين. null = الشكل الأصلي. */
     looks: z.object({
       card: z.string().nullable(),
@@ -420,6 +428,8 @@ export const Home = z
     contest: z.object({ id: Id, name: z.string(), startsAt: Instant, closesAt: Instant, endsAt: Instant, poolMinor: Minor, currency: Currency, joined: z.boolean() }).nullable(),
     unreadNotifications: z.number().int(),
     unreadMessages: z.number().int(),
+    /** وحدات موقفة مؤقتاً. القراءة والاعتراض والإلغاء تبقى مفتوحة. */
+    paused: z.array(z.object({ area: z.enum(PAUSE_AREA_IDS), name: z.string(), modules: z.array(ModuleIdSchema), note: z.string(), since: Instant })),
     phone: PhoneSettings,
     modules: z.array(z.object({ id: ModuleIdSchema, status: z.enum(['live', 'preview', 'hidden']) })),
   })
@@ -610,6 +620,8 @@ export const AdminSetting = z.object({
   value: z.unknown(),
   effectiveFrom: Instant,
   scheduled: z.object({ version: z.number().int(), value: z.unknown(), effectiveFrom: Instant }).nullable(),
+  /** تغيير واسع ينتظر مشرف ثاني. */
+  pending: z.object({ id: Id, value: z.unknown(), by: z.string(), at: Instant }).nullable(),
   history: z.array(
     z.object({ version: z.number().int(), value: z.unknown(), effectiveFrom: Instant, by: z.string().nullable(), reason: z.string().nullable() }),
   ),

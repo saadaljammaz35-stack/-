@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { changePhone } from '../../../features/phone.ts';
 import { useHome } from '../../../lib/queries.ts';
 import { session, signOut } from '../../../lib/session.ts';
+import { play } from '../../../lib/sounds.ts';
 import { useStore } from '../../../lib/store.ts';
 import { t } from '../../../strings/index.ts';
 import { Button } from '../../../ui/Button.tsx';
@@ -43,11 +44,29 @@ export default function Settings() {
               onChange={(haptics) => void changePhone({ haptics })}
             />
             <ToggleRow
+              testID="sounds"
+              title={t.look.sounds}
+              subtitle={t.look.soundsHint}
+              value={phone.sounds}
+              onChange={(sounds) => {
+                void changePhone({ sounds }).then((saved) => {
+                  if (saved && sounds) play('deal');
+                });
+              }}
+            />
+            <ToggleRow
               testID="transfer-banners"
               title={t.settings.transferBanners}
               subtitle={t.settings.transferBannersHint}
               value={phone.notifyTransfers}
               onChange={(notifyTransfers) => void changePhone({ notifyTransfers })}
+            />
+            <NavRow
+              testID="open-look"
+              icon="image"
+              title={t.look.title}
+              subtitle={t.look.hint}
+              onPress={() => router.push('/settings/look')}
             />
             <NavRow
               testID="open-arrange"

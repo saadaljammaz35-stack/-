@@ -193,7 +193,11 @@ function CompensateDialog({ player, onClose }: DialogProps) {
       ),
     onSuccess: async ({ reference }) => {
       await client.invalidateQueries({ queryKey: ['player', player.publicNo] });
-      onClose(`نزل التعويض بمرجع ${reference}.`);
+      onClose(
+        reference === null
+          ? 'انرفع الطلب للمراجعة الثانية. ينزل المبلغ بعد اعتماد مشرف ثاني.'
+          : `نزل التعويض بمرجع ${reference}.`,
+      );
     },
   });
   const ready = minor !== null && ticket.trim().length >= 3 && reason.trim().length >= 10;
@@ -215,7 +219,7 @@ function CompensateDialog({ player, onClose }: DialogProps) {
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
           error={amount !== '' && minor === null ? 'اكتب مبلغ صحيح مثل 150 أو 150.50' : null}
-          hint="الحد للمشرف الواحد 100,000"
+          hint="فوق 100,000 ينتظر اعتماد مشرف ثاني"
         />
         <Field
           label="رقم البلاغ"

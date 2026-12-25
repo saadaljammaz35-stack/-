@@ -7,10 +7,8 @@ import { AppGlyph, AppTile, GRID_MARGIN } from '../../features/AppTile.tsx';
 import { HomeCard } from '../../features/BalanceCards.tsx';
 import { changePhone, useToggleHidden } from '../../features/phone.ts';
 import { moduleOf, preview } from '../../features/preview.ts';
-import { IncomeNow } from '../../features/IncomeNow.tsx';
 import { useOpenModule } from '../../features/PreviewSheet.tsx';
-import { ContestNow } from '../../features/contests.tsx';
-import { TripNow } from '../../features/travel.tsx';
+import { HomeWidgets } from '../../features/widgets.tsx';
 import { useServerNow } from '../../lib/clock.ts';
 import { connection } from '../../lib/connection.ts';
 import { money, until, when } from '../../lib/format.ts';
@@ -65,6 +63,7 @@ export default function Home() {
       onRefresh={() => void query.refetch()}
       refreshing={query.isRefetching}
       style={styles.flush}
+      wallpaper
     >
       <View style={[styles.stack, { paddingHorizontal: margin + 1 }]}>
         {checking ? (
@@ -81,14 +80,22 @@ export default function Home() {
           onFindJob={() => router.push('/jobs?tab=open')}
         />
         {online ? null : <LastUpdate at={query.dataUpdatedAt} />}
-        {home.trip === null ? null : <TripNow trip={home.trip} />}
-        {home.contest === null ? null : <ContestNow contest={home.contest} />}
+        {home.paused.map((area) => (
+          <Notice
+            key={area.area}
+            testID="paused-notice"
+            tone="warning"
+            icon="wrench"
+            title={t.paused.title(area.name)}
+            text={`${area.note} ${t.paused.more}`}
+          />
+        ))}
         {featured.length > 0 ? (
           <Featured ids={featured.map(({ id }) => id)} />
         ) : (
           <NextStep home={home} />
         )}
-        {home.world.kind === 'demo' ? null : <IncomeNow home={home} hidden={hidden} />}
+        <HomeWidgets home={home} hidden={hidden} />
       </View>
       <Apps home={home} />
       <View style={[styles.stack, styles.day, { paddingHorizontal: margin + 1 }]}>
@@ -266,10 +273,18 @@ function Apps({ home }: { readonly home: HomeDto }) {
     messages: home.unreadMessages,
   };
 
+  const paused = new Set(home.paused.flatMap(({ modules }) => modules));
+
   const grid = (ids: readonly ModuleId[]) => (
     <View style={styles.grid}>
       {ids.map((id) => (
-        <AppTile key={id} id={id} badge={badges[id] ?? 0} onPress={() => open(id)} />
+        <AppTile
+          key={id}
+          id={id}
+          badge={badges[id] ?? 0}
+          paused={paused.has(id)}
+          onPress={() => open(id)}
+        />
       ))}
     </View>
   );

@@ -13,6 +13,7 @@ import {
   TRADE_TOUCH,
 } from '../../../features/trade.tsx';
 import { useAct } from '../../../features/useAct.ts';
+import { WantedBoard } from '../../../features/wanted.tsx';
 import { api } from '../../../lib/api.ts';
 import { useServerNow } from '../../../lib/clock.ts';
 import { money } from '../../../lib/format.ts';
@@ -35,8 +36,8 @@ import { Empty } from '../../../ui/States.tsx';
 import { Tag, type TagTone } from '../../../ui/Tag.tsx';
 import { Txt } from '../../../ui/Txt.tsx';
 
-type Tab = 'city' | 'players' | 'mine' | 'trades';
-const TABS: readonly Tab[] = ['city', 'players', 'mine', 'trades'];
+type Tab = 'city' | 'players' | 'wanted' | 'mine' | 'trades';
+const TABS: readonly Tab[] = ['city', 'players', 'wanted', 'mine', 'trades'];
 
 export default function Market() {
   const { tab: asked, category } = useLocalSearchParams<{ tab?: Tab; category?: string }>();
@@ -59,12 +60,17 @@ export default function Market() {
           label={t.market.title}
           value={tab}
           onChange={setTab}
-          options={TABS.map((value) => ({ value, label: t.market.tabs[value] }))}
+          options={TABS.map((value) => ({
+            value,
+            label: value === 'wanted' ? t.wanted.tab : t.market.tabs[value],
+          }))}
         />
         {tab === 'city' ? (
           <City category={category ?? 'all'} />
         ) : tab === 'players' ? (
           <Players />
+        ) : tab === 'wanted' ? (
+          <WantedBoard />
         ) : tab === 'mine' ? (
           <Mine onBrowse={() => setTab('city')} />
         ) : (

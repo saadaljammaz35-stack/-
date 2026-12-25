@@ -34,6 +34,7 @@ import { trimTrades, watchTrading } from './exchange-events.ts';
 import { closeOffers } from './exchange-offers.ts';
 import { autoCollectBatch, notifyFull } from './freelance.ts';
 import { expireOffers } from './listings.ts';
+import { expireWanted } from './wanted.ts';
 import { snapshotLeaders, trimLeaders } from './leaders.ts';
 import { payLiquidations } from './liquidation.ts';
 import { collectLoans } from './loans.ts';
@@ -112,6 +113,7 @@ const HANDLERS = {
   'property.rounds': batches('property.rounds', propertyRounds),
   'property.restock': async (trx, deps) => restockWorlds(trx, deps),
   'market.expire': batches('market.expire', expireOffers),
+  'market.wanted': batches('market.wanted', expireWanted),
   'auctions.close': batches('auctions.close', closeAuctions),
   'auctions.weekly': async (trx, deps) => openWeeklies(trx, deps),
   'trips.land': batches('trips.land', landTrips),
@@ -248,6 +250,7 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'property.rounds', everyMinutes: 5 },
   { kind: 'property.restock', everyMinutes: 60 },
   { kind: 'market.expire', everyMinutes: 1 },
+  { kind: 'market.wanted', everyMinutes: 1 },
   { kind: 'auctions.close', everyMinutes: 1 },
   { kind: 'auctions.weekly', everyMinutes: 60 },
   { kind: 'trips.land', everyMinutes: 1 },

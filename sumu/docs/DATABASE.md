@@ -2,7 +2,7 @@
 
 يكتبه `pnpm db:docs` من القاعدة نفسها بعد تشغيل كل الترحيلات. لا تعدّله بيدك.
 
-185 جدول، و319 علاقة. كل جدول لعب فيه `world_id`، والعلاقات مركّبة معه، فما يقدر سجل في عالم العرض يشير لسجل في عالم اللعب.
+189 جدول، و327 علاقة. كل جدول لعب فيه `world_id`، والعلاقات مركّبة معه، فما يقدر سجل في عالم العرض يشير لسجل في عالم اللعب.
 
 ## القيود اللي تحمي من التكرار
 
@@ -65,7 +65,7 @@
 | `countries` | 3 |  |
 | `currencies` | 4 |  |
 | `idempotency_keys` | 7 | نتيجة كل كتابة حساسة محفوظة بمفتاحها. الإعادة بالبيانات نفسها تعيد النتيجة، وبغيرها تُرفض. |
-| `phone_settings` | 13 |  |
+| `phone_settings` | 16 |  |
 | `player_blocks` | 4 |  |
 | `rate_limits` | 3 |  |
 | `sessions` | 10 |  |
@@ -729,4 +729,26 @@ erDiagram
   characters ||--o{ work_reviews : "character_id"
   characters ||--o{ work_reviews : "created_by"
   employment_contracts ||--o{ work_reviews : "contract_id"
+```
+
+## القسمان 5 و6: شاشة القفل والخلفية والويدجت، والملاحظات الخاصة.
+
+الملف: `db/migrations/0019_phone_and_operations.sql`
+
+| الجدول | الأعمدة | وصفه |
+| --- | --- | --- |
+| `admin_approvals` | 11 | قرار كبير ينتظر مشرف ثاني: تعويض فوق حد المشرف الواحد، أو تغيير واسع في قيمة. |
+| `buy_requests` | 20 | المشتري يعلن وش يبي وبكم، وثمنه محجوز من لحظتها. أي لاعب عنده البضاعة يبيع له كلها أو بعضها. |
+| `module_pauses` | 8 | إيقاف مؤقت لوحدة معطلة. القراءة والإيصالات والاعتراضات والمواعيد تبقى شغالة. |
+| `notes` | 7 |  |
+
+```mermaid
+erDiagram
+  admin_users ||--o{ admin_approvals : "decided_by"
+  admin_users ||--o{ admin_approvals : "requested_by"
+  cities ||--o{ buy_requests : "city_id"
+  currencies ||--o{ buy_requests : "currency"
+  admin_users ||--o{ module_pauses : "ended_by"
+  admin_users ||--o{ module_pauses : "started_by"
+  characters ||--o{ notes : "character_id"
 ```

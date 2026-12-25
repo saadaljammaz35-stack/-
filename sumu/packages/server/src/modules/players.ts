@@ -1,9 +1,12 @@
 import {
+  DEFAULT_WIDGETS,
   defaultLayout,
   type AvatarKeyDto,
   type CharacterDto,
   type CityDto,
+  HOME_WIDGETS,
   type HomeDto,
+  type HomeWidget,
   type MeDto,
   type ModuleId,
   MODULES,
@@ -11,6 +14,7 @@ import {
   type PhoneSettingsDto,
   type PlayerCardDto,
   resolveLayout,
+  type Wallpaper,
 } from '@sumu/contracts';
 import { dayNumber, nextDailyOccurrence, RIYADH } from '@sumu/economy';
 import type { Selectable } from 'kysely';
@@ -28,6 +32,7 @@ import { dropFollows, unreadThreads } from './follows.ts';
 import { freelanceSummary } from './freelance.ts';
 import { once } from './idempotency.ts';
 import { looksOf, type Wardrobe, wardrobe } from './looks.ts';
+import { pausedAreas } from './paused.ts';
 import { membershipAt } from './membership.ts';
 import { payClock, periodDue } from './payroll.ts';
 import { setting } from './settings.ts';
@@ -315,6 +320,10 @@ function phoneDto(
     notifyTransfers: row.notify_transfers,
     notifyRewards: row.notify_rewards,
     welcomeDone: row.welcome_done_at !== null,
+    lockScreen: row.lock_screen,
+    wallpaper: row.wallpaper,
+    // قيمة محفوظة انشالت من التطبيق ما تكسر الشاشة.
+    widgets: (row.widgets ?? [...DEFAULT_WIDGETS]).filter((id) => HOME_WIDGETS.includes(id)),
     looks: looksOf(row, have),
   };
 }
@@ -341,6 +350,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     trip,
     contest,
     unreadMessages,
+    paused,
   ] = await Promise.all([
     me(db, deps, actor),
     cities(db, { id: character.city_id }),
@@ -380,6 +390,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     nextTrip(db, actor.characterId),
     nextContest(db, actor, now),
     unreadThreads(db, actor.characterId),
+    pausedAreas(db),
   ]);
   const { kind } = profile.world;
   const payday = nextDailyOccurrence(now, clock.at, clock.zone);
@@ -420,6 +431,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     contest,
     unreadNotifications: Number(unread.count),
     unreadMessages,
+    paused,
     phone: phoneDto(phone, kind, await wardrobe(db, actor.characterId, now, member?.tier ?? null)),
     modules: MODULES.map((module) => ({ id: module.id, status: moduleStatus(module, kind) })),
   };
@@ -462,6 +474,10 @@ export interface PhonePatch {
   readonly notifyTransfers?: boolean | undefined;
   readonly notifyRewards?: boolean | undefined;
   readonly welcomeDone?: boolean | undefined;
+  readonly lockScreen?: boolean | undefined;
+  readonly wallpaper?: Wallpaper | null | undefined;
+  /** null يرجع الترتيب الأصلي. */
+  readonly widgets?: HomeWidget[] | null | undefined;
 }
 
 export async function updatePhone(
@@ -486,6 +502,9 @@ export async function updatePhone(
       throw new AppError('VALIDATION', { field: 'layout' });
     }
   }
+  if (patch.widgets && new Set(patch.widgets).size !== patch.widgets.length) {
+    throw new AppError('VALIDATION', { field: 'widgets' });
+  }
   return transact(deps, async (trx) => {
     const row = await trx
       .updateTable('phone_settings')
@@ -501,6 +520,11 @@ export async function updatePhone(
         ...(patch.welcomeDone === undefined
           ? {}
           : { welcome_done_at: patch.welcomeDone ? now : null }),
+        ...(patch.lockScreen === undefined ? {} : { lock_screen: patch.lockScreen }),
+        ...(patch.wallpaper === undefined ? {} : { wallpaper: patch.wallpaper }),
+        ...(patch.widgets === undefined
+          ? {}
+          : { widgets: patch.widgets === null ? null : json(patch.widgets) }),
         updated_at: now,
       })
       .where('character_id', '=', actor.characterId)

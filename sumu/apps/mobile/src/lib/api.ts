@@ -27,7 +27,11 @@ export const api = createClient({
 
 /** عبارة مفهومة للاعب. بلا أي تفصيل تقني. */
 export function messageOf(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiError) {
+    // الوحدة الموقفة: نص الإدارة يقول للاعب وش صاير بالضبط.
+    const note = error.code === 'MODULE_PAUSED' ? error.details['note'] : undefined;
+    return typeof note === 'string' && note !== '' ? note : error.message;
+  }
   if (error instanceof NetworkError) {
     return 'ما وصلنا للخادم. تأكد من اتصالك وجرّب مرة ثانية';
   }

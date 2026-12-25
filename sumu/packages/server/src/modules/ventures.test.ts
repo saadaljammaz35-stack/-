@@ -470,6 +470,8 @@ async function landFor(player: TestPlayer, area: number) {
     .where('world_id', '=', player.me.world.id)
     .where('type', '=', 'land')
     .where('owner_kind', '=', 'system')
+    // المعروض في مزاد مقفول على سوقه.
+    .where('locked_by', 'is', null)
     .where('city_id', '=', 'riyadh')
     .where('district_id', 'in', HOMES)
     .limit(1)

@@ -1,4 +1,11 @@
-import { ERRORS, type ErrorCode, type RouteDef, type RouteName, routes } from '@sumu/contracts';
+import {
+  ERRORS,
+  type ErrorCode,
+  pauseAreaOf,
+  type RouteDef,
+  type RouteName,
+  routes,
+} from '@sumu/contracts';
 import { type Context as HonoContext, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
@@ -7,6 +14,7 @@ import { AppError } from '../errors.ts';
 import { authenticateAdmin } from '../modules/admin.ts';
 import { authenticate } from '../modules/auth.ts';
 import { mediaFile } from '../modules/media.ts';
+import { requireOpen } from '../modules/paused.ts';
 import { toHex } from '../util/crypto.ts';
 import { type Context, createHandlers } from './handlers.ts';
 
@@ -62,6 +70,10 @@ export function createApp(deps: Deps, options: AppOptions = {}): Hono {
       input: unknown,
       context: Context<unknown>,
     ) => Promise<unknown>;
+    const area =
+      definition.auth === 'player' && definition.method !== 'GET'
+        ? pauseAreaOf(name, definition.path)
+        : null;
     app.on(definition.method, definition.path.replace(/\{(\w+)\}/g, ':$1'), async (c) => {
       const requestId = newRequestId(deps);
       const started = performance.now();
@@ -72,6 +84,10 @@ export function createApp(deps: Deps, options: AppOptions = {}): Hono {
         const key = c.req.header('idempotency-key') ?? '';
         if (definition.idempotent && !UUID.test(key))
           throw new AppError('IDEMPOTENCY_KEY_REQUIRED');
+        if (area !== null && 'characterId' in (actor as object)) {
+          const { characterId } = actor as { characterId: string };
+          await requireOpen(deps, area, characterId, definition.idempotent ? key : null);
+        }
         const output = await handler(input, {
           actor: actor as never,
           ip: options.clientIp?.(c) ?? 'local',

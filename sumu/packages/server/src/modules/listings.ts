@@ -147,7 +147,7 @@ async function deliverGoods(
     .execute();
 }
 
-const personalOnly = (buyer: PartyRef, goodId: string) => {
+export const personalOnly = (buyer: PartyRef, goodId: string) => {
   if (buyer.kind === 'character' && goodOf(goodId)?.personal !== true) {
     throw new AppError('NOT_SUITABLE');
   }
@@ -889,7 +889,12 @@ interface Deal {
 }
 
 /** ينقل المال والأصل ويحدث العرض في معاملة واحدة. العرض مقفل من المستدعي. */
-async function complete(trx: Trx, deps: Deps, row: ListingRow, deal: Deal): Promise<void> {
+export async function completeTrade(
+  trx: Trx,
+  deps: Deps,
+  row: ListingRow,
+  deal: Deal,
+): Promise<{ receivedMinor: bigint }> {
   const now = deps.clock.now();
   const seller: PartyRef = { kind: row.seller_kind, id: row.seller_id };
   const total = deal.unitMinor * deal.quantity;
@@ -988,6 +993,7 @@ async function complete(trx: Trx, deps: Deps, row: ListingRow, deal: Deal): Prom
     { party: deal.buyer, types: ['balance', 'market', 'company', 'property'] },
   ]);
   await emit(trx, deps, row.world_id, merge([...sellers, ...buyers]));
+  return { receivedMinor: total - fee };
 }
 
 const merge = (batches: Awaited<ReturnType<typeof eventsFor>>) => {
@@ -1055,7 +1061,7 @@ export async function buyListing(
         throw new AppError('PRICE_CHANGED', { unitMinor: row.unit_minor.toString() });
       }
       const target = await buyerFor(trx, actor, row, input);
-      await complete(trx, deps, row, {
+      await completeTrade(trx, deps, row, {
         ...target,
         quantity,
         unitMinor: row.unit_minor,
@@ -1242,7 +1248,7 @@ export async function answerOffer(
         currency: row.currency,
         link: { type: 'module', id: 'city_market' },
       });
-      await complete(trx, deps, row, {
+      await completeTrade(trx, deps, row, {
         buyer: { kind: offer.buyer_kind, id: offer.buyer_id },
         branchId: offer.branch_id,
         quantity: offer.quantity,

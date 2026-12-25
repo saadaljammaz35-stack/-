@@ -2,6 +2,7 @@ import { colors } from '@sumu/ui';
 import { type Href, Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { LockScreen } from '../../features/LockScreen.tsx';
 import { PreviewSheet } from '../../features/PreviewSheet.tsx';
 import { useHome } from '../../lib/queries.ts';
 import { startRealtime } from '../../lib/realtime.ts';
@@ -56,6 +57,7 @@ export default function GameLayout() {
         }}
       />
       <PreviewSheet />
+      <LockScreen home={home.data} />
     </>
   );
 }

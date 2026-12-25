@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { api, auth, can, useToken } from './api.ts';
 import { label } from './labels.ts';
+import { Approvals } from './pages/Approvals.tsx';
 import { Audit } from './pages/Audit.tsx';
 import { Banks } from './pages/Banks.tsx';
 import { Clubs } from './pages/Clubs.tsx';
@@ -13,6 +14,8 @@ import { Exchange } from './pages/Exchange.tsx';
 import { Jobs } from './pages/Jobs.tsx';
 import { Ledger } from './pages/Ledger.tsx';
 import { Login } from './pages/Login.tsx';
+import { Market } from './pages/Market.tsx';
+import { Modules } from './pages/Modules.tsx';
 import { Overview } from './pages/Overview.tsx';
 import { Player } from './pages/Player.tsx';
 import { Players } from './pages/Players.tsx';
@@ -25,7 +28,8 @@ import { Button, Loading, Problem } from './ui.tsx';
 interface Page {
   readonly path: string;
   readonly title: string;
-  readonly permission: string;
+  /** صلاحية وحدة، أو أي وحدة من مجموعة. */
+  readonly permission: string | readonly string[];
   readonly render: (me: AdminMeDto) => ReactNode;
 }
 
@@ -39,6 +43,7 @@ const PAGES: readonly Page[] = [
   { path: '/players', title: 'اللاعبون', permission: 'players.read', render: () => <Players /> },
   { path: '/ledger', title: 'الدفتر', permission: 'ledger.read', render: () => <Ledger /> },
   { path: '/economy', title: 'الاقتصاد', permission: 'ledger.read', render: () => <Economy /> },
+  { path: '/market', title: 'السوق', permission: 'market.read', render: () => <Market /> },
   { path: '/banks', title: 'البنوك', permission: 'banks.read', render: (me) => <Banks me={me} /> },
   {
     path: '/exchange',
@@ -71,6 +76,18 @@ const PAGES: readonly Page[] = [
     render: (me) => <Clubs me={me} />,
   },
   { path: '/store', title: 'المتجر', permission: 'store.read', render: () => <Store /> },
+  {
+    path: '/modules',
+    title: 'الوحدات',
+    permission: 'modules.read',
+    render: (me) => <Modules me={me} />,
+  },
+  {
+    path: '/approvals',
+    title: 'المراجعة',
+    permission: ['compensate', 'settings.write', 'audit.read'],
+    render: (me) => <Approvals me={me} />,
+  },
   { path: '/jobs', title: 'المهام', permission: 'jobs.read', render: (me) => <Jobs me={me} /> },
   {
     path: '/settings',
@@ -99,7 +116,7 @@ function Shell({ me }: { readonly me: AdminMeDto }) {
   const path = usePath();
   const client = useQueryClient();
   // يظهر لكل دور ما يملكه فقط، والخادم يتحقق من كل طلب بنفسه.
-  const pages = PAGES.filter(({ permission }) => can(me, permission));
+  const pages = PAGES.filter(({ permission }) => [permission].flat().some((one) => can(me, one)));
   const publicNo = /^\/players\/(\d{7})$/.exec(path)?.[1];
   const current =
     pages.find((page) => page.path === path) ??

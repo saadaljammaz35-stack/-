@@ -10,6 +10,7 @@ import { AppError, found } from '../errors.ts';
 import { sha256Bytes } from '../util/crypto.ts';
 import { newId, newToken } from '../util/ids.ts';
 import { searchKey } from '../util/text.ts';
+import { askApproval, isWideChange } from './approvals.ts';
 import { listAccounts, parseCursor } from './bank.ts';
 import { emit } from './events.ts';
 import { once } from './idempotency.ts';
@@ -44,6 +45,10 @@ const ALL = [
   'content.read',
   'content.moderate',
   'store.read',
+  'market.read',
+  'modules.read',
+  // إيقاف وحدة معطلة مؤقتاً ورجوعها.
+  'modules.pause',
 ] as const;
 export type Permission = (typeof ALL)[number];
 
@@ -64,8 +69,18 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'exchange.read',
     'exchange.order',
     'store.read',
+    'market.read',
+    'modules.read',
+    'modules.pause',
   ],
-  support: ['players.read', 'courts.read', 'reports.read', 'reports.decide', 'content.read'],
+  support: [
+    'players.read',
+    'courts.read',
+    'reports.read',
+    'reports.decide',
+    'content.read',
+    'modules.read',
+  ],
   content: [
     'players.read',
     'players.suspend',
@@ -74,7 +89,14 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'content.read',
     'content.moderate',
   ],
-  events: ['settings.read', 'jobs.read', 'players.read', 'contests.read', 'contests.manage'],
+  events: [
+    'settings.read',
+    'jobs.read',
+    'players.read',
+    'contests.read',
+    'contests.manage',
+    'modules.read',
+  ],
   auditor: [
     'overview',
     'ledger.read',
@@ -91,6 +113,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'contests.read',
     'content.read',
     'store.read',
+    'market.read',
+    'modules.read',
   ],
 };
 
@@ -436,7 +460,10 @@ export async function changePlayerStatus(
 }
 
 /** سقف مقترح للتعويض الفردي بمشرف واحد: 100,000 ريال. ما فوقه يحتاج مراجعة ثانية في مرحلة لاحقة. */
+/** فوقه ينتظر مشرف ثاني. */
 const COMPENSATION_LIMIT = 10_000_000n;
+/** ما يعبره أي تعويض ولو بمشرفين. */
+const COMPENSATION_CEILING = 1_000_000_000n;
 
 export async function compensate(
   deps: Deps,
@@ -444,10 +471,10 @@ export async function compensate(
   key: string,
   publicNo: string,
   input: { amountMinor: string; ticket: string; reason: string },
-): Promise<{ reference: string }> {
+): Promise<{ reference: string | null; approvalId: string | null }> {
   const amount = BigInt(input.amountMinor);
-  if (amount > COMPENSATION_LIMIT)
-    throw new AppError('LIMIT_PER_TRANSFER', { limitMinor: COMPENSATION_LIMIT.toString() });
+  if (amount > COMPENSATION_CEILING)
+    throw new AppError('LIMIT_PER_TRANSFER', { limitMinor: COMPENSATION_CEILING.toString() });
   const row = await playerRow(deps.db, publicNo);
   return once(
     deps,
@@ -459,49 +486,84 @@ export async function compensate(
       request: { publicNo, ...input },
     },
     async (trx) => {
-      const { ledger_account_id: accountId } = await trx
-        .selectFrom('bank_accounts')
-        .select('ledger_account_id')
-        .where('character_id', '=', row.id)
-        .where('is_primary', '=', true)
-        .executeTakeFirstOrThrow();
-      const posted = await post(trx, deps, {
-        worldId: row.world_id,
-        kind: 'compensation',
-        dedupeKey: `compensation:${actor.adminId}:${key}`,
-        currency: 'SAR',
-        occurredAt: deps.clock.now(),
-        metadata: { ticket: input.ticket },
-        postings: [
-          {
-            accountId: await systemAccountId(trx, row.world_id, 'issuance', 'SAR'),
-            amountMinor: -amount,
-            entryKind: 'system',
-            counterpartyId: row.id,
-          },
-          {
-            accountId,
-            amountMinor: amount,
-            entryKind: 'compensation',
-            subject: `بلاغ ${input.ticket}`,
-          },
-        ],
-      });
-      await audit(trx, deps, {
+      if (amount > COMPENSATION_LIMIT) {
+        const approvalId = await askApproval(trx, deps, {
+          kind: 'compensation',
+          target: publicNo,
+          payload: { amountMinor: input.amountMinor, ticket: input.ticket },
+          reason: input.reason,
+          adminId: actor.adminId,
+        });
+        return { reference: null, approvalId };
+      }
+      const reference = await payCompensation(trx, deps, {
         adminId: actor.adminId,
-        action: 'player.compensate',
-        target: publicNo,
+        dedupeKey: `compensation:${actor.adminId}:${key}`,
+        publicNo,
+        amountMinor: amount,
+        ticket: input.ticket,
         reason: input.reason,
-        details: {
-          ticket: input.ticket,
-          amountMinor: input.amountMinor,
-          reference: posted.reference,
-        },
       });
-      await emit(trx, deps, row.world_id, [{ characterId: row.id, types: ['balance'] }]);
-      return { reference: posted.reference };
+      return { reference, approvalId: null };
     },
   );
+}
+
+/** قيد التعويض نفسه، سواء نزل مباشرة أو بعد اعتماد مشرف ثاني. */
+export async function payCompensation(
+  trx: Trx,
+  deps: Deps,
+  input: {
+    adminId: string;
+    dedupeKey: string;
+    publicNo: string;
+    amountMinor: bigint;
+    ticket: string;
+    reason: string;
+  },
+): Promise<string> {
+  const row = await playerRow(trx, input.publicNo);
+  const { ledger_account_id: accountId } = await trx
+    .selectFrom('bank_accounts')
+    .select('ledger_account_id')
+    .where('character_id', '=', row.id)
+    .where('is_primary', '=', true)
+    .executeTakeFirstOrThrow();
+  const posted = await post(trx, deps, {
+    worldId: row.world_id,
+    kind: 'compensation',
+    dedupeKey: input.dedupeKey,
+    currency: 'SAR',
+    occurredAt: deps.clock.now(),
+    metadata: { ticket: input.ticket },
+    postings: [
+      {
+        accountId: await systemAccountId(trx, row.world_id, 'issuance', 'SAR'),
+        amountMinor: -input.amountMinor,
+        entryKind: 'system',
+        counterpartyId: row.id,
+      },
+      {
+        accountId,
+        amountMinor: input.amountMinor,
+        entryKind: 'compensation',
+        subject: `بلاغ ${input.ticket}`,
+      },
+    ],
+  });
+  await audit(trx, deps, {
+    adminId: input.adminId,
+    action: 'player.compensate',
+    target: input.publicNo,
+    reason: input.reason,
+    details: {
+      ticket: input.ticket,
+      amountMinor: input.amountMinor.toString(),
+      reference: posted.reference,
+    },
+  });
+  await emit(trx, deps, row.world_id, [{ characterId: row.id, types: ['balance'] }]);
+  return posted.reference;
 }
 
 /* ---------- الدفتر والمهام ---------- */
@@ -643,10 +705,18 @@ export async function listSettings(deps: Deps): Promise<AdminSettingDto[]> {
     ])
     .orderBy('e.version', 'desc')
     .execute();
+  const waiting = await deps.db
+    .selectFrom('admin_approvals as p')
+    .innerJoin('admin_users as a', 'a.id', 'p.requested_by')
+    .select(['p.id', 'p.target', 'p.payload', 'p.requested_at', 'a.display_name as by'])
+    .where('p.kind', '=', 'setting')
+    .where('p.status', '=', 'pending')
+    .execute();
   return Object.entries(SETTINGS).map(([key, definition]) => {
     const versions = rows.filter((row) => row.key === key);
     const current = found(versions.find((row) => row.effective_from <= now));
     const next = versions.find((row) => row.effective_from > now && row.version > current.version);
+    const pending = waiting.find((row) => row.target === key);
     return {
       key,
       label: definition.label,
@@ -660,6 +730,14 @@ export async function listSettings(deps: Deps): Promise<AdminSettingDto[]> {
             version: next.version,
             value: next.value,
             effectiveFrom: next.effective_from.toISOString(),
+          }
+        : null,
+      pending: pending
+        ? {
+            id: pending.id,
+            value: pending.payload['to'],
+            by: pending.by,
+            at: pending.requested_at.toISOString(),
           }
         : null,
       history: versions.map((row) => ({
@@ -719,45 +797,90 @@ export async function changeSetting(
   if (effectiveFrom.getTime() < now.getTime() - 60_000)
     throw new AppError('VALIDATION', { field: 'effectiveFrom' });
   await transact(deps, async (trx) => {
-    const latest = await trx
-      .selectFrom('economy_settings')
-      .select(['version', 'value'])
-      .where('key', '=', key)
-      .orderBy('version', 'desc')
-      .limit(1)
-      .executeTakeFirstOrThrow();
-    if (latest.version !== input.expectedVersion)
-      throw new AppError('SETTING_CONFLICT', { version: latest.version });
-    const inserted = await trx
-      .insertInto('economy_settings')
-      .values({
-        key,
-        version: latest.version + 1,
-        value: json(input.value),
-        status: 'proposed',
-        effective_from: effectiveFrom,
-        created_by: actor.adminId,
+    const latest = await latestSetting(trx, key, input.expectedVersion);
+    if (isWideChange(latest.value, input.value)) {
+      await askApproval(trx, deps, {
+        kind: 'setting',
+        target: key,
+        payload: {
+          from: latest.value,
+          to: input.value,
+          version: latest.version,
+          effectiveFrom: input.effectiveFrom,
+        },
         reason: input.reason,
-        created_at: now,
-      })
-      .onConflict((oc) => oc.columns(['key', 'version']).doNothing())
-      .returning('version')
-      .executeTakeFirst();
-    if (inserted === undefined) throw new AppError('SETTING_CONFLICT');
-    await audit(trx, deps, {
+        adminId: actor.adminId,
+      });
+      return;
+    }
+    await applySetting(trx, deps, {
       adminId: actor.adminId,
-      action: 'setting.change',
-      target: key,
+      key,
+      value: input.value,
+      expectedVersion: input.expectedVersion,
+      effectiveFrom,
       reason: input.reason,
-      details: {
-        from: latest.value,
-        to: input.value,
-        version: inserted.version,
-        effectiveFrom: effectiveFrom.toISOString(),
-      },
     });
   });
   return found((await listSettings(deps)).find((item) => item.key === key));
+}
+
+async function latestSetting(trx: Trx, key: string, expected: number) {
+  const latest = await trx
+    .selectFrom('economy_settings')
+    .select(['version', 'value'])
+    .where('key', '=', key)
+    .orderBy('version', 'desc')
+    .limit(1)
+    .executeTakeFirstOrThrow();
+  if (latest.version !== expected) {
+    throw new AppError('SETTING_CONFLICT', { version: latest.version });
+  }
+  return latest;
+}
+
+/** الإصدار الجديد نفسه، سواء نزل مباشرة أو بعد اعتماد مشرف ثاني. */
+export async function applySetting(
+  trx: Trx,
+  deps: Deps,
+  input: {
+    adminId: string;
+    key: string;
+    value: unknown;
+    expectedVersion: number;
+    effectiveFrom: Date;
+    reason: string;
+  },
+): Promise<void> {
+  const latest = await latestSetting(trx, input.key, input.expectedVersion);
+  const inserted = await trx
+    .insertInto('economy_settings')
+    .values({
+      key: input.key,
+      version: latest.version + 1,
+      value: json(input.value),
+      status: 'proposed',
+      effective_from: input.effectiveFrom,
+      created_by: input.adminId,
+      reason: input.reason,
+      created_at: deps.clock.now(),
+    })
+    .onConflict((oc) => oc.columns(['key', 'version']).doNothing())
+    .returning('version')
+    .executeTakeFirst();
+  if (inserted === undefined) throw new AppError('SETTING_CONFLICT');
+  await audit(trx, deps, {
+    adminId: input.adminId,
+    action: 'setting.change',
+    target: input.key,
+    reason: input.reason,
+    details: {
+      from: latest.value,
+      to: input.value,
+      version: inserted.version,
+      effectiveFrom: input.effectiveFrom.toISOString(),
+    },
+  });
 }
 
 export async function auditEntries(

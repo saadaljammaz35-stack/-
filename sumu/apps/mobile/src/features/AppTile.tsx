@@ -2,6 +2,7 @@ import type { ModuleId } from '@sumu/contracts';
 import { colors } from '@sumu/ui';
 import { Image, StyleSheet, View } from 'react-native';
 import { useLooks } from '../lib/looks.ts';
+import { t } from '../strings/index.ts';
 import { appIcons } from '../theme/art.ts';
 import { useLayout } from '../ui/layout.ts';
 import { Press } from '../ui/Press.tsx';
@@ -96,10 +97,13 @@ export function AppLabel({ id }: { readonly id: ModuleId }) {
 export function AppTile({
   id,
   badge = 0,
+  paused = false,
   onPress,
 }: {
   readonly id: ModuleId;
   readonly badge?: number;
+  /** وحدة موقفة مؤقتاً: تنفتح للقراءة، وأيقونتها باهتة. */
+  readonly paused?: boolean;
   readonly onPress: () => void;
 }) {
   const { cell, icon, row } = useGrid();
@@ -108,11 +112,15 @@ export function AppTile({
     <Press
       testID={`app-${id}`}
       onPress={onPress}
-      accessibilityLabel={badge > 0 ? `${name}، ${badge}` : name}
+      accessibilityLabel={[name, badge > 0 ? badge : null, paused ? t.paused.tag : null]
+        .filter((part) => part !== null)
+        .join('، ')}
       style={{ width: cell, minHeight: row, justifyContent: 'flex-start', alignItems: 'center' }}
     >
       <View>
-        <AppGlyph id={id} size={icon} />
+        <View style={paused ? styles.paused : null}>
+          <AppGlyph id={id} size={icon} />
+        </View>
         {badge > 0 ? (
           <View style={styles.badge}>
             <Txt w="bold" center allowFontScaling={false} style={styles.badgeText}>
@@ -127,6 +135,7 @@ export function AppTile({
 }
 
 const styles = StyleSheet.create({
+  paused: { opacity: 0.38 },
   round: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   ring: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 14, lineHeight: 21, marginTop: 8, paddingHorizontal: 2 },

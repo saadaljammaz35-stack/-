@@ -1216,7 +1216,7 @@
                         "type": "object",
                         "properties": {
                           "apps": {
-                            "maxItems": 42,
+                            "maxItems": 47,
                             "type": "array",
                             "items": {
                               "type": "string",
@@ -1249,6 +1249,7 @@
                                 "jobs",
                                 "study",
                                 "freelance",
+                                "projects",
                                 "auctions",
                                 "garage",
                                 "government",
@@ -1260,6 +1261,10 @@
                                 "clubs",
                                 "membership",
                                 "store",
+                                "credit",
+                                "trader_tools",
+                                "notes",
+                                "games",
                                 "transactions",
                                 "notifications",
                                 "settings"
@@ -1267,7 +1272,7 @@
                             }
                           },
                           "other": {
-                            "maxItems": 42,
+                            "maxItems": 47,
                             "type": "array",
                             "items": {
                               "type": "string",
@@ -1300,6 +1305,7 @@
                                 "jobs",
                                 "study",
                                 "freelance",
+                                "projects",
                                 "auctions",
                                 "garage",
                                 "government",
@@ -1311,6 +1317,10 @@
                                 "clubs",
                                 "membership",
                                 "store",
+                                "credit",
+                                "trader_tools",
+                                "notes",
+                                "games",
                                 "transactions",
                                 "notifications",
                                 "settings"
@@ -1319,7 +1329,7 @@
                           },
                           "removed": {
                             "default": [],
-                            "maxItems": 42,
+                            "maxItems": 47,
                             "type": "array",
                             "items": {
                               "type": "string",
@@ -1352,6 +1362,7 @@
                                 "jobs",
                                 "study",
                                 "freelance",
+                                "projects",
                                 "auctions",
                                 "garage",
                                 "government",
@@ -1363,6 +1374,10 @@
                                 "clubs",
                                 "membership",
                                 "store",
+                                "credit",
+                                "trader_tools",
+                                "notes",
+                                "games",
                                 "transactions",
                                 "notifications",
                                 "settings"
@@ -1397,6 +1412,47 @@
                   },
                   "welcomeDone": {
                     "type": "boolean"
+                  },
+                  "lockScreen": {
+                    "type": "boolean"
+                  },
+                  "wallpaper": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "riyadh",
+                          "dunes",
+                          "palms",
+                          "sadu",
+                          "stars"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "widgets": {
+                    "anyOf": [
+                      {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "trip",
+                            "contest",
+                            "income",
+                            "stocks",
+                            "news"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -9957,6 +10013,782 @@
           },
           "409": {
             "description": "TOO_SOON: بدري شوي. انتظر المهلة وجرّب مرة ثانية\nOWN_FILE: ما تقدر تقرر على ملفك الوظيفي بنفسك",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notes": {
+      "get": {
+        "operationId": "notes",
+        "summary": "ملاحظات اللاعب الخاصة. ما يشوفها غيره",
+        "tags": [
+          "notes"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Note"
+                      }
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addNote",
+        "summary": "ملاحظة جديدة",
+        "tags": [
+          "notes"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notes/{id}": {
+      "patch": {
+        "operationId": "editNote",
+        "summary": "تعديل ملاحظة أو تثبيتها",
+        "tags": [
+          "notes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteNote",
+        "summary": "حذف ملاحظة نهائياً",
+        "tags": [
+          "notes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wanted": {
+      "get": {
+        "operationId": "wantedList",
+        "summary": "طلبات الشراء المفتوحة وطلباتي",
+        "tags": [
+          "wanted"
+        ],
+        "parameters": [
+          {
+            "name": "goodId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Wanted"
+                      }
+                    },
+                    "mine": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Wanted"
+                      }
+                    },
+                    "feeBps": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "mine",
+                    "feeBps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addWanted",
+        "summary": "طلب شراء بسعر تحدده، وثمنه ينحجز لين يكتمل أو ينتهي",
+        "tags": [
+          "wanted"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "goodId": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "unitMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "branchId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "goodId",
+                  "quantity",
+                  "unitMinor",
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wanted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nCONTENT_PRIVATE: النص فيه رقم اتصال أو بريد أو موقع فعلي. شيله حفاظاً على خصوصيتك وانشر",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSUFFICIENT_FUNDS: رصيدك ما يكفي\nNOT_SUITABLE: هذا الموقع ما يناسب نشاط الشركة\nLIMIT_REACHED: وصلت الحد المسموح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wanted/{id}": {
+      "get": {
+        "operationId": "wanted",
+        "summary": "طلب شراء وما عندك له من بضاعة",
+        "tags": [
+          "wanted"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "$ref": "#/components/schemas/Wanted"
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "belonging",
+                              "stock"
+                            ]
+                          },
+                          "assetId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "companyId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "free": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "assetId",
+                          "companyId",
+                          "label",
+                          "free"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "feeBps": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "item",
+                    "sources",
+                    "feeBps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelWanted",
+        "summary": "إلغاء طلب شراء ويرجع الباقي من ثمنه المحجوز",
+        "tags": [
+          "wanted"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wanted/{id}/fill": {
+      "post": {
+        "operationId": "fillWanted",
+        "summary": "بيع بضاعتك لطلب شراء: البضاعة والمال ينتقلون بنفس اللحظة",
+        "tags": [
+          "wanted"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "مفتاح ثابت للطلب. الإعادة بالمفتاح والبيانات نفسها تعيد النتيجة الأصلية.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "belonging",
+                      "stock"
+                    ]
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "unitMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "assetId",
+                  "quantity",
+                  "unitMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "$ref": "#/components/schemas/Wanted"
+                    },
+                    "receivedMinor": {
+                      "$ref": "#/components/schemas/Minor"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "SAR",
+                        "AED",
+                        "GBP"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "item",
+                    "receivedMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SOLD_OUT: سبقك أحد. الكمية المطلوبة ما هي متوفرة الحين\nNO_STOCK: المخزون ما يكفي لهذي العملية\nPRICE_CHANGED: تغيّر السعر. راجع السعر الجديد ووافق عليه\nOWN_LISTING: هذا عرضك أنت، ما تقدر تشتري من نفسك\nNOT_SUITABLE: هذا الموقع ما يناسب نشاط الشركة",
             "content": {
               "application/json": {
                 "schema": {
@@ -35694,11 +36526,27 @@
                   "type": "object",
                   "properties": {
                     "reference": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "approvalId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
-                    "reference"
+                    "reference",
+                    "approvalId"
                   ],
                   "additionalProperties": false
                 }
@@ -35830,6 +36678,37 @@
                               }
                             ]
                           },
+                          "pending": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "value": {},
+                                  "by": {
+                                    "type": "string"
+                                  },
+                                  "at": {
+                                    "$ref": "#/components/schemas/Instant"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "value",
+                                  "by",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "history": {
                             "type": "array",
                             "items": {
@@ -35877,6 +36756,7 @@
                           "value",
                           "effectiveFrom",
                           "scheduled",
+                          "pending",
                           "history"
                         ],
                         "additionalProperties": false
@@ -36021,6 +36901,37 @@
                         }
                       ]
                     },
+                    "pending": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "value": {},
+                            "by": {
+                              "type": "string"
+                            },
+                            "at": {
+                              "$ref": "#/components/schemas/Instant"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "value",
+                            "by",
+                            "at"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "history": {
                       "type": "array",
                       "items": {
@@ -36068,6 +36979,7 @@
                     "value",
                     "effectiveFrom",
                     "scheduled",
+                    "pending",
                     "history"
                   ],
                   "additionalProperties": false
@@ -36116,7 +37028,7 @@
             }
           },
           "409": {
-            "description": "SETTING_CONFLICT: تغيّرت القيمة من شخص ثاني، حدّث الصفحة وراجعها",
+            "description": "SETTING_CONFLICT: تغيّرت القيمة من شخص ثاني، حدّث الصفحة وراجعها\nAPPROVAL_PENDING: فيه طلب ينتظر المراجعة على نفس البند",
             "content": {
               "application/json": {
                 "schema": {
@@ -38332,6 +39244,813 @@
         }
       }
     },
+    "/admin/v1/pauses": {
+      "get": {
+        "operationId": "adminPauses",
+        "summary": "الوحدات القابلة للإيقاف والموقوف منها وسجلها",
+        "tags": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "areas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "enum": [
+                              "transfers",
+                              "fx",
+                              "savings",
+                              "financing",
+                              "banks",
+                              "jobs",
+                              "freelance",
+                              "study",
+                              "market",
+                              "property",
+                              "projects",
+                              "companies",
+                              "auctions",
+                              "stocks",
+                              "travel",
+                              "airlines",
+                              "vehicles",
+                              "government",
+                              "perks",
+                              "contests",
+                              "clubs",
+                              "community",
+                              "messages",
+                              "store"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "active": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "area": {
+                            "type": "string",
+                            "enum": [
+                              "transfers",
+                              "fx",
+                              "savings",
+                              "financing",
+                              "banks",
+                              "jobs",
+                              "freelance",
+                              "study",
+                              "market",
+                              "property",
+                              "projects",
+                              "companies",
+                              "auctions",
+                              "stocks",
+                              "travel",
+                              "airlines",
+                              "vehicles",
+                              "government",
+                              "perks",
+                              "contests",
+                              "clubs",
+                              "community",
+                              "messages",
+                              "store"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "startedBy": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "$ref": "#/components/schemas/Instant"
+                          },
+                          "endedBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endedAt": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Instant"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "area",
+                          "name",
+                          "note",
+                          "reason",
+                          "startedBy",
+                          "startedAt",
+                          "endedBy",
+                          "endedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "past": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "area": {
+                            "type": "string",
+                            "enum": [
+                              "transfers",
+                              "fx",
+                              "savings",
+                              "financing",
+                              "banks",
+                              "jobs",
+                              "freelance",
+                              "study",
+                              "market",
+                              "property",
+                              "projects",
+                              "companies",
+                              "auctions",
+                              "stocks",
+                              "travel",
+                              "airlines",
+                              "vehicles",
+                              "government",
+                              "perks",
+                              "contests",
+                              "clubs",
+                              "community",
+                              "messages",
+                              "store"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "startedBy": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "$ref": "#/components/schemas/Instant"
+                          },
+                          "endedBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endedAt": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Instant"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "area",
+                          "name",
+                          "note",
+                          "reason",
+                          "startedBy",
+                          "startedAt",
+                          "endedBy",
+                          "endedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "areas",
+                    "active",
+                    "past"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminPause",
+        "summary": "إيقاف مؤقت لوحدة معطلة. القراءة والاعتراض والإلغاء والمواعيد تبقى شغالة",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "area": {
+                    "type": "string",
+                    "enum": [
+                      "transfers",
+                      "fx",
+                      "savings",
+                      "financing",
+                      "banks",
+                      "jobs",
+                      "freelance",
+                      "study",
+                      "market",
+                      "property",
+                      "projects",
+                      "companies",
+                      "auctions",
+                      "stocks",
+                      "travel",
+                      "airlines",
+                      "vehicles",
+                      "government",
+                      "perks",
+                      "contests",
+                      "clubs",
+                      "community",
+                      "messages",
+                      "store"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "area",
+                  "note",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/pauses/{id}/end": {
+      "post": {
+        "operationId": "adminResume",
+        "summary": "رجوع الوحدة للعمل",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/approvals": {
+      "get": {
+        "operationId": "adminApprovals",
+        "summary": "قرارات كبيرة تنتظر مشرف ثاني، وآخر ما انحسم",
+        "tags": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Approval"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/approvals/{id}/decide": {
+      "post": {
+        "operationId": "adminDecideApproval",
+        "summary": "اعتماد قرار كبير أو رفضه. صاحب الطلب ما يعتمده بنفسه وفيه مشرف ثاني",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approve": {
+                    "type": "boolean"
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "approve",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approval"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAGE_PASSED: هذي الخطوة خلصت من قبل\nSETTING_CONFLICT: تغيّرت القيمة من شخص ثاني، حدّث الصفحة وراجعها",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/market": {
+      "get": {
+        "operationId": "adminMarket",
+        "summary": "سوق المدينة: أسعار ومخزون وبيع وعروض، مجمّعة بدون أسماء",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "cityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "riyadh",
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "cityId": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "SAR",
+                        "AED",
+                        "GBP"
+                      ]
+                    },
+                    "goods": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "priceMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "wholesaleMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "changeBps": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "sellers": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "stockUnits": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "transitUnits": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "soldUnits": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "soldMinor": {
+                            "$ref": "#/components/schemas/Minor"
+                          },
+                          "missedUnits": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "listings": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "wanted": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "category",
+                          "priceMinor",
+                          "wholesaleMinor",
+                          "changeBps",
+                          "sellers",
+                          "stockUnits",
+                          "transitUnits",
+                          "soldUnits",
+                          "soldMinor",
+                          "missedUnits",
+                          "listings",
+                          "wanted"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "cities",
+                    "cityId",
+                    "currency",
+                    "goods"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/v1/cases": {
       "get": {
         "operationId": "adminCases",
@@ -39144,6 +40863,115 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "paused": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "area": {
+                  "type": "string",
+                  "enum": [
+                    "transfers",
+                    "fx",
+                    "savings",
+                    "financing",
+                    "banks",
+                    "jobs",
+                    "freelance",
+                    "study",
+                    "market",
+                    "property",
+                    "projects",
+                    "companies",
+                    "auctions",
+                    "stocks",
+                    "travel",
+                    "airlines",
+                    "vehicles",
+                    "government",
+                    "perks",
+                    "contests",
+                    "clubs",
+                    "community",
+                    "messages",
+                    "store"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "modules": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "city_market",
+                      "real_estate",
+                      "aviation",
+                      "main_bank",
+                      "identity",
+                      "contracts",
+                      "documents",
+                      "stocks",
+                      "storefront",
+                      "company_hub",
+                      "shipments",
+                      "second_bank",
+                      "health",
+                      "news",
+                      "hospitality",
+                      "booking",
+                      "road_transport",
+                      "rival_airline",
+                      "telecom",
+                      "delivery",
+                      "groceries",
+                      "extra_account",
+                      "portfolio",
+                      "installments",
+                      "tasks",
+                      "jobs",
+                      "study",
+                      "freelance",
+                      "projects",
+                      "auctions",
+                      "garage",
+                      "government",
+                      "courts",
+                      "contests",
+                      "leaders",
+                      "community",
+                      "messages",
+                      "clubs",
+                      "membership",
+                      "store",
+                      "credit",
+                      "trader_tools",
+                      "notes",
+                      "games",
+                      "transactions",
+                      "notifications",
+                      "settings"
+                    ]
+                  }
+                },
+                "note": {
+                  "type": "string"
+                },
+                "since": {
+                  "$ref": "#/$defs/Instant"
+                }
+              },
+              "required": [
+                "area",
+                "name",
+                "modules",
+                "note",
+                "since"
+              ],
+              "additionalProperties": false
+            }
+          },
           "phone": {
             "$ref": "#/$defs/PhoneSettings"
           },
@@ -39183,6 +41011,7 @@
                     "jobs",
                     "study",
                     "freelance",
+                    "projects",
                     "auctions",
                     "garage",
                     "government",
@@ -39194,6 +41023,10 @@
                     "clubs",
                     "membership",
                     "store",
+                    "credit",
+                    "trader_tools",
+                    "notes",
+                    "games",
                     "transactions",
                     "notifications",
                     "settings"
@@ -39232,6 +41065,7 @@
           "contest",
           "unreadNotifications",
           "unreadMessages",
+          "paused",
           "phone",
           "modules"
         ],
@@ -39369,6 +41203,7 @@
                     "jobs",
                     "study",
                     "freelance",
+                    "projects",
                     "auctions",
                     "garage",
                     "government",
@@ -39380,6 +41215,10 @@
                     "clubs",
                     "membership",
                     "store",
+                    "credit",
+                    "trader_tools",
+                    "notes",
+                    "games",
                     "transactions",
                     "notifications",
                     "settings"
@@ -39419,6 +41258,7 @@
                     "jobs",
                     "study",
                     "freelance",
+                    "projects",
                     "auctions",
                     "garage",
                     "government",
@@ -39430,6 +41270,10 @@
                     "clubs",
                     "membership",
                     "store",
+                    "credit",
+                    "trader_tools",
+                    "notes",
+                    "games",
                     "transactions",
                     "notifications",
                     "settings"
@@ -39463,6 +41307,39 @@
           },
           "welcomeDone": {
             "type": "boolean"
+          },
+          "lockScreen": {
+            "type": "boolean"
+          },
+          "wallpaper": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "riyadh",
+                  "dunes",
+                  "palms",
+                  "sadu",
+                  "stars"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "widgets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "trip",
+                "contest",
+                "income",
+                "stocks",
+                "news"
+              ]
+            }
           },
           "looks": {
             "type": "object",
@@ -39503,6 +41380,9 @@
           "notifyTransfers",
           "notifyRewards",
           "welcomeDone",
+          "lockScreen",
+          "wallpaper",
+          "widgets",
           "looks"
         ],
         "additionalProperties": false
@@ -40454,7 +42334,9 @@
               "company_paid",
               "work_offer",
               "work_note",
-              "staff_request"
+              "staff_request",
+              "wanted_filled",
+              "wanted_ended"
             ]
           },
           "subject": {
@@ -40592,6 +42474,7 @@
                           "jobs",
                           "study",
                           "freelance",
+                          "projects",
                           "auctions",
                           "garage",
                           "government",
@@ -40603,6 +42486,10 @@
                           "clubs",
                           "membership",
                           "store",
+                          "credit",
+                          "trader_tools",
+                          "notes",
+                          "games",
                           "transactions",
                           "notifications",
                           "settings"
@@ -44012,6 +45899,147 @@
           "courses"
         ],
         "additionalProperties": false
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "body": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "$ref": "#/$defs/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "pinned",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Wanted": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "goodId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "food",
+              "fashion",
+              "electronics",
+              "home",
+              "luxury",
+              "materials",
+              "supplies"
+            ]
+          },
+          "buyer": {
+            "type": "string"
+          },
+          "buyerKind": {
+            "type": "string",
+            "enum": [
+              "character",
+              "company"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "left": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "unitMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SAR",
+              "AED",
+              "GBP"
+            ]
+          },
+          "cityName": {
+            "type": "string"
+          },
+          "marketMinor": {
+            "$ref": "#/$defs/Minor"
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "filled",
+              "cancelled",
+              "expired"
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "createdAt": {
+            "$ref": "#/$defs/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "goodId",
+          "title",
+          "unit",
+          "category",
+          "buyer",
+          "buyerKind",
+          "quantity",
+          "left",
+          "unitMinor",
+          "currency",
+          "cityName",
+          "marketMinor",
+          "note",
+          "status",
+          "mine",
+          "expiresAt",
+          "createdAt"
+        ],
+        "additionalProperties": false,
+        "description": "طلب شراء من لاعب أو شركة، وثمنه محجوز"
       },
       "MarketGood": {
         "type": "object",
@@ -56562,6 +58590,7 @@
                           "jobs",
                           "study",
                           "freelance",
+                          "projects",
                           "auctions",
                           "garage",
                           "government",
@@ -56573,6 +58602,10 @@
                           "clubs",
                           "membership",
                           "store",
+                          "credit",
+                          "trader_tools",
+                          "notes",
+                          "games",
                           "transactions",
                           "notifications",
                           "settings"
@@ -57624,6 +59657,7 @@
                           "jobs",
                           "study",
                           "freelance",
+                          "projects",
                           "auctions",
                           "garage",
                           "government",
@@ -57635,6 +59669,10 @@
                           "clubs",
                           "membership",
                           "store",
+                          "credit",
+                          "trader_tools",
+                          "notes",
+                          "games",
                           "transactions",
                           "notifications",
                           "settings"
@@ -61284,6 +63322,105 @@
           "appeals",
           "posts",
           "campaigns"
+        ],
+        "additionalProperties": false
+      },
+      "Approval": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "compensation",
+              "setting"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "from": {},
+          "to": {},
+          "reason": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "$ref": "#/$defs/Instant"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "decidedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decisionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "canApprove": {
+            "type": "boolean"
+          },
+          "selfFrom": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "target",
+          "summary",
+          "from",
+          "to",
+          "reason",
+          "requestedBy",
+          "requestedAt",
+          "status",
+          "decidedBy",
+          "decidedAt",
+          "decisionNote",
+          "mine",
+          "canApprove",
+          "selfFrom"
         ],
         "additionalProperties": false
       },

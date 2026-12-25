@@ -379,6 +379,60 @@ export const APP_ICONS: Readonly<Record<ModuleId, IconArt>> = {
       box(27, 43.4, 10, 2.4, 1.2, '#A99E88') +
       lift(fill('M34.6 19.4L25.4 29.2H31L28.8 36.2L38.6 26.2H32.8Z', GOLD)),
   },
+  projects: {
+    ground: 'sand',
+    glyph:
+      lift(box(14, 30, 19, 21.5, 2, IVORY)) +
+      windows([17.6, 25], [34, 41], 4.2, 4, '#C9A15C') +
+      stroke('M43 52V14.5', DEEP, 4.2) +
+      stroke('M22 17.4H54M43 11L30 17.4M43 11L52 17.4', DEEP, 2.7) +
+      stroke('M26.4 18V24.6', '#8A6A34', 1.8) +
+      lift(box(21.6, 24.2, 9.6, 5.4, 1.4, GOLD)) +
+      lift(box(48.4, 18.6, 6, 6.4, 1.4, '#8A5A1C')) +
+      stroke('M10 52.4H54', DEEP, 3),
+  },
+  credit: {
+    ground: 'violet',
+    glyph:
+      stroke(ring(32, 37, 18.4, -112, 112), '#C9BBFA', 6.4) +
+      stroke(ring(32, 37, 18.4, -112, 56), GOLD, 6.4) +
+      lift(stroke('M32 37.4L42.4 27.2', IVORY, 3.8) + dot(32, 37.4, 4.6, IVORY)) +
+      dot(32, 37.4, 1.7, DEEP) +
+      box(22.6, 48.4, 18.8, 4.6, 2.3, IVORY),
+  },
+  trader_tools: {
+    ground: 'forest',
+    glyph:
+      lift(box(15.4, 11, 30, 42, 5, IVORY)) +
+      box(19.6, 15.4, 21.6, 9.4, 2, DEEP) +
+      stroke('M32.4 20.1H37.4', '#8FE0B4', 2.4) +
+      [30.6, 38, 45.4]
+        .map((y, row) => [23, 30.4, 37.8].map((x, column) => box(x - 2.8, y - 2.5, 5.6, 5, 1.5, row === 2 && column === 2 ? '#1E9A5B' : '#C5D6CB')).join(''))
+        .join('') +
+      lift(dot(46.6, 44.6, 8.6, GOLD)) +
+      stroke('M43 47.8L50.2 41.4', '#7A4C0C', 2.1) +
+      dot(43.6, 42, 1.6, '#7A4C0C') +
+      dot(49.6, 47.2, 1.6, '#7A4C0C'),
+  },
+  notes: {
+    ground: 'amber',
+    glyph:
+      lift(fill('M16 13.5H48A2.6 2.6 0 0 1 50.6 16.1V38.4L38.6 51H16A2.6 2.6 0 0 1 13.4 48.4V16.1A2.6 2.6 0 0 1 16 13.5Z', IVORY)) +
+      fill('M50.6 38.4H41.2A2.6 2.6 0 0 0 38.6 41V51Z', '#DCC79C') +
+      stroke('M20 22.4H44M20 29.4H44M20 36.4H33', '#D9BE8B', 2.7) +
+      lift(`<g transform="translate(44.6 44) rotate(38)">${box(-2.7, -17, 5.4, 22, 1.4, '#0B5A46')}${fill('M-2.7 5H2.7L0 11Z', '#F3E3C8')}${box(-2.7, -19.6, 5.4, 3.8, 1.4, '#BFD8CC')}</g>`),
+  },
+  games: {
+    ground: 'cyan',
+    glyph:
+      lift(fill('M21 21H43C51 21 56 29 56 39.4C56 45.6 52.8 49 48.8 49C44.6 49 42.6 43.4 38.6 43.4H25.4C21.4 43.4 19.4 49 15.2 49C11.2 49 8 45.6 8 39.4C8 29 13 21 21 21Z', IVORY)) +
+      stroke('M22 27.4V37.4M17 32.4H27', DEEP, 3.5) +
+      dot(42, 28.6, 2.8, GOLD) +
+      dot(47, 33, 2.8, '#33CBE3') +
+      dot(42, 37.2, 2.8, DEEP) +
+      dot(37, 33, 2.8, '#0FA3C2') +
+      stroke('M32 21V16.6C32 13.6 34 12.6 37 12.6', '#D6F5FA', 2.6),
+  },
   auctions: {
     ground: 'wine',
     glyph:

@@ -2,6 +2,7 @@ import { colors, space } from '@sumu/ui';
 import type { Href } from 'expo-router';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
@@ -14,9 +15,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../lib/store.ts';
 import { connection } from '../lib/connection.ts';
-import { useThemePaper } from '../lib/looks.ts';
+import { useThemePaper, useWallpaper } from '../lib/looks.ts';
 import { useBack } from '../lib/nav.ts';
 import { t } from '../strings/index.ts';
+import { wallpaperArt } from '../theme/art.ts';
 import { IconButton } from './IconButton.tsx';
 import { useKeyboardTop } from './keyboard.ts';
 import { MAX_WIDTH, useLayout } from './layout.ts';
@@ -39,6 +41,8 @@ export interface ScreenProps {
   readonly scroll?: boolean;
   readonly showOffline?: boolean;
   readonly background?: string;
+  /** الشاشة الرئيسية: خلفية الجوال اللي اختارها اللاعب، ثابتة خلف التمرير. */
+  readonly wallpaper?: boolean;
   readonly style?: StyleProp<ViewStyle>;
   readonly scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   /** المحتوى كبر: المحادثة تنزل لآخر رسالة. */
@@ -61,6 +65,7 @@ export function Screen({
   scroll = true,
   showOffline = true,
   background: ground = colors.paper,
+  wallpaper = false,
   style,
   scrollRef,
   onGrow,
@@ -70,6 +75,7 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const { margin } = useLayout();
   const paper = useThemePaper();
+  const chosen = useWallpaper();
   const plain = ground === colors.paper || ground === colors.bankPaper;
   const background = plain && paper !== null ? paper : ground;
   const goBack = useBack(fallback);
@@ -94,6 +100,17 @@ export function Screen({
       testID={testID}
       style={[styles.fill, { backgroundColor: background, paddingTop: insets.top }]}
     >
+      {wallpaper && chosen !== null ? (
+        <Image
+          testID="wallpaper"
+          source={wallpaperArt[chosen].light}
+          resizeMode="cover"
+          style={styles.wallpaper}
+          accessible={false}
+          aria-hidden
+          fadeDuration={0}
+        />
+      ) : null}
       <KeyboardAvoidingView
         style={styles.fill}
         behavior={Platform.OS === 'web' ? undefined : 'padding'}
@@ -170,6 +187,7 @@ export function Screen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  wallpaper: { position: 'absolute', top: 0, bottom: 0, width: '100%', height: '100%' },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingVertical: 6 },
   side: { width: 48 },

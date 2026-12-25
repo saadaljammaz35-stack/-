@@ -1,5 +1,5 @@
 // ملف مولّد من design/art/build.ts (pnpm art). لا يُعدّل باليد.
-import type { AvatarKeyDto, ModuleId } from '@sumu/contracts';
+import type { AvatarKeyDto, ModuleId, Wallpaper } from '@sumu/contracts';
 import type { ImageSourcePropType } from 'react-native';
 
 export const appIcons: Readonly<Record<ModuleId, ImageSourcePropType>> = {
@@ -31,6 +31,11 @@ export const appIcons: Readonly<Record<ModuleId, ImageSourcePropType>> = {
   jobs: require('../../assets/icons/jobs.webp'),
   study: require('../../assets/icons/study.webp'),
   freelance: require('../../assets/icons/freelance.webp'),
+  projects: require('../../assets/icons/projects.webp'),
+  credit: require('../../assets/icons/credit.webp'),
+  trader_tools: require('../../assets/icons/trader_tools.webp'),
+  notes: require('../../assets/icons/notes.webp'),
+  games: require('../../assets/icons/games.webp'),
   auctions: require('../../assets/icons/auctions.webp'),
   garage: require('../../assets/icons/garage.webp'),
   government: require('../../assets/icons/government.webp'),
@@ -139,6 +144,32 @@ export const vehiclePictures: Readonly<Record<string, ImageSourcePropType>> = {
   yacht: require('../../assets/vehicles/yacht.webp'),
   jet: require('../../assets/vehicles/jet.webp'),
   plane: require('../../assets/vehicles/plane.webp'),
+};
+
+/** deep لشاشة القفل، وlight شفافة خلف تطبيقات الرئيسية. */
+export const wallpaperArt: Readonly<
+  Record<Wallpaper, { readonly deep: ImageSourcePropType; readonly light: ImageSourcePropType }>
+> = {
+  riyadh: {
+    deep: require('../../assets/wallpapers/riyadh_deep.webp'),
+    light: require('../../assets/wallpapers/riyadh_light.webp'),
+  },
+  dunes: {
+    deep: require('../../assets/wallpapers/dunes_deep.webp'),
+    light: require('../../assets/wallpapers/dunes_light.webp'),
+  },
+  palms: {
+    deep: require('../../assets/wallpapers/palms_deep.webp'),
+    light: require('../../assets/wallpapers/palms_light.webp'),
+  },
+  sadu: {
+    deep: require('../../assets/wallpapers/sadu_deep.webp'),
+    light: require('../../assets/wallpapers/sadu_light.webp'),
+  },
+  stars: {
+    deep: require('../../assets/wallpapers/stars_deep.webp'),
+    light: require('../../assets/wallpapers/stars_light.webp'),
+  },
 };
 
 export const cardArt = {

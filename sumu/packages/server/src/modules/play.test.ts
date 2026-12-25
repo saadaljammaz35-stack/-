@@ -272,9 +272,20 @@ describe('المزامنة والتنبيهات', () => {
 
 describe('العامل', () => {
   it('عاملان معاً ينفذان كل مهمة مرة واحدة', async () => {
+    const ran = () =>
+      world.db
+        .selectFrom('jobs')
+        .select(['id', 'kind', 'attempts'])
+        .where('status', '=', 'done')
+        .execute();
+    const old = new Set((await ran()).map(({ id }) => id));
     const before = await world.db.selectFrom('reconciliation_runs').select('id').execute();
     const processed = await Promise.all(['w1', 'w2', 'w3'].map((id) => runDueJobs(world.deps, id)));
-    expect(processed.reduce((sum, value) => sum + value, 0)).toBe(RECURRING.length);
+    const done = (await ran()).filter(({ id }) => !old.has(id));
+    expect(new Set(done.map(({ kind }) => kind)).size).toBe(RECURRING.length);
+    expect(done.every(({ attempts }) => Number(attempts) === 1)).toBe(true);
+    // المهمة اللي تكمل على دفعات تنحسب دفعة دفعة، فالمجموع هو عدد ما نُفذ فعلاً.
+    expect(processed.reduce((sum, value) => sum + value, 0)).toBe(done.length);
     const after = await world.db.selectFrom('reconciliation_runs').select('id').execute();
     expect(after.length - before.length).toBe(1);
     expect(await runDueJobs(world.deps, 'w1')).toBe(0);

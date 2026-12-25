@@ -24,6 +24,7 @@
     "db:drill": "node scripts/restore-drill.ts",
     "db:docs": "node scripts/schema-doc.ts",
     "art": "node design/art/build.ts",
+    "sounds": "node design/sounds/build.ts",
     "openapi": "node scripts/openapi.ts",
     "openapi:check": "node scripts/openapi.ts --check",
     "typecheck": "node scripts/typecheck.ts",

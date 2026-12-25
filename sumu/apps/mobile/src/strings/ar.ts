@@ -5,6 +5,7 @@ import { bankingStrings } from './banking.ts';
 import { paymentStrings } from './payments.ts';
 import { clubStrings } from './clubs.ts';
 import { economyStrings } from './economy.ts';
+import { extraStrings } from './extras.ts';
 import { incomeStrings } from './income.ts';
 import { justiceStrings } from './justice.ts';
 import { categories, entryKinds, noticeBodies, noticeTitles } from './kinds.ts';
@@ -618,6 +619,7 @@ export const ar = {
   ...clubStrings,
   ...storeStrings,
   ...socialStrings,
+  ...extraStrings,
 
   crash: {
     title: 'صار خلل في الشاشة',

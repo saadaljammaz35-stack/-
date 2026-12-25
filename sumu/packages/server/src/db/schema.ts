@@ -1,9 +1,11 @@
 import type {
   AdminRoleDto,
   EntryKind,
+  HomeWidget,
   ModuleId,
   NotificationDto,
   PlayerEventDto,
+  Wallpaper,
 } from '@sumu/contracts';
 import type { CurrencyCode, EmploymentKind, FieldId } from '@sumu/economy';
 import type { ColumnType, Generated } from 'kysely';
@@ -12,6 +14,7 @@ import type { BankingTables } from './banking-tables.ts';
 import type { ClubTables } from './club-tables.ts';
 import type { ExchangeTables } from './exchange-tables.ts';
 import type { JusticeTables } from './justice-tables.ts';
+import type { OperationsTables } from './operations-tables.ts';
 import type { PaymentTables } from './payment-tables.ts';
 import type { ReportTables } from './report-tables.ts';
 import type { SocialTables } from './social-tables.ts';
@@ -41,6 +44,7 @@ export interface DB
     PaymentTables,
     ReportTables,
     WorkTables,
+    OperationsTables,
     StoreTables {
   currencies: { code: CurrencyCode; exponent: number; name_ar: string; symbol_ar: string };
   countries: { code: string; name_ar: string; currency: CurrencyCode };
@@ -128,6 +132,9 @@ export interface DB
     card_look: Defaulted<string | null>;
     theme: Defaulted<string | null>;
     icon_look: Defaulted<string | null>;
+    lock_screen: Defaulted<boolean>;
+    wallpaper: Defaulted<Wallpaper | null>;
+    widgets: Json<HomeWidget[] | null>;
     updated_at: Date;
   };
   player_blocks: { world_id: string; blocker_id: string; blocked_id: string; created_at: Date };

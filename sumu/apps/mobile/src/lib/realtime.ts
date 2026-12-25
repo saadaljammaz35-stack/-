@@ -9,6 +9,7 @@ import { hrefOf } from './links.ts';
 import { fetchInbox, keys, refresh } from './queries.ts';
 import { queryClient } from './query.ts';
 import { server } from './server.ts';
+import { play } from './sounds.ts';
 import { readJson, writeJson } from './storage.ts';
 import { showToast } from './toast.ts';
 
@@ -151,6 +152,14 @@ const QUIET: ReadonlySet<NotificationDto['kind']> = new Set([
   'post_like',
   'new_follower',
 ]);
+const DEALS: ReadonlySet<NotificationDto['kind']> = new Set([
+  'sold',
+  'offer_accepted',
+  'auction_won',
+  'auction_sold',
+  'trade_filled',
+  'wanted_filled',
+]);
 const ALARMS: ReadonlySet<NotificationDto['kind']> = new Set([
   'security',
   'salary_partial',
@@ -167,6 +176,8 @@ function banner(item: NotificationDto): void {
   // اللي سويته بيدك تظهر نتيجته في شاشته، والإعجاب والمتابعة ينتظرونك في الوارد بلا مقاطعة.
   if (QUIET.has(item.kind)) return;
   if (item.kind === 'transfer_in' && phone?.notifyTransfers === false) return;
+  if (item.kind === 'salary') play('salary');
+  else if (DEALS.has(item.kind)) play('deal');
   showToast({
     tone: ALARMS.has(item.kind) ? 'warning' : 'success',
     title: t.inbox.titles[item.kind](item.subject),

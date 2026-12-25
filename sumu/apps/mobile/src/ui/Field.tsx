@@ -14,6 +14,8 @@ export interface FieldProps extends Omit<TextInputProps, 'style'> {
   readonly icon?: IconName;
   /** كتابة من اليسار: اسم مستخدم أو رمز أو عنوان. */
   readonly latin?: boolean;
+  /** صفحة كتابة: يبدأ النص من فوق والمساحة كبيرة. */
+  readonly tall?: boolean;
   readonly trailing?: ReactNode;
   readonly inputRef?: Ref<ComponentRef<typeof TextInput>> | undefined;
 }
@@ -25,6 +27,7 @@ export function Field({
   error,
   icon,
   latin = false,
+  tall = false,
   trailing,
   inputRef,
   onFocus,
@@ -68,7 +71,7 @@ export function Field({
               setFocused(false);
               onBlur?.(event);
             }}
-            style={[styles.input, browserText(styles.input, 1.6)]}
+            style={[styles.input, browserText(styles.input, 1.6), tall && styles.tall]}
           />
         </View>
         {trailing}
@@ -111,4 +114,5 @@ const styles = StyleSheet.create({
     color: colors.inkStrong,
     includeFontPadding: false,
   },
+  tall: { minHeight: 280, paddingVertical: 14, lineHeight: 28, textAlignVertical: 'top' },
 });

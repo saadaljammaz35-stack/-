@@ -106,6 +106,8 @@ const NOTICE_ICONS: Readonly<Record<NotificationDto['kind'], IconName>> = {
   deposit_matured: 'safe',
   membership_ended: 'crown',
   order_arrived: 'truck',
+  wanted_filled: 'box',
+  wanted_ended: 'clock',
   sold: 'tag',
   rent_in: 'key',
   offer_in: 'chat',

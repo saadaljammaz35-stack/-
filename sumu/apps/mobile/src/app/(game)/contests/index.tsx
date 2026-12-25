@@ -2,9 +2,12 @@ import type { ContestCardDto } from '@sumu/contracts';
 import { colors, space } from '@sumu/ui';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { CONTEST_TONE, contestClock, nextMoment } from '../../../features/contests.tsx';
-import { useAct } from '../../../features/useAct.ts';
-import { api } from '../../../lib/api.ts';
+import {
+  CONTEST_TONE,
+  contestClock,
+  nextMoment,
+  usePractice,
+} from '../../../features/contests.tsx';
 import { useServerNow } from '../../../lib/clock.ts';
 import { countdown, dayTitle, money } from '../../../lib/format.ts';
 import { useRead } from '../../../lib/queries.ts';
@@ -25,25 +28,9 @@ import { Txt } from '../../../ui/Txt.tsx';
 export default function Contests() {
   const query = useRead('contests', {}, { every: 30_000 });
   const router = useRouter();
-  const act = useAct();
+  const { practise, busy } = usePractice();
   const now = useServerNow(1_000);
   const open = (id: string) => router.push({ pathname: '/contests/[id]', params: { id } });
-
-  const practise = async (current: ContestCardDto | null) => {
-    const running = current !== null && current.status === 'live';
-    const contest = running
-      ? current
-      : await act.run(
-          'contest:practice',
-          (options) => api('startPractice', { body: {} }, options),
-          {
-            touch: ['contest'],
-          },
-        );
-    if (contest !== undefined) {
-      router.push({ pathname: '/contests/play/[id]', params: { id: contest.id } });
-    }
-  };
 
   return (
     <Screen
@@ -84,7 +71,7 @@ export default function Contests() {
                         ? t.contests.practiceOpen
                         : t.contests.practice
                     }
-                    busy={act.busy !== null}
+                    busy={busy}
                     onPress={() => void practise(data.practice)}
                   />
                 </View>

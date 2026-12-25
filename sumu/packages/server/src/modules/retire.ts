@@ -14,6 +14,7 @@ import { withdraw, withdrawOffers } from './listings.ts';
 import { finishLoans, seizeLoans } from './loans.ts';
 import { character } from './party.ts';
 import { releaseMessages } from './messages.ts';
+import { dropNotes } from './notes.ts';
 import { returnToMarket } from './property.ts';
 import { closeReferrals } from './referrals.ts';
 import { releaseSchedules } from './schedules.ts';
@@ -21,6 +22,7 @@ import { releaseSocial } from './social.ts';
 import { endSubscriptions } from './subscriptions.ts';
 import { releaseTrips } from './travel.ts';
 import { releaseVehicles } from './vehicles.ts';
+import { withdrawWanted } from './wanted.ts';
 import { dropFiles } from './work-record.ts';
 
 export async function retireCharacters(
@@ -46,6 +48,7 @@ export async function retireCharacters(
       .execute();
   }
   await dropFiles(trx, ids, now);
+  await dropNotes(trx, ids);
   await trx
     .updateTable('job_applications')
     .set({ status: 'declined', updated_at: now })
@@ -83,6 +86,7 @@ async function releaseAssets(trx: Trx, deps: Deps, id: string): Promise<void> {
     .execute();
   for (const row of listed) await withdraw(trx, deps, row);
   await withdrawOffers(trx, deps, id);
+  await withdrawWanted(trx, deps, id);
   await withdrawBids(trx, deps, id);
   await releaseCases(trx, deps, character(id));
   const companies = await trx

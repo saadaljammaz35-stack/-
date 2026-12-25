@@ -10,6 +10,7 @@ import * as Crypto from 'expo-crypto';
 import { api, hasCode } from './api.ts';
 import { success } from './haptics.ts';
 import { refresh } from './queries.ts';
+import { play } from './sounds.ts';
 import { forget, readJson, writeJson } from './storage.ts';
 import { createStore } from './store.ts';
 
@@ -97,6 +98,7 @@ async function posted(pending: PendingTransfer, transfer: TransferDto): Promise<
   transferRun.set({ phase: 'posted', pending, transfer });
   clearDraft();
   success();
+  play('deal');
   await refresh('balance', 'notification');
 }
 

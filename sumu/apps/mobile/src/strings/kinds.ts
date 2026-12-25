@@ -108,6 +108,8 @@ export const noticeTitles = {
   deposit_matured: about('استحقت وديعتك', 'استحقت'),
   membership_ended: only('انتهت عضويتك'),
   order_arrived: about('وصلت طلبيتك', 'وصلت'),
+  wanted_filled: about('وصلتك بضاعة طلبتها', 'باعوك من طلبك:'),
+  wanted_ended: about('انتهى طلب الشراء ورجع الباقي', 'انتهى طلبك ورجع الباقي:'),
   sold: about('انباع إعلانك', 'انباع'),
   rent_in: about('وصلك إيجار', 'وصلك إيجار'),
   offer_in: about('جاك عرض', 'جاك عرض على'),

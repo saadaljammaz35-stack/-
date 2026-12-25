@@ -49,6 +49,9 @@ const config: ExpoConfig = {
       'android.permission.ACCESS_WIFI_STATE',
       'android.permission.USE_BIOMETRIC',
       'android.permission.USE_FINGERPRINT',
+      'android.permission.RECORD_AUDIO',
+      'android.permission.FOREGROUND_SERVICE',
+      'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
     ],
   },
   web: {
@@ -88,6 +91,15 @@ const config: ExpoConfig = {
         photosPermission: 'نفتح ألبومك لما تختار صورة لمنشورك أو رسالتك بس.',
         cameraPermission: false,
         microphonePermission: false,
+      },
+    ],
+    // أصوات قصيرة بس: لا تسجيل ولا تشغيل في الخلفية.
+    [
+      'expo-audio',
+      {
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        enableBackgroundPlayback: false,
       },
     ],
     ['expo-build-properties', { android: { usesCleartextTraffic: !isRelease } }],

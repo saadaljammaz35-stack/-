@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ApiError, createClient, NetworkError } from './client.ts';
 import { defaultLayout, MODULES, moduleStatus, resolveLayout } from './modules.ts';
 import { buildOpenApi } from './openapi.ts';
-import { routes } from './routes.ts';
+import { NEVER_PAUSED, PAUSE_AREAS, pauseAreaOf } from './operations.ts';
+import { playerRoutes, type RouteDef, routes } from './routes.ts';
 import { DisplayName, Username } from './schemas.ts';
 
 describe('المسارات', () => {
@@ -19,6 +20,46 @@ describe('المسارات', () => {
       }),
     );
     expect(hidden).toEqual([]);
+  });
+});
+
+describe('الإيقاف المؤقت', () => {
+  const writes = Object.entries(playerRoutes as Record<string, RouteDef>).filter(
+    ([, { method }]) => method !== 'GET',
+  );
+
+  it('كل حق محمي مسار موجود وكان بينوقف لولا الحماية', () => {
+    for (const name of NEVER_PAUSED) {
+      const route = (playerRoutes as Record<string, RouteDef>)[name];
+      expect(route, name).toBeDefined();
+      expect(route!.method, name).not.toBe('GET');
+      expect(pauseAreaOf('أي مسار', route!.path), name).not.toBeNull();
+      expect(pauseAreaOf(name, route!.path), name).toBeNull();
+    }
+  });
+
+  it('كل بادئة لها عمليات فعلية، ومسار واحد ما يتبع وحدتين', () => {
+    for (const [id, { prefixes }] of Object.entries(PAUSE_AREAS)) {
+      for (const prefix of prefixes) {
+        const hit = writes.filter(
+          ([, { path }]) => path === prefix || path.startsWith(`${prefix}/`),
+        );
+        expect(hit, `${id} ${prefix}`).not.toHaveLength(0);
+      }
+    }
+    for (const [name, { path }] of writes) {
+      const areas = Object.values(PAUSE_AREAS).filter(({ prefixes }) =>
+        prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)),
+      );
+      expect(areas.length, name).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('الدخول والحساب والقضاء والبلاغات والملاحظات ما تنوقف أبداً', () => {
+    const always = ['auth', 'me', 'justice', 'notes', 'bank', 'cards', 'shipments', 'blocks'];
+    const routes = writes.filter(([, { path }]) => always.includes(path.split('/')[2]!));
+    expect(new Set(routes.map(([, { path }]) => path.split('/')[2])).size).toBe(always.length);
+    for (const [name, { path }] of routes) expect(pauseAreaOf(name, path), name).toBeNull();
   });
 });
 
