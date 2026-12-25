@@ -106,6 +106,27 @@ export function nextDailyOccurrence(now: Date, time: string, timeZone: string): 
     : instantOf(shiftDate(today, 1), timeZone);
 }
 
+/** الموعد التالي لعمل دوري بنفس الساعة. الشهري يثبت على يوم البداية، وآخر الشهر لو كان أقصر منه. */
+export function repeatAfter(
+  at: Date,
+  every: 'daily' | 'weekly' | 'monthly',
+  firstAt: Date,
+  timeZone: string,
+): Date {
+  const civil = civilAt(at, timeZone);
+  if (every !== 'monthly') {
+    return instantOf(shiftDate(civil, every === 'daily' ? 1 : 7), timeZone);
+  }
+  const next = new Date(Date.UTC(civil.year, civil.month, 1));
+  const year = next.getUTCFullYear();
+  const month = next.getUTCMonth() + 1;
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return instantOf(
+    { ...civil, year, month, day: Math.min(civilAt(firstAt, timeZone).day, length) },
+    timeZone,
+  );
+}
+
 /** تاريخ مدني بصيغة YYYY-MM-DD في منطقة معينة. */
 export function civilDateKey(instant: Date, timeZone: string): string {
   const { year, month, day } = civilAt(instant, timeZone);

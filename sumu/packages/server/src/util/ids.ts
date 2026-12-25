@@ -56,6 +56,9 @@ export function newRecoveryCode(random: RandomSource): string {
   return crockford(random, 20).replace(/(.{5})(?=.)/g, '$1-');
 }
 
+/** رمز قصير يُكتب باليد، مثل رمز طلب الدفع. */
+export const newShortCode = (random: RandomSource): string => crockford(random, 8);
+
 export function normalizeRecoveryCode(code: string): string {
   return code
     .toUpperCase()

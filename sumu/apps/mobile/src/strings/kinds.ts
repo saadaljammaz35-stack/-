@@ -93,6 +93,8 @@ export const noticeTitles = {
   task_reward: only('وصلتك مكافأة المهمة'),
   transfer_in: (name) => `وصلتك حوالة من ${name ?? 'لاعب'}`,
   transfer_out: (name) => `تم تحويلك إلى ${name ?? 'لاعب'}`,
+  schedule_missed: (name) => `ما تنفذ تحويلك المجدول إلى ${name ?? 'لاعب'}`,
+  company_paid: about('دخل مبلغ خزينة شركتك', 'دخل خزينة شركتك مبلغ من'),
   security: only('تنبيه أمني على حسابك'),
   salary: about('نزل راتبك', 'نزل راتبك من'),
   salary_partial: about('نزل جزء من راتبك', 'نزل جزء من راتبك من'),
@@ -156,6 +158,7 @@ export const noticeBodies: Partial<Readonly<Record<NotificationDto['kind'], stri
   membership_ended: 'الجمع التلقائي وقف، وتقدر تجمع بيدك أو تجدد.',
   partner_invite: 'اقرأ العقد وحصتك قبل توقّع.',
   company_trouble: 'السيولة ما غطت الالتزامات. افتحها وشف وش المطلوب.',
+  schedule_missed: 'ما انخصم منك شي. افتح الجدولة وشف السبب.',
   club_unpaid: 'الرواتب تتراكم، ولاعبينك يمشون بعد ثلاث أيام. أودع بالخزينة.',
 };
 

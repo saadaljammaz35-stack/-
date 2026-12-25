@@ -16,6 +16,7 @@ import {
 import { AmountField } from '../../../features/AmountField.tsx';
 import { SourceStrip, useCardWidth } from '../../../features/BalanceCards.tsx';
 import { beneficiaryName } from '../../../features/names.ts';
+import { SendMoneySheet } from '../../../features/payments.tsx';
 import { useHidden } from '../../../features/phone.ts';
 import { PlayerSearch } from '../../../features/PlayerSearch.tsx';
 import { connection } from '../../../lib/connection.ts';
@@ -31,7 +32,7 @@ import { useLayout } from '../../../ui/layout.ts';
 import { Money } from '../../../ui/Money.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { Press } from '../../../ui/Press.tsx';
-import { Section } from '../../../ui/Rows.tsx';
+import { Card, NavRow, Section } from '../../../ui/Rows.tsx';
 import { Screen } from '../../../ui/Screen.tsx';
 import { LoadError, Skeleton } from '../../../ui/States.tsx';
 import { Txt } from '../../../ui/Txt.tsx';
@@ -47,6 +48,7 @@ export default function TransferScreen() {
   const { margin } = useLayout();
   const stripWidth = useCardWidth(Math.round(margin * 0.55));
   const [choosing, setChoosing] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [showProblem, setShowProblem] = useState(false);
 
   const currency = account?.currency ?? 'SAR';
@@ -252,7 +254,34 @@ export default function TransferScreen() {
           />
         </View>
         <Summary quote={quote} hidden={hidden} />
+        <Section title={t.pay.others}>
+          <Card>
+            <NavRow
+              testID="open-schedules"
+              icon="calendar"
+              title={t.pay.schedules}
+              subtitle={t.pay.schedulesHint}
+              onPress={() => router.push('/transfer/schedules')}
+            />
+            <NavRow
+              testID="open-requests"
+              icon="receipt"
+              title={t.pay.requests}
+              subtitle={t.pay.requestsHint}
+              onPress={() => router.push('/transfer/requests')}
+            />
+            <NavRow
+              testID="open-pay-company"
+              icon="building"
+              title={t.pay.toCompany}
+              subtitle={t.pay.toCompanyHint}
+              onPress={() => setPaying(true)}
+              last
+            />
+          </Card>
+        </Section>
       </View>
+      {paying ? <SendMoneySheet onClose={() => setPaying(false)} /> : null}
       <AccountSheet
         open={choosing}
         accounts={accounts}

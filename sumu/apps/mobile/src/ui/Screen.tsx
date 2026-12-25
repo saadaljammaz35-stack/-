@@ -18,6 +18,7 @@ import { useThemePaper } from '../lib/looks.ts';
 import { useBack } from '../lib/nav.ts';
 import { t } from '../strings/index.ts';
 import { IconButton } from './IconButton.tsx';
+import { useKeyboardTop } from './keyboard.ts';
 import { MAX_WIDTH, useLayout } from './layout.ts';
 import { Notice } from './Notice.tsx';
 import { Txt } from './Txt.tsx';
@@ -73,7 +74,9 @@ export function Screen({
   const background = plain && paper !== null ? paper : ground;
   const goBack = useBack(fallback);
   const online = useStore(connection, (state) => state.online);
-  const bottom = nav ? 0 : insets.bottom;
+  // لوحة المفاتيح تغطي شريط النظام، فما نترك له مساحة وهي مفتوحة.
+  const typing = useKeyboardTop() !== null;
+  const bottom = nav || typing ? 0 : insets.bottom;
   const notice =
     online || !showOffline ? null : (
       <View style={{ paddingHorizontal: margin, paddingBottom: space.sm }}>

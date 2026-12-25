@@ -330,6 +330,20 @@ function Overview({ data, open }: PartProps) {
           <Notice tone="info" title={t.company.explainTitle} text={data.explain} />
         )}
       </Section>
+      {may(data, 'view') && data.company.status !== 'draft' ? (
+        <Card>
+          <NavRow
+            testID="open-treasury"
+            icon="wallet"
+            title={t.treasury.row}
+            subtitle={t.treasury.rowHint}
+            onPress={() =>
+              router.push({ pathname: '/company/treasury', params: { id: data.company.id } })
+            }
+            last
+          />
+        </Card>
+      ) : null}
       {may(data, 'own') && data.sharePpm === 1_000_000 ? (
         <Card>
           <NavRow
@@ -479,6 +493,7 @@ function Team({ data, open }: PartProps) {
   const act = useAct();
   const show = minor(data);
   const [leaving, setLeaving] = useState<CompanyDetailsDto['employees'][number] | null>(null);
+  const [mandate, setMandate] = useState<CompanyDetailsDto['roles'][number] | null>(null);
   const people = may(data, 'people');
   return (
     <>
@@ -553,9 +568,18 @@ function Team({ data, open }: PartProps) {
                   key={item.player.publicNo}
                   icon="key"
                   title={item.player.displayName}
-                  subtitle={[t.company.roles[item.role], item.branch]
+                  subtitle={[
+                    t.company.roles[item.role],
+                    item.branch,
+                    item.mandateMinor === null
+                      ? null
+                      : t.treasury.mandateValue(show(item.mandateMinor)),
+                  ]
                     .filter((part) => part !== null)
                     .join('، ')}
+                  {...(may(data, 'own') && item.mandateMinor !== null
+                    ? { onPress: () => setMandate(item) }
+                    : {})}
                   {...(may(data, 'own')
                     ? {
                         trailing: (
@@ -581,6 +605,9 @@ function Team({ data, open }: PartProps) {
                 />
               ))}
             </Card>
+          )}
+          {mandate === null ? null : (
+            <MandateSheet data={data} item={mandate} onClose={() => setMandate(null)} />
           )}
           {may(data, 'own') ? (
             <Button
@@ -693,6 +720,56 @@ function JobSheet({ data, onClose }: SheetProps) {
 }
 
 const ROLES = ['ceo', 'accountant', 'branch_manager', 'auditor'] as const;
+
+/** حد المسؤول اليومي في تحويلات الخزينة، ومنفصل عن حساباته هو. */
+function MandateSheet({
+  data,
+  item,
+  onClose,
+}: SheetProps & { readonly item: CompanyDetailsDto['roles'][number] }) {
+  const act = useAct();
+  const { currency } = data.company;
+  const current = item.mandateMinor === null ? null : BigInt(item.mandateMinor);
+  const amount = useAmount(currency, current);
+  // الصفر له معنى هنا: يمنعه من التحويل. الحقل العادي يعتبره ناقصاً.
+  const zero = /^[0٠.,٫٬]+$/.test(amount.text.trim());
+  const value = zero ? 0n : amount.minor;
+  const save = async () => {
+    if (value === null) return;
+    const done = await act.run(
+      `mandate:${data.company.id}:${item.player.publicNo}:${value}`,
+      () =>
+        api('setMandate', {
+          params: { id: data.company.id },
+          body: { publicNo: item.player.publicNo, dailyLimitMinor: value.toString() },
+        }),
+      { touch: COMPANY_TOUCH, done: t.treasury.mandateSaved, inline: true },
+    );
+    if (done !== undefined) onClose();
+  };
+  return (
+    <ActionSheet
+      open
+      testID="mandate-sheet"
+      title={t.treasury.mandateTitle(item.player.displayName)}
+      onClose={onClose}
+      busy={act.busy !== null}
+      error={act.error}
+      action={{
+        label: t.treasury.mandateSave,
+        disabled: value === null || value === current,
+        onPress: () => void save(),
+      }}
+    >
+      <MoneyField
+        testID="mandate"
+        label={t.treasury.mandate}
+        hint={t.treasury.mandateHint}
+        input={amount}
+      />
+    </ActionSheet>
+  );
+}
 
 function RoleSheet({ data, onClose }: SheetProps) {
   const act = useAct();

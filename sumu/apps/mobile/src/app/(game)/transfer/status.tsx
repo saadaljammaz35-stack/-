@@ -6,6 +6,7 @@ import { money } from '../../../lib/format.ts';
 import { useStore } from '../../../lib/store.ts';
 import {
   dismissTransfer,
+  draft,
   type PendingTransfer,
   resend,
   transferRun,
@@ -36,8 +37,11 @@ export default function TransferStatus() {
     router.dismissTo('/bank');
   };
   const edit = () => {
+    const code = draft.get().requestCode;
     dismissTransfer();
-    router.dismissTo('/transfer');
+    router.dismissTo(
+      code === null ? '/transfer' : { pathname: '/transfer/request/[code]', params: { code } },
+    );
   };
 
   switch (run.phase) {

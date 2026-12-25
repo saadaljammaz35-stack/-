@@ -31,6 +31,7 @@ import { economyHandlers } from './economy-handlers.ts';
 import { exchangeHandlers } from './exchange-handlers.ts';
 import { incomeHandlers } from './income-handlers.ts';
 import { justiceHandlers } from './justice-handlers.ts';
+import { paymentHandlers } from './payment-handlers.ts';
 import { venturesHandlers } from './ventures-handlers.ts';
 import { worldHandlers } from './world-handlers.ts';
 
@@ -152,6 +153,7 @@ export function createHandlers(deps: Deps): Handlers {
     }),
 
     ...incomeHandlers(deps),
+    ...paymentHandlers(deps),
     ...economyHandlers(deps),
     ...worldHandlers(deps),
     ...bankingHandlers(deps),

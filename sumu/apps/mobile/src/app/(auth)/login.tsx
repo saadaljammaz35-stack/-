@@ -1,7 +1,7 @@
 import { space } from '@sumu/ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ComponentRef, useRef, useState } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
 import { PasswordField, UsernameField } from '../../features/PasswordField.tsx';
 import { api, messageOf } from '../../lib/api.ts';
 import { thisDevice } from '../../lib/device.ts';
@@ -13,6 +13,7 @@ import { Screen } from '../../ui/Screen.tsx';
 
 export default function Login() {
   const router = useRouter();
+  const secret = useRef<ComponentRef<typeof TextInput>>(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -54,9 +55,12 @@ export default function Login() {
           value={username}
           onChangeText={setUsername}
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => secret.current?.focus()}
         />
         <PasswordField
           testID="password"
+          inputRef={secret}
           label={t.auth.password}
           value={password}
           onChangeText={setPassword}

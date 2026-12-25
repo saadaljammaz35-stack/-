@@ -11,6 +11,7 @@ import { adminClubRoutes, clubRoutes } from './clubs.ts';
 import { venturesRoutes } from './ventures.ts';
 import { worldRoutes } from './world.ts';
 import { incomeRoutes } from './income.ts';
+import { paymentRoutes } from './payments.ts';
 import * as s from './schemas.ts';
 
 /**
@@ -286,6 +287,7 @@ export const adminRoutes = {
 export const playerRoutes = {
   ...coreRoutes,
   ...incomeRoutes,
+  ...paymentRoutes,
   ...economyRoutes,
   ...worldRoutes,
   ...bankingRoutes,

@@ -27,6 +27,7 @@ const LABELS: Readonly<Record<string, string>> = {
   'freelance.full': 'تنبيه الخزنة الممتلئة',
   'study.finish': 'إنهاء الدورات',
   'savings.auto': 'الادخار التلقائي',
+  'transfers.scheduled': 'التحويلات المجدولة',
   'deposits.mature': 'استحقاق الودائع',
   'memberships.sandbox': 'تجديد الاشتراكات التجريبية',
   'referrals.reward': 'مكافآت الدعوات',

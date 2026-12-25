@@ -22,6 +22,7 @@ import { bankLine, type BankRow, termsAt } from './bank-terms.ts';
 import { emit, notify } from './events.ts';
 import { once } from './idempotency.ts';
 import { post } from './ledger.ts';
+import { claimRequest, markPaid, type RequestRow, requireUsable } from './payment-use.ts';
 import {
   characterByPublicNo,
   isBlockedEitherWay,
@@ -30,6 +31,7 @@ import {
 } from './players.ts';
 import { limit } from './rate-limit.ts';
 import { setting } from './settings.ts';
+import { wallet } from './wallet.ts';
 
 /* ---------- المستفيدون ---------- */
 
@@ -190,7 +192,7 @@ export async function removeBeneficiary(deps: Deps, actor: PlayerActor, id: stri
 
 /* ---------- الأطراف ---------- */
 
-interface PartyRow extends PartyDto {
+export interface PartyRow extends PartyDto {
   readonly characterId: string;
   readonly bankAccountId: string;
   readonly ledgerAccountId: string;
@@ -200,7 +202,11 @@ interface PartyRow extends PartyDto {
   readonly bank: Pick<BankRow, 'id' | 'world_id' | 'kind' | 'ledger_account_id'>;
 }
 
-async function party(db: DbOrTrx, worldId: string, bankAccountId: string): Promise<PartyRow> {
+export async function party(
+  db: DbOrTrx,
+  worldId: string,
+  bankAccountId: string,
+): Promise<PartyRow> {
   const row = found(
     await db
       .selectFrom('bank_accounts as a')
@@ -252,10 +258,14 @@ async function party(db: DbOrTrx, worldId: string, bankAccountId: string): Promi
 }
 
 /** رسوم البنك المرسل. بنك سمو من إعداد التحويل العام، والبنك الثاني من أسعاره، وداخله مجاني. */
-async function feeOf(db: DbOrTrx, { from, to }: Pick<Terms, 'from' | 'to'>, now: Date) {
+export async function feeOf(
+  db: DbOrTrx,
+  { from, to }: { from: Pick<PartyRow, 'bank'>; to: Pick<PartyRow, 'bank'> | null },
+  now: Date,
+) {
   if (from.bank.kind === 'system') return setting(db, 'transfer.fee', now);
   const terms = await termsAt(db, from.bank.id, now);
-  const inside = from.bank.id === to.bank.id;
+  const inside = from.bank.id === to?.bank.id;
   return {
     version: terms.version,
     value: {
@@ -265,7 +275,13 @@ async function feeOf(db: DbOrTrx, { from, to }: Pick<Terms, 'from' | 'to'>, now:
   };
 }
 
-function partyDto({ displayName, publicNo, avatar, bankName, accountLast4 }: PartyRow): PartyDto {
+export function partyDto({
+  displayName,
+  publicNo,
+  avatar,
+  bankName,
+  accountLast4,
+}: PartyRow): PartyDto {
   return { displayName, publicNo, avatar, bankName, accountLast4 };
 }
 
@@ -275,6 +291,33 @@ interface Terms {
   readonly from: PartyRow;
   readonly to: PartyRow;
   readonly amountMinor: bigint;
+}
+
+/** كل ما حوّله اللاعب من حساباته اليوم للاعبين وللشركات. يوم الحدود من منتصف ليل الرياض. */
+export async function sentToday(db: DbOrTrx, characterId: string, now: Date): Promise<bigint> {
+  const since = lastDailyOccurrence(now, '00:00', RIYADH);
+  const [players, companies] = await Promise.all([
+    db
+      .selectFrom('transfers')
+      .select((eb) =>
+        eb.fn.coalesce(eb.fn.sum<string | bigint>('amount_minor'), eb.val(0n)).as('sent'),
+      )
+      .where('sender_id', '=', characterId)
+      .where('status', '=', 'posted')
+      .where('created_at', '>=', since)
+      .executeTakeFirstOrThrow(),
+    db
+      .selectFrom('company_payments')
+      .select((eb) =>
+        eb.fn.coalesce(eb.fn.sum<string | bigint>('amount_minor'), eb.val(0n)).as('sent'),
+      )
+      .where('direction', '=', 'in')
+      .where('other_kind', '=', 'character')
+      .where('other_id', '=', characterId)
+      .where('created_at', '>=', since)
+      .executeTakeFirstOrThrow(),
+  ]);
+  return BigInt(players.sent) + BigInt(companies.sent);
 }
 
 /** فحوص مشتركة بين العرض والتأكيد. تُعاد عند التأكيد لأن الحال قد يتغير بينهما. */
@@ -297,17 +340,8 @@ async function checkTerms(db: DbOrTrx, deps: Deps, { from, to, amountMinor }: Te
   if (amountMinor > BigInt(limits.value.perTransferMinor)) {
     throw new AppError('LIMIT_PER_TRANSFER', { limitMinor: limits.value.perTransferMinor });
   }
-  // يوم الحدود من منتصف ليل الرياض.
-  const { sent } = await db
-    .selectFrom('transfers')
-    .select((eb) =>
-      eb.fn.coalesce(eb.fn.sum<string | bigint>('amount_minor'), eb.val(0n)).as('sent'),
-    )
-    .where('sender_id', '=', from.characterId)
-    .where('status', '=', 'posted')
-    .where('created_at', '>=', lastDailyOccurrence(now, '00:00', RIYADH))
-    .executeTakeFirstOrThrow();
-  const remaining = BigInt(limits.value.perDayMinor) - BigInt(sent);
+  const sent = await sentToday(db, from.characterId, now);
+  const remaining = BigInt(limits.value.perDayMinor) - sent;
   if (amountMinor > remaining) {
     throw new AppError('LIMIT_PER_DAY', {
       remainingMinor: (remaining > 0n ? remaining : 0n).toString(),
@@ -326,8 +360,8 @@ async function checkTerms(db: DbOrTrx, deps: Deps, { from, to, amountMinor }: Te
 async function issueQuote(
   db: DbOrTrx,
   deps: Deps,
-  actor: PlayerActor,
-  terms: Terms & { beneficiaryId: string | null },
+  actor: Pick<PlayerActor, 'worldId'>,
+  terms: Terms & { beneficiaryId: string | null; requestId?: string | null },
 ): Promise<TransferQuoteDto> {
   const { from, to, amountMinor } = terms;
   const { feeMinor, totalMinor, feeVersion } = await checkTerms(db, deps, terms);
@@ -345,6 +379,7 @@ async function issueQuote(
       from_account_id: from.bankAccountId,
       to_account_id: to.bankAccountId,
       beneficiary_id: terms.beneficiaryId,
+      request_id: terms.requestId ?? null,
       currency: from.currency,
       amount_minor: amountMinor,
       fee_minor: feeMinor,
@@ -465,6 +500,7 @@ export async function confirmTransfer(
       to,
       amountMinor: quote.amount_minor,
       beneficiaryId: quote.beneficiary_id,
+      requestId: quote.request_id,
     });
     throw new AppError(error.code, { freshQuote });
   }
@@ -473,12 +509,17 @@ export async function confirmTransfer(
 async function settle(
   trx: Trx,
   deps: Deps,
-  actor: PlayerActor,
+  actor: Pick<PlayerActor, 'worldId'>,
   key: string,
   quote: Selectable<DB['transfer_quotes']>,
 ): Promise<string> {
   const now = deps.clock.now();
   if (quote.status !== 'open') throw new AppError('QUOTE_USED');
+  // طلب الدفع يُقفل قبل الأرصدة، فآخر استعمال له ما ياخذه دافعين.
+  const request =
+    quote.request_id === null
+      ? null
+      : await claimRequest(trx, deps, quote.request_id, quote.sender_id);
 
   // القفل أولاً وبترتيب ثابت، ثم الفحص على أرصدة لن تتغير تحتنا.
   const accounts = await trx
@@ -543,6 +584,9 @@ async function settle(
     ],
   });
   invariant(!posted.duplicate, 'a fresh quote was already posted');
+  if (request !== null) {
+    await markPaid(trx, deps, request, quote.sender_id, posted.transactionId);
+  }
 
   await trx
     .insertInto('transfers')
@@ -603,6 +647,84 @@ async function settle(
     { characterId: to.characterId, types: ['balance', 'notification'] },
   ]);
   return transferId;
+}
+
+/** عرض طلب دفع من لاعب لحساب فيه بعملة الطلب. يتأكد بنفس طريق الحوالة. */
+export async function quoteRequest(
+  deps: Deps,
+  actor: PlayerActor,
+  request: RequestRow,
+  fromAccountId: string,
+): Promise<TransferQuoteDto> {
+  await limit(deps, 'quote.player', actor.characterId);
+  const { db } = deps;
+  if (request.party_id === actor.characterId) throw new AppError('SAME_ACCOUNT');
+  await requireUsable(db, request, actor.characterId, deps.clock.now());
+  const from = await party(db, actor.worldId, fromAccountId);
+  if (from.characterId !== actor.characterId) throw new AppError('NOT_FOUND');
+  if (from.currency !== request.currency) throw new AppError('CURRENCY_MISMATCH');
+  const receiver = await wallet(
+    db,
+    { worldId: actor.worldId, characterId: request.party_id },
+    { currency: request.currency },
+  );
+  return issueQuote(db, deps, actor, {
+    from,
+    to: await party(db, actor.worldId, receiver.id),
+    amountMinor: request.amount_minor,
+    beneficiaryId: null,
+    requestId: request.id,
+  });
+}
+
+export interface StandingOrder {
+  readonly worldId: string;
+  readonly ownerId: string;
+  readonly fromAccountId: string;
+  readonly beneficiaryId: string;
+  readonly amountMinor: bigint;
+  readonly maxFeeMinor: bigint;
+}
+
+/** أطراف تحويل مجدول كما هي الحين: المستفيد لازم يكون باقي في قائمة صاحبه. */
+export async function standingParties(db: DbOrTrx, order: StandingOrder) {
+  const from = await party(db, order.worldId, order.fromAccountId);
+  if (from.characterId !== order.ownerId) throw new AppError('NOT_FOUND');
+  const target = await db
+    .selectFrom('beneficiaries as b')
+    .innerJoin('bank_accounts as a', (join) =>
+      join.onRef('a.character_id', '=', 'b.target_id').on('a.is_primary', '=', true),
+    )
+    .select('a.id')
+    .where('b.id', '=', order.beneficiaryId)
+    .where('b.owner_id', '=', order.ownerId)
+    .where('b.removed_at', 'is', null)
+    .executeTakeFirst();
+  if (target === undefined) throw new AppError('RECIPIENT_UNAVAILABLE');
+  return { from, to: await party(db, order.worldId, target.id) };
+}
+
+/** ينفذ موعداً وافق عليه صاحبه من قبل: عرض وتأكيد في نفس المعاملة، بنفس فحوص الحوالة كلها. */
+export async function runStandingOrder(
+  trx: Trx,
+  deps: Deps,
+  order: StandingOrder,
+  key: string,
+): Promise<string> {
+  const { from, to } = await standingParties(trx, order);
+  const quote = await issueQuote(trx, deps, order, {
+    from,
+    to,
+    amountMinor: order.amountMinor,
+    beneficiaryId: order.beneficiaryId,
+  });
+  if (BigInt(quote.feeMinor) > order.maxFeeMinor) throw new AppError('QUOTE_CHANGED');
+  const row = await trx
+    .selectFrom('transfer_quotes')
+    .selectAll()
+    .where('id', '=', quote.id)
+    .executeTakeFirstOrThrow();
+  return settle(trx, deps, order, key, row);
 }
 
 /** الرفض يُسجَّل بمرجع الطلب وسببه بلا أي قيد مالي، ليجده اللاعب إذا ضاع الرد. */

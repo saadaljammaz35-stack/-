@@ -91,6 +91,8 @@ const NOTICE_ICONS: Readonly<Record<NotificationDto['kind'], IconName>> = {
   task_reward: 'gift',
   transfer_in: 'arrowIn',
   transfer_out: 'arrowOut',
+  schedule_missed: 'calendar',
+  company_paid: 'building',
   security: 'shield',
   salary: 'briefcase',
   salary_partial: 'alert',

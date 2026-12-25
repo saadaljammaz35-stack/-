@@ -69,6 +69,10 @@ function clubHref(ref: string): Href {
 export function moduleHref(id: ModuleId, ref?: string): Href | null {
   if (ref !== undefined) {
     if (id === 'main_bank' && ref === 'savings') return '/bank/savings';
+    if (id === 'main_bank' && ref === 'schedules') return '/transfer/schedules';
+    if (id === 'company_hub' && ref.startsWith('treasury:')) {
+      return { pathname: '/company/treasury', params: { id: ref.slice(9) } };
+    }
     if (id === 'city_market' && ref === 'trading') return '/market?tab=trades';
     if (id === 'city_market' && ref.startsWith('listing:')) {
       return { pathname: '/market/listing/[id]', params: { id: ref.slice(8) } };

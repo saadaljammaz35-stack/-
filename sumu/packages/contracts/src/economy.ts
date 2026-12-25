@@ -449,7 +449,13 @@ export const CompanyDetails = z
       }),
     ),
     roles: z.array(
-      z.object({ player: PlayerCard, role: CompanyRoleSchema, branch: z.string().nullable() }),
+      z.object({
+        player: PlayerCard,
+        role: CompanyRoleSchema,
+        branch: z.string().nullable(),
+        /** حده اليومي في تحويلات الخزينة. فارغ لمن ما له صلاحية على الفلوس. */
+        mandateMinor: Minor.nullable(),
+      }),
     ),
     employees: z.array(Employee),
     jobs: z.array(CompanyJob),

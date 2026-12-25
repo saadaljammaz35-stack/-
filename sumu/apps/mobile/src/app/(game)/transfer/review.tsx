@@ -49,8 +49,8 @@ function ReviewQuote({ quote }: { readonly quote: TransferQuoteDto }) {
   const free = BigInt(quote.feeMinor) === 0n;
 
   const renew = async () => {
-    const { fromAccountId, beneficiaryId } = draft.get();
-    if (fromAccountId === null || beneficiaryId === null) {
+    const { fromAccountId, beneficiaryId, requestCode } = draft.get();
+    if (fromAccountId === null || (beneficiaryId === null && requestCode === null)) {
       router.replace('/transfer');
       return;
     }
@@ -58,14 +58,19 @@ function ReviewQuote({ quote }: { readonly quote: TransferQuoteDto }) {
     setError(null);
     try {
       reviewed.set(
-        await api('quoteTransfer', {
-          body: {
-            fromAccountId,
-            beneficiaryId,
-            amountMinor: quote.amountMinor,
-            currency,
-          },
-        }),
+        requestCode !== null
+          ? await api('quotePaymentRequest', {
+              params: { code: requestCode },
+              body: { fromAccountId },
+            })
+          : await api('quoteTransfer', {
+              body: {
+                fromAccountId,
+                beneficiaryId: beneficiaryId ?? '',
+                amountMinor: quote.amountMinor,
+                currency,
+              },
+            }),
       );
     } catch (cause) {
       setError(messageOf(cause));

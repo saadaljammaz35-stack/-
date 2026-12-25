@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../strings/index.ts';
 import { rightToLeft } from './direction.ts';
 import { IconButton } from './IconButton.tsx';
+import { useKeyboardTop } from './keyboard.ts';
 import { MAX_WIDTH } from './layout.ts';
 import { Txt } from './Txt.tsx';
 
@@ -49,6 +50,7 @@ interface SheetProps {
 export function Sheet({ open, title, onClose, children, testID }: SheetProps) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const keyboardTop = useKeyboardTop();
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(open);
   const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
@@ -96,8 +98,9 @@ export function Sheet({ open, title, onClose, children, testID }: SheetProps) {
             style={[
               styles.sheet,
               {
-                maxHeight: height * 0.88,
-                paddingBottom: Math.max(insets.bottom, space.lg),
+                // فوق لوحة المفاتيح وتحت شريط الحالة، والباقي ينزل بالتمرير.
+                maxHeight: Math.min(height * 0.88, (keyboardTop ?? height) - insets.top - space.sm),
+                paddingBottom: keyboardTop === null ? Math.max(insets.bottom, space.lg) : space.sm,
                 transform: [
                   {
                     translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }),

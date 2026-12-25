@@ -7,6 +7,7 @@ import {
   lastDailyOccurrence,
   nextDailyOccurrence,
   periodEndingAt,
+  repeatAfter,
   RIYADH,
 } from './time.ts';
 
@@ -44,6 +45,34 @@ describe('ساعة الرياض', () => {
       startsAt: at('2026-03-09T18:00:00Z'),
       endsAt: at('2026-03-10T18:00:00Z'),
     });
+  });
+});
+
+describe('الموعد المتكرر', () => {
+  const first = at('2026-01-31T06:00:00Z');
+
+  it('اليومي والأسبوعي بنفس الساعة', () => {
+    expect(repeatAfter(first, 'daily', first, RIYADH)).toEqual(at('2026-02-01T06:00:00Z'));
+    expect(repeatAfter(first, 'weekly', first, RIYADH)).toEqual(at('2026-02-07T06:00:00Z'));
+  });
+
+  it('شهري بدأ يوم 31: آخر الشهر القصير، ويرجع لـ 31 بعده', () => {
+    const february = repeatAfter(first, 'monthly', first, RIYADH);
+    expect(february).toEqual(at('2026-02-28T06:00:00Z'));
+    expect(repeatAfter(february, 'monthly', first, RIYADH)).toEqual(at('2026-03-31T06:00:00Z'));
+  });
+
+  it('شهري يعدّي السنة', () => {
+    const december = at('2026-12-15T06:00:00Z');
+    expect(repeatAfter(december, 'monthly', december, RIYADH)).toEqual(at('2027-01-15T06:00:00Z'));
+  });
+
+  it('ثبات الساعة المدنية في مدينة يتغير توقيتها', () => {
+    // لندن تقدم ساعتها فجر 29 مارس 2026.
+    const saturday = at('2026-03-28T09:00:00Z');
+    expect(repeatAfter(saturday, 'daily', saturday, 'Europe/London')).toEqual(
+      at('2026-03-29T08:00:00Z'),
+    );
   });
 });
 

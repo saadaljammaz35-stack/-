@@ -3,7 +3,7 @@ import { session, stageOf } from './session.ts';
 
 /** الوجهات التي يصح فتحها من رابط. البقية تفتح الرئيسية. */
 const ALLOWED =
-  /^\/(bank(\/(accounts|transactions(\/[\w-]+)?))?|transfers\/[\w-]+|transfer\/history|tasks(\/[\w-]+)?|inbox|profile|settings(\/devices)?)$/;
+  /^\/(bank(\/(accounts|transactions(\/[\w-]+)?))?|transfers\/[\w-]+|transfer\/(history|schedules|requests|request\/[\w-]+)|tasks(\/[\w-]+)?|inbox|profile|settings(\/devices)?)$/;
 
 let target: string | null = null;
 

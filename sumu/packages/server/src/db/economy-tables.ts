@@ -84,6 +84,7 @@ export interface EconomyTables {
     character_id: string;
     role: CompanyRole;
     branch_id: string | null;
+    daily_limit_minor: Generated<bigint | null>;
     created_at: Date;
   };
   company_proposals: {

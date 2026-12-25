@@ -16,6 +16,7 @@ import { character } from './party.ts';
 import { releaseMessages } from './messages.ts';
 import { returnToMarket } from './property.ts';
 import { closeReferrals } from './referrals.ts';
+import { releaseSchedules } from './schedules.ts';
 import { releaseSocial } from './social.ts';
 import { endSubscriptions } from './subscriptions.ts';
 import { releaseTrips } from './travel.ts';
@@ -59,6 +60,7 @@ export async function retireCharacters(
     .set({ auto_minor: null, auto_every: null, next_auto_at: null })
     .where('character_id', 'in', ids)
     .execute();
+  await releaseSchedules(trx, deps, ids);
   for (const id of ids) await releaseAssets(trx, deps, id);
 }
 

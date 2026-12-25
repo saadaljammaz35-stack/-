@@ -47,6 +47,7 @@ import {
 } from './companies.ts';
 import { listedStock } from './company-listing.ts';
 import { nextDues } from './company-pay.ts';
+import { mandateOf } from './company-payments.ts';
 import { completedCourses, experienceOf } from './experience.ts';
 import { knowHow, licencesOf, researchPrice, runDto } from './manufacturing.ts';
 import { cardColumns, playerCard, type PlayerActor } from './players.ts';
@@ -228,7 +229,7 @@ export async function companyDetails(
       holderDtos(db, company, equity.net),
       holdingDtos(db, company, now),
       partnerDtos(db, id),
-      roleDtos(db, id, names),
+      roleDtos(db, id, names, now),
       employeeDtos(db, company, names),
       db
         .selectFrom('job_openings')
@@ -418,12 +419,14 @@ async function roleDtos(
   db: DbOrTrx,
   id: string,
   names: ReadonlyMap<string, string>,
+  now: Date,
 ): Promise<CompanyDetailsDto['roles']> {
+  const { value: limits } = await setting(db, 'company.transfer_limits', now);
   const rows = await db
     .selectFrom('company_roles as r')
     .innerJoin('characters as c', 'c.id', 'r.character_id')
     .innerJoin('cities', 'cities.id', 'c.city_id')
-    .select(['r.role', 'r.branch_id', ...cardColumns])
+    .select(['r.role', 'r.branch_id', 'r.daily_limit_minor', ...cardColumns])
     .where('r.company_id', '=', id)
     .orderBy('r.created_at')
     .execute();
@@ -431,6 +434,7 @@ async function roleDtos(
     player: playerCard(row),
     role: row.role,
     branch: row.branch_id === null ? null : (names.get(row.branch_id) ?? null),
+    mandateMinor: mandateOf(row, limits)?.toString() ?? null,
   }));
 }
 

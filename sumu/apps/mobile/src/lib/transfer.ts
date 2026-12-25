@@ -20,16 +20,23 @@ export interface TransferDraft {
   readonly beneficiaryId: string | null;
   /** النص كما كتبه اللاعب، ليرجع له عند التعديل بلا أي فقد. */
   readonly amount: string;
+  /** رمز طلب الدفع لو الحوالة تدفع طلباً، فتجديد عرضها يكون من نفس الطلب. */
+  readonly requestCode: string | null;
 }
 
-const EMPTY: TransferDraft = { fromAccountId: null, beneficiaryId: null, amount: '' };
+const EMPTY: TransferDraft = {
+  fromAccountId: null,
+  beneficiaryId: null,
+  amount: '',
+  requestCode: null,
+};
 export const draft = createStore<TransferDraft>(EMPTY);
 /** العرض الذي وافق اللاعب على مراجعته. أي تغيير في المسودة يلغيه. */
 export const reviewed = createStore<TransferQuoteDto | null>(null);
 
 export function editDraft(change: Partial<TransferDraft>): void {
   reviewed.set(null);
-  draft.set((current) => ({ ...current, ...change }));
+  draft.set((current) => ({ ...current, requestCode: null, ...change }));
 }
 
 export function clearDraft(): void {

@@ -43,7 +43,7 @@ export function useRead<N extends ReadName>(
   });
 }
 
-type PreviewName = 'previewRoute' | 'previewOrder' | 'previewOffer';
+type PreviewName = 'previewRoute' | 'previewOrder' | 'previewOffer' | 'previewPay';
 
 /** معاينة أثر قبل التأكيد: مسار POST ما يغيّر شيئاً، ونتيجته تبقى ظاهرة لين توصل الجديدة. */
 export function usePreview<N extends Extract<PreviewName, RouteName>>(
@@ -207,6 +207,10 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
       'companies',
       'financing',
       'fxRates',
+      'transferSchedules',
+      'paymentRequests',
+      'paymentRequest',
+      'companyPayments',
     ),
   ],
   notification: [keys.home, keys.inbox],

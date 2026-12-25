@@ -159,6 +159,18 @@ export const SETTINGS = {
     '§8 يطلب حدوداً؛ المقادير مقترحة (100 مليون للحوالة و500 مليون لليوم)',
     'حدود التحويل للأفراد',
   ),
+  'company.transfer_limits': define(
+    {
+      perTransferMinor: '10000000000',
+      perDayMinor: '50000000000',
+      /** حد المسؤول المعيّن إذا ما حدد له المالك شي. */
+      officerDayMinor: '10000000',
+      officerMaxMinor: '10000000000',
+    },
+    'proposed',
+    '§9 يفصل حدود الحساب الشخصي عن تفويضات الشركات؛ المقادير مقترحة',
+    'حدود تحويلات خزينة الشركة وتفويض المسؤولين',
+  ),
   'bank.founding_capital_minor': define('10000000000', 'approved', '§2 و§12', 'رأس مال تأسيس بنك'),
   'bank.founding_credit': define('excellent', 'approved', '§2 و§12', 'ائتمان تأسيس بنك'),
   'bank.deposit_coverage_minor': define(

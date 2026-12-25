@@ -1,5 +1,6 @@
 import type { z } from './zod.ts';
 import type * as s from './schemas.ts';
+import type * as p from './payments.ts';
 
 export type CityDto = z.output<typeof s.City>;
 export type WorldDto = z.output<typeof s.World>;
@@ -15,6 +16,11 @@ export type BeneficiaryDto = z.output<typeof s.Beneficiary>;
 export type PartyDto = z.output<typeof s.Party>;
 export type TransferQuoteDto = z.output<typeof s.TransferQuote>;
 export type TransferDto = z.output<typeof s.Transfer>;
+export type TransferScheduleDto = z.output<typeof p.TransferSchedule>;
+export type PayPartyDto = z.output<typeof p.PayParty>;
+export type PaymentRequestDto = z.output<typeof p.PaymentRequest>;
+export type PayPreviewDto = z.output<typeof p.PayPreview>;
+export type CompanyPaymentDto = z.output<typeof p.CompanyPayment>;
 export type TaskDto = z.output<typeof s.Task>;
 export type TaskOutcomeDto = z.output<typeof s.TaskOutcome>;
 export type NotificationDto = z.output<typeof s.Notification>;

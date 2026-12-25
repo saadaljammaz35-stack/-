@@ -48,6 +48,7 @@ import { dailyNews } from './news.ts';
 import { payrollBatch } from './payroll.ts';
 import { propertyRounds, restockWorlds } from './property.ts';
 import { autoSaveBatch, matureBatch } from './savings.ts';
+import { runSchedules } from './schedules.ts';
 import { reportRounds } from './security.ts';
 import { finishCourses } from './study.ts';
 import { arriveShipments } from './supply.ts';
@@ -93,6 +94,7 @@ const HANDLERS = {
   'freelance.full': batches('freelance.full', notifyFull),
   'study.finish': batches('study.finish', (trx, deps) => finishCourses(trx, deps)),
   'savings.auto': batches('savings.auto', autoSaveBatch),
+  'transfers.scheduled': batches('transfers.scheduled', runSchedules),
   'deposits.mature': batches('deposits.mature', matureBatch),
   'memberships.ended': async (trx, deps) => notifyEnded(trx, deps),
   'memberships.sandbox': batches('memberships.sandbox', sandboxRounds),
@@ -227,6 +229,7 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'freelance.auto', everyMinutes: 15 },
   { kind: 'freelance.full', everyMinutes: 5 },
   { kind: 'savings.auto', everyMinutes: 5 },
+  { kind: 'transfers.scheduled', everyMinutes: 1 },
   { kind: 'deposits.mature', everyMinutes: 5 },
   { kind: 'memberships.sandbox', everyMinutes: 1 },
   { kind: 'memberships.ended', everyMinutes: 5 },

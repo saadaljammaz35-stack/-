@@ -1,5 +1,5 @@
 import { colors, fonts, type IconName, radius, size } from '@sumu/ui';
-import { type ReactNode, useId, useState } from 'react';
+import { type ComponentRef, type ReactNode, type Ref, useId, useState } from 'react';
 import { Platform, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { Icon } from './Icon.tsx';
 import { browserText } from './layout.ts';
@@ -15,6 +15,7 @@ export interface FieldProps extends Omit<TextInputProps, 'style'> {
   /** كتابة من اليسار: اسم مستخدم أو رمز أو عنوان. */
   readonly latin?: boolean;
   readonly trailing?: ReactNode;
+  readonly inputRef?: Ref<ComponentRef<typeof TextInput>> | undefined;
 }
 
 export function Field({
@@ -25,6 +26,7 @@ export function Field({
   icon,
   latin = false,
   trailing,
+  inputRef,
   onFocus,
   onBlur,
   ...input
@@ -49,6 +51,7 @@ export function Field({
         {icon === undefined ? null : <Icon name={icon} size={25} color={colors.greenDarker} />}
         <View style={[styles.inputWrap, latin && styles.latin]}>
           <TextInput
+            ref={inputRef}
             accessibilityLabel={label}
             accessibilityHint={note ?? undefined}
             aria-invalid={error ? true : undefined}

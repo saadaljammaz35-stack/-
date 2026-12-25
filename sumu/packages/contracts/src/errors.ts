@@ -29,6 +29,13 @@ export const ERRORS = {
   AMOUNT_TOO_SMALL: { status: 409, ar: 'المبلغ أقل من الحد الأدنى للتحويل' },
   LIMIT_PER_TRANSFER: { status: 409, ar: 'المبلغ فوق حد الحوالة الواحدة' },
   LIMIT_PER_DAY: { status: 409, ar: 'وصلت حد التحويل لليوم' },
+  REQUEST_CLOSED: { status: 409, ar: 'طلب الدفع هذا انتهى أو تقفّل. اطلب من صاحبه طلب جديد' },
+  PAID_BEFORE: { status: 409, ar: 'دفعت هذا الطلب من قبل، وما ينخصم منك مرتين' },
+  RELATED_PAYEE: {
+    status: 409,
+    ar: 'خزينة الشركة ما تحوّل لملاكها ومسؤوليها. نصيبهم يوصلهم بتوزيع الأرباح أو الراتب',
+  },
+  MANDATE_LIMIT: { status: 409, ar: 'وصلت حد تفويضك لليوم في خزينة الشركة' },
   TASK_NOT_AVAILABLE: { status: 409, ar: 'هذي المهمة ما هي متاحة لك الحين' },
   TRIAL_USED: { status: 409, ar: 'التجربة المجانية تنفع مرة وحدة، واستعملتها من قبل' },
   MEMBERSHIP_ACTIVE: { status: 409, ar: 'عضويتك شغّالة الحين' },

@@ -1,8 +1,8 @@
 import { Password, Username } from '@sumu/contracts';
 import { space } from '@sumu/ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ComponentRef, useRef, useState } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
 import { PasswordField, UsernameField } from '../../features/PasswordField.tsx';
 import { api, hasCode, messageOf } from '../../lib/api.ts';
 import { thisDevice } from '../../lib/device.ts';
@@ -33,6 +33,7 @@ function check(username: string, password: string): Errors {
 
 export default function Register() {
   const router = useRouter();
+  const secret = useRef<ComponentRef<typeof TextInput>>(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Errors>({});
@@ -89,9 +90,12 @@ export default function Register() {
           error={errors.username}
           maxLength={20}
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => secret.current?.focus()}
         />
         <PasswordField
           testID="password"
+          inputRef={secret}
           label={t.auth.password}
           isNew
           value={password}

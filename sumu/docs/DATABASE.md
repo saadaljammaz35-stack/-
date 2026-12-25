@@ -2,7 +2,7 @@
 
 يكتبه `pnpm db:docs` من القاعدة نفسها بعد تشغيل كل الترحيلات. لا تعدّله بيدك.
 
-175 جدول، و286 علاقة. كل جدول لعب فيه `world_id`، والعلاقات مركّبة معه، فما يقدر سجل في عالم العرض يشير لسجل في عالم اللعب.
+180 جدول، و304 علاقة. كل جدول لعب فيه `world_id`، والعلاقات مركّبة معه، فما يقدر سجل في عالم العرض يشير لسجل في عالم اللعب.
 
 ## القيود اللي تحمي من التكرار
 
@@ -129,7 +129,7 @@ erDiagram
 | `task_assignments` | 15 |  |
 | `task_definitions` | 10 |  |
 | `task_submissions` | 6 |  |
-| `transfer_quotes` | 15 |  |
+| `transfer_quotes` | 16 |  |
 | `transfers` | 17 |  |
 
 ```mermaid
@@ -152,6 +152,7 @@ erDiagram
   characters ||--o{ transfer_quotes : "receiver_id"
   characters ||--o{ transfer_quotes : "sender_id"
   currencies ||--o{ transfer_quotes : "currency"
+  payment_requests ||--o{ transfer_quotes : "request_id"
   bank_accounts ||--o{ transfers : "from_account_id"
   bank_accounts ||--o{ transfers : "to_account_id"
   characters ||--o{ transfers : "receiver_id"
@@ -241,7 +242,7 @@ erDiagram
 | `company_payrolls` | 10 |  |
 | `company_proposals` | 12 |  |
 | `company_research` | 5 |  |
-| `company_roles` | 6 |  |
+| `company_roles` | 7 |  |
 | `company_shares` | 8 |  |
 | `company_votes` | 7 |  |
 | `leases` | 16 |  |
@@ -664,4 +665,37 @@ erDiagram
   economy_days ||--o{ economy_flows : "day_key"
   currencies ||--o{ economy_supply : "currency"
   economy_days ||--o{ economy_supply : "day_key"
+```
+
+## القسم 9: التحويل المؤجل والدوري، وطلب الدفع، وتحويلات خزينة الشركة بتفويض منفصل.
+
+الملف: `db/migrations/0017_payments.sql`
+
+| الجدول | الأعمدة | وصفه |
+| --- | --- | --- |
+| `company_payments` | 16 | تحويلات خزينة الشركة. من نفذها مسجل، وحد كل مسؤول منفصل عن حد حسابه الشخصي. |
+| `payment_request_payments` | 5 | كل لاعب يدفع الطلب مرة وحدة، حتى لو الطلب ينفع لأكثر من شخص. |
+| `payment_requests` | 15 | طلب الدفع: رمز يفتح مراجعة وما يخصم شي. له وقت ينتهي فيه وعدد مرات معلن. |
+| `transfer_schedule_runs` | 6 | كل موعد له هوية وحدة: الجدولة ووقتها. فما يتنفذ الموعد مرتين مهما تكرر العامل. |
+| `transfer_schedules` | 18 | كل جدولة موعدها القادم معروف، وتتوقف لو ألغاها صاحبها أو كملت مراتها أو تعثرت ثلاث مرات ورا بعض. |
+
+```mermaid
+erDiagram
+  characters ||--o{ company_payments : "actor_id"
+  companies ||--o{ company_payments : "company_id"
+  currencies ||--o{ company_payments : "currency"
+  ledger_transactions ||--o{ company_payments : "transaction_id"
+  payment_requests ||--o{ company_payments : "request_id"
+  characters ||--o{ payment_request_payments : "payer_id"
+  ledger_transactions ||--o{ payment_request_payments : "transaction_id"
+  payment_requests ||--o{ payment_request_payments : "request_id"
+  characters ||--o{ payment_requests : "created_by"
+  currencies ||--o{ payment_requests : "currency"
+  transfer_schedules ||--o{ transfer_schedule_runs : "schedule_id"
+  transfers ||--o{ transfer_schedule_runs : "transfer_id"
+  bank_accounts ||--o{ transfer_schedules : "from_account_id"
+  beneficiaries ||--o{ transfer_schedules : "beneficiary_id"
+  characters ||--o{ transfer_schedules : "owner_id"
+  characters ||--o{ transfer_schedules : "receiver_id"
+  currencies ||--o{ transfer_schedules : "currency"
 ```

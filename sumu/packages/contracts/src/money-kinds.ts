@@ -20,6 +20,7 @@ export const MONEY_KINDS = {
   course_fee: 'رسوم دورة',
   // البنك
   transfer: 'حوالة بين لاعبين',
+  company_transfer: 'تحويل من خزينة شركة أو لها',
   own_transfer: 'تحويل بين حساباته',
   currency_exchange: 'صرف عملة',
   card_fee: 'رسوم بطاقة',

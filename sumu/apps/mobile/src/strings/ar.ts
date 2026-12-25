@@ -2,6 +2,7 @@ import type { ErrorCode } from '@sumu/contracts';
 import { counted } from '../lib/format.ts';
 import { arenaStrings } from './arena.ts';
 import { bankingStrings } from './banking.ts';
+import { paymentStrings } from './payments.ts';
 import { clubStrings } from './clubs.ts';
 import { economyStrings } from './economy.ts';
 import { incomeStrings } from './income.ts';
@@ -607,6 +608,7 @@ export const ar = {
   ...economyStrings,
   ...worldStrings,
   ...bankingStrings,
+  ...paymentStrings,
   ...venturesStrings,
   ...stockStrings,
   ...justiceStrings,
