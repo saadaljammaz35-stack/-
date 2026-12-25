@@ -206,6 +206,9 @@ export interface DB
     last4: string;
     is_free_basic: Defaulted<boolean>;
     daily_limit_minor: Defaulted<bigint>;
+    product_name: string | null;
+    max_daily_minor: bigint | null;
+    cashback_bps: number | null;
     cancelled_at: Date | null;
     status: Defaulted<'active' | 'frozen' | 'cancelled'>;
     issued_at: Date;

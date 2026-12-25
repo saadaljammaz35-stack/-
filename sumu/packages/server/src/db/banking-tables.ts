@@ -20,6 +20,18 @@ export interface BankingTables {
     cost_minor: bigint;
     opened_at: Date;
   };
+  bank_cards: {
+    world_id: string;
+    bank_id: string;
+    product: 'gold' | 'signature';
+    name: string;
+    cashback_bps: number;
+    max_daily_minor: bigint;
+    min_wealth_minor: bigint;
+    offered: Generated<boolean>;
+    changed_by: string | null;
+    updated_at: Date;
+  };
   bank_managers: { world_id: string; bank_id: string; character_id: string; created_at: Date };
   bank_terms: {
     id: string;

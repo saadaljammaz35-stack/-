@@ -4,7 +4,9 @@ import { View } from 'react-native';
 import { bps, days, money, percent } from '../lib/format.ts';
 import { t } from '../strings/index.ts';
 import { Icon } from '../ui/Icon.tsx';
-import { Detail } from '../ui/Rows.tsx';
+import { Item } from '../ui/Item.tsx';
+import { Card, Detail, Section } from '../ui/Rows.tsx';
+import { Tag, Tags } from '../ui/Tag.tsx';
 
 export const BANK_COLOUR: Readonly<Record<BankDto['colour'], string>> = {
   green: '#075247',
@@ -75,3 +77,42 @@ export const BankPrices = ({ bank }: { readonly bank: BankDto }) => (
     ))}
   </>
 );
+
+/** بطاقات البنك الإضافية: الرسم والشرط والمكافأة، ومع `onOpen` يعدلها صاحب البنك. */
+export function BankCards({
+  bank,
+  onOpen,
+}: {
+  readonly bank: BankDto;
+  readonly onOpen?: ((product: BankDto['cards'][number]['product']) => void) | undefined;
+}) {
+  const shown = onOpen === undefined ? bank.cards.filter(({ offered }) => offered) : bank.cards;
+  if (shown.length === 0) return null;
+  return (
+    <Section title={t.banks.cards}>
+      <Card>
+        {shown.map((card, index) => (
+          <Item
+            key={card.product}
+            testID={`bank-card-${card.product}`}
+            icon="card"
+            tone={card.product === 'gold' ? 'gold' : 'green'}
+            title={card.name}
+            subtitle={
+              card.cashbackBps === 0 ? t.cards.noCashback : t.cards.cashback(bps(card.cashbackBps))
+            }
+            value={card.feeMinor === '0' ? t.cards.freeFee : money(card.feeMinor, 'SAR')}
+            onPress={onOpen === undefined ? undefined : () => onOpen(card.product)}
+            last={index === shown.length - 1}
+          >
+            <Tags>
+              <Tag text={t.banks.cardLimit(money(card.maxDailyLimitMinor, 'SAR'))} tone="gray" />
+              <Tag text={t.banks.cardWealth(money(card.minWealthMinor, 'SAR'))} tone="gray" />
+              {card.offered ? null : <Tag text={t.banks.cardStopped} tone="red" />}
+            </Tags>
+          </Item>
+        ))}
+      </Card>
+    </Section>
+  );
+}

@@ -1,6 +1,7 @@
 import { colors, space } from '@sumu/ui';
 import Constants from 'expo-constants';
 import { StyleSheet, View } from 'react-native';
+import { LegalLinks } from '../../features/LegalLinks.tsx';
 import { t } from '../../strings/index.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Logo } from '../../ui/Logo.tsx';
@@ -27,6 +28,7 @@ export default function About() {
             </View>
           ))}
         </Card>
+        <LegalLinks support />
         <Txt v="label" c="inkFaint" center>
           {t.about.version(Constants.expoConfig?.version ?? '')}
         </Txt>

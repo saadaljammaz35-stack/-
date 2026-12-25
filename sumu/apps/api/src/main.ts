@@ -5,6 +5,7 @@ import { createApp, prepare } from '@sumu/server';
 import { createDeps, createPool, loadConfig } from '@sumu/server/node';
 import { Hono } from 'hono';
 import manifest from '../package.json' with { type: 'json' };
+import { servePages } from './pages.ts';
 import { startRealtime } from './realtime.ts';
 import { serveBuild } from './static.ts';
 
@@ -28,7 +29,9 @@ const api = createApp(deps, {
 });
 
 const app = new Hono();
-const { ADMIN_PANEL_DIR: panel, WEB_APP_DIR: web } = process.env;
+const { ADMIN_PANEL_DIR: panel, WEB_APP_DIR: web, SUPPORT_EMAIL: support } = process.env;
+if (!support && config.env === 'production') deps.log.warn('pages.no_support_email', {});
+servePages(app, support || undefined);
 if (panel) serveBuild(app, '/panel', panel);
 if (web) serveBuild(app, '', web);
 app.route('/', api);

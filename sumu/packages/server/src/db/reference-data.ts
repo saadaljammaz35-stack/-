@@ -1,6 +1,7 @@
-import { CURRENCIES, SETTINGS } from '@sumu/economy';
+import { BANK_CARD_IDS, CURRENCIES, MADA_CARDS, SETTINGS } from '@sumu/economy';
 import type { Deps, Trx } from '../deps.ts';
 import { openWeekly } from '../modules/auctions.ts';
+import { writeBankCard } from '../modules/bank-cards.ts';
 import { writeTerms } from '../modules/bank-terms.ts';
 import { openJobMarket } from '../modules/careers.ts';
 import { openExchanges } from '../modules/exchange-events.ts';
@@ -264,6 +265,16 @@ export async function openWorldInstitutions(
 /** مقترح: مال «بنك المدى» وأسعاره. تمويله وودائعه أفضل، وحوالاته لبنك ثاني برسوم. */
 const MADA = { code: 'mada', name: 'بنك المدى', capitalMinor: 25_000_000_000n } as const;
 
+const openMadaCards = async (
+  trx: Trx,
+  deps: Deps,
+  bank: { readonly id: string; readonly world_id: string },
+) => {
+  for (const product of BANK_CARD_IDS) {
+    await writeBankCard(trx, deps, bank, product, MADA_CARDS[product], 'opening');
+  }
+};
+
 /** أسعار بنك سمو، وبنك المدى الخاص برأس ماله. آمن للتكرار على عالم قائم. */
 async function openBanks(trx: Trx, deps: Deps, worldId: string): Promise<void> {
   const now = deps.clock.now();
@@ -288,7 +299,10 @@ async function openBanks(trx: Trx, deps: Deps, worldId: string): Promise<void> {
     .where('world_id', '=', worldId)
     .where('code', '=', MADA.code)
     .executeTakeFirst();
-  if (known !== undefined) return;
+  if (known !== undefined) {
+    await openMadaCards(trx, deps, { id: known.id, world_id: worldId });
+    return;
+  }
   const id = newId(deps);
   const ledgerId = await openLedgerAccount(trx, deps, worldId, 'bank', 'SAR');
   await trx
@@ -317,6 +331,7 @@ async function openBanks(trx: Trx, deps: Deps, worldId: string): Promise<void> {
     by: null,
     from: new Date(0),
   });
+  await openMadaCards(trx, deps, { id, world_id: worldId });
   await trx
     .insertInto('bank_branches')
     .values(

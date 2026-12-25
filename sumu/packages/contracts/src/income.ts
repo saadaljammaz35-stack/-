@@ -636,6 +636,8 @@ export const incomeRoutes = {
       cards: z.array(Card),
       /** الحساب اللي أسعار الإصدار من بنكه. */
       accountId: Id,
+      bankId: Id,
+      bankName: z.string(),
       offers: z.array(CardOffer),
     }),
   }),

@@ -34,6 +34,24 @@ const DepositOffer = z.object({
   profitBps: int,
 });
 
+const BankCardProduct = z.enum(['gold', 'signature']);
+/** بطاقة إضافية بشروط البنك. */
+const BankCardTerms = z.object({
+  product: BankCardProduct,
+  name: z.string(),
+  feeMinor: Minor,
+  maxDailyLimitMinor: Minor,
+  cashbackBps: int,
+  minWealthMinor: Minor,
+  offered: z.boolean(),
+});
+const MinorRange = z.object({ min: Minor, max: Minor });
+const CardBounds = z.object({
+  cashbackBps: z.object({ min: int, max: int }),
+  maxDailyMinor: MinorRange,
+  minWealthMinor: MinorRange,
+});
+
 export const Bank = z
   .object({
     id: Id,
@@ -50,6 +68,7 @@ export const Bank = z
     foundedAt: Instant,
     terms: BankTerms,
     deposits: z.array(DepositOffer),
+    cards: z.array(BankCardTerms),
     restricted: z.array(Activity),
     /** حساباتي فيه ومجموعها المضمون بالريال. */
     myAccounts: int,
@@ -131,6 +150,7 @@ export const BankDesk = z
       depositExtraBps: Range,
       loanMarginPpm: Range,
     }),
+    cardBounds: z.object({ gold: CardBounds, signature: CardBounds }),
     branches: z.array(z.object({ city: z.string(), name: z.string(), openedAt: Instant })),
     branchOffers: z.array(z.object({ city: z.string(), name: z.string(), priceMinor: Minor })),
     managers: z.array(PlayerCard),
@@ -420,6 +440,22 @@ export const bankingRoutes = {
       cardFeeBps: int.min(0),
       depositExtraBps: int.min(0),
       loanMarginPpm: int.min(0),
+    }),
+    response: BankDesk,
+    errors: ['NOT_FOUND', 'FORBIDDEN', 'VALIDATION'],
+  }),
+  editBankCard: route({
+    method: 'PATCH',
+    path: '/v1/banks/{id}/cards/{product}',
+    auth: 'player',
+    summary: 'شروط فئة من بطاقات البنك، وتسري على البطاقات الجديدة',
+    params: z.object({ id: Id, product: BankCardProduct }),
+    body: z.object({
+      name: z.string().trim().min(2).max(24),
+      cashbackBps: int.min(0),
+      maxDailyMinor: PositiveMinor,
+      minWealthMinor: Minor,
+      offered: z.boolean(),
     }),
     response: BankDesk,
     errors: ['NOT_FOUND', 'FORBIDDEN', 'VALIDATION'],

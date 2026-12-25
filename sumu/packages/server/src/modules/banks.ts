@@ -30,6 +30,7 @@ import {
   TELLER_DAILY_MINOR,
   tellersNeeded,
   toRiyals,
+  type BankCardId,
 } from '@sumu/economy';
 import type { BankActivity } from '../db/banking-tables.ts';
 import { lockFor } from '../db/lock.ts';
@@ -38,6 +39,7 @@ import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { AppError, found, invariant } from '../errors.ts';
 import { newId } from '../util/ids.ts';
 import { isReservedName } from '../util/text.ts';
+import { bankCardBounds, bankCardDto, bankCards, writeBankCard } from './bank-cards.ts';
 import { type BankFunds, bankFunds } from './bank-funds.ts';
 import {
   activeRestrictions,
@@ -135,6 +137,7 @@ async function bankDtos(
       setting(db, COVERAGE, now),
       Promise.all(ids.map((id) => termsAt(db, id, now))),
     ]);
+  const cards = await bankCards(db, terms, now);
   return rows.map((row, index): BankDto => {
     const own = terms[index];
     invariant(own !== undefined, 'bank without terms');
@@ -165,6 +168,7 @@ async function bankDtos(
         days: product.days,
         profitBps: depositBps(product, own.deposit_extra_bps),
       })),
+      cards: (cards.get(row.id) ?? []).map(bankCardDto),
       restricted: restrictions
         .filter((item) => item.bank_id === row.id)
         .map((item) => item.activity),
@@ -509,6 +513,7 @@ export async function bankDesk(deps: Deps, actor: PlayerActor, id: string): Prom
     days: days.toReversed().map(dayDto),
     nextTerms: next === undefined ? null : termsDto(next),
     ranges: policy.range,
+    cardBounds: await bankCardBounds(db, now),
     branches: branches.map((item) => ({
       city: item.city_id,
       name: cityName(item.city_id),
@@ -596,6 +601,41 @@ export async function editBank(
     if (Object.keys(changes).length > 0) {
       await trx.updateTable('banks').set(changes).where('id', '=', id).execute();
     }
+    await tellBank(trx, deps, row);
+  });
+  return bankDesk(deps, actor, id);
+}
+
+/** شروط فئة من بطاقات البنك. اللي عنده بطاقة تبقى على شروطها وقت إصدارها. */
+export async function editBankCard(
+  deps: Deps,
+  actor: PlayerActor,
+  id: string,
+  product: BankCardId,
+  input: {
+    name: string;
+    cashbackBps: number;
+    maxDailyMinor: string;
+    minWealthMinor: string;
+    offered: boolean;
+  },
+): Promise<BankDeskDto> {
+  await transact(deps, async (trx) => {
+    const row = await lockedBank(trx, actor, id);
+    await writeBankCard(
+      trx,
+      deps,
+      row,
+      product,
+      {
+        name: input.name,
+        cashbackBps: input.cashbackBps,
+        maxDailyMinor: BigInt(input.maxDailyMinor),
+        minWealthMinor: BigInt(input.minWealthMinor),
+        offered: input.offered,
+      },
+      actor,
+    );
     await tellBank(trx, deps, row);
   });
   return bankDesk(deps, actor, id);

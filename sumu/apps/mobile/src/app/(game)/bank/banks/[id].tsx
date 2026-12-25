@@ -1,7 +1,7 @@
 import { colors, space } from '@sumu/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { BankLogo, BankPrices } from '../../../../features/banks.tsx';
+import { BankCards, BankLogo, BankPrices } from '../../../../features/banks.tsx';
 import { useHidden } from '../../../../features/phone.ts';
 import { dateOnly, money } from '../../../../lib/format.ts';
 import { useHome, useRead } from '../../../../lib/queries.ts';
@@ -143,6 +143,7 @@ function BankView({ id }: { readonly id: string }) {
                   <BankPrices bank={bank} />
                 </Card>
               </Section>
+              <BankCards bank={bank} />
               <Card>
                 {bank.reputation === null ? null : (
                   <Detail label={t.banks.reputation} value={t.banks.of100(bank.reputation)} />

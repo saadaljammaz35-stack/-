@@ -1,0 +1,77 @@
+name: SUMU
+
+on:
+  push:
+    paths: ['sumu/**', '.github/workflows/sumu.yml']
+  pull_request:
+    paths: ['sumu/**', '.github/workflows/sumu.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: sumu-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: sumu
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: sumu/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: sumu/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm openapi:check
+      - run: pnpm test:unit
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: sumu/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: sumu/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:server
+
+  # طويلة، فتشتغل بطلب يدوي من تبويب Actions بس.
+  screens:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: sumu/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: sumu/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: npx playwright install --with-deps chromium
+      - run: pnpm build:web
+      - run: pnpm release:check
+      - run: pnpm test:e2e

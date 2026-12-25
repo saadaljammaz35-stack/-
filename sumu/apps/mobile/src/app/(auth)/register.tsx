@@ -3,6 +3,7 @@ import { space } from '@sumu/ui';
 import { useRouter } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
 import { StyleSheet, type TextInput, View } from 'react-native';
+import { LegalLinks } from '../../features/LegalLinks.tsx';
 import { PasswordField, UsernameField } from '../../features/PasswordField.tsx';
 import { api, hasCode, messageOf } from '../../lib/api.ts';
 import { thisDevice } from '../../lib/device.ts';
@@ -109,6 +110,7 @@ export default function Register() {
           onSubmitEditing={() => void submit()}
         />
         <Button kind="quiet" label={t.auth.haveAccount} onPress={() => router.replace('/login')} />
+        <LegalLinks note={t.legal.agree} />
       </View>
     </Screen>
   );

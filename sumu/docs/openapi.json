@@ -5727,6 +5727,14 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "bankId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "bankName": {
+                      "type": "string"
+                    },
                     "offers": {
                       "type": "array",
                       "items": {
@@ -5781,6 +5789,8 @@
                   "required": [
                     "cards",
                     "accountId",
+                    "bankId",
+                    "bankName",
                     "offers"
                   ],
                   "additionalProperties": false
@@ -20459,6 +20469,129 @@
                   "cardFeeBps",
                   "depositExtraBps",
                   "loanMarginPpm"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDesk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية\nVALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: ما عندك صلاحية لهذا الإجراء",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/banks/{id}/cards/{product}": {
+      "patch": {
+        "operationId": "editBankCard",
+        "summary": "شروط فئة من بطاقات البنك، وتسري على البطاقات الجديدة",
+        "tags": [
+          "banks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gold",
+                "signature"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 24
+                  },
+                  "cashbackBps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "maxDailyMinor": {
+                    "$ref": "#/components/schemas/PositiveMinor"
+                  },
+                  "minWealthMinor": {
+                    "$ref": "#/components/schemas/Minor"
+                  },
+                  "offered": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "cashbackBps",
+                  "maxDailyMinor",
+                  "minWealthMinor",
+                  "offered"
                 ]
               }
             }
@@ -51103,6 +51236,51 @@
               "additionalProperties": false
             }
           },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product": {
+                  "type": "string",
+                  "enum": [
+                    "gold",
+                    "signature"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "feeMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "maxDailyLimitMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "cashbackBps": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "minWealthMinor": {
+                  "$ref": "#/$defs/Minor"
+                },
+                "offered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "product",
+                "name",
+                "feeMinor",
+                "maxDailyLimitMinor",
+                "cashbackBps",
+                "minWealthMinor",
+                "offered"
+              ],
+              "additionalProperties": false
+            }
+          },
           "restricted": {
             "type": "array",
             "items": {
@@ -51143,6 +51321,7 @@
           "foundedAt",
           "terms",
           "deposits",
+          "cards",
           "restricted",
           "myAccounts",
           "myTotalMinor",
@@ -51429,6 +51608,142 @@
             ],
             "additionalProperties": false
           },
+          "cardBounds": {
+            "type": "object",
+            "properties": {
+              "gold": {
+                "type": "object",
+                "properties": {
+                  "cashbackBps": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxDailyMinor": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "$ref": "#/$defs/Minor"
+                      },
+                      "max": {
+                        "$ref": "#/$defs/Minor"
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minWealthMinor": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "$ref": "#/$defs/Minor"
+                      },
+                      "max": {
+                        "$ref": "#/$defs/Minor"
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "cashbackBps",
+                  "maxDailyMinor",
+                  "minWealthMinor"
+                ],
+                "additionalProperties": false
+              },
+              "signature": {
+                "type": "object",
+                "properties": {
+                  "cashbackBps": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxDailyMinor": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "$ref": "#/$defs/Minor"
+                      },
+                      "max": {
+                        "$ref": "#/$defs/Minor"
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minWealthMinor": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "$ref": "#/$defs/Minor"
+                      },
+                      "max": {
+                        "$ref": "#/$defs/Minor"
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "cashbackBps",
+                  "maxDailyMinor",
+                  "minWealthMinor"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "gold",
+              "signature"
+            ],
+            "additionalProperties": false
+          },
           "branches": {
             "type": "array",
             "items": {
@@ -51528,6 +51843,7 @@
           "days",
           "nextTerms",
           "ranges",
+          "cardBounds",
           "branches",
           "branchOffers",
           "managers",

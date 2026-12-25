@@ -19,6 +19,7 @@ import type { DbOrTrx, Deps, Trx } from '../deps.ts';
 import { sql } from 'kysely';
 import { AppError, found, invariant } from '../errors.ts';
 import { newId } from '../util/ids.ts';
+import { bankById, bankCost, bankLine } from './bank-terms.ts';
 import { post, type PostingInput, type PostResult, systemAccountId } from './ledger.ts';
 import { setting } from './settings.ts';
 
@@ -182,7 +183,9 @@ export type Counterparty =
       readonly ledgerId: string;
       readonly entryKind: EntryKind | 'system';
       readonly characterId?: string;
-    };
+    }
+  /** سطور جاهزة متوازنة مع سطر اللاعب، مثل بنك يدفع من ماله. */
+  | { readonly lines: readonly PostingInput[] };
 
 interface Movement {
   readonly owner: Owner;
@@ -284,15 +287,17 @@ async function move(
                 counterpartyId: input.owner.characterId,
               },
             ]
-          : [
-              {
-                accountId: other.ledgerId,
-                amountMinor: -signed,
-                entryKind: other.entryKind,
-                subject: input.subject,
-                counterpartyId: input.owner.characterId,
-              },
-            ]),
+          : 'lines' in other
+            ? other.lines
+            : [
+                {
+                  accountId: other.ledgerId,
+                  amountMinor: -signed,
+                  entryKind: other.entryKind,
+                  subject: input.subject,
+                  counterpartyId: input.owner.characterId,
+                },
+              ]),
     ],
   });
   const mine = posted.entries.find((entry) => entry.accountId === leg.wallet.ledgerId);
@@ -328,7 +333,9 @@ async function cardFor(trx: Trx, owner: Owner, cardId: string | undefined) {
       'c.status',
       'c.product',
       'c.daily_limit_minor',
+      'c.cashback_bps',
       'a.id as account_id',
+      'a.bank_id',
       'a.is_primary',
     ])
     .where('c.character_id', '=', owner.characterId)
@@ -397,8 +404,14 @@ export async function chargeCard(
   }
   const moved = await pay(trx, deps, { ...input, accountId: leg.wallet.id });
   const products = await setting(trx, 'cards.products', now);
-  const bps = products.value[card.product as keyof typeof products.value]?.cashbackBps ?? 0;
+  const bps =
+    card.cashback_bps ??
+    products.value[card.product as keyof typeof products.value]?.cashbackBps ??
+    0;
   const cashbackMinor = (spentMinor * BigInt(bps)) / 10_000n;
+  // بنك سمو مكافأته من السوق، والبنك الخاص يدفعها من ماله.
+  const bank = cashbackMinor === 0n ? null : await bankById(trx, input.owner.worldId, card.bank_id);
+  const own = bank === null || bank.kind === 'system' ? null : bank;
   await trx
     .insertInto('card_charges')
     .values({
@@ -412,6 +425,7 @@ export async function chargeCard(
       amount_minor: spentMinor,
       cashback_minor: cashbackMinor,
       bank_account_id: leg.wallet.id,
+      cashback_bank_id: own?.id ?? null,
       created_at: now,
     })
     .execute();
@@ -424,7 +438,10 @@ export async function chargeCard(
       entryKind: 'cashback',
       subject: input.subject,
       dedupeKey: `cashback:${moved.transactionId}`,
-      from: { system: 'market' },
+      from:
+        own === null
+          ? { system: 'market' }
+          : { lines: await bankCost(trx, deps, own, leg.wallet.currency, cashbackMinor) },
     });
   }
   return { ...moved, cardId: card.id, cashbackMinor };
@@ -459,6 +476,7 @@ export async function refundCharge(
         'x.day_key',
         'x.amount_minor',
         'x.cashback_minor',
+        'x.cashback_bank_id',
         'x.refunded_at',
         'x.bank_account_id as paid_from',
         'c.bank_account_id',
@@ -483,6 +501,27 @@ export async function refundCharge(
     .where('card_id', '=', charge.card_id)
     .where('day_key', '=', charge.day_key)
     .execute();
+  // المكافأة بقيت في السوق لأن اللاعب ما استلمها مرتين، والبنك اللي دفعها ترجع له.
+  const back = part(charge.cashback_minor);
+  if (charge.cashback_bank_id !== null && back > 0n) {
+    const bank = await bankById(trx, input.owner.worldId, charge.cashback_bank_id);
+    await post(trx, deps, {
+      worldId: input.owner.worldId,
+      kind: 'card_cashback',
+      dedupeKey: `cashback-back:${input.transactionId}`,
+      currency,
+      occurredAt: now,
+      postings: [
+        {
+          accountId: await systemAccountId(trx, input.owner.worldId, 'market', currency),
+          currency,
+          amountMinor: -back,
+          entryKind: 'system',
+        },
+        ...(await bankLine(trx, deps, bank, currency, back)),
+      ],
+    });
+  }
   return receive(trx, deps, {
     owner: input.owner,
     accountId,

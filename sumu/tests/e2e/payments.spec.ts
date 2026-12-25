@@ -159,7 +159,7 @@ test('خزينة الشركة: عميل يدفع لها، والمالك يحو�
   await customer.shows('home-balance', '1,500 ر.س');
 
   await visit(boss, `/company/treasury?id=${company.id}`, 'treasury');
-  await expect.poll(() => boss.rows('treasury-row')).toHaveLength(0);
+  await expect.poll(() => boss.rows('treasury-row')).toHaveLength(1);
   await expect(boss.page.getByText(/نفذها ريما/).last()).toBeVisible();
   await boss.tap('treasury-send');
   await boss.see('send-money');

@@ -9,7 +9,7 @@ import { useAct } from '../../../features/useAct.ts';
 import { api } from '../../../lib/api.ts';
 import { useServerNow } from '../../../lib/clock.ts';
 import { bps, money, when } from '../../../lib/format.ts';
-import { useRead } from '../../../lib/queries.ts';
+import { useAccounts, useRead } from '../../../lib/queries.ts';
 import { t } from '../../../strings/index.ts';
 import { ActionSheet } from '../../../ui/ActionSheet.tsx';
 import { Button } from '../../../ui/Button.tsx';
@@ -25,6 +25,7 @@ import { Press } from '../../../ui/Press.tsx';
 import { Progress } from '../../../ui/Progress.tsx';
 import { Card, Detail, Section } from '../../../ui/Rows.tsx';
 import { Screen } from '../../../ui/Screen.tsx';
+import { Segments } from '../../../ui/Segments.tsx';
 import { Txt } from '../../../ui/Txt.tsx';
 
 type Panel = 'limit' | 'name' | 'charges' | 'cancel' | null;
@@ -40,28 +41,20 @@ export default function CardsScreen() {
       onRefresh={() => void query.refetch()}
       refreshing={query.isRefetching}
     >
-      <Load query={query}>{(data) => <Wallet cards={data.cards} offers={data.offers} />}</Load>
+      <Load query={query}>{(data) => <Wallet cards={data.cards} />}</Load>
     </Screen>
   );
 }
 
-function Wallet({
-  cards,
-  offers,
-}: {
-  readonly cards: readonly CardDto[];
-  readonly offers: readonly CardOfferDto[];
-}) {
+function Wallet({ cards }: { readonly cards: readonly CardDto[] }) {
   const { width, margin } = useLayout();
   const act = useAct();
   const [index, setIndex] = useState(0);
   const [panel, setPanel] = useState<Panel>(null);
-  const [offer, setOffer] = useState<CardOfferDto | null>(null);
   const shown = cards.filter((card) => card.status !== 'cancelled');
   const card = shown[Math.min(index, shown.length - 1)];
   if (card === undefined) return <Loading />;
   const frozen = card.status === 'frozen';
-  const others = offers.filter((item) => !item.owned);
 
   const freeze = () =>
     void act.run(
@@ -141,32 +134,7 @@ function Wallet({
           last
         />
       </Card>
-      {others.length === 0 ? null : (
-        <Section title={t.cards.offers}>
-          <Card>
-            {others.map((item, at) => (
-              <Item
-                key={item.product}
-                testID={`offer-${item.product}`}
-                icon={item.eligible ? 'card' : 'lock'}
-                tone={item.product === 'gold' ? 'gold' : item.eligible ? 'green' : 'gray'}
-                title={item.name}
-                subtitle={
-                  item.eligible
-                    ? t.cards.cashback(bps(item.cashbackBps))
-                    : t.cards.notEligible(money(item.minWealthMinor, 'SAR'))
-                }
-                value={item.feeMinor === '0' ? t.cards.freeFee : money(item.feeMinor, 'SAR')}
-                onPress={() => {
-                  act.clear();
-                  setOffer(item);
-                }}
-                last={at === others.length - 1}
-              />
-            ))}
-          </Card>
-        </Section>
-      )}
+      <Offers />
       {card.free ? null : (
         <Button kind="quiet" label={t.cards.cancel} onPress={() => open('cancel')} />
       )}
@@ -183,8 +151,64 @@ function Wallet({
           }}
         />
       ) : null}
-      {offer === null ? null : <OfferSheet offer={offer} onClose={() => setOffer(null)} />}
     </View>
+  );
+}
+
+/** بطاقات كل بنك لك فيه حساب، بأسمائها ورسومها وشروطها. */
+function Offers() {
+  const accounts = useAccounts();
+  const [accountId, setAccount] = useState<string | null>(null);
+  const query = useRead('cards', { query: accountId === null ? {} : { accountId } });
+  const [offer, setOffer] = useState<CardOfferDto | null>(null);
+  const open = (accounts.data?.accounts ?? []).filter(({ status }) => status === 'open');
+  // حساب واحد من كل بنك يكفي، والأساسي أولى.
+  const banks = [...new Map(open.toReversed().map((item) => [item.bank.code, item])).values()];
+  return (
+    <Section
+      title={query.data === undefined ? t.cards.offers : t.cards.offersOf(query.data.bankName)}
+    >
+      {banks.length < 2 ? null : (
+        <Segments
+          label={t.cards.chooseBank}
+          value={
+            banks.find(({ bank }) => bank.name === query.data?.bankName)?.id ?? banks[0]?.id ?? ''
+          }
+          onChange={setAccount}
+          options={banks.map(({ id, bank }) => ({ value: id, label: bank.name }))}
+        />
+      )}
+      <Load query={query}>
+        {(data) => {
+          const others = data.offers.filter((item) => !item.owned);
+          if (others.length === 0) return <Txt c="inkSoft">{t.cards.allOwned}</Txt>;
+          return (
+            <Card>
+              {others.map((item, at) => (
+                <Item
+                  key={item.product}
+                  testID={`offer-${item.product}`}
+                  icon={item.eligible ? 'card' : 'lock'}
+                  tone={item.product === 'gold' ? 'gold' : item.eligible ? 'green' : 'gray'}
+                  title={item.name}
+                  subtitle={
+                    item.eligible
+                      ? t.cards.cashback(bps(item.cashbackBps))
+                      : t.cards.notEligible(money(item.minWealthMinor, 'SAR'))
+                  }
+                  value={item.feeMinor === '0' ? t.cards.freeFee : money(item.feeMinor, 'SAR')}
+                  onPress={() => setOffer(item)}
+                  last={at === others.length - 1}
+                />
+              ))}
+            </Card>
+          );
+        }}
+      </Load>
+      {offer === null || query.data === undefined ? null : (
+        <OfferSheet offer={offer} accountId={query.data.accountId} onClose={() => setOffer(null)} />
+      )}
+    </Section>
   );
 }
 
@@ -333,18 +357,25 @@ function CancelSheet({ card, onClose }: { readonly card: CardDto; readonly onClo
 
 function OfferSheet({
   offer,
+  accountId,
   onClose,
 }: {
   readonly offer: CardOfferDto;
+  /** الرسم ينخصم منه والبطاقة تنربط به. */
+  readonly accountId: string;
   readonly onClose: () => void;
 }) {
   const act = useAct();
   const [label, setLabel] = useState(offer.name);
   const issue = async () => {
     const done = await act.run(
-      `issue:${offer.product}`,
+      `issue:${accountId}:${offer.product}`,
       (options) =>
-        api('issueCard', { body: { product: offer.product, label: label.trim() } }, options),
+        api(
+          'issueCard',
+          { body: { product: offer.product, label: label.trim(), accountId } },
+          options,
+        ),
       { touch: ['cards', 'balance'], done: t.cards.issued, inline: true },
     );
     if (done !== undefined) onClose();

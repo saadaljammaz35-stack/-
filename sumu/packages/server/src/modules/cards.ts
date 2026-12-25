@@ -5,6 +5,7 @@ import { transact } from '../db/tx.ts';
 import type { DbOrTrx, Deps } from '../deps.ts';
 import { AppError, found } from '../errors.ts';
 import { newId, randomDigits } from '../util/ids.ts';
+import { bankCards } from './bank-cards.ts';
 import { bankById, termsAt } from './bank-terms.ts';
 import { emit } from './events.ts';
 import { wealthOf } from './finance.ts';
@@ -16,7 +17,7 @@ import { cardDayKey, pay, wallet } from './wallet.ts';
 const MAX_CARDS = 5;
 type ProductId = CardDto['product'];
 
-async function cardsOf(db: DbOrTrx, deps: Deps, actor: PlayerActor): Promise<CardDto[]> {
+async function cardRows(db: DbOrTrx, deps: Deps, actor: PlayerActor) {
   const now = deps.clock.now();
   const [rows, products] = await Promise.all([
     db
@@ -28,7 +29,13 @@ async function cardsOf(db: DbOrTrx, deps: Deps, actor: PlayerActor): Promise<Car
         join.onRef('d.card_id', '=', 'c.id').on('d.day_key', '=', cardDayKey(now)),
       )
       .selectAll('c')
-      .select(['a.account_no', 'b.name_ar as bank_name', 'l.currency', 'd.spent_minor'])
+      .select([
+        'a.account_no',
+        'a.bank_id',
+        'b.name_ar as bank_name',
+        'l.currency',
+        'd.spent_minor',
+      ])
       .where('c.character_id', '=', actor.characterId)
       .where('c.status', '<>', 'cancelled')
       .orderBy('c.is_free_basic', 'desc')
@@ -38,11 +45,11 @@ async function cardsOf(db: DbOrTrx, deps: Deps, actor: PlayerActor): Promise<Car
   ]);
   return rows.map((row) => {
     const product = products.value[row.product as ProductId];
-    return {
+    const card: CardDto = {
       id: row.id,
       label: row.label,
       product: row.product as ProductId,
-      productName: product.name,
+      productName: row.product_name ?? product.name,
       last4: row.last4,
       status: row.status,
       free: row.is_free_basic,
@@ -51,55 +58,63 @@ async function cardsOf(db: DbOrTrx, deps: Deps, actor: PlayerActor): Promise<Car
       bankName: row.bank_name,
       currency: row.currency,
       dailyLimitMinor: row.daily_limit_minor.toString(),
-      maxDailyLimitMinor: product.maxDailyMinor,
+      maxDailyLimitMinor: row.max_daily_minor?.toString() ?? product.maxDailyMinor,
       spentTodayMinor: (row.spent_minor ?? 0n).toString(),
-      cashbackBps: product.cashbackBps,
+      cashbackBps: row.cashback_bps ?? product.cashbackBps,
       issuedAt: row.issued_at.toISOString(),
     };
+    return { card, bankId: row.bank_id };
   });
 }
 
+type Owned = Awaited<ReturnType<typeof cardRows>>;
+
+/** عروض البنك بشروطه. الموقوف إصدارها ما تنعرض. */
 async function offersFor(
   db: DbOrTrx,
   deps: Deps,
   actor: PlayerActor,
-  owned: readonly CardDto[],
+  owned: Owned,
   bankId: string,
 ): Promise<CardOfferDto[]> {
-  const [products, { netMinor }, terms] = await Promise.all([
-    setting(db, 'cards.products', deps.clock.now()),
-    wealthOf(db, actor, deps.clock.now()),
-    termsAt(db, bankId, deps.clock.now()),
+  const now = deps.clock.now();
+  const [{ netMinor }, terms] = await Promise.all([
+    wealthOf(db, actor, now),
+    termsAt(db, bankId, now),
   ]);
-  return (Object.entries(products.value) as [ProductId, (typeof products.value)[ProductId]][])
-    .filter(([id]) => id !== 'basic')
-    .map(([id, product]) => ({
-      product: id,
-      name: product.name,
-      feeMinor: ((BigInt(product.feeMinor) * BigInt(terms.card_fee_bps)) / 10_000n).toString(),
-      maxDailyLimitMinor: product.maxDailyMinor,
-      cashbackBps: product.cashbackBps,
-      minWealthMinor: product.minWealthMinor,
-      eligible: netMinor >= BigInt(product.minWealthMinor),
-      owned: owned.some((card) => card.product === id),
+  const cards = (await bankCards(db, [terms], now)).get(bankId) ?? [];
+  return cards
+    .filter(({ offered }) => offered)
+    .map(({ product, name, feeMinor, maxDailyMinor, cashbackBps, minWealthMinor }) => ({
+      product,
+      name,
+      feeMinor: feeMinor.toString(),
+      maxDailyLimitMinor: maxDailyMinor.toString(),
+      cashbackBps,
+      minWealthMinor: minWealthMinor.toString(),
+      eligible: netMinor >= minWealthMinor,
+      owned: owned.some((item) => item.bankId === bankId && item.card.product === product),
     }));
 }
 
 /** عروض بنك الحساب المختار، أو الأساسي. لكل بنك سعر إصداره. */
 export async function cards(deps: Deps, actor: PlayerActor, accountId?: string) {
   const [owned, account] = await Promise.all([
-    cardsOf(deps.db, deps, actor),
+    cardRows(deps.db, deps, actor),
     wallet(deps.db, actor, { accountId }),
   ]);
+  const bank = await bankById(deps.db, actor.worldId, account.bankId);
   return {
-    cards: owned,
+    cards: owned.map(({ card }) => card),
     accountId: account.id,
+    bankId: bank.id,
+    bankName: bank.name_ar,
     offers: await offersFor(deps.db, deps, actor, owned, account.bankId),
   };
 }
 
 async function cardById(deps: Deps, actor: PlayerActor, id: string): Promise<CardDto> {
-  return found((await cardsOf(deps.db, deps, actor)).find((card) => card.id === id));
+  return found((await cardRows(deps.db, deps, actor)).find(({ card }) => card.id === id)).card;
 }
 
 export async function issueCard(
@@ -119,7 +134,7 @@ export async function issueCard(
     },
     async (trx) => {
       await lockFor(trx, 'cards', actor.characterId);
-      const owned = await cardsOf(trx, deps, actor);
+      const owned = await cardRows(trx, deps, actor);
       const account = await wallet(trx, actor, { accountId: input.accountId });
       const offer = (await offersFor(trx, deps, actor, owned, account.bankId)).find(
         (item) => item.product === input.product,
@@ -160,6 +175,9 @@ export async function issueCard(
           label: input.label,
           last4: randomDigits(deps.random, 4),
           daily_limit_minor: BigInt(offer.maxDailyLimitMinor),
+          product_name: offer.name,
+          max_daily_minor: BigInt(offer.maxDailyLimitMinor),
+          cashback_bps: offer.cashbackBps,
           issued_at: now,
           updated_at: now,
         })
@@ -198,7 +216,8 @@ export async function updateCard(
   await transact(deps, async (trx) => {
     const card = await lockCard(trx, actor, id);
     const products = await setting(trx, 'cards.products', deps.clock.now());
-    const max = BigInt(products.value[card.product as ProductId].maxDailyMinor);
+    const max =
+      card.max_daily_minor ?? BigInt(products.value[card.product as ProductId].maxDailyMinor);
     const limit = input.dailyLimitMinor === undefined ? undefined : BigInt(input.dailyLimitMinor);
     if (limit !== undefined && limit > max) {
       throw new AppError('VALIDATION', { field: 'dailyLimitMinor', maxMinor: max.toString() });

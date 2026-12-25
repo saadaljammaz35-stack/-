@@ -14,6 +14,8 @@ export const bankingHandlers = (deps: Deps): Pick<Handlers, keyof typeof banking
   foundBank: ({ body }, { actor, key }) => banks.foundBank(deps, actor, key, body),
   bankDesk: ({ params }, { actor }) => banks.bankDesk(deps, actor, params.id),
   editBank: ({ params, body }, { actor }) => banks.editBank(deps, actor, params.id, body),
+  editBankCard: ({ params, body }, { actor }) =>
+    banks.editBankCard(deps, actor, params.id, params.product, body),
   priceBank: ({ params, body }, { actor, key }) =>
     banks.priceBank(deps, actor, key, params.id, body),
   openBankBranch: ({ params, body }, { actor, key }) =>

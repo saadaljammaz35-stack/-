@@ -162,6 +162,7 @@ test('نسيت كلمة المرور: رمز الاستعادة يرجّع ال�
   await fresh.tap('submit-login');
   await fresh.see('login-error');
   await fresh.page.getByText('نسيت كلمة المرور').click();
+  await fresh.see('recovery-code');
   await fresh.fill('username', username);
   await fresh.fill('recovery-code', code);
   await fresh.fill('password', 'river-window-77');

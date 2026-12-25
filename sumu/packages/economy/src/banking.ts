@@ -59,6 +59,55 @@ export const BANK_POLICY: BankPolicy = {
   maxBranches: 5,
 };
 
+/* ---------- بطاقات البنوك (القسم 10) ---------- */
+
+export const BANK_CARD_IDS = ['gold', 'signature'] as const;
+export type BankCardId = (typeof BANK_CARD_IDS)[number];
+
+export interface BankCardValue {
+  readonly name: string;
+  readonly cashbackBps: number;
+  readonly maxDailyMinor: bigint;
+  readonly minWealthMinor: bigint;
+  /** موقوف الإصدار ما يطلع لعميل جديد، وبطاقات أصحابه تكمل. */
+  readonly offered: boolean;
+}
+
+/** مقترح: أعلى استرجاع نقدي يسمح به البنك المركزي، ويدفعه البنك من ماله. */
+export const MAX_CASHBACK_BPS = 150;
+
+/** نطاق شروط البطاقة حول المرجع: الحد من نصفه لضعفه، والثروة من نصفها لثلاثة أضعافها. */
+export const cardBounds = (reference: {
+  readonly maxDailyMinor: string;
+  readonly minWealthMinor: string;
+}) => {
+  const limit = BigInt(reference.maxDailyMinor);
+  const wealth = BigInt(reference.minWealthMinor);
+  return {
+    cashbackBps: { min: 0, max: MAX_CASHBACK_BPS },
+    maxDailyMinor: { min: limit / 2n, max: limit * 2n },
+    minWealthMinor: { min: wealth / 2n, max: wealth * 3n },
+  };
+};
+
+/** مقترح: بطاقات بنك المدى. أسهل شرطاً في الأولى، وأكرم مكافأة في الثانية. */
+export const MADA_CARDS: Readonly<Record<BankCardId, BankCardValue>> = {
+  gold: {
+    name: 'الأفق',
+    cashbackBps: 30,
+    maxDailyMinor: 60_000_000n,
+    minWealthMinor: 3_000_000n,
+    offered: true,
+  },
+  signature: {
+    name: 'الأفق الخاصة',
+    cashbackBps: 120,
+    maxDailyMinor: 8_000_000_000n,
+    minWealthMinor: 200_000_000n,
+    offered: true,
+  },
+};
+
 /** افتتاح كل فرع أغلى من اللي قبله. */
 export const bankBranchMinor = (existing: number, priceLevel: number): bigint =>
   BigInt(Math.round((350_000_000 + 200_000_000 * existing) * priceLevel));

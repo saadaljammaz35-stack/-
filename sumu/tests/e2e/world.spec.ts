@@ -244,6 +244,23 @@ test('التمويل والبنوك من الشاشة: عرض وعقد وقسط�
     await phone.page.keyboard.press('Escape');
     await gone(phone, `${sheet}-sheet`);
   }
+  // بطاقات البنك بشروط صاحبه.
+  await phone.tap('bank-card-gold');
+  await phone.see('card-terms-sheet');
+  await phone.fill('card-terms-name', 'الصقر');
+  await phone.tap('card-terms-cashback-more');
+  await check('desk-card', ['بنك الديرة', 'الصقر']);
+  await phone.tap('sheet-action');
+  await gone(phone, 'card-terms-sheet');
+  await expect
+    .poll(
+      async () =>
+        (await api('bank', { params: { id: mine.id } })).cards.map(({ name, cashbackBps }) => [
+          name,
+          cashbackBps,
+        ])[0],
+    )
+    .toEqual(['الصقر', 60]);
   await visit(phone, `/bank/banks/${mine.id}`, 'bank-page');
   await check('my-bank-page', ['بنك الديرة']);
   expect(problems).toEqual([]);

@@ -19,7 +19,7 @@ const TYPES: Record<string, string> = {
 };
 
 /** كل شي من نفس الخادم: لا نصوص برمجية خارجية، ولا تضمين داخل موقع آخر. */
-const HEADERS = {
+export const HEADERS = {
   'content-security-policy': [
     "default-src 'self'",
     "style-src 'self' 'unsafe-inline'",

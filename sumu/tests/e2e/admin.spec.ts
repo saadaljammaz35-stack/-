@@ -95,16 +95,32 @@ test('الإعدادات: تغيير بسبب وإصدار، ثم رجوع لل�
   const row = page.locator('li[data-key="demo.world_hours"]');
   await row.getByRole('button', { name: 'غيّر القيمة' }).click();
   await expect(page.getByRole('button', { name: 'القيمة نفسها' })).toBeDisabled();
-  await page.getByLabel('القيمة').fill('48');
+  await page.getByLabel('القيمة').fill('60');
   await page.getByLabel('السبب').fill('تقليل عوالم العرض المفتوحة');
   await page.getByRole('button', { name: 'احفظ إصدار جديد' }).click();
-  await expect(row.locator('p').first()).toHaveText('48');
+  await expect(row.locator('p').first()).toHaveText('60');
   await row.locator('summary').click();
   await row.getByRole('button', { name: 'رجّع هذه القيمة' }).click();
   await expect(page.getByLabel('القيمة')).toHaveValue('72');
   await page.getByLabel('السبب').fill('رجوع للقيمة الأولى');
   await page.getByRole('button', { name: 'احفظ إصدار جديد' }).click();
   await expect(row.locator('p').first()).toHaveText('72');
+
+  await row.getByRole('button', { name: 'غيّر القيمة' }).click();
+  await page.getByLabel('القيمة').fill('36');
+  await page.getByLabel('السبب').fill('تغيير واسع يحتاج مشرف ثاني');
+  await page.getByRole('button', { name: 'احفظ إصدار جديد' }).click();
+  await expect(row.getByText('ينتظر مشرف ثاني')).toBeVisible();
+  await expect(row.locator('p').first()).toHaveText('72');
+  await page.getByRole('link', { name: 'المراجعة', exact: true }).click();
+  const request = page.getByRole('row').filter({ hasText: 'تغيير واسع يحتاج مشرف ثاني' });
+  await expect(request.getByRole('button', { name: 'اعتمد' })).toHaveCount(0);
+  await request.getByRole('button', { name: 'اسحب الطلب' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('تراجعت عن التغيير');
+  await page.getByRole('button', { name: 'رفض القرار' }).click();
+  await expect(request.getByRole('button', { name: 'اسحب الطلب' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'الإعدادات' }).click();
+  await expect(row.getByText('ينتظر مشرف ثاني')).toHaveCount(0);
   await expect(
     page.locator('li[data-key="start.balance_minor"]').getByRole('button', { name: 'غيّر القيمة' }),
   ).toHaveCount(0);
@@ -154,6 +170,9 @@ test('كل صفحات اللوحة تفتح للمالك، والمراجع يق
     ['الأندية', 'الأندية'],
     ['المتجر', 'آخر إشعارات المتاجر'],
     ['المهام', /المهام/],
+    ['السوق', 'السوق والمخزون'],
+    ['الوحدات', 'حالة الوحدات'],
+    ['المراجعة', 'المراجعة الثانية'],
   ] as const) {
     await page.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();

@@ -1,9 +1,9 @@
-import type { BankDeskDto } from '@sumu/contracts';
+import type { BankDeskDto, BankDto } from '@sumu/contracts';
 import { colors, space } from '@sumu/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BankLogo, BankPrices } from '../../../../../features/banks.tsx';
+import { BankCards, BankLogo, BankPrices } from '../../../../../features/banks.tsx';
 import { FlowBars } from '../../../../../features/charts.tsx';
 import { MoneyField, useAmount } from '../../../../../features/MoneyField.tsx';
 import { PlayerSearch } from '../../../../../features/PlayerSearch.tsx';
@@ -22,7 +22,7 @@ import { Item } from '../../../../../ui/Item.tsx';
 import { Load } from '../../../../../ui/Load.tsx';
 import { Money } from '../../../../../ui/Money.tsx';
 import { Notice } from '../../../../../ui/Notice.tsx';
-import { Card, Detail, NavRow, Section } from '../../../../../ui/Rows.tsx';
+import { Card, Detail, NavRow, Section, ToggleRow } from '../../../../../ui/Rows.tsx';
 import { Screen } from '../../../../../ui/Screen.tsx';
 import { Segments } from '../../../../../ui/Segments.tsx';
 import { Stats } from '../../../../../ui/Stats.tsx';
@@ -30,6 +30,7 @@ import { Stepper } from '../../../../../ui/Stepper.tsx';
 import { Txt } from '../../../../../ui/Txt.tsx';
 
 const TOUCH = ['balance', 'banking'] as const;
+type CardId = BankDto['cards'][number]['product'];
 type Open = 'prices' | 'capital' | 'branch' | 'tellers' | 'manager' | 'close' | null;
 interface Props {
   readonly desk: BankDeskDto;
@@ -58,6 +59,7 @@ function Page({ desk }: { readonly desk: BankDeskDto }) {
   const now = useServerNow();
   const [open, setOpen] = useState<Open>(null);
   const [review, setReview] = useState<string | null>(null);
+  const [card, setCard] = useState<CardId | null>(null);
   const close = () => setOpen(null);
   const act = useAct();
   const { bank } = desk;
@@ -234,6 +236,7 @@ function Page({ desk }: { readonly desk: BankDeskDto }) {
           <BankPrices bank={bank} />
         </Card>
       </Section>
+      <BankCards bank={bank} onOpen={setCard} />
       <Card>
         <Detail label={t.banks.required} value={sar(desk.requiredMinor)} />
         <Detail label={t.banks.reserve} value={sar(desk.reserveMinor)} />
@@ -245,6 +248,9 @@ function Page({ desk }: { readonly desk: BankDeskDto }) {
       {open === 'capital' ? <Capital desk={desk} onClose={close} /> : null}
       {open === 'branch' ? <Branch desk={desk} onClose={close} /> : null}
       {open === 'manager' ? <Manager desk={desk} onClose={close} /> : null}
+      {card === null ? null : (
+        <CardTerms desk={desk} product={card} onClose={() => setCard(null)} />
+      )}
       {review === null ? null : (
         <Review desk={desk} restrictionId={review} onClose={() => setReview(null)} />
       )}
@@ -336,6 +342,103 @@ function Prices({ desk, onClose }: Props) {
         onChange={setMargin}
         format={(value) => percent(value * 100, 2)}
       />
+    </ActionSheet>
+  );
+}
+
+/** شروط فئة من بطاقات البنك. الرسم من «الأسعار» لأنه معلن بمهلة. */
+function CardTerms({ desk, product, onClose }: Props & { readonly product: CardId }) {
+  const act = useAct();
+  const card = desk.bank.cards.find((item) => item.product === product)!;
+  const bounds = desk.cardBounds[product];
+  const [name, setName] = useState(card.name);
+  const [cashbackBps, setCashback] = useState(card.cashbackBps);
+  const [limit, setLimit] = useState(Number(card.maxDailyLimitMinor) / 100);
+  const [wealth, setWealth] = useState(Number(card.minWealthMinor) / 100);
+  const [offered, setOffered] = useState(card.offered);
+  // خطوة وحدة تساوي عُشر أعلى حد، فيوصل اللاعب لأي طرف بعشر ضغطات.
+  const span = (range: { readonly min: string; readonly max: string }) => ({
+    min: Number(range.min) / 100,
+    max: Number(range.max) / 100,
+    step: Number(range.max) / 1_000,
+  });
+  const riyals = (value: number) => sar(String(Math.round(value * 100)));
+  const save = async () => {
+    const done = await act.run(
+      `card:${desk.bank.id}:${product}`,
+      () =>
+        api('editBankCard', {
+          params: { id: desk.bank.id, product },
+          body: {
+            name: name.trim(),
+            cashbackBps,
+            maxDailyMinor: String(Math.round(limit * 100)),
+            minWealthMinor: String(Math.round(wealth * 100)),
+            offered,
+          },
+        }),
+      { touch: TOUCH, done: t.banks.cardSaved, inline: true },
+    );
+    if (done !== undefined) onClose();
+  };
+  return (
+    <ActionSheet
+      open
+      testID="card-terms-sheet"
+      title={card.name}
+      onClose={onClose}
+      busy={act.busy !== null}
+      error={act.error}
+      action={{
+        label: t.common.save,
+        disabled: name.trim().length < 2,
+        onPress: () => void save(),
+      }}
+    >
+      <Field
+        label={t.banks.cardName}
+        testID="card-terms-name"
+        value={name}
+        onChangeText={setName}
+        maxLength={24}
+      />
+      <Stepper
+        testID="card-terms-cashback"
+        label={t.banks.cardCashback}
+        value={cashbackBps}
+        min={bounds.cashbackBps.min}
+        max={bounds.cashbackBps.max}
+        step={10}
+        onChange={setCashback}
+        format={bps}
+      />
+      <Stepper
+        testID="card-terms-limit"
+        label={t.banks.cardLimitTitle}
+        value={limit}
+        {...span(bounds.maxDailyMinor)}
+        onChange={setLimit}
+        format={riyals}
+      />
+      <Stepper
+        testID="card-terms-wealth"
+        label={t.banks.cardWealthTitle}
+        value={wealth}
+        {...span(bounds.minWealthMinor)}
+        onChange={setWealth}
+        format={riyals}
+      />
+      <ToggleRow
+        testID="card-terms-offered"
+        title={t.banks.cardOffered}
+        subtitle={t.banks.cardOfferedHint}
+        value={offered}
+        onChange={setOffered}
+        last
+      />
+      <Txt v="label" c="inkSoft">
+        {t.banks.cardNote}
+      </Txt>
     </ActionSheet>
   );
 }

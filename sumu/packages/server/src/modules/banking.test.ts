@@ -7,6 +7,7 @@ import { PASSWORD, rejection, type TestPlayer, useWorld } from '../testing/index
 import { orderBank } from './banks.ts';
 import { recordCredit } from './credit-log.ts';
 import { post, systemAccountId } from './ledger.ts';
+import { chargeCard, refundCharge } from './wallet.ts';
 
 const world = useWorld();
 const business = useBusiness(world);
@@ -405,6 +406,112 @@ describe('تمويل الأصول', () => {
 });
 
 describe('البنوك (القسم 12)', () => {
+  it('بطاقات كل بنك: شروطه من عنده وضمن الحدود، والمكافأة من ماله وترجع له بالاسترجاع', async () => {
+    const founder = await world.player('صاحب بطاقات', 10_100_000_000n);
+    await excellent(founder);
+    world.clock.advance({ hours: 24 * 40 });
+    await work();
+    const mine = await founder.api(
+      'foundBank',
+      {
+        body: {
+          name: `بنك ${randomUUID().slice(0, 5)}`,
+          slogan: '',
+          colour: 'gold',
+          emblem: 'star',
+        },
+      },
+      once(),
+    );
+    // كل بنك له أسماؤه وشروطه.
+    const { items } = await founder.api('banks', {});
+    const names = items.map((bank) => bank.cards.map(({ name }) => name).join('+'));
+    expect(new Set(names.slice(0, 2)).size).toBe(2);
+    const params = { id: mine.id, product: 'gold' as const };
+    const terms = {
+      name: 'الصقر',
+      cashbackBps: 150,
+      maxDailyMinor: '60000000',
+      minWealthMinor: '2500000',
+      offered: true,
+    };
+    const edit = (body: Partial<typeof terms>, player = founder) =>
+      player.api('editBankCard', { params, body: { ...terms, ...body } });
+    for (const bad of [
+      { cashbackBps: 151 },
+      { maxDailyMinor: '49999999' },
+      { minWealthMinor: '15000001' },
+    ]) {
+      expect(await code(edit(bad))).toBe('VALIDATION');
+    }
+    const customer = await world.player('عميل بطاقة', 6_000_000n);
+    expect(await code(edit({}, customer))).toBe('NOT_FOUND');
+    const desk = await edit({});
+    expect(desk.bank.cards[0]).toMatchObject({ name: 'الصقر', cashbackBps: 150 });
+
+    const account = await customer.api(
+      'openAccount',
+      { body: { currency: 'SAR', name: 'حساب الصقر', bankId: mine.id } },
+      once(),
+    );
+    const move = { fromAccountId: customer.accountId, toAccountId: account.id };
+    await customer.api('moveMoney', { body: { ...move, amountMinor: '4000000' } }, once());
+    const shelf = await customer.api('cards', { query: { accountId: account.id } });
+    expect([shelf.bankId, shelf.offers.map(({ name }) => name)]).toEqual([
+      mine.id,
+      ['الصقر', 'سيغنتشر'],
+    ]);
+    const body = { product: 'gold' as const, label: 'الصقر', accountId: account.id };
+    const card = await customer.api('issueCard', { body }, once());
+    expect(card).toMatchObject({
+      productName: 'الصقر',
+      cashbackBps: 150,
+      maxDailyLimitMinor: '60000000',
+    });
+    // نفس الفئة من بنك ثاني تنفع، ومن البنك نفسه لا.
+    expect(await code(customer.api('issueCard', { body }, once()))).toBe('LIMIT_REACHED');
+    const base = await customer.api('cards', { query: { accountId: customer.accountId } });
+    expect(base.offers.find(({ product }) => product === 'gold')!.owned).toBe(false);
+
+    // التعديل بعد الإصدار ما يغيّر بطاقة موجودة، والموقوف ما ينعرض.
+    await edit({ cashbackBps: 0, offered: false });
+    const after = await customer.api('cards', { query: { accountId: account.id } });
+    expect(after.offers.map(({ product }) => product)).toEqual(['signature']);
+    expect(after.cards.find(({ id }) => id === card.id)!.cashbackBps).toBe(150);
+
+    const own = async () =>
+      BigInt((await founder.api('bankDesk', { params: { id: mine.id } })).ownMinor);
+    const before = await own();
+    const owner = { worldId: customer.me.world.id, characterId: customer.characterId };
+    const paid = await transact(world.deps, (trx) =>
+      chargeCard(trx, world.deps, {
+        owner,
+        cardId: card.id,
+        amountMinor: 1_000_000n,
+        kind: 'travel',
+        entryKind: 'flight_ticket',
+        subject: 'تذكرة',
+        dedupeKey: `test:${randomUUID()}`,
+        to: { system: 'market' },
+      }),
+    );
+    expect(paid.cashbackMinor).toBe(15_000n);
+    expect(await own()).toBe(before - 15_000n);
+    await transact(world.deps, (trx) =>
+      refundCharge(trx, world.deps, {
+        owner,
+        transactionId: paid.transactionId,
+        from: { system: 'market' },
+        subject: 'استرجاع',
+      }),
+    );
+    expect(await own()).toBe(before);
+    const { accounts } = await customer.api('bankAccounts', {});
+    expect(accounts.find(({ id }) => id === account.id)!.ledgerMinor).toBe(
+      (4_000_000n - BigInt(desk.bank.cards[0]!.feeMinor)).toString(),
+    );
+  });
+
   it('التأسيس بشرطين بس: 100 مليون وائتمان ممتاز، ورأس المال يبقى حصة وليس رسوم', async () => {
     const founder = await world.player('فهد', 10_000_000_000n);
     const body = {
