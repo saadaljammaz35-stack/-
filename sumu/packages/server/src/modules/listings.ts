@@ -567,7 +567,7 @@ export async function watchedBy(
   return new Set(rows.map((row) => row.ref));
 }
 
-async function oneListing(db: DbOrTrx, actor: PlayerActor, id: string): Promise<ListingDto> {
+export async function oneListing(db: DbOrTrx, actor: PlayerActor, id: string): Promise<ListingDto> {
   const row = found(await listingRows(db, actor.worldId).where('l.id', '=', id).executeTakeFirst());
   const [mine, watched] = await Promise.all([
     mineFilter(db, actor),

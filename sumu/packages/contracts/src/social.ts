@@ -114,6 +114,8 @@ export const Post = PostBase.extend({
   shares: z.number().int(),
   liked: z.boolean(),
   reshared: z.boolean(),
+  /** صاحبه فاتح الباب لعروض الرعاية. */
+  sponsorable: z.boolean(),
   /** يشوفها صاحبه بس. */
   removal: z
     .object({
@@ -428,6 +430,13 @@ export const socialRoutes = {
     params: AttachmentRef,
     response: Attachment,
     errors: ['NOT_FOUND'],
+  }),
+  attachables: route({
+    method: 'GET',
+    path: '/v1/social/attachables',
+    auth: 'player',
+    summary: 'عروضي ومزاداتي ووظائفي وشركاتي اللي أقدر أرفقها',
+    response: z.object({ items: z.array(Attachment) }),
   }),
   playerPage: route({
     method: 'GET',

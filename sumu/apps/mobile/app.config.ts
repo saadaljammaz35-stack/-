@@ -79,6 +79,14 @@ const config: ExpoConfig = {
         ),
       },
     ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'نفتح ألبومك لما تختار صورة لمنشورك أو رسالتك بس.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
     ['expo-build-properties', { android: { usesCleartextTraffic: !isRelease } }],
     'expo-system-ui',
   ],

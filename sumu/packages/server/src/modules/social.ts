@@ -5,6 +5,7 @@
  * موجز صاحبه بس. المنشور المزال ما يشوفه إلا كاتبه وسببه معه، وله حق اعتراض واحد.
  */
 import type {
+  AttachmentRefDto,
   PostAuthorDto,
   PostDto,
   RouteParsed,
@@ -238,6 +239,7 @@ export async function postDtos(
       shares: row.shares,
       liked: likes.some((item) => item.post_id === row.id),
       reshared: shares.some((item) => item.parent_id === row.id),
+      sponsorable: row.sponsorable && row.status === 'live',
       removal:
         row.status === 'removed' && row.author_id === me
           ? {
@@ -705,6 +707,79 @@ export async function previewAttachment(
 ) {
   const items = await attachmentsOf(deps.db, actor.worldId, [ref], deps.clock.now());
   return found(items.get(attachmentKey(ref)));
+}
+
+const ATTACHABLE = 12;
+
+/** كل شي مفتوح لي أو لشركاتي: معروض، مزاد، وظيفة، شركة، وسهم. */
+export async function attachables(deps: Deps, actor: PlayerActor) {
+  const { db } = deps;
+  const companies = (
+    await db
+      .selectFrom('company_roles as r')
+      .innerJoin('companies as c', 'c.id', 'r.company_id')
+      .select('c.id')
+      .where('r.character_id', '=', actor.characterId)
+      .where('r.role', '=', 'ceo')
+      .where('c.status', 'in', LIVE)
+      .orderBy('c.activated_at')
+      .execute()
+  ).map((row) => row.id);
+  const owners = [actor.characterId, ...companies];
+  const none = Promise.resolve([] as { id: string }[]);
+  const [listings, auctions, jobs, stocks] = await Promise.all([
+    db
+      .selectFrom('listings')
+      .select('id')
+      .where('seller_id', 'in', owners)
+      .where('status', '=', 'open')
+      .orderBy('created_at', 'desc')
+      .limit(ATTACHABLE)
+      .execute(),
+    db
+      .selectFrom('auctions')
+      .select('id')
+      .where('seller_id', 'in', owners)
+      .where('status', '=', 'open')
+      .orderBy('ends_at')
+      .limit(ATTACHABLE)
+      .execute(),
+    companies.length === 0
+      ? none
+      : db
+          .selectFrom('job_openings')
+          .select('id')
+          .where('company_id', 'in', companies)
+          .where('status', '=', 'open')
+          .limit(ATTACHABLE)
+          .execute(),
+    companies.length === 0
+      ? none
+      : db
+          .selectFrom('stocks')
+          .select('id')
+          .where('company_id', 'in', companies)
+          .where('status', 'in', ['listed', 'offering'])
+          .execute(),
+  ]);
+  const refs = (kind: AttachmentRefDto['kind'], rows: readonly { id: string }[]) =>
+    rows.map(({ id }) => ({ kind, id }));
+  const items = await attachmentsOf(
+    db,
+    actor.worldId,
+    [
+      ...refs('listing', listings),
+      ...refs('auction', auctions),
+      ...refs('job', jobs),
+      ...refs(
+        'company',
+        companies.map((id) => ({ id })),
+      ),
+      ...refs('stock', stocks),
+    ],
+    deps.clock.now(),
+  );
+  return { items: [...items.values()].filter((item) => item.live) };
 }
 
 /* ---------- الإزالة والاعتراض ---------- */

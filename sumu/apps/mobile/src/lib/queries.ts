@@ -217,7 +217,15 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
   cards: names('cards', 'cardCharges'),
   savings: names('savings', 'finance'),
   membership: [keys.home, ...names('membership', 'freelance')],
-  market: names('cityMarket', 'marketGood', 'belongings', 'listings', 'trading', 'shipments'),
+  market: names(
+    'cityMarket',
+    'marketGood',
+    'belongings',
+    'listings',
+    'listing',
+    'trading',
+    'shipments',
+  ),
   company: [
     keys.home,
     ...names(
@@ -263,11 +271,49 @@ const TOUCHED: Readonly<Record<PlayerEventDto['type'], readonly (readonly string
   garage: names('garage', 'vehicle', 'vehicleMarket', 'airline'),
   government: names('government', 'perks', 'travel', 'travelOptions'),
   court: names('justice', 'courtCase', 'caseRecords', 'caseGround', 'government'),
-  contest: [],
-  social: [],
-  message: [],
-  club: [],
-  store: [],
+  contest: [
+    keys.home,
+    ...names(
+      'contests',
+      'contest',
+      'contestRound',
+      'contestReview',
+      'contestResults',
+      'leaders',
+      'leaderStanding',
+    ),
+  ],
+  social: names(
+    'feed',
+    'trends',
+    'post',
+    'playerPage',
+    'companyPage',
+    'pagePosts',
+    'people',
+    'studio',
+    'socialSettings',
+    'attachables',
+  ),
+  message: [keys.home, ...names('threads', 'thread')],
+  club: [
+    keys.home,
+    ...names(
+      'clubs',
+      'club',
+      'team',
+      'clubList',
+      'clubRanking',
+      'clubMarket',
+      'tournaments',
+      'tournament',
+      'match',
+    ),
+  ],
+  store: [
+    keys.home,
+    ...names('store', 'gems', 'goals', 'referral', 'membership', 'playerPage', 'finance'),
+  ],
 };
 
 export async function refresh(...types: PlayerEventDto['type'][]): Promise<void> {

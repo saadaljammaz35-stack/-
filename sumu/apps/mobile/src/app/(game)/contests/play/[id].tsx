@@ -39,7 +39,6 @@ export default function PlayScreen() {
     const timer = setTimeout(() => void refetch(), Math.min(wait, 60_000));
     return () => clearTimeout(timer);
     // العد من لحظة وصول الحد نفسه، لا من كل نبضة ساعة.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [next, refetch, query.dataUpdatedAt]);
 
   return (

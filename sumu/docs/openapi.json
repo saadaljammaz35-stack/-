@@ -7903,12 +7903,24 @@
         }
       }
     },
-    "/v1/trading": {
+    "/v1/listings/{id}": {
       "get": {
-        "operationId": "trading",
-        "summary": "عروضي وما وصلني وما قدمته",
+        "operationId": "listing",
+        "summary": "عرض بعينه وحالته الحين",
         "tags": [
-          "trading"
+          "listings"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -7916,33 +7928,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "listings": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Listing"
-                      }
-                    },
-                    "received": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Offer"
-                      }
-                    },
-                    "sent": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Offer"
-                      }
-                    }
-                  },
-                  "required": [
-                    "listings",
-                    "received",
-                    "sent"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -7956,11 +7952,19 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "NOT_FOUND: ما لقينا اللي تدوّر عليه",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
-      }
-    },
-    "/v1/listings/{id}": {
+      },
       "delete": {
         "operationId": "cancelListing",
         "summary": "سحب العرض وإرجاع الأصل",
@@ -8006,6 +8010,63 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trading": {
+      "get": {
+        "operationId": "trading",
+        "summary": "عروضي وما وصلني وما قدمته",
+        "tags": [
+          "trading"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "listings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Listing"
+                      }
+                    },
+                    "received": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Offer"
+                      }
+                    },
+                    "sent": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Offer"
+                      }
+                    }
+                  },
+                  "required": [
+                    "listings",
+                    "received",
+                    "sent"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -25237,6 +25298,49 @@
         }
       }
     },
+    "/v1/social/attachables": {
+      "get": {
+        "operationId": "attachables",
+        "summary": "عروضي ومزاداتي ووظائفي وشركاتي اللي أقدر أرفقها",
+        "tags": [
+          "social"
+        ],
+        "responses": {
+          "200": {
+            "description": "نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Attachment"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: انتهت جلستك، سجّل دخولك من جديد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/social/players/{publicNo}": {
       "get": {
         "operationId": "playerPage",
@@ -36044,6 +36148,11 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "unreadMessages": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "phone": {
             "$ref": "#/$defs/PhoneSettings"
           },
@@ -36131,6 +36240,7 @@
           "member",
           "contest",
           "unreadNotifications",
+          "unreadMessages",
           "phone",
           "modules"
         ],
@@ -51515,6 +51625,9 @@
           "reshared": {
             "type": "boolean"
           },
+          "sponsorable": {
+            "type": "boolean"
+          },
           "removal": {
             "anyOf": [
               {
@@ -51579,6 +51692,7 @@
           "shares",
           "liked",
           "reshared",
+          "sponsorable",
           "removal"
         ],
         "additionalProperties": false

@@ -185,6 +185,11 @@ describe('المنشورات', () => {
       currency: 'SAR',
       link: { type: 'module', id: 'city_market', ref: `listing:${listing.id}` },
     });
+    const mine = () => seller.api('attachables', {});
+    expect((await mine()).items).toEqual([
+      expect.objectContaining({ kind: 'listing', id: listing.id }),
+    ]);
+    expect((await buyer.api('attachables', {})).items).toEqual([]);
     await buyer.api(
       'buyListing',
       { params: { id: listing.id }, body: { quantity: 1, unitMinor: '20000' } },
@@ -194,6 +199,7 @@ describe('المنشورات', () => {
       live: false,
       status: 'انباع',
     });
+    expect((await mine()).items).toEqual([]);
     expect(
       await code(write(seller, 'مرفق مو موجود', { attachment: { kind: 'listing', id: post.id } })),
     ).toBe('NOT_FOUND');

@@ -39,6 +39,8 @@ export interface ScreenProps {
   readonly background?: string;
   readonly style?: StyleProp<ViewStyle>;
   readonly scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
+  /** المحتوى كبر: المحادثة تنزل لآخر رسالة. */
+  readonly onGrow?: () => void;
   readonly children: ReactNode;
   readonly testID?: string;
 }
@@ -59,6 +61,7 @@ export function Screen({
   background = colors.paper,
   style,
   scrollRef,
+  onGrow,
   children,
   testID,
 }: ScreenProps) {
@@ -121,6 +124,7 @@ export function Screen({
             ref={scrollRef}
             style={styles.fill}
             contentContainerStyle={{ paddingBottom: (footer || nav ? 0 : bottom) + space.xl }}
+            onContentSizeChange={onGrow}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
             showsVerticalScrollIndicator={false}

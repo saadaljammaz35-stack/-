@@ -10,6 +10,19 @@ export const blockedBetween = (me: string, other: RawBuilder<unknown>) => sql<bo
 export const mutedBy = (me: string, other: RawBuilder<unknown>) => sql<boolean>`exists (
   select 1 from player_mutes pm where pm.muter_id = ${me} and pm.muted_id = ${other})`;
 
+/** محادثات فيها رسايل ما انقرت، بدون المكتومة ولا الطلبات. */
+export async function unreadThreads(db: DbOrTrx, me: string): Promise<number> {
+  const { rows } = await sql<{ count: number }>`
+    select count(*)::int as count from thread_members m
+     where m.character_id = ${me} and m.state = 'active' and not m.muted
+       and exists (select 1 from messages x where x.thread_id = m.thread_id
+         and x.seq > greatest(m.read_seq, m.from_seq) and x.kind = 'text' and x.status = 'live'
+         and x.author_id <> ${me}
+         and not exists (select 1 from player_blocks b
+           where b.blocker_id = ${me} and b.blocked_id = x.author_id))`.execute(db);
+  return rows[0]?.count ?? 0;
+}
+
 export const followsTarget = async (
   db: DbOrTrx,
   followerId: string,

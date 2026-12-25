@@ -37,15 +37,46 @@ const ROUTES: Partial<Readonly<Record<ModuleId, Href>>> = {
   stocks: '/stocks',
   portfolio: '/stocks/portfolio',
   installments: '/bank/finance',
+  news: '/news',
+  contests: '/contests',
+  leaders: '/leaders',
+  community: '/community',
+  messages: '/messages',
+  clubs: '/clubs',
+  membership: '/membership',
+  store: '/store',
 };
 
 export const moduleRoute = (id: ModuleId): Href | undefined => ROUTES[id];
+
+function communityHref(ref: string): Href {
+  const [kind, id = ''] = ref.split(':');
+  if (kind === 'post') return { pathname: '/community/post/[id]', params: { id } };
+  if (kind === 'player') return { pathname: '/community/player/[no]', params: { no: id } };
+  if (kind === 'company') return { pathname: '/community/company/[id]', params: { id } };
+  return '/community/studio';
+}
+
+function clubHref(ref: string): Href {
+  const [kind, id = ''] = ref.split(':');
+  if (kind === 'club') return { pathname: '/clubs/[id]', params: { id } };
+  if (kind === 'tournament') return { pathname: '/clubs/tournament/[id]', params: { id } };
+  if (kind === 'match') return { pathname: '/clubs/match/[id]', params: { id } };
+  return kind === 'athlete' ? '/clubs/athlete' : '/clubs';
+}
 
 /** وجهة إشارة لمورد داخل قسم: التنبيه يفتح الشيء نفسه لا واجهة القسم. */
 export function moduleHref(id: ModuleId, ref?: string): Href | null {
   if (ref !== undefined) {
     if (id === 'main_bank' && ref === 'savings') return '/bank/savings';
     if (id === 'city_market' && ref === 'trading') return '/market?tab=trades';
+    if (id === 'city_market' && ref.startsWith('listing:')) {
+      return { pathname: '/market/listing/[id]', params: { id: ref.slice(8) } };
+    }
+    if (id === 'city_market' && ref.startsWith('good:')) {
+      return { pathname: '/market/[id]', params: { id: ref.slice(5) } };
+    }
+    if (id === 'jobs') return { pathname: '/jobs/[id]', params: { id: ref } };
     if (id === 'main_bank' && ref === 'claims') return '/bank/banks';
     if (id === 'main_bank' && ref.startsWith('bank:')) {
       return { pathname: '/bank/banks/desk/[id]', params: { id: ref.slice(5) } };
@@ -70,6 +101,12 @@ export function moduleHref(id: ModuleId, ref?: string): Href | null {
     }
     if (id === 'stocks') return { pathname: '/stocks/[id]', params: { id: ref } };
     if (id === 'installments') return { pathname: '/bank/loans/[id]', params: { id: ref } };
+    if (id === 'contests') return { pathname: '/contests/[id]', params: { id: ref } };
+    if (id === 'messages') return { pathname: '/messages/[id]', params: { id: ref } };
+    if (id === 'news') return { pathname: '/news', params: { id: ref } };
+    if (id === 'store' && ref === 'referral') return '/store/referral';
+    if (id === 'community') return communityHref(ref);
+    if (id === 'clubs') return clubHref(ref);
   }
   return ROUTES[id] ?? null;
 }

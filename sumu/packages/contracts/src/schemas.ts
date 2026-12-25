@@ -415,6 +415,7 @@ export const Home = z
     /** أقرب فعالية جوائز: عدها التنازلي، أو بابها المفتوح الحين. */
     contest: z.object({ id: Id, name: z.string(), startsAt: Instant, closesAt: Instant, endsAt: Instant, poolMinor: Minor, currency: Currency, joined: z.boolean() }).nullable(),
     unreadNotifications: z.number().int(),
+    unreadMessages: z.number().int(),
     phone: PhoneSettings,
     modules: z.array(z.object({ id: ModuleIdSchema, status: z.enum(['live', 'preview', 'hidden']) })),
   })

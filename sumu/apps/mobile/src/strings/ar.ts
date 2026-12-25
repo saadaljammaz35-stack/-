@@ -6,6 +6,7 @@ import { economyStrings } from './economy.ts';
 import { incomeStrings } from './income.ts';
 import { justiceStrings } from './justice.ts';
 import { categories, entryKinds, noticeBodies, noticeTitles } from './kinds.ts';
+import { socialStrings } from './social.ts';
 import { stockStrings } from './stocks.ts';
 import { venturesStrings } from './ventures.ts';
 import { worldStrings } from './world.ts';
@@ -608,6 +609,7 @@ export const ar = {
   ...stockStrings,
   ...justiceStrings,
   ...arenaStrings,
+  ...socialStrings,
 
   crash: {
     title: 'صار خلل في الشاشة',

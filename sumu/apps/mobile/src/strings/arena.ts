@@ -146,6 +146,14 @@ export const arenaStrings = {
   leaders: {
     title: 'الصدارة',
     scope: { global: 'كل اللاعبين', city: 'مدينتي' } as Names<'global' | 'city'>,
+    names: {
+      wealth: 'الثروة',
+      trade: 'التجارة',
+      companies: 'الشركات',
+      property: 'العقار',
+      clubs: 'الأندية',
+      events: 'الفعاليات',
+    } as Names<'wealth' | 'trade' | 'companies' | 'property' | 'clubs' | 'events'>,
     scopeLabel: 'النطاق',
     categoryLabel: 'الفئة',
     updated: (when: string) => `آخر تحديث ${when}`,

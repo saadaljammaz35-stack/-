@@ -9,6 +9,7 @@ import { changePhone, useToggleHidden } from '../../features/phone.ts';
 import { moduleOf, preview } from '../../features/preview.ts';
 import { IncomeNow } from '../../features/IncomeNow.tsx';
 import { useOpenModule } from '../../features/PreviewSheet.tsx';
+import { ContestNow } from '../../features/contests.tsx';
 import { TripNow } from '../../features/travel.tsx';
 import { useServerNow } from '../../lib/clock.ts';
 import { connection } from '../../lib/connection.ts';
@@ -78,6 +79,7 @@ export default function Home() {
         />
         {online ? null : <LastUpdate at={query.dataUpdatedAt} />}
         {home.trip === null ? null : <TripNow trip={home.trip} />}
+        {home.contest === null ? null : <ContestNow contest={home.contest} />}
         {featured.length > 0 ? (
           <Featured ids={featured.map(({ id }) => id)} />
         ) : (
@@ -267,7 +269,10 @@ function Apps({ home }: { readonly home: HomeDto }) {
   const open = useOpenModule();
   const { margin } = useLayout();
   const { apps, other } = home.phone.layout;
-  const badges: Partial<Record<ModuleId, number>> = { notifications: home.unreadNotifications };
+  const badges: Partial<Record<ModuleId, number>> = {
+    notifications: home.unreadNotifications,
+    messages: home.unreadMessages,
+  };
 
   const grid = (ids: readonly ModuleId[]) => (
     <View style={styles.grid}>

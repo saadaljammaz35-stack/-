@@ -713,6 +713,15 @@ export const economyRoutes = {
     query: z.object({ kind: AssetKind.optional(), q: Text(40).optional() }),
     response: z.object({ items: z.array(Listing), feeBps: int }),
   }),
+  listing: route({
+    method: 'GET',
+    path: '/v1/listings/{id}',
+    auth: 'player',
+    summary: 'عرض بعينه وحالته الحين',
+    params: byId,
+    response: Listing,
+    errors: ['NOT_FOUND'],
+  }),
   trading: route({
     method: 'GET',
     path: '/v1/trading',

@@ -24,7 +24,7 @@ import { isReservedName, searchKey } from '../util/text.ts';
 import { primaryAccount } from './bank.ts';
 import { nextContest } from './contest-next.ts';
 import { emit, notify } from './events.ts';
-import { dropFollows } from './follows.ts';
+import { dropFollows, unreadThreads } from './follows.ts';
 import { freelanceSummary } from './freelance.ts';
 import { once } from './idempotency.ts';
 import { looksOf, type Wardrobe, wardrobe } from './looks.ts';
@@ -338,6 +338,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     member,
     trip,
     contest,
+    unreadMessages,
   ] = await Promise.all([
     me(db, deps, actor),
     cities(db, { id: character.city_id }),
@@ -376,6 +377,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     membershipAt(db, actor.characterId, now),
     nextTrip(db, actor.characterId),
     nextContest(db, actor, now),
+    unreadThreads(db, actor.characterId),
   ]);
   const { kind } = profile.world;
   const payday = nextDailyOccurrence(now, clock.at, clock.zone);
@@ -415,6 +417,7 @@ export async function home(deps: Deps, actor: PlayerActor): Promise<HomeDto> {
     member: member?.tier ?? null,
     contest,
     unreadNotifications: Number(unread.count),
+    unreadMessages,
     phone: phoneDto(phone, kind, await wardrobe(db, actor.characterId, now, member?.tier ?? null)),
     modules: MODULES.map((module) => ({ id: module.id, status: moduleStatus(module, kind) })),
   };

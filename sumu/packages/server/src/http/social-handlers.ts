@@ -23,6 +23,7 @@ export const socialHandlers = (deps: Deps): Pick<Handlers, keyof typeof socialRo
   votePoll: ({ params, body }, { actor }) => social.votePoll(deps, actor, params.id, body.choice),
   appealPost: ({ params, body }, { actor }) => social.appealPost(deps, actor, params.id, body.note),
   attachment: ({ params }, { actor }) => social.previewAttachment(deps, actor, params),
+  attachables: (_input, { actor }) => social.attachables(deps, actor),
   playerPage: ({ params }, { actor }) => social.playerPage(deps, actor, params.publicNo),
   companyPage: ({ params }, { actor }) => social.companyPage(deps, actor, params.id),
   pagePosts: ({ query }, { actor }) => social.pagePosts(deps, actor, query),

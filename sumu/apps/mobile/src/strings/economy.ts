@@ -3,6 +3,10 @@ type Names<K extends string> = Readonly<Record<K, string>>;
 
 export const economyStrings = {
   market: {
+    oneListing: 'العرض',
+    openListing: 'شف تفاصيل العرض',
+    listingSold: 'انباع هذا العرض. شف غيره في سوق المدينة.',
+    listingCancelled: 'صاحبه سحب العرض.',
     title: 'السوق',
     cityTitle: (city: string) => `سوق ${city}`,
     tabs: { city: 'السوق', players: 'من اللاعبين', mine: 'مقتنياتي', trades: 'عروضي' },

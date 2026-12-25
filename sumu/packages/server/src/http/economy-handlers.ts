@@ -26,6 +26,7 @@ export const economyHandlers = (deps: Deps): Pick<Handlers, keyof typeof economy
   },
 
   listings: ({ query }, { actor }) => listings.listings(deps, actor, query),
+  listing: ({ params }, { actor }) => listings.oneListing(deps.db, actor, params.id),
   trading: (_input, { actor }) => listings.trading(deps, actor),
   createListing: ({ body }, { actor, key }) => listings.createListing(deps, actor, key, body),
   cancelListing: async ({ params }, { actor }) => {
