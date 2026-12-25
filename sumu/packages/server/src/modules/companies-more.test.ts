@@ -215,6 +215,33 @@ describe('قرارات الملاك', () => {
 });
 
 describe('بضاعة الفروع', () => {
+  it('شحنة على بضاعة موجودة تجمع الكمية والتكلفة، وجودتها متوسط موزون', async () => {
+    const owner = await world.player('مخزن', 80_000_000n);
+    const { branch } = await shopWith(owner, 'shoes', 100);
+    const stockNow = async () =>
+      (await owner.api('branch', { params: { id: branch.id } })).stock.find(
+        (item) => item.goodId === 'shoes',
+      )!;
+    // نوقف البيع عشان ما يتغير المخزون بين القرايتين.
+    await owner.api('updateBranch', { params: { id: branch.id }, body: { paused: true } });
+    const before = await stockNow();
+    const { shipment } = await order(owner, branch.id, 'shoes', 300);
+    await pass(3);
+    const parcel = (await owner.api('branch', { params: { id: branch.id } })).shipments.find(
+      ({ id }) => id === shipment.id,
+    )!;
+    await owner.api('receiveShipment', { params: { id: shipment.id } }, once());
+    const after = await stockNow();
+    const units = parcel.quantity - parcel.damaged;
+    expect(after.quantity).toBe(before.quantity + units);
+    expect(after.quality).toBe(
+      Math.round(
+        (before.quality * before.quantity + parcel.quality * units) / (before.quantity + units),
+      ),
+    );
+    expect(BigInt(after.valueMinor)).toBeGreaterThan(BigInt(before.valueMinor));
+  });
+
   it('شركة تشتري بضاعة شركة ثانية وتوصل فرعها شحنة واحدة بنفس الرقم عند الطرفين', async () => {
     const seller = await world.player('مورد', 80_000_000n);
     const buyer = await world.player('تاجر', 80_000_000n);

@@ -12,6 +12,7 @@ import { t } from '../../../strings/index.ts';
 import { Hero, HeroText } from '../../../ui/Hero.tsx';
 import { Load } from '../../../ui/Load.tsx';
 import { Money } from '../../../ui/Money.tsx';
+import { Card, NavRow } from '../../../ui/Rows.tsx';
 import { Screen } from '../../../ui/Screen.tsx';
 import { Segments } from '../../../ui/Segments.tsx';
 import { Empty } from '../../../ui/States.tsx';
@@ -185,16 +186,31 @@ function Browse({ offers, start }: { readonly offers: boolean; readonly start: s
 function Mine({ onBrowse }: { readonly onBrowse: () => void }) {
   const router = useRouter();
   const query = useRead('myProperties', {});
+  const projects = (
+    <Card>
+      <NavRow
+        testID="open-projects"
+        icon="crane"
+        title={t.build.title}
+        subtitle={t.property.projectsHint}
+        onPress={() => router.push('/projects')}
+        last
+      />
+    </Card>
+  );
   return (
     <Load query={query}>
       {({ items, valueMinor, rentMinor, maintenanceMinor, currency }) =>
         items.length === 0 ? (
-          <Empty
-            icon="building"
-            title={t.property.mineEmpty}
-            body={t.property.mineEmptyBody}
-            action={{ label: t.property.browse, onPress: onBrowse }}
-          />
+          <>
+            <Empty
+              icon="building"
+              title={t.property.mineEmpty}
+              body={t.property.mineEmptyBody}
+              action={{ label: t.property.browse, onPress: onBrowse }}
+            />
+            {projects}
+          </>
         ) : (
           <>
             <Hero label={t.property.value}>
@@ -219,6 +235,7 @@ function Mine({ onBrowse }: { readonly onBrowse: () => void }) {
                 onPress={() => router.push({ pathname: '/property/[id]', params: { id: item.id } })}
               />
             ))}
+            {projects}
           </>
         )
       }

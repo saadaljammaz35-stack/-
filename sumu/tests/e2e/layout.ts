@@ -65,10 +65,10 @@ export function layoutProblems(page: Page, { mayShorten = [] }: LayoutOptions = 
         for (const { 0: word, index } of (node.textContent ?? '').matchAll(/\S+/g)) {
           range.setStart(node, index);
           range.setEnd(node, index + word.length);
-          const lines = new Set(
-            [...range.getClientRects()].map((rect) => Math.round(rect.top / 4)),
-          );
-          if (lines.size > 1 && !/[-/]/.test(word)) problems.push(`كلمة مقسومة على سطرين: ${word}`);
+          // سطر جديد يعني فرق ارتفاع سطر كامل. كسور البكسل بين أجزاء الكلمة مو انقسام.
+          const tops = [...range.getClientRects()].map((rect) => rect.top);
+          if (Math.max(...tops) - Math.min(...tops) > 8 && !/[-/]/.test(word))
+            problems.push(`كلمة مقسومة على سطرين: ${word} في «${text}»`);
         }
       }
       const visible = element.getBoundingClientRect();

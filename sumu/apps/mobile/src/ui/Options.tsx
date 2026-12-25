@@ -28,15 +28,18 @@ export function Options<T extends string | number>({
   readonly onChange: (value: T) => void;
   readonly testID?: string;
 }) {
-  // المبلغ ينزل تحت الاسم إذا ضاق السطر، بدل ما ينقسم.
+  // المبلغ ينزل تحت الاسم إذا ضاق السطر عليه أو على الشرح، بدل ما تنقسم الكلمات.
   const { cramped, width, margin, fontScale } = useLayout();
-  const room = (width - margin * 2) * 0.4;
+  const card = width - margin * 2;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.list}>
       {options.map((option) => {
         const active = option.value === value;
         const length = option.side?.replace(/[\u200e\u200f]/g, '').length ?? 0;
-        const below = cramped || length * 8.6 * fontScale > room;
+        const side = length * 8.6 * fontScale;
+        const rest = card - FRAME - (option.icon === undefined ? 0 : 34) - side;
+        const below =
+          cramped || side > card * 0.4 || (option.hint !== undefined && rest < 130 * fontScale);
         return (
           <Press
             key={option.value}
@@ -90,6 +93,9 @@ export function Options<T extends string | number>({
     </View>
   );
 }
+
+/** الحواف والعلامة والفواصل حول النص. */
+const FRAME = 74;
 
 const styles = StyleSheet.create({
   list: { gap: 9 },

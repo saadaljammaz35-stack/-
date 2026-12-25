@@ -84,6 +84,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRoleDto, readonly Permission
     'jobs.read',
     'players.read',
     'courts.read',
+    'reports.read',
     'audit.read',
     'banks.read',
     'exchange.read',

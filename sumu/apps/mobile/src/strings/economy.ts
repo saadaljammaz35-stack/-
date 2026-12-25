@@ -167,6 +167,7 @@ export const economyStrings = {
     noRent: 'ما يتأجر',
     mineEmpty: 'ما عندك عقار للحين',
     mineEmptyBody: 'أول عقار يعطيك إيجار يومي، ويصير مقر يضاعف دخل عملك الحر.',
+    projectsHint: 'ابنِ على أرضك من الترخيص للتسليم',
     browse: 'شوف عقارات مدينتك',
     value: 'قيمة أملاكك',
     dailyRent: 'إيجار اليوم',

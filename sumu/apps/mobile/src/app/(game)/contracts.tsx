@@ -3,7 +3,9 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { ApplicationItem, fieldIcon } from '../../features/jobs.tsx';
 import { LoanItem } from '../../features/loans.tsx';
-import { dateOnly } from '../../lib/format.ts';
+import { CompanyLogo } from '../../features/pictures.tsx';
+import { ProjectItem } from '../../features/projects.tsx';
+import { dateOnly, money, percent } from '../../lib/format.ts';
 import { useRead } from '../../lib/queries.ts';
 import { t } from '../../strings/index.ts';
 import { Item } from '../../ui/Item.tsx';
@@ -20,6 +22,16 @@ export default function ContractsScreen() {
   const leased = (useRead('myProperties', {}).data?.items ?? []).filter(
     ({ use }) => use === 'lease',
   );
+  const business = useRead('companies', {}).data;
+  const invites = business?.invites ?? [];
+  const shares = (business?.companies ?? []).filter(({ sharePpm }) => sharePpm > 0);
+  // المشروع يصير عقد بعد ما يوقّع اللاعب عرض المقاول.
+  const building = (useRead('projects', { query: {} }).data?.items ?? []).filter(
+    ({ status }) => status === 'building' || status === 'payment',
+  );
+  const athlete = useRead('clubs', {}).data?.athlete ?? null;
+  const signed = athlete?.contract ?? null;
+  const clubOffers = athlete?.offers ?? [];
   return (
     <Screen
       testID="contracts"
@@ -35,7 +47,12 @@ export default function ContractsScreen() {
             contracts.length === 0 &&
             offers.length === 0 &&
             running.length === 0 &&
-            leased.length === 0
+            leased.length === 0 &&
+            invites.length === 0 &&
+            shares.length === 0 &&
+            building.length === 0 &&
+            signed === null &&
+            clubOffers.length === 0
           ) {
             return (
               <Empty
@@ -48,17 +65,40 @@ export default function ContractsScreen() {
           }
           return (
             <View style={styles.body}>
-              {offers.length === 0 ? null : (
+              {offers.length + invites.length + clubOffers.length === 0 ? null : (
                 <Section title={t.contracts.waiting}>
-                  <Card>
-                    {offers.map((offer, index) => (
-                      <ApplicationItem
-                        key={offer.id}
-                        application={offer}
-                        last={index === offers.length - 1}
-                      />
-                    ))}
-                  </Card>
+                  {offers.length === 0 ? null : (
+                    <Card>
+                      {offers.map((offer, index) => (
+                        <ApplicationItem
+                          key={offer.id}
+                          application={offer}
+                          last={index === offers.length - 1}
+                        />
+                      ))}
+                    </Card>
+                  )}
+                  {invites.map(({ company, founder, sharePpm }) => (
+                    <Item
+                      boxed
+                      key={company.id}
+                      leading={<CompanyLogo logo={company.logo} colour={company.colour} />}
+                      title={company.name}
+                      subtitle={t.contracts.partnership(founder)}
+                      value={percent(sharePpm)}
+                      onPress={() => router.push('/company')}
+                    />
+                  ))}
+                  {clubOffers.map((offer) => (
+                    <Item
+                      boxed
+                      key={offer.id}
+                      icon="ball"
+                      title={offer.clubName}
+                      subtitle={`${t.contracts.club}، ${t.contracts.clubWage(money(offer.wageMinor, 'SAR'))}`}
+                      onPress={() => router.push('/clubs/athlete')}
+                    />
+                  ))}
                 </Section>
               )}
               {contracts.length === 0 ? null : (
@@ -81,6 +121,51 @@ export default function ContractsScreen() {
                       />
                     ))}
                   </Card>
+                </Section>
+              )}
+              {signed === null ? null : (
+                <Section title={t.contracts.club}>
+                  <Item
+                    boxed
+                    icon="ball"
+                    title={signed.clubName}
+                    subtitle={t.contracts.clubWage(money(signed.wageMinor, 'SAR'))}
+                    onPress={() => router.push('/clubs/athlete')}
+                  />
+                </Section>
+              )}
+              {shares.length === 0 ? null : (
+                <Section title={t.contracts.companies}>
+                  <Card>
+                    {shares.map((company, index) => (
+                      <Item
+                        key={company.id}
+                        leading={<CompanyLogo logo={company.logo} colour={company.colour} />}
+                        title={company.name}
+                        subtitle={t.contracts.share(percent(company.sharePpm, 1))}
+                        onPress={() =>
+                          router.push({
+                            pathname: '/company/[id]',
+                            params: { id: company.id, tab: 'owners' },
+                          })
+                        }
+                        last={index === shares.length - 1}
+                      />
+                    ))}
+                  </Card>
+                </Section>
+              )}
+              {building.length === 0 ? null : (
+                <Section title={t.contracts.building}>
+                  {building.map((project) => (
+                    <ProjectItem
+                      key={project.id}
+                      project={project}
+                      onPress={() =>
+                        router.push({ pathname: '/projects/[id]', params: { id: project.id } })
+                      }
+                    />
+                  ))}
                 </Section>
               )}
               {running.length === 0 ? null : (

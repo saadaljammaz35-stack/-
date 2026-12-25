@@ -16,6 +16,7 @@ import { t } from '../strings/index.ts';
 import { Face } from '../ui/Face.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { Item } from '../ui/Item.tsx';
+import { useLayout } from '../ui/layout.ts';
 import { Press } from '../ui/Press.tsx';
 import { Card, Detail } from '../ui/Rows.tsx';
 import { Tag, Tags, type TagTone } from '../ui/Tag.tsx';
@@ -61,10 +62,23 @@ export function contestClock(iso: string): string {
 export function ContestNow({ contest }: { readonly contest: NonNullable<HomeDto['contest']> }) {
   const router = useRouter();
   const now = useServerNow(1_000);
+  const { narrow, cramped } = useLayout();
   const live = isPast(contest.startsAt, now);
   if (isPast(contest.endsAt, now)) return null;
   const time = countdown(live ? contest.endsAt : contest.startsAt, now);
   const label = live ? t.contests.endsIn : t.contests.startsIn;
+  // العداد ينزل تحت الجوائز بالشاشات الضيقة، لأن جائزة السنة رقمها طويل.
+  const below = narrow || cramped;
+  const timer = (
+    <View style={below ? styles.nowBelow : styles.nowSide}>
+      <Txt v="caption" c="inkSoft">
+        {label}
+      </Txt>
+      <Txt w="bold" c="inkStrong" style={styles.nowClock} maxFontSizeMultiplier={1.4}>
+        {time}
+      </Txt>
+    </View>
+  );
   return (
     <Press
       testID="contest-now"
@@ -83,20 +97,14 @@ export function ContestNow({ contest }: { readonly contest: NonNullable<HomeDto[
           <Txt v="label" c="inkSoft">
             {`${t.contests.pool} ${money(contest.poolMinor, contest.currency)}`}
           </Txt>
+          {below ? timer : null}
           {contest.joined ? (
             <Tags>
               <Tag text={t.contests.joined} icon="check" />
             </Tags>
           ) : null}
         </View>
-        <View style={styles.nowSide}>
-          <Txt v="caption" c="inkSoft">
-            {label}
-          </Txt>
-          <Txt w="bold" c="inkStrong" style={styles.nowClock} maxFontSizeMultiplier={1.4}>
-            {time}
-          </Txt>
-        </View>
+        {below ? null : timer}
       </View>
     </Press>
   );
@@ -310,6 +318,7 @@ const styles = StyleSheet.create({
   },
   nowText: { flex: 1, gap: 2 },
   nowSide: { alignItems: 'flex-end' },
+  nowBelow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6 },
   nowClock: { fontSize: 20, lineHeight: 30 },
   deal: {
     borderRadius: 17,

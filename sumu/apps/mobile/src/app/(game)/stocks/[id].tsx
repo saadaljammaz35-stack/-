@@ -109,6 +109,10 @@ function Page({ data }: { readonly data: StockDetailsDto }) {
   const { stock, session, day, position } = data;
   const show = (minor: string) => money(minor, stock.currency);
   const companyId = data.companyId;
+  // المساهم يفتح لوحة شركته، وغيره يشوف صفحتها العامة.
+  const inside = (useRead('companies', {}).data?.companies ?? []).some(
+    ({ id }) => id === companyId,
+  );
   return (
     <View style={styles.body}>
       <View style={styles.head}>
@@ -229,12 +233,31 @@ function Page({ data }: { readonly data: StockDetailsDto }) {
           last={companyId === null}
         />
         {companyId === null ? null : (
-          <NavRow
-            icon="briefcase"
-            title={t.stocks.openCompany}
-            onPress={() => router.push({ pathname: '/company/[id]', params: { id: companyId } })}
-            last
-          />
+          <>
+            <NavRow
+              testID="open-stock-company"
+              icon="briefcase"
+              title={t.stocks.openCompany}
+              onPress={() =>
+                router.push({
+                  pathname: inside ? '/company/[id]' : '/community/company/[id]',
+                  params: { id: companyId },
+                })
+              }
+            />
+            <NavRow
+              testID="report-stock-company"
+              icon="flag"
+              title={t.courts.report}
+              onPress={() =>
+                router.push({
+                  pathname: '/courts/report',
+                  params: { companyId, name: stock.name },
+                })
+              }
+              last
+            />
+          </>
         )}
       </Card>
       {data.bio === '' ? null : (

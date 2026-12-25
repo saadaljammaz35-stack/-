@@ -32,6 +32,8 @@
     "test:unit": "vitest run --project unit",
     "test:server": "vitest run --project server",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "perf": "node scripts/perf.ts",
+    "simulate": "node scripts/simulate.ts",
     "qa:report": "node scripts/qa-report.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm openapi:check && pnpm test"
   },

@@ -10,6 +10,9 @@ import {
 
 const DAY = 86_400_000;
 
+/** بيانات أقدم من هذا الوقت جت من نسخة العرض المحفوظة، مو من الخادم في هذه الفتحة. */
+export const OPENED_AT = Date.now();
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

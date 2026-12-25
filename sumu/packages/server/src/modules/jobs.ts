@@ -280,50 +280,67 @@ export const RECURRING: readonly { kind: JobKind; everyMinutes: number }[] = [
   { kind: 'housekeeping', everyMinutes: 360 },
 ];
 
+/** آخر فترة جدولها هذا العامل من كل عمل، عشان ما يعيد نفس الإدراج كل كم ثانية. */
+const scheduled = new WeakMap<Deps['db'], Map<JobKind, number>>();
+
 /** يضمن وجود مهمة الفترة الحالية لكل عمل دوري. تكرار النداء من عدة عمّال لا يكرر المهمة. */
 async function scheduleRecurring(deps: Deps): Promise<void> {
-  const now = deps.clock.now().getTime();
-  for (const { kind, everyMinutes } of RECURRING) {
-    const slot = Math.floor(now / (everyMinutes * 60_000)) * everyMinutes * 60_000;
-    await enqueue(deps.db, deps, {
-      kind,
-      dedupeKey: `${kind}:${new Date(slot).toISOString()}`,
-      runAt: new Date(slot),
-    });
-  }
+  const now = deps.clock.now();
+  const known = scheduled.get(deps.db) ?? new Map<JobKind, number>();
+  scheduled.set(deps.db, known);
+  const due = RECURRING.map(({ kind, everyMinutes }) => {
+    const span = everyMinutes * 60_000;
+    return { kind, slot: Math.floor(now.getTime() / span) * span };
+  }).filter(({ kind, slot }) => known.get(kind) !== slot);
+  if (due.length === 0) return;
+  await deps.db
+    .insertInto('jobs')
+    .values(
+      due.map(({ kind, slot }) => ({
+        id: newId(deps),
+        kind,
+        dedupe_key: `${kind}:${new Date(slot).toISOString()}`,
+        world_id: null,
+        payload: json({}),
+        run_at: new Date(slot),
+        created_at: now,
+      })),
+    )
+    .onConflict((oc) => oc.column('dedupe_key').doNothing())
+    .execute();
+  for (const { kind, slot } of due) known.set(kind, slot);
 }
 
+/** يحجز أقدم مهمة حان وقتها بجملة واحدة، فما ياخذها عاملين. */
 async function claim(deps: Deps, workerId: string) {
   const now = deps.clock.now();
-  return transact(deps, async (trx) => {
-    const job = await trx
-      .selectFrom('jobs')
-      .select(['id', 'kind', 'payload', 'run_at', 'world_id', 'attempts', 'max_attempts'])
-      .where((eb) =>
-        eb.or([
-          eb.and([eb('status', '=', 'queued'), eb('run_at', '<=', now)]),
-          eb.and([eb('status', '=', 'running'), eb('locked_until', '<', now)]),
-        ]),
-      )
-      .orderBy('run_at')
-      .limit(1)
-      .forUpdate()
-      .skipLocked()
-      .executeTakeFirst();
-    if (job === undefined) return null;
-    await trx
-      .updateTable('jobs')
-      .set({
-        status: 'running',
-        attempts: job.attempts + 1,
-        locked_by: workerId,
-        locked_until: new Date(now.getTime() + LEASE_MS),
-        started_at: now,
-      })
-      .where('id', '=', job.id)
-      .execute();
-    return { ...job, attempts: job.attempts + 1 };
-  });
+  const job = await deps.db
+    .updateTable('jobs')
+    .set((eb) => ({
+      status: 'running',
+      attempts: eb('attempts', '+', 1),
+      locked_by: workerId,
+      locked_until: new Date(now.getTime() + LEASE_MS),
+      started_at: now,
+    }))
+    .where('id', '=', (inner) =>
+      inner
+        .selectFrom('jobs')
+        .select('id')
+        .where((eb) =>
+          eb.or([
+            eb.and([eb('status', '=', 'queued'), eb('run_at', '<=', now)]),
+            eb.and([eb('status', '=', 'running'), eb('locked_until', '<', now)]),
+          ]),
+        )
+        .orderBy('run_at')
+        .limit(1)
+        .forUpdate()
+        .skipLocked(),
+    )
+    .returning(['id', 'kind', 'payload', 'run_at', 'world_id', 'attempts', 'max_attempts'])
+    .executeTakeFirst();
+  return job ?? null;
 }
 
 /** ينفّذ ما حان وقته حتى الفراغ أو بلوغ الحد. يعيد عدد المهام التي عالجها هذا العامل. */

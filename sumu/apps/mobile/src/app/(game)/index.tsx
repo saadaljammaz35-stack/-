@@ -15,6 +15,7 @@ import { useServerNow } from '../../lib/clock.ts';
 import { connection } from '../../lib/connection.ts';
 import { money, until, when } from '../../lib/format.ts';
 import { useHome } from '../../lib/queries.ts';
+import { OPENED_AT } from '../../lib/query.ts';
 import { useStore } from '../../lib/store.ts';
 import { transferRun } from '../../lib/transfer.ts';
 import { t } from '../../strings/index.ts';
@@ -37,7 +38,9 @@ export default function Home() {
   const online = useStore(connection, (state) => state.online);
   const checking = useStore(transferRun, ({ phase }) => phase === 'checking');
   const toggle = useToggleHidden();
-  const greet = home?.world.kind === 'play' && !home.phone.welcomeDone;
+  // النسخة المحفوظة ممكن تكون قبل اختياره، فما نرجّعه لشاشة البداية إلا بكلام الخادم.
+  const greet =
+    query.dataUpdatedAt >= OPENED_AT && home?.world.kind === 'play' && !home.phone.welcomeDone;
   const greeted = useRef(false);
   const focused = useIsFocused();
   // أول دخول: رسالة «وش ودّك تبدأ فيه؟» مرة واحدة، ويرجع لها من «يومك في سُمُوّ».

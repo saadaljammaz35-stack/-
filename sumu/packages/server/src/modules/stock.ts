@@ -4,7 +4,7 @@
  * كل إضافة وسحب يقفل صف السلعة أول، فآخر حبة تروح لمشترٍ واحد ولا ينزل المخزون تحت الصفر.
  * تكلفة السحب تُحسب من الإجمالي، وآخر وحدة تاخذ الباقي كله، فلا تضيع هللة.
  */
-import type { Selectable } from 'kysely';
+import { type Selectable, sql } from 'kysely';
 import type { DB } from '../db/schema.ts';
 import type { Deps, Trx } from '../deps.ts';
 import { AppError } from '../errors.ts';
@@ -70,17 +70,9 @@ export async function addStock(
         quantity: eb('stock_items.quantity', '+', input.units),
         cost_minor: eb('stock_items.cost_minor', '+', input.costMinor),
         // جودة الخليط متوسط موزون بالكمية.
-        quality: eb.fn<number>('round', [
-          eb(
-            eb(
-              eb(eb.ref('stock_items.quality'), '*', eb.ref('stock_items.quantity')),
-              '+',
-              input.quality * input.units,
-            ),
-            '/',
-            eb(eb.cast<number>('stock_items.quantity', 'numeric'), '+', input.units),
-          ),
-        ]),
+        quality: sql<number>`round(
+          (stock_items.quality * stock_items.quantity + ${input.quality * input.units})::numeric
+          / (stock_items.quantity + ${input.units}))`,
         updated_at: now,
       })),
     )

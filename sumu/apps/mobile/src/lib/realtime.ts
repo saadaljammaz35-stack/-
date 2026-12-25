@@ -30,6 +30,9 @@ export function startRealtime(characterId: string): () => void {
   let beat: ReturnType<typeof setTimeout> | undefined;
   let attempts = 0;
   let known: number | null = null;
+  // رقم لقطة الرئيسية المعروضة. اللي صار بعدها وقبل ما يفتح الاتصال ينجلب مثل أي حدث فات.
+  const snapshot = () => queryClient.getQueryData<HomeDto>(keys.home)?.lastSeq;
+  const opened = snapshot();
   let catching = false;
   let stopped = false;
 
@@ -85,10 +88,10 @@ export function startRealtime(characterId: string): () => void {
     catching = true;
     try {
       if (known === null) {
-        known = seq;
+        known = Math.min(seq, opened ?? snapshot() ?? seq);
         await refresh('balance', 'notification', 'task');
         await announce(true);
-        return;
+        if (known >= seq) return;
       }
       const missed = await api('events', { query: { after: known } });
       known = missed.lastSeq;
