@@ -588,6 +588,67 @@ describe('دعاوى المركبات والمخالفات والتمويل', ()
     expect(judged.verdicts[0]!.reasons[0]).toContain('ذكر الحادث');
   });
 
+  it('غرامة تأخير والرصيد كان يكفي: الحكم يرجعها، واللي رصيده ناقص ترفض دعواه', async () => {
+    const lateLoan = async (name: string, had: bigint) => {
+      const player = await world.player(name, 300_000n);
+      await employ(player, 90_000n);
+      world.clock.advance({ hours: 25 });
+      await work();
+      const lender = (await player.api('banks', {})).items.find((item) => item.name === 'بنك سمو')!;
+      const quote = await player.api('quoteLoan', {
+        body: { product: 'personal', bankId: lender.id, days: 14, amountMinor: '60000' },
+      });
+      const loan = await player.api(
+        'signLoan',
+        { params: { id: quote.id }, body: { version: quote.version } },
+        once(),
+      );
+      // الغرامة تنكتب والرصيد مثل ما هو في الدفتر: الأول معه المبلغ، والثاني لا.
+      await spend(world.deps, player.characterId, had);
+      world.clock.advance({ minutes: 1 });
+      await world.db
+        .updateTable('loan_instalments')
+        .set({ due_at: world.clock.now(), status: 'late', late_fee_minor: 500n })
+        .where('loan_id', '=', loan.id)
+        .where('no', '=', 1)
+        .execute();
+      world.clock.advance({ minutes: 1 });
+      return { player, id: loan.id };
+    };
+    const right = await lateLoan('رصيده كافي', 200_000n);
+    const opened = await file(right.player, 'late_fee', right.id);
+    expect(opened.can.settle).toBe(false);
+    // الحكم الكامل على جهة نظام يتنفذ مع صدوره، بدون انتظار قبول.
+    const verdict = async (player: TestPlayer, id: string) => {
+      let view = await next(player, id);
+      for (let step = 0; step < 3 && view.verdicts.length === 0; step += 1) {
+        view = await next(player, id);
+      }
+      return view;
+    };
+    expect(await verdict(right.player, opened.id)).toMatchObject({
+      status: 'closed',
+      awardMinor: '500',
+    });
+    const fee = async (loanId: string) =>
+      (
+        await world.db
+          .selectFrom('loan_instalments')
+          .select('late_fee_minor')
+          .where('loan_id', '=', loanId)
+          .where('no', '=', 1)
+          .executeTakeFirstOrThrow()
+      ).late_fee_minor;
+    expect(await fee(right.id)).toBe(0n);
+
+    const wrong = await lateLoan('رصيده ناقص', 100n);
+    const other = await file(wrong.player, 'late_fee', wrong.id);
+    expect((await verdict(wrong.player, other.id)).verdicts).toMatchObject([
+      { outcome: 'refused', awardMinor: '0' },
+    ]);
+    expect(await fee(wrong.id)).toBe(500n);
+  });
+
   it('مخالفة بهامش الجهاز تنلغي بالمحكمة، والواضحة تبقى', async () => {
     const player = await world.player('سائق', 5_000_000n);
     const fineAt = async (speed: number) => {

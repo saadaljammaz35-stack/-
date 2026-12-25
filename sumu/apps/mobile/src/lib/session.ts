@@ -1,4 +1,4 @@
-import type { MeDto } from '@sumu/contracts';
+import { CONTRACT_STAMP, type MeDto } from '@sumu/contracts';
 import { api, token, whenSessionEnds } from './api.ts';
 import { dropCache, openCache } from './query.ts';
 import { loadServer } from './server.ts';
@@ -7,6 +7,10 @@ import { createStore } from './store.ts';
 
 const TOKEN = 'sumu.session';
 const ME = 'sumu.me';
+/** بصمة العقود اللي انحفظ بها صاحب الجلسة. */
+const STAMP = 'sumu.stamp';
+
+const saveMe = (me: MeDto) => Promise.all([writeJson(ME, me), writeJson(STAMP, CONTRACT_STAMP)]);
 
 export type SignedOutReason = 'none' | 'expired' | 'suspended' | 'deleted';
 
@@ -41,7 +45,9 @@ export async function restoreSession(): Promise<void> {
     return;
   }
   token.set(saved);
-  const me = await readJson<MeDto>(ME);
+  // بعد تحديث اللعبة ما نعرض بيانات بشكلها القديم: يبقى داخل، ونطلب بياناته من الخادم.
+  const fresh = (await readJson<string>(STAMP)) === CONTRACT_STAMP;
+  const me = fresh ? await readJson<MeDto>(ME) : null;
   if (me !== null) await openCache(me.user.id);
   session.set({ status: 'in', me, recoveryCode: null });
   // اللاعب يشوف آخر نسخة محفوظة على طول، والتحديث يوصل وراها.
@@ -60,7 +66,7 @@ export async function refreshMe(): Promise<void> {
 export async function setMe(me: MeDto): Promise<void> {
   await openCache(me.user.id);
   session.set((state) => (state.status === 'in' ? { ...state, me } : state));
-  await writeJson(ME, me);
+  await saveMe(me);
 }
 
 export async function signedIn(result: {
@@ -71,7 +77,7 @@ export async function signedIn(result: {
   await dropCache(result.me.user.id);
   await openCache(result.me.user.id);
   token.set(result.token);
-  await Promise.all([writeSecret(TOKEN, result.token), writeJson(ME, result.me)]);
+  await Promise.all([writeSecret(TOKEN, result.token), saveMe(result.me)]);
   session.set({ status: 'in', me: result.me, recoveryCode: result.recoveryCode ?? null });
 }
 
@@ -84,7 +90,7 @@ async function signedOut(reason: SignedOutReason): Promise<void> {
   if (state.status === 'out') return;
   token.set(null);
   session.set({ status: 'out', reason });
-  await Promise.all([forgetSecret(TOKEN), forget(ME)]);
+  await Promise.all([forgetSecret(TOKEN), forget(ME, STAMP)]);
   if (state.status === 'in' && state.me !== null) await dropCache(state.me.user.id);
 }
 

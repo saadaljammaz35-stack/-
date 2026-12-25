@@ -708,6 +708,63 @@ describe('مشاريع البناء (القسم 22)', () => {
     expect(seen.refused).toBeGreaterThan(0);
   });
 
+  it('مقاول تأخر وما اعترض المالك وقتها: المحكمة ترجع حقه بعد التسليم مرة وحدة', async () => {
+    const player = await world.player('ثامر', 900_000_000n);
+    const { project, params } = await contractFor(player, await landFor(player, 400));
+    const offer = project.offers[0]!;
+    const ready = await player.api(
+      'chooseContractor',
+      { params, body: { contractorId: offer.contractorId, supply: 'local' } },
+      once(),
+    );
+    await player.api(
+      'signBuild',
+      { params, body: { version: ready.contract!.version, autoPay: true } },
+      once(),
+    );
+    await pass(offer.hours * 2.5, 0.5);
+    expect((await player.api('project', { params })).status).toBe('done');
+    // نثبت تأخير على المقاول في أول مرحلة ونمسح أي تأخير غيره، عشان الحكم يكون معروف.
+    await world.db
+      .updateTable('construction_stages')
+      .set({ delay_fault: null, delay_reason: null, delay_minutes: 0 })
+      .where('project_id', '=', project.id)
+      .execute();
+    await world.db
+      .updateTable('construction_stages')
+      .set({ delay_fault: 'contractor', delay_reason: 'عمال ناقصين', delay_minutes: 240 })
+      .where('project_id', '=', project.id)
+      .where('stage', '=', 1)
+      .execute();
+    const file = () =>
+      player.api(
+        'fileCase',
+        {
+          body: {
+            claim: 'building_delay',
+            subjectId: project.id,
+            statement: 'المقاول تأخر علي وأبي حقي',
+          },
+        },
+        once(),
+      );
+    const opened = await file();
+    const before = await world.balance(player);
+    let view = opened;
+    for (let step = 0; step < 4 && view.verdicts.length === 0; step += 1) {
+      world.clock.set(new Date(new Date(view.nextAt!).getTime() + 1_000).toISOString());
+      await Promise.all(['w1', 'w2'].map((name) => work(name)));
+      view = await player.api('courtCase', { params: { id: opened.id } });
+    }
+    // الحكم الكامل على المقاول يتنفذ مع صدوره.
+    expect([view.status, view.paidMinor]).toEqual(['closed', view.awardMinor]);
+    const award = BigInt(view.awardMinor!);
+    expect(award).toBeGreaterThan(0n);
+    expect(await world.balance(player)).toBe(before + award);
+    // نفس التأخير ما ينرفع مرة ثانية.
+    expect((await rejection(file())).code).toBe('NOT_FOUND');
+  });
+
   it('الإنهاء بعد التوقيع يدفع المنجز وتعويض معلن، والأرض تنفك', async () => {
     const player = await world.player('مشعل', 900_000_000n);
     const landId = await landFor(player, 500);

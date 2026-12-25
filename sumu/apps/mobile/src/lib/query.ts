@@ -1,4 +1,4 @@
-import { NetworkError } from '@sumu/contracts';
+import { CONTRACT_STAMP, NetworkError } from '@sumu/contracts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { QueryClient } from '@tanstack/react-query';
@@ -79,7 +79,8 @@ export async function openCache(userId: string): Promise<void> {
       serialize,
     }),
     maxAge: 7 * DAY,
-    buster: 'v1',
+    // المحفوظ من نسخة عقودها غير هذي ينمسح: شاشة جديدة ما تقرأ شكل قديم.
+    buster: CONTRACT_STAMP,
     dehydrateOptions: {
       shouldDehydrateQuery: (query: { queryKey: readonly unknown[]; state: { status: string } }) =>
         query.state.status === 'success' && KEPT.has(String(query.queryKey[0])),
@@ -87,6 +88,12 @@ export async function openCache(userId: string): Promise<void> {
   };
   await persistQueryClientRestore(options).catch(() => undefined);
   stopSaving = persistQueryClientSubscribe(options);
+}
+
+/** بعد خلل في شاشة: ينسى المحفوظ ويخلي الشاشات تطلب من الخادم من جديد. */
+export async function resetCache(): Promise<void> {
+  queryClient.clear();
+  if (owner !== null) await AsyncStorage.removeItem(cacheKey(owner));
 }
 
 export async function dropCache(userId: string): Promise<void> {

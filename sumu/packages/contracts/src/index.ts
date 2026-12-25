@@ -16,6 +16,7 @@ export * from './work-files.ts';
 export * from './work-routes.ts';
 export * from './routes.ts';
 export * from './social.ts';
+export * from './stamp.ts';
 export * from './store.ts';
 export * from './clubs.ts';
 export * from './types.ts';

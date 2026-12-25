@@ -265,11 +265,11 @@ describe('التمويل الشخصي (القسم 11)', () => {
 });
 
 describe('تمويل الأصول', () => {
-  async function financedHome(name: string, cash: bigint) {
+  async function financedHome(name: string, cash: bigint, cityId = 'riyadh', wage = 900_000n) {
     const player = await world.player(name, cash);
-    await employ(player, 900_000n);
+    await employ(player, wage);
     await goTo(new Date(world.clock.now().getTime() + DAY));
-    const { items } = await player.api('properties', { query: { cityId: 'riyadh' } });
+    const { items } = await player.api('properties', { query: { cityId } });
     const home = items
       .filter((item) => item.priceMinor !== null && BigInt(item.priceMinor) < cash)
       .toSorted((a, b) => Number(BigInt(b.priceMinor!) - BigInt(a.priceMinor!)))[0]!;
@@ -337,6 +337,32 @@ describe('تمويل الأصول', () => {
       once(),
     );
     expect(listing.status).toBe('open');
+  });
+
+  it('عقار في دبي: التمويل بالدرهم، وأقساطه تنصرف من الريال بسعر اليوم', async () => {
+    const { player, home, quote } = await financedHome('راشد', 40_000_000n, 'dubai', 3_000_000n);
+    expect([home.currency, quote.currency]).toEqual(['AED', 'AED']);
+    expect(quote.checks.filter((item) => !item.met)).toEqual([]);
+    const loan = await sign(player, quote);
+    expect(loan.currency).toBe('AED');
+    const before = await world.balance(player);
+    await goTo(await dueAt(player, loan.id));
+    const after = await player.api('loan', { params: { id: loan.id } });
+    const [first] = after.instalments;
+    expect(first!.status).toBe('paid');
+    // الدرهم أغلى من الريال بشوي، فالخصم بالريال أكبر من رقم القسط بالدرهم.
+    const wages = await world.db
+      .selectFrom('ledger_transactions as t')
+      .innerJoin('ledger_postings as p', 'p.transaction_id', 't.id')
+      .innerJoin('bank_accounts as b', 'b.ledger_account_id', 'p.account_id')
+      .select((eb) => eb.fn.sum<bigint>('p.amount_minor').as('total'))
+      .where('b.id', '=', player.accountId)
+      .where('t.kind', '=', 'salary')
+      .where('t.occurred_at', '>', new Date(loan.signedAt))
+      .executeTakeFirstOrThrow();
+    const paid = before + BigInt(wages.total ?? 0) - (await world.balance(player));
+    expect(paid).toBeGreaterThan(BigInt(first!.amountMinor));
+    expect(paid).toBeLessThan((BigInt(first!.amountMinor) * 11n) / 10n);
   });
 
   it('التعثر يبيع المرهون ويرجع الزايد لصاحبه مرة وحدة', async () => {

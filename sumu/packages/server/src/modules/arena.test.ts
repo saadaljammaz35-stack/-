@@ -300,6 +300,31 @@ describe('الفعاليات', () => {
     ]);
     expect(mine.appeal).toMatchObject({ status: 'accepted', open: false });
     expect((await page(cheat, card.id)).mine?.excluded).toBe('ثبت استعمال حساب ثاني');
+
+    // اتضح إنه مظلوم: يرجع لمركزه وياخذ جائزته، والثاني ما يرجع منه شي.
+    expect(
+      await admin('adminCorrectContest', {
+        params: { id: card.id },
+        body: { publicNo: cheat.publicNo, action: 'restore', reason: 'الحساب الثاني لأخوه' },
+      }),
+    ).toEqual({ changed: 3 });
+    const before = await world.balance(cheat);
+    world.clock.advance({ minutes: 1 });
+    await Promise.all(['w1', 'w2'].map((name) => runDueJobs(world.deps, name, 500)));
+    await work();
+    expect((await page(cheat, card.id)).mine).toMatchObject({
+      place: 1,
+      excluded: null,
+      prizeMinor: table[0]!.toString(),
+    });
+    const back = (await world.balance(cheat)) - before;
+    // جائزته كاملة، والباقي اللي صرفه أول مرة يبقى عليه، فما ياخذها مرتين.
+    expect(back).toBe(table[0]);
+    expect((await cheat.api('government', {})).fines).toMatchObject([
+      { amountMinor: (table[0]! - 100_000_000n).toString() },
+    ]);
+    expect(await world.balance(honest)).toBe(table[0]);
+    expect((await page(honest, card.id)).mine).toMatchObject({ place: 2 });
   });
 
   it('التدريب لصاحبه وحده وبدون جوائز، ويشرح كل جولة', async () => {

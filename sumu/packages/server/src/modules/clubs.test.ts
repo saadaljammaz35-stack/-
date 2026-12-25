@@ -374,6 +374,42 @@ describe('العقود', () => {
   });
 });
 
+describe('الطاقم والراعي', () => {
+  it('الأخصائي يرجّع اللياقة أسرع، والكشاف يضيّق تقدير الموهبة', async () => {
+    const growth = async (withPhysio: boolean) => {
+      const owner = await world.player(withPhysio ? 'نادي بأخصائي' : 'نادي بدونه', 60_000_000n);
+      const { id, teamId } = await newClub(owner);
+      await fill(owner, id, 2);
+      if (withPhysio) {
+        const [best] = await market(owner, { role: 'physio' });
+        await sign(owner, id, best!.person);
+      }
+      const ids = (await team(owner, teamId)).squad.map(({ person }) => person.id);
+      await world.db
+        .updateTable('club_people')
+        .set({ fitness: 3_000 })
+        .where('id', 'in', ids)
+        .execute();
+      await until(nextNine());
+      const { squad } = await team(owner, teamId);
+      return { owner, id, fitness: squad.map(({ person }) => person.fitness) };
+    };
+    const [plain, helped] = [await growth(false), await growth(true)];
+    expect(Math.min(...helped.fitness)).toBeGreaterThan(Math.max(...plain.fitness));
+
+    const { owner, id } = helped;
+    const spread = async () => {
+      const [row] = await market(owner, { role: 'player', discipline: 'arena', clubId: id });
+      const [low, high] = row!.person.potential;
+      return high - low;
+    };
+    const wide = await spread();
+    const [scout] = await market(owner, { role: 'scout' });
+    await sign(owner, id, scout!.person);
+    expect(await spread()).toBeLessThan(wide);
+  });
+});
+
 describe('اللاعب الحقيقي', () => {
   it('يسجل ويتمرن مرة باليوم، ويوقع بموافقته، وراتبه ينزل بحسابه', async () => {
     const [owner, player] = [
@@ -565,6 +601,31 @@ describe('المباريات والبطولات', () => {
     expect(gate).toBeGreaterThan(0n);
     expect(await lineOf(id, 'gate')).toBe(gate);
     expect(await lineOf(id, 'sponsor')).toBeGreaterThan(BigInt(offer!.dailyMinor));
+    // مكافأة الراعي عن كل فوز بالدوري، ومرة وحدة لكل مباراة.
+    const contract = await world.db
+      .selectFrom('club_sponsors')
+      .select(['days', 'closed_at'])
+      .where('club_id', '=', id)
+      .executeTakeFirstOrThrow();
+    const wins = over.matches.filter((row) => {
+      // العقد اللي خلصت مدته ما يدفع عن مباريات بعده.
+      if (row.mine === null || (contract.closed_at ?? Infinity) < new Date(row.kickoffAt)) {
+        return false;
+      }
+      const lead = (row.homeScore ?? 0) - (row.awayScore ?? 0);
+      return row.mine === 'home' ? lead > 0 : lead < 0;
+    }).length;
+    const bonuses = await world.db
+      .selectFrom('ledger_transactions as t')
+      .innerJoin('ledger_postings as p', 'p.transaction_id', 't.id')
+      .innerJoin('clubs as c', 'c.ledger_account_id', 'p.account_id')
+      .select('p.amount_minor')
+      .where('c.id', '=', id)
+      .where('t.dedupe_key', 'like', 'club-win:%')
+      .execute();
+    expect(bonuses.map((row) => row.amount_minor)).toEqual(
+      Array<bigint>(BigInt(offer!.winMinor) > 0n ? wins : 0).fill(BigInt(offer!.winMinor)),
+    );
     // المعروض من تغير التصنيف يساوي صفر بمجموعه.
     const { items } = await owner.api('clubRanking', { query: { discipline: 'arena' } });
     expect(items.find((row) => row.id === teamId)?.mine).toBe(true);

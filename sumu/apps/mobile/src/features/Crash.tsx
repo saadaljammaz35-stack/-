@@ -1,6 +1,7 @@
 import { colors, space } from '@sumu/ui';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { resetCache } from '../lib/query.ts';
 import { t } from '../strings/index.ts';
 import { Button } from '../ui/Button.tsx';
 import { rightToLeft } from '../ui/direction.ts';
@@ -19,7 +20,11 @@ export function Crash({ retry }: ErrorBoundaryProps) {
         {t.crash.body}
       </Txt>
       <View style={styles.action}>
-        <Button label={t.common.retry} onPress={() => void retry()} />
+        <Button
+          testID="crash-retry"
+          label={t.common.retry}
+          onPress={() => void resetCache().then(retry)}
+        />
       </View>
     </View>
   );
