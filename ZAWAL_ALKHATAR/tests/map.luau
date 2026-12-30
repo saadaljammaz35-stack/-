@@ -64,7 +64,11 @@ for index, road in source.roads do
 	end
 end
 ok("every source road is built", missing == 0, `{missing} missing`)
-ok("every road vertex within 5 cm of its true position", worst < 0.05, string.format("worst %.3f m at %s", worst, worstLabel))
+ok(
+	"every road vertex within 5 cm of its true position",
+	worst < 0.05,
+	string.format("worst %.3f m at %s", worst, worstLabel)
+)
 
 -- 2) لا يوجد طريق مخترع داخل الحي: الزائد هو طريق القاعدة الخيالية فقط.
 local extra, extraNames = 0, {}
@@ -104,7 +108,11 @@ for way, parts in byWay do
 end
 
 -- 3) الطول الكلي.
-ok("total road length matches within 0.2%", math.abs(builtLength / sourceLength - 1) < 0.002, string.format("%.1f m vs %.1f m", builtLength, sourceLength))
+ok(
+	"total road length matches within 0.2%",
+	math.abs(builtLength / sourceLength - 1) < 0.002,
+	string.format("%.1f m vs %.1f m", builtLength, sourceLength)
+)
 local mapData = {}
 for _, module in place:GetService("ReplicatedStorage").Shared.Config.Map:GetChildren() do
 	mapData[module.Name] = module
@@ -132,7 +140,10 @@ for _, entry in shared do
 			for _, part in byWay[way] do
 				local half = halfOf(part)
 				for _, e in { part.CFrame.Position + half, part.CFrame.Position - half } do
-					best = math.min(best, math.sqrt((e.X - entry.point[1] / METERS) ^ 2 + (e.Z - entry.point[2] / METERS) ^ 2))
+					best = math.min(
+						best,
+						math.sqrt((e.X - entry.point[1] / METERS) ^ 2 + (e.Z - entry.point[2] / METERS) ^ 2)
+					)
 				end
 			end
 			if best * METERS > 0.05 then
@@ -151,7 +162,8 @@ for index, road in source.roads do
 		layered += 1
 		local highest, lowest = -math.huge, math.huge
 		for _, part in byWay[index] do
-			highest, lowest = math.max(highest, part.CFrame.Position.Y), math.min(lowest, part.CFrame.Position.Y)
+			highest, lowest =
+				math.max(highest, part.CFrame.Position.Y), math.min(lowest, part.CFrame.Position.Y)
 		end
 		if math.max(highest, -lowest) * METERS < 4 then
 			clear = false
@@ -170,7 +182,22 @@ for _, lot in MapData.Lots do
 end
 ok("20 story villas", (kinds.villa or 0) >= 20, kinds.villa)
 ok("6 apartment buildings", (kinds.apartment or 0) >= 6, kinds.apartment)
-for _, kind in { "home", "mosque", "station", "park", "school", "restaurant", "grocery", "carwash", "parking", "clinic", "dealer", "base" } do
+for _, kind in
+	{
+		"home",
+		"mosque",
+		"station",
+		"park",
+		"school",
+		"restaurant",
+		"grocery",
+		"carwash",
+		"parking",
+		"clinic",
+		"dealer",
+		"base",
+	}
+do
 	ok(`has {kind}`, (kinds[kind] or 0) >= 1)
 end
 local shops = 0
@@ -211,7 +238,9 @@ for _, list in { MapData.Lots, district } do
 		local reach = math.ceil((lot.size.Magnitude / 2 + 40) / CELL)
 		for gx = -reach, reach do
 			for gz = -reach, reach do
-				for _, sample in grid[(math.floor(lot.center.X / CELL) + gx) * 4096 + math.floor(lot.center.Z / CELL) + gz] or {} do
+				for _, sample in
+					grid[(math.floor(lot.center.X / CELL) + gx) * 4096 + math.floor(lot.center.Z / CELL) + gz] or {}
+				do
 					local p = frame:PointToObjectSpace(Vector3.new(sample[1].X, lot.center.Y, sample[1].Z))
 					local dx = math.max(0, math.abs(p.X) - lot.size.X / 2)
 					local dz = math.max(0, math.abs(p.Z) - lot.size.Z / 2)
@@ -228,8 +257,18 @@ for _, list in { MapData.Lots, district } do
 end
 ok("no building stands on a street", onRoad == 0, `{onRoad} of {total}`)
 
-print(string.format(
-	"  784 roads, %d vertices, %d segments -> %d parts; %.1f km; worst offset %.4f m; %d shared junctions; %d layered ways; %d buildings; extra roads: %s",
-	vertices, segments, builtSegments, sourceLength / 1000, worst, junctions, layered, total, table.concat(names, ", ")
-))
+print(
+	string.format(
+		"  784 roads, %d vertices, %d segments -> %d parts; %.1f km; worst offset %.4f m; %d shared junctions; %d layered ways; %d buildings; extra roads: %s",
+		vertices,
+		segments,
+		builtSegments,
+		sourceLength / 1000,
+		worst,
+		junctions,
+		layered,
+		total,
+		table.concat(names, ", ")
+	)
+)
 Check.finish()

@@ -373,16 +373,12 @@ function PhoneController._call(self: any, data: any)
 	}, { Kit.corner(20), Kit.pad(20, 16), Kit.list(10), Kit.stroke(Theme.Green, 1) })
 	Kit.scale(card)
 	self._callCard = card
-	Kit.text(
-		data.from,
-		24,
-		{
-			FontFace = Theme.Heavy,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			LayoutOrder = 1,
-			Parent = card,
-		}
-	)
+	Kit.text(data.from, 24, {
+		FontFace = Theme.Heavy,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		LayoutOrder = 1,
+		Parent = card,
+	})
 	Kit.text(if data.state == "ringing" then "يتصل بك..." else "على الخط", 15, {
 		TextColor3 = Theme.Muted,
 		TextXAlignment = Enum.TextXAlignment.Center,

@@ -173,21 +173,17 @@ return function(page: Instance, ctx: any)
 	Rows.heading(page, 4, "حدد وجهتك")
 	for order, place in MapData.Places do
 		local position = Spots.Get(place.spot).Position
-		Kit.button(
-			`{place.icon} {place.name} · {Format.distance((position - here).Magnitude)}`,
-			{
-				LayoutOrder = 4 + order,
-				TextXAlignment = Enum.TextXAlignment.Center,
-				TextSize = 15,
-				Parent = page,
-			},
-			function()
-				ctx.UI:SetWaypoint(position)
-				center = Vector2.new(position.X, position.Z)
-				draw()
-				ctx.UI:Toast(`الوجهة: {place.name}`, "good")
-			end
-		)
+		Kit.button(`{place.icon} {place.name} · {Format.distance((position - here).Magnitude)}`, {
+			LayoutOrder = 4 + order,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextSize = 15,
+			Parent = page,
+		}, function()
+			ctx.UI:SetWaypoint(position)
+			center = Vector2.new(position.X, position.Z)
+			draw()
+			ctx.UI:Toast(`الوجهة: {place.name}`, "good")
+		end)
 	end
 	if ctx.UI:HasWaypoint() then
 		Kit.button(

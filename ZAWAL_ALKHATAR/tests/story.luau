@@ -30,11 +30,17 @@ local function note(text)
 end
 
 local function attach()
-	R = Runtime.new({ place = "builds/ZawalAlKhatar.rbxl", rate = 6, stores = stores, device = policy == "bad" and "gamepad" or nil })
+	R = Runtime.new({
+		place = "builds/ZawalAlKhatar.rbxl",
+		rate = 6,
+		stores = stores,
+		device = policy == "bad" and "gamepad" or nil,
+	})
 	R.onRemote = function(name, _, data)
 		if name == "Cinematic" and not data.release and not data.hold then
 			report.cinematics += 1
-			R.cinematic = { id = data.id, at = R.scheduler.now, duration = data.duration, skippable = data.skippable }
+			R.cinematic =
+				{ id = data.id, at = R.scheduler.now, duration = data.duration, skippable = data.skippable }
 		elseif name == "StoryEvent" and data.kind == "ending" then
 			report.ending = data.title
 		elseif name == "Notify" or name == "PhoneEvent" and data.text then
@@ -48,7 +54,13 @@ local function attach()
 	bot = makeBot(R, { log = verbose })
 	bot.problems = problems
 	server = function(name)
-		return R.require("server", R.service("ServerScriptService"):FindFirstChild("Server"):FindFirstChild("Services"):FindFirstChild(name))
+		return R.require(
+			"server",
+			R.service("ServerScriptService")
+				:FindFirstChild("Server")
+				:FindFirstChild("Services")
+				:FindFirstChild(name)
+		)
 	end
 	R.waitFor(function()
 		return bot.find("ابدأ القصة") or bot.find("كمّل")
@@ -68,7 +80,8 @@ end
 
 local handled = {}
 local spotFrame = function(name)
-	return R.require("server", R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("Spots")).Upright(name)
+	return R.require("server", R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("Spots"))
+		.Upright(name)
 end
 
 local function car()
@@ -143,7 +156,11 @@ function bot_busy_install()
 		local dialogue = bot.client("DialogueController").Current
 		local phone = bot.client("PhoneController")
 		local view = bot.client("EmergencyController").View
-		return dialogue or bot.client("PanelController")._screen or phone._callCard and bot.find("رد") or view or R.cinematic
+		return dialogue
+			or bot.client("PanelController")._screen
+			or phone._callCard and bot.find("رد")
+			or view
+			or R.cinematic
 	end
 	bot.respond = function()
 		if bot.client("PanelController")._screen and not bot.client("DialogueController").Current then
@@ -155,7 +172,10 @@ function bot_busy_install()
 		if dialogue then
 			report.dialogues += 1
 			if #dialogue.options > 0 then
-				local index = if policy == "good" then 1 elseif policy == "bad" then #dialogue.options else roll(#dialogue.options)
+				local index = if policy == "good"
+					then 1
+					elseif policy == "bad" then #dialogue.options
+					else roll(#dialogue.options)
 				local prefix = ({ "١", "٢", "٣", "٤" })[index] .. ". "
 				R.step(0.3)
 				note(`choice {index}/{#dialogue.options}: {dialogue.options[index]}`)
@@ -180,7 +200,10 @@ function bot_busy_install()
 			local round = session and session.round
 			if round and view.index == round.index and not view.sent then
 				if policy ~= "bad" and not (seed and roll(3) == 1) then
-					local logic = R.require("server", R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("PuzzleLogic"))
+					local logic = R.require(
+						"server",
+						R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("PuzzleLogic")
+					)
 					local answer = logic.solve(round)
 					local buttons = {}
 					for _, button in bot.buttons() do
@@ -211,11 +234,19 @@ function bot_busy_install()
 							R.step(0.02)
 							local marker
 							for _, child in view.area:GetDescendants() do
-								if child:IsA("Frame") and child.AnchorPoint.X == 0.5 and child.Size.Y.Offset == 18 then
+								if
+									child:IsA("Frame")
+									and child.AnchorPoint.X == 0.5
+									and child.Size.Y.Offset == 18
+								then
 									marker = child
 								end
 							end
-							if marker and math.abs(marker.Position.X.Scale - round.secret.center) < round.secret.width / 2 then
+							if
+								marker
+								and math.abs(marker.Position.X.Scale - round.secret.center)
+									< round.secret.width / 2
+							then
 								bot.click(buttons[1])
 								break
 							end
@@ -288,7 +319,10 @@ function Do.item(o)
 	end
 	local counter
 	for _, instance in R.instances.getTagged("Interactable") do
-		if instance:GetAttribute("Action") == "OpenShop" and (bot.positionOf(instance) - spotFrame(o.spot).Position).Magnitude < 40 then
+		if
+			instance:GetAttribute("Action") == "OpenShop"
+			and (bot.positionOf(instance) - spotFrame(o.spot).Position).Magnitude < 40
+		then
 			counter = instance
 		end
 	end
@@ -298,7 +332,8 @@ function Do.item(o)
 	end
 	bot.use(counter)
 	R.step(0.5)
-	local economy = R.require("server", R.service("ReplicatedStorage").Shared.Config:FindFirstChild("EconomyConfig"))
+	local economy =
+		R.require("server", R.service("ReplicatedStorage").Shared.Config:FindFirstChild("EconomyConfig"))
 	for _, item in economy.Shop do
 		if item.id == o.item then
 			for _, button in bot.buttons() do
@@ -409,17 +444,28 @@ while true do
 	end
 	if not chapterStart[p.story.chapter] then
 		chapterStart[p.story.chapter] = R.scheduler.now
-		print(string.format("  chapter %d at %.0fs (real %.0fs)", p.story.chapter, R.scheduler.now, os.clock() - began))
+		print(
+			string.format(
+				"  chapter %d at %.0fs (real %.0fs)",
+				p.story.chapter,
+				R.scheduler.now,
+				os.clock() - began
+			)
+		)
 	end
 	local jobs = server("MissionService").Jobs[R.player]
 	local job = jobs and jobs.story
-	local key = `{p.story.chapter}.{p.story.step}.{server("StoryService")._runners[R.player] and server("StoryService")._runners[R.player].executed}.{job and job.progress}`
+	local key = `{p.story.chapter}.{p.story.step}.{server("StoryService")._runners[R.player] and server(
+		"StoryService"
+	)._runners[R.player].executed}.{job and job.progress}`
 	if key ~= lastKey then
 		lastKey, lastProgress = key, R.scheduler.now
 	elseif R.scheduler.now - lastProgress > 150 then
 		local step = p.story.step
 		local runner = server("StoryService")._runners[R.player]
-		bot.problem(`STUCK chapter {p.story.chapter} step {step} objective {job and job.objective.id} executed {runner and runner.executed}`)
+		bot.problem(
+			`STUCK chapter {p.story.chapter} step {step} objective {job and job.objective.id} executed {runner and runner.executed}`
+		)
 		break
 	end
 	if bot.busy() then
@@ -453,8 +499,14 @@ while true do
 			attach()
 			bot_busy_install()
 			local after = profile()
-			if after.story.chapter < before.chapter or (after.story.chapter == before.chapter and after.story.step < before.step) or after.money < before.money then
-				bot.problem(`progress lost after rejoin at {job.objective.id}: {before.chapter}.{before.step} -> {after.story.chapter}.{after.story.step}`)
+			if
+				after.story.chapter < before.chapter
+				or (after.story.chapter == before.chapter and after.story.step < before.step)
+				or after.money < before.money
+			then
+				bot.problem(
+					`progress lost after rejoin at {job.objective.id}: {before.chapter}.{before.step} -> {after.story.chapter}.{after.story.step}`
+				)
 			end
 			report.rejoins += 1
 			begin()
@@ -477,13 +529,51 @@ end
 for _, w in R.warnings() do
 	table.insert(problems, `WARN {w.side}: {w.text}`)
 end
-print(string.format("policy=%s finished=%s ending=%s (%s) virtual=%.0fs real=%.0fs", policy, tostring(p.story.finished), tostring(p.story.flags.ending), tostring(report.ending), R.scheduler.now, os.clock() - began))
-print(string.format("objectives=%d dialogue-lines=%d calls=%d cinematics=%d rejoins=%d money=%d rank=%d xp=%d wins=%d losses=%d", report.objectives, report.dialogues, report.calls, report.cinematics, report.rejoins, p.money, p.rank, p.xp, p.service.wins, p.service.losses))
-print(string.format("cpu server=%.1fs client=%.1fs remote bytes=%d", R.scheduler.cpu.server, R.scheduler.cpu.client, R.stats.bytes))
+print(
+	string.format(
+		"policy=%s finished=%s ending=%s (%s) virtual=%.0fs real=%.0fs",
+		policy,
+		tostring(p.story.finished),
+		tostring(p.story.flags.ending),
+		tostring(report.ending),
+		R.scheduler.now,
+		os.clock() - began
+	)
+)
+print(
+	string.format(
+		"objectives=%d dialogue-lines=%d calls=%d cinematics=%d rejoins=%d money=%d rank=%d xp=%d wins=%d losses=%d",
+		report.objectives,
+		report.dialogues,
+		report.calls,
+		report.cinematics,
+		report.rejoins,
+		p.money,
+		p.rank,
+		p.xp,
+		p.service.wins,
+		p.service.losses
+	)
+)
+print(
+	string.format(
+		"cpu server=%.1fs client=%.1fs remote bytes=%d",
+		R.scheduler.cpu.server,
+		R.scheduler.cpu.client,
+		R.stats.bytes
+	)
+)
 if verbose then
 	local rows = {}
 	for source, seconds in R.profile do
-		table.insert(rows, { string.match(source, "([%w]+)\"%](:%d+)$") and string.gsub(source, "^.*%.(%w+)\"%]", "%1") or source, seconds })
+		table.insert(
+			rows,
+			{
+				string.match(source, '([%w]+)"%](:%d+)$') and string.gsub(source, '^.*%.(%w+)"%]', "%1")
+					or source,
+				seconds,
+			}
+		)
 	end
 	table.sort(rows, function(a, b)
 		return a[2] > b[2]

@@ -48,10 +48,41 @@ ok("many interactables", count > 100, count)
 
 -- نقاط الوقوف: أرض تحتها، ومساحة لجسم 5.4 ستود.
 local accept = function(part)
-	return part.CanCollide and part.Parent.Name ~= "NPCs" and not part:IsDescendantOf(R.workspace:FindFirstChild("NPCs") or part)
+	return part.CanCollide
+		and part.Parent.Name ~= "NPCs"
+		and not part:IsDescendantOf(R.workspace:FindFirstChild("NPCs") or part)
 end
-local vehicleSpots = { GarageCar = true, HomeDriveway = true, DealerDisplay1 = true, DealerDisplay2 = true, DealerDisplay3 = true, DealerDelivery = true, StationPump = true, CarWash = true, BaseParking = true, Hangar = true, ParkingLot = true }
-local special = { FahdBed = true, MotherBed = true, ClinicBed = true, LivingTV = true, LivingSofa = true, ParkBench = true, DefenseConsole = true, KitchenStove = true, RestaurantTable = true, ParadeFormation = true, PowerBox1 = true, PowerBox2 = true, PowerBox3 = true, GroceryCounter = true, RestaurantCounter = true, DealerDesk = true }
+local vehicleSpots = {
+	GarageCar = true,
+	HomeDriveway = true,
+	DealerDisplay1 = true,
+	DealerDisplay2 = true,
+	DealerDisplay3 = true,
+	DealerDelivery = true,
+	StationPump = true,
+	CarWash = true,
+	BaseParking = true,
+	Hangar = true,
+	ParkingLot = true,
+}
+local special = {
+	FahdBed = true,
+	MotherBed = true,
+	ClinicBed = true,
+	LivingTV = true,
+	LivingSofa = true,
+	ParkBench = true,
+	DefenseConsole = true,
+	KitchenStove = true,
+	RestaurantTable = true,
+	ParadeFormation = true,
+	PowerBox1 = true,
+	PowerBox2 = true,
+	PowerBox3 = true,
+	GroceryCounter = true,
+	RestaurantCounter = true,
+	DealerDesk = true,
+}
 local checked, blocked = 0, {}
 for _, value in R.service("ReplicatedStorage"):FindFirstChild("Spots"):GetChildren() do
 	local position = value.Value.Position
@@ -68,9 +99,13 @@ for _, value in R.service("ReplicatedStorage"):FindFirstChild("Spots"):GetChildr
 			table.insert(blocked, string.format("%s: %.1f above floor", value.Name, height))
 		end
 		local half = if vehicleSpots[value.Name] then Vector3.new(3, 1.6, 3) else Vector3.new(0.9, 2.1, 0.9)
-		local hits = R.space.overlap(Vector3.new(position.X, floor.Y + half.Y + 0.6, position.Z), half, function(p)
-			return accept(p) and p ~= part
-		end)
+		local hits = R.space.overlap(
+			Vector3.new(position.X, floor.Y + half.Y + 0.6, position.Z),
+			half,
+			function(p)
+				return accept(p) and p ~= part
+			end
+		)
 		if #hits > 0 then
 			table.insert(blocked, `{value.Name}: blocked by {hits[1]:GetFullName()}`)
 		end

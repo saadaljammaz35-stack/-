@@ -23,7 +23,13 @@ local function attach(prepare, device)
 	R.join("Yazid", 77)
 	bot = makeBot(R, {})
 	server = function(name)
-		return R.require("server", R.service("ServerScriptService"):FindFirstChild("Server"):FindFirstChild("Services"):FindFirstChild(name))
+		return R.require(
+			"server",
+			R.service("ServerScriptService")
+				:FindFirstChild("Server")
+				:FindFirstChild("Services")
+				:FindFirstChild(name)
+		)
 	end
 	R.waitFor(function()
 		return bot.find("ابدأ القصة") or bot.find("كمّل")
@@ -50,7 +56,8 @@ local function report(label)
 	table.clear(bot.problems)
 end
 local function spot(name)
-	return R.require("server", R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("Spots")).Upright(name)
+	return R.require("server", R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("Spots"))
+		.Upright(name)
 end
 local function phone(app)
 	local controller = bot.client("PhoneController")
@@ -129,7 +136,8 @@ end
 local part = process.args[1] or "phone"
 attach(function(p)
 	p.story.finished, p.story.chapter, p.story.step = true, 9, 1
-	p.story.flags.graduated, p.story.flags.night1_won, p.story.flags.knows_father, p.story.flags.ending = true, true, true, "home"
+	p.story.flags.graduated, p.story.flags.night1_won, p.story.flags.knows_father, p.story.flags.ending =
+		true, true, true, "home"
 	p.inventory.car_keys = 1
 	p.money = 1200000
 end, part == "touch" and "touch" or nil)
@@ -137,7 +145,24 @@ check("free roam begins", bot.client("UIController").Playing)
 check("HUD visible", bot.client("UIController")._hud.Enabled)
 
 if part == "phone" then
-	for _, app in { "Calls", "Messages", "Maps", "Bank", "News", "Camera", "Photos", "Bag", "Tasks", "Military", "RealEstate", "Cars", "Alarm", "Settings" } do
+	for _, app in
+		{
+			"Calls",
+			"Messages",
+			"Maps",
+			"Bank",
+			"News",
+			"Camera",
+			"Photos",
+			"Bag",
+			"Tasks",
+			"Military",
+			"RealEstate",
+			"Cars",
+			"Alarm",
+			"Settings",
+		}
+	do
 		local page = phone(app)
 		local count = 0
 		for _, child in page:GetDescendants() do
@@ -148,7 +173,8 @@ if part == "phone" then
 		check(`app {app} has content`, count >= 1, `{count} labels`)
 	end
 	-- كل تطبيق معرّف في الإعدادات له ملف.
-	local config = R.require("client", R.service("ReplicatedStorage").Shared.Config:FindFirstChild("PhoneConfig"))
+	local config =
+		R.require("client", R.service("ReplicatedStorage").Shared.Config:FindFirstChild("PhoneConfig"))
 	check("14 apps configured", #config.Apps == 14, tostring(#config.Apps))
 	report("open apps")
 
@@ -156,16 +182,21 @@ if part == "phone" then
 	for _, text in { "+", "−", "▶", "▲", "موقعي" } do
 		bot.click(pageButton(page, text))
 	end
-	bot.click(pageButton(page, "المدرسة") or pageButton(page, "الحديقة") or pageButton(page, "كم"))
+	bot.click(
+		pageButton(page, "المدرسة") or pageButton(page, "الحديقة") or pageButton(page, "كم")
+	)
 	check("map waypoint set", bot.client("UIController"):HasWaypoint())
-	check("map credit visible", (function()
-		for _, label in page:GetDescendants() do
-			if label:IsA("TextLabel") and string.find(label.Text, "OpenStreetMap", 1, true) then
-				return true
+	check(
+		"map credit visible",
+		(function()
+			for _, label in page:GetDescendants() do
+				if label:IsA("TextLabel") and string.find(label.Text, "OpenStreetMap", 1, true) then
+					return true
+				end
 			end
-		end
-		return false
-	end)())
+			return false
+		end)()
+	)
 	bot.click(pageButton(phone("Maps"), "إلغاء الوجهة"))
 	check("map waypoint cleared", not bot.client("UIController"):HasWaypoint())
 
@@ -198,7 +229,11 @@ if part == "phone" then
 	check("photo taken", #profile.phone.photos == 1)
 	bot.key(Enum.KeyCode.P)
 	R.step(0.3)
-	check("camera closed, back on foot", bot.client("InputController").Context == "foot", bot.client("InputController").Context)
+	check(
+		"camera closed, back on foot",
+		bot.client("InputController").Context == "foot",
+		bot.client("InputController").Context
+	)
 	page = phone("Photos")
 	bot.click(pageButton(page, "شف اللقطة"))
 	R.step(1)
@@ -233,7 +268,10 @@ if part == "phone" then
 		pieces += 1
 	end
 	check("all furniture bought", pieces == 5, tostring(pieces))
-	check("furniture built in the world", R.workspace:FindFirstChild("World"):FindFirstChild("PurchasedFurniture") ~= nil)
+	check(
+		"furniture built in the world",
+		R.workspace:FindFirstChild("World"):FindFirstChild("PurchasedFurniture") ~= nil
+	)
 
 	page = phone("Military")
 	check("leave request", pageButton(page, "إجازة يومين") ~= nil)
@@ -271,7 +309,11 @@ elseif part == "cars" then
 		bot.use(car.model)
 		R.step(0.6)
 		check(`{model}: enter`, vehicles:IsDriving(R.player))
-		check(`{model}: vehicle context`, bot.client("InputController").Context == "vehicle", bot.client("InputController").Context)
+		check(
+			`{model}: vehicle context`,
+			bot.client("InputController").Context == "vehicle",
+			bot.client("InputController").Context
+		)
 		for _, item in { { "G", "Engine" }, { "L", "Lights" }, { "B", "Seatbelt" }, { "V", "Windows" } } do
 			bot.key(Enum.KeyCode[item[1]])
 			R.step(0.3)
@@ -298,7 +340,11 @@ elseif part == "cars" then
 	check("fuel pump exists", pump ~= nil)
 	bot.use(pump)
 	R.step(1)
-	check("refuel fills the tank", car.model:GetAttribute("Fuel") > 20, tostring(car.model:GetAttribute("Fuel")))
+	check(
+		"refuel fills the tank",
+		car.model:GetAttribute("Fuel") > 20,
+		tostring(car.model:GetAttribute("Fuel"))
+	)
 	vehicles:SpawnActive(R.player, spot("CarWashFront"))
 	R.step(0.4)
 	car = vehicles:Active(R.player)
@@ -310,7 +356,8 @@ elseif part == "cars" then
 	check("wash cleans the car", car.record.dirt < 0.1, tostring(car.record.dirt))
 	report("services")
 elseif part == "missions" then
-	local config = R.require("server", R.service("ReplicatedStorage").Shared.Config:FindFirstChild("SideMissionsConfig"))
+	local config =
+		R.require("server", R.service("ReplicatedStorage").Shared.Config:FindFirstChild("SideMissionsConfig"))
 	local story = server("StoryService")
 	local missionsService = server("MissionService")
 	profile.story.flags.pilot = true
@@ -321,7 +368,11 @@ elseif part == "missions" then
 			for key in profile.story.flags do
 				table.insert(reason, key)
 			end
-			check(`side {mission.id} starts`, false, `conditions not met with flags {table.concat(reason, ",")}`)
+			check(
+				`side {mission.id} starts`,
+				false,
+				`conditions not met with flags {table.concat(reason, ",")}`
+			)
 			continue
 		end
 		local limit = R.scheduler.now + 260
@@ -381,14 +432,19 @@ elseif part == "missions" then
 			end
 		end
 		check(`side {mission.id} completes`, story._side[R.player] == nil)
-		check(`side {mission.id} rewards`, mission.reward.money == nil or profile.money > was - 200, `{was} -> {profile.money}`)
+		check(
+			`side {mission.id} rewards`,
+			mission.reward.money == nil or profile.money > was - 200,
+			`{was} -> {profile.money}`
+		)
 		report(mission.id)
 	end
 elseif part == "service" then
 	-- مناوبات ثم ترقية ثم نوم وراتب ثم تقاعد.
 	local military = server("MilitaryService")
 	local emergency = server("EmergencyService")
-	local logic = R.require("server", R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("PuzzleLogic"))
+	local logic =
+		R.require("server", R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("PuzzleLogic"))
 	server("PlayerService"):SetOutfit(R.player, "military")
 	local function shift()
 		profile.needs.energy, profile.needs.hunger = 100, 100
@@ -437,7 +493,11 @@ elseif part == "service" then
 		server("TimeService"):AdvanceTo(22)
 		R.step(1)
 	end
-	check("days pass with sleep", server("TimeService").Day >= day + 3, `{day} -> {server("TimeService").Day}`)
+	check(
+		"days pass with sleep",
+		server("TimeService").Day >= day + 3,
+		`{day} -> {server("TimeService").Day}`
+	)
 	check("salary paid", profile.money > money, `{money} -> {profile.money}`)
 	page = phone("Military")
 	check("retire", confirm(page, "اطلب التقاعد"))
@@ -451,7 +511,8 @@ elseif part == "touch" then
 		check(`touch button {name}`, bot.find(name) ~= nil)
 	end
 	local controller = bot.client("PhoneController")
-	bot.find("جوال").InputBegan:Fire({ UserInputType = Enum.UserInputType.Touch, KeyCode = Enum.KeyCode.Return })
+	bot.find("جوال").InputBegan
+		:Fire({ UserInputType = Enum.UserInputType.Touch, KeyCode = Enum.KeyCode.Return })
 	R.step(0.5)
 	check("phone opens by touch", controller.IsOpen)
 	report("touch")
@@ -461,8 +522,24 @@ elseif part == "doors" then
 	local used = {}
 	for _, instance in R.instances.getTagged("Interactable") do
 		local action = instance:GetAttribute("Action")
-		if instance:IsDescendantOf(home) and (action == "OpenDoor" or action == "OpenDrawer" or action == "OpenGarage" or action == "ToggleLight" or action == "Sit" or action == "WatchTV" or action == "DrinkCoffee" or action == "EatFood") then
-			if instance:GetAttribute("StoryOnly") or instance:GetAttribute("Locked") or instance:GetAttribute("LinkedId") then
+		if
+			instance:IsDescendantOf(home)
+			and (
+				action == "OpenDoor"
+				or action == "OpenDrawer"
+				or action == "OpenGarage"
+				or action == "ToggleLight"
+				or action == "Sit"
+				or action == "WatchTV"
+				or action == "DrinkCoffee"
+				or action == "EatFood"
+			)
+		then
+			if
+				instance:GetAttribute("StoryOnly")
+				or instance:GetAttribute("Locked")
+				or instance:GetAttribute("LinkedId")
+			then
 				continue
 			end
 			used[action] = (used[action] or 0) + 1

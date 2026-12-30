@@ -41,13 +41,23 @@ return function(scheduler)
 		self.signal.listeners[self] = nil
 	end
 	function M.signal(name)
-		return setmetatable({ __kind = "RBXScriptSignal", name = name, listeners = {}, order = 0 }, SignalMeta)
+		return setmetatable(
+			{ __kind = "RBXScriptSignal", name = name, listeners = {}, order = 0 },
+			SignalMeta
+		)
 	end
 	function SignalMeta:Connect(fn)
 		assert(rawtype(fn) == "function", `{self.name}:Connect expects a function`)
 		self.order += 1
 		local connection = setmetatable(
-			{ __kind = "RBXScriptConnection", Connected = true, signal = self, fn = fn, side = scheduler.side, order = self.order },
+			{
+				__kind = "RBXScriptConnection",
+				Connected = true,
+				signal = self,
+				fn = fn,
+				side = scheduler.side,
+				order = self.order,
+			},
 			ConnectionMeta
 		)
 		self.listeners[connection] = true
@@ -119,7 +129,17 @@ return function(scheduler)
 		end
 		local class = db:GetClass(name)
 		assert(class, `unknown class {name}`)
-		info = { name = name, chain = {}, isA = {}, props = {}, defaults = class.DefaultProperties, methods = {}, events = {}, getters = {}, setters = {} }
+		info = {
+			name = name,
+			chain = {},
+			isA = {},
+			props = {},
+			defaults = class.DefaultProperties,
+			methods = {},
+			events = {},
+			getters = {},
+			setters = {},
+		}
 		local current = class
 		while current do
 			table.insert(info.chain, current.Name)
@@ -149,16 +169,46 @@ return function(scheduler)
 	M.classInfo = classInfo
 
 	local ZERO = {
-		Float32 = 0, Float64 = 0, Int32 = 0, Int64 = 0, Bool = false, String = "", ContentId = "",
-		Vector3 = Vector3.zero, Vector2 = Vector2.zero, CFrame = CFrame.identity, Color3 = roblox.Color3.new(),
+		Float32 = 0,
+		Float64 = 0,
+		Int32 = 0,
+		Int64 = 0,
+		Bool = false,
+		String = "",
+		ContentId = "",
+		Vector3 = Vector3.zero,
+		Vector2 = Vector2.zero,
+		CFrame = CFrame.identity,
+		Color3 = roblox.Color3.new(),
 	}
 	local EXPECT = {
-		Float32 = "number", Float64 = "number", Int32 = "number", Int64 = "number", Bool = "boolean", String = "string", ContentId = "string",
-		Color3uint8 = "Color3", Ref = "Instance",
+		Float32 = "number",
+		Float64 = "number",
+		Int32 = "number",
+		Int64 = "number",
+		Bool = "boolean",
+		String = "string",
+		ContentId = "string",
+		Color3uint8 = "Color3",
+		Ref = "Instance",
 	}
 	local OVERRIDE = {
-		CanCollide = true, CanQuery = true, WalkSpeed = 16, Health = 100, MaxHealth = 100, JumpHeight = 7.2, FieldOfView = 70, Playing = false, Volume = 0.5,
-		PlaybackSpeed = 1, Enabled = true, CanTouch = true, Gravity = 196.2, Archivable = true, Visible = true, AutoRotate = true,
+		CanCollide = true,
+		CanQuery = true,
+		WalkSpeed = 16,
+		Health = 100,
+		MaxHealth = 100,
+		JumpHeight = 7.2,
+		FieldOfView = 70,
+		Playing = false,
+		Volume = 0.5,
+		PlaybackSpeed = 1,
+		Enabled = true,
+		CanTouch = true,
+		Gravity = 196.2,
+		Archivable = true,
+		Visible = true,
+		AutoRotate = true,
 	}
 
 	local function readDefault(self, info, key, property)
@@ -187,7 +237,11 @@ return function(scheduler)
 			end)
 			if ok then
 				-- الافتراضي في المحرك هو العنصر الأول بالقيمة (0) إلا هذه.
-				local special = ({ TextXAlignment = "Center", TextYAlignment = "Center", BorderMode = "Outline" })[key]
+				local special = ({
+					TextXAlignment = "Center",
+					TextYAlignment = "Center",
+					BorderMode = "Outline",
+				})[key]
 				for _, item in items do
 					if special then
 						value = if item.Name == special then item else value
@@ -263,7 +317,9 @@ return function(scheduler)
 		local actual = M.typeof(value)
 		if string.sub(expected, 1, 5) == "Enum." then
 			assert(
-				(actual == "EnumItem" and string.sub(tostring(value), 1, #expected + 1) == `{expected}.`) or actual == "number" or actual == "string",
+				(actual == "EnumItem" and string.sub(tostring(value), 1, #expected + 1) == `{expected}.`)
+					or actual == "number"
+					or actual == "string",
 				`{info.name}.{key} expects {expected}, got {actual} {value}`
 			)
 		elseif value == nil then
@@ -361,7 +417,10 @@ return function(scheduler)
 			if parent == nil then
 				return
 			end
-			error(`The Parent property of {self.Name} is locked, current parent: NULL, new parent {parent}`, 3)
+			error(
+				`The Parent property of {self.Name} is locked, current parent: NULL, new parent {parent}`,
+				3
+			)
 		end
 		if old == parent then
 			return
@@ -475,11 +534,31 @@ return function(scheduler)
 
 	-------------------------------------------------------------- طرق Instance
 	local ATTRIBUTE_TYPES = {
-		string = true, boolean = true, number = true, Vector3 = true, CFrame = true, Color3 = true, Vector2 = true, UDim = true, UDim2 = true,
-		BrickColor = true, NumberRange = true, NumberSequence = true, ColorSequence = true, Rect = true, Font = true, EnumItem = true,
+		string = true,
+		boolean = true,
+		number = true,
+		Vector3 = true,
+		CFrame = true,
+		Color3 = true,
+		Vector2 = true,
+		UDim = true,
+		UDim2 = true,
+		BrickColor = true,
+		NumberRange = true,
+		NumberSequence = true,
+		ColorSequence = true,
+		Rect = true,
+		Font = true,
+		EnumItem = true,
 	}
 	methods.Instance = Instance
-	events.Instance = { ChildAdded = true, ChildRemoved = true, Destroying = true, AncestryChanged = true, DescendantAdded = true }
+	events.Instance = {
+		ChildAdded = true,
+		ChildRemoved = true,
+		Destroying = true,
+		AncestryChanged = true,
+		DescendantAdded = true,
+	}
 	function Instance:IsA(class)
 		assert(db:GetClass(class), `IsA: unknown class {class}`)
 		return rawget(self, "_info").isA[class] == true
@@ -618,7 +697,11 @@ return function(scheduler)
 			map[source] = target
 			rawset(target, "_props", table.clone(rawget(source, "_props")))
 			rawset(target, "_raw", rawget(source, "_raw"))
-			rawset(target, "_attributes", rawget(source, "_attributes") and table.clone(rawget(source, "_attributes")))
+			rawset(
+				target,
+				"_attributes",
+				rawget(source, "_attributes") and table.clone(rawget(source, "_attributes"))
+			)
 			rawset(target, "_tags", rawget(source, "_tags") and table.clone(rawget(source, "_tags")))
 			if parent then
 				rawset(target, "_parent", parent)
@@ -633,7 +716,11 @@ return function(scheduler)
 		-- المراجع داخل النسخة تشير للنسخة (Part0, PrimaryPart...).
 		for source, target in map do
 			for key, property in rawget(target, "_info").props do
-				if property.Datatype == "Ref" and key ~= "Parent" and property.Scriptability == "ReadWrite" then
+				if
+					property.Datatype == "Ref"
+					and key ~= "Parent"
+					and property.Scriptability == "ReadWrite"
+				then
 					local value = source[key]
 					rawget(target, "_props")[key] = if value then (map[value] or value) else M.NIL
 				end
@@ -649,7 +736,10 @@ return function(scheduler)
 		return table.clone(rawget(self, "_attributes") or {})
 	end
 	function Instance:SetAttribute(name, value)
-		assert(rawtype(name) == "string" and string.match(name, "^[%w_]+$") and #name <= 100, `invalid attribute name {name}`)
+		assert(
+			rawtype(name) == "string" and string.match(name, "^[%w_]+$") and #name <= 100,
+			`invalid attribute name {name}`
+		)
 		local kind = M.typeof(value)
 		assert(value == nil or ATTRIBUTE_TYPES[kind], `attribute {name} does not support {kind}`)
 		local attributes = rawget(self, "_attributes")

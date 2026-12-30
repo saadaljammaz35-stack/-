@@ -11,11 +11,18 @@ local makeInstances = require("./Instances")
 local makeSpace = require("./Space")
 local Loader = require("../../tools/lib_loader")
 
-local Vector3, Vector2, CFrame, Color3, Enum = roblox.Vector3, roblox.Vector2, roblox.CFrame, roblox.Color3, roblox.Enum
+local Vector3, Vector2, CFrame, Color3, Enum =
+	roblox.Vector3, roblox.Vector2, roblox.CFrame, roblox.Color3, roblox.Enum
 local Runtime = {}
 
 function Runtime.new(options)
-	local R = { options = options, scheduler = Scheduler.new(), logs = {}, remotes = {}, stats = { remote = {}, bytes = 0 } }
+	local R = {
+		options = options,
+		scheduler = Scheduler.new(),
+		logs = {},
+		remotes = {},
+		stats = { remote = {}, bytes = 0 },
+	}
 	local S = R.scheduler
 	local I = makeInstances(S)
 	local Space = makeSpace(I)
@@ -58,7 +65,11 @@ function Runtime.new(options)
 			setCFrame(self, CFrame.new(value) * self.CFrame.Rotation)
 		end,
 		Orientation = function(self, value)
-			setCFrame(self, CFrame.new(self.CFrame.Position) * CFrame.fromOrientation(math.rad(value.X), math.rad(value.Y), math.rad(value.Z)))
+			setCFrame(
+				self,
+				CFrame.new(self.CFrame.Position)
+					* CFrame.fromOrientation(math.rad(value.X), math.rad(value.Y), math.rad(value.Z))
+			)
 		end,
 		Size = function(self, value)
 			rawget(self, "_props").Size = value
@@ -88,9 +99,15 @@ function Runtime.new(options)
 	methods.BasePart = {
 		SetNetworkOwner = function(self, _player)
 			if anchoredAssembly(self) then
-				error("Network Ownership API cannot be called on Anchored parts or parts welded to Anchored parts.", 2)
+				error(
+					"Network Ownership API cannot be called on Anchored parts or parts welded to Anchored parts.",
+					2
+				)
 			end
-			assert(self:IsDescendantOf(I.dataModel), "Can only call Network Ownership API on a part that is descendent of Workspace")
+			assert(
+				self:IsDescendantOf(I.dataModel),
+				"Can only call Network Ownership API on a part that is descendent of Workspace"
+			)
 			assert(S.side == "server", "Network Ownership API can only be called from the Server")
 		end,
 		GetMass = function(self)
@@ -107,7 +124,8 @@ function Runtime.new(options)
 	local function bounds(model)
 		local pivot = model:GetPivot()
 		local inverse = pivot:Inverse()
-		local low, high = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
+		local low, high =
+			Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
 		local any = false
 		for _, part in model:GetDescendants() do
 			if part:IsA("BasePart") then
@@ -238,7 +256,8 @@ function Runtime.new(options)
 	end
 	methods.Seat = { Sit = sit }
 	methods.VehicleSeat = { Sit = sit }
-	events.Humanoid = { Died = true, MoveToFinished = true, Seated = true, StateChanged = true, Running = true }
+	events.Humanoid =
+		{ Died = true, MoveToFinished = true, Seated = true, StateChanged = true, Running = true }
 	setters.Humanoid = {
 		Sit = function(self, value)
 			if value == false then
@@ -289,14 +308,25 @@ function Runtime.new(options)
 	end
 	methods.Animator = {
 		LoadAnimation = function(_self, animation)
-			assert(typeofI(animation) == "Instance" and animation:IsA("Animation"), "LoadAnimation expects an Animation")
+			assert(
+				typeofI(animation) == "Instance" and animation:IsA("Animation"),
+				"LoadAnimation expects an Animation"
+			)
 			local track = I.new("Folder")
 			rawset(track, "_props", { Name = "AnimationTrack" })
 			-- AnimationTrack لا يُنشأ بـ Instance.new؛ كائن بسيط بنفس الواجهة. الطول صفر = لم تُحمّل الحركة.
 			return {
-				__kind = "Instance", Length = 0, IsPlaying = false, Looped = false, Priority = nil,
-				Play = function(t) t.IsPlaying = true end,
-				Stop = function(t) t.IsPlaying = false end,
+				__kind = "Instance",
+				Length = 0,
+				IsPlaying = false,
+				Looped = false,
+				Priority = nil,
+				Play = function(t)
+					t.IsPlaying = true
+				end,
+				Stop = function(t)
+					t.IsPlaying = false
+				end,
 				AdjustSpeed = function() end,
 				AdjustWeight = function() end,
 				Destroy = function() end,
@@ -317,7 +347,11 @@ function Runtime.new(options)
 		end
 		local s, p, a = gui.Size, gui.Position, gui.AnchorPoint
 		local own = Vector2.new(size.X * s.X.Scale + s.X.Offset, size.Y * s.Y.Scale + s.Y.Offset)
-		return Vector2.new(origin.X + size.X * p.X.Scale + p.X.Offset - own.X * a.X, origin.Y + size.Y * p.Y.Scale + p.Y.Offset - own.Y * a.Y), own
+		return Vector2.new(
+			origin.X + size.X * p.X.Scale + p.X.Offset - own.X * a.X,
+			origin.Y + size.Y * p.Y.Scale + p.Y.Offset - own.Y * a.Y
+		),
+			own
 	end
 	getters.GuiBase2d = {
 		AbsoluteSize = function(self)
@@ -328,8 +362,17 @@ function Runtime.new(options)
 			return (absolute(self))
 		end,
 	}
-	events.GuiObject = { InputBegan = true, InputEnded = true, InputChanged = true, MouseEnter = true, MouseLeave = true, SelectionGained = true, SelectionLost = true }
-	events.GuiButton = { Activated = true, MouseButton1Click = true, MouseButton1Down = true, MouseButton1Up = true }
+	events.GuiObject = {
+		InputBegan = true,
+		InputEnded = true,
+		InputChanged = true,
+		MouseEnter = true,
+		MouseLeave = true,
+		SelectionGained = true,
+		SelectionLost = true,
+	}
+	events.GuiButton =
+		{ Activated = true, MouseButton1Click = true, MouseButton1Down = true, MouseButton1Up = true }
 	events.TextBox = { FocusLost = true, Focused = true }
 
 	-------------------------------------------------------------- الصوت والمؤثرات
@@ -346,14 +389,32 @@ function Runtime.new(options)
 				end)
 			end
 		end,
-		Stop = function(self) put(self, "Playing", false) end,
-		Pause = function(self) put(self, "Playing", false) end,
-		Resume = function(self) put(self, "Playing", true) end,
+		Stop = function(self)
+			put(self, "Playing", false)
+		end,
+		Pause = function(self)
+			put(self, "Playing", false)
+		end,
+		Resume = function(self)
+			put(self, "Playing", true)
+		end,
 	}
-	getters.Sound = { IsLoaded = function() return true end, IsPlaying = function(self) return self.Playing end, TimeLength = function() return 1 end }
+	getters.Sound = {
+		IsLoaded = function()
+			return true
+		end,
+		IsPlaying = function(self)
+			return self.Playing
+		end,
+		TimeLength = function()
+			return 1
+		end,
+	}
 	events.Sound = { Ended = true, Loaded = true, Played = true, Stopped = true }
 	methods.ParticleEmitter = {
-		Emit = function(_self, count) assert(count == nil or type(count) == "number") end,
+		Emit = function(_self, count)
+			assert(count == nil or type(count) == "number")
+		end,
 		Clear = function() end,
 	}
 
@@ -422,7 +483,10 @@ function Runtime.new(options)
 		end,
 		FireClient = function(self, player, ...)
 			assert(S.side == "server", "FireClient can only be called from the server")
-			assert(typeofI(player) == "Instance" and player:IsA("Player"), `{self.Name}:FireClient expects a Player`)
+			assert(
+				typeofI(player) == "Instance" and player:IsA("Player"),
+				`{self.Name}:FireClient expects a Player`
+			)
 			assert(player.Parent, `{self.Name}:FireClient to a player who left`)
 			ship(self, "OnClientEvent", player, ...)
 		end,
@@ -463,7 +527,9 @@ function Runtime.new(options)
 			R.onClose = R.onClose or {}
 			table.insert(R.onClose, { fn = fn, side = S.side })
 		end,
-		IsLoaded = function() return true end,
+		IsLoaded = function()
+			return true
+		end,
 	}
 	events.DataModel = { Loaded = true }
 	I.classInfo("DataModel").methods.GetService = methods.DataModel.GetService
@@ -493,7 +559,11 @@ function Runtime.new(options)
 
 	service("Terrain")
 	I.setParent(services.Terrain, workspace)
-	computed("Workspace", { Terrain = function() return services.Terrain end })
+	computed("Workspace", {
+		Terrain = function()
+			return services.Terrain
+		end,
+	})
 	local camera = I.new("Camera", workspace)
 	rawget(camera, "_props").ViewportSize = viewport
 	rawget(camera, "_props").CFrame = CFrame.new(0, 10, 0)
@@ -504,7 +574,8 @@ function Runtime.new(options)
 		local f = viewport.Y / 2 / math.tan(math.rad(self.FieldOfView) / 2)
 		local d = if math.abs(depth) < 1e-3 then 1e-3 else depth
 		local x, y = viewport.X / 2 + cf.X / d * f, viewport.Y / 2 - cf.Y / d * f
-		return Vector3.new(x, y, depth), depth > 0 and x >= 0 and x <= viewport.X and y >= 0 and y <= viewport.Y
+		return Vector3.new(x, y, depth),
+			depth > 0 and x >= 0 and x <= viewport.X and y >= 0 and y <= viewport.Y
 	end
 	define("Camera", { WorldToViewportPoint = project, WorldToScreenPoint = project })
 
@@ -531,10 +602,19 @@ function Runtime.new(options)
 	end
 	define("Workspace", {
 		Raycast = function(_, origin, direction, params)
-			assert(typeofI(origin) == "Vector3" and typeofI(direction) == "Vector3", "Raycast expects Vector3")
+			assert(
+				typeofI(origin) == "Vector3" and typeofI(direction) == "Vector3",
+				"Raycast expects Vector3"
+			)
 			local part, position, normal, t = Space.raycast(origin, direction, excluded(params))
 			if part then
-				return { Instance = part, Position = position, Normal = normal, Distance = direction.Magnitude * t, Material = part.Material }
+				return {
+					Instance = part,
+					Position = position,
+					Normal = normal,
+					Distance = direction.Magnitude * t,
+					Material = part.Material,
+				}
 			end
 			return nil
 		end,
@@ -544,20 +624,35 @@ function Runtime.new(options)
 				setCFrame(part, frames[index])
 			end
 		end,
-		GetServerTimeNow = function() return 1.7e9 + S.now end,
+		GetServerTimeNow = function()
+			return 1.7e9 + S.now
+		end,
 	})
-	signals("RunService", { "Heartbeat", "RenderStepped", "PreSimulation", "PostSimulation", "Stepped", "PreRender" })
+	signals(
+		"RunService",
+		{ "Heartbeat", "RenderStepped", "PreSimulation", "PostSimulation", "Stepped", "PreRender" }
+	)
 	local runService = service("RunService")
 	local bound = {}
 	define("RunService", {
-		IsServer = function() return S.side == "server" end,
-		IsClient = function() return S.side == "client" end,
-		IsStudio = function() return options.studio == true end,
-		IsRunning = function() return true end,
+		IsServer = function()
+			return S.side == "server"
+		end,
+		IsClient = function()
+			return S.side == "client"
+		end,
+		IsStudio = function()
+			return options.studio == true
+		end,
+		IsRunning = function()
+			return true
+		end,
 		BindToRenderStep = function(_, name, priority, fn)
 			assert(S.side == "client")
 			table.insert(bound, { name = name, priority = priority, fn = fn })
-			table.sort(bound, function(a, b) return a.priority < b.priority end)
+			table.sort(bound, function(a, b)
+				return a.priority < b.priority
+			end)
 		end,
 		UnbindFromRenderStep = function(_, name)
 			for index, item in bound do
@@ -576,10 +671,14 @@ function Runtime.new(options)
 		end
 	end
 	define("CollectionService", {
-		GetTagged = function(_, tag) return I.getTagged(tag) end,
+		GetTagged = function(_, tag)
+			return I.getTagged(tag)
+		end,
 		GetInstanceAddedSignal = tagSignal("+"),
 		GetInstanceRemovedSignal = tagSignal("-"),
-		HasTag = function(_, instance, tag) return instance:HasTag(tag) end,
+		HasTag = function(_, instance, tag)
+			return instance:HasTag(tag)
+		end,
 	})
 	local tweens = {}
 	define("TweenService", {
@@ -592,7 +691,11 @@ function Runtime.new(options)
 				assert(property.Datatype ~= "Font" and property.Datatype ~= "String", `cannot tween {key}`)
 				local _ = value
 			end
-			local tween = { __kind = "Instance", Completed = I.signal("Completed"), PlaybackState = Enum.PlaybackState.Begin }
+			local tween = {
+				__kind = "Instance",
+				Completed = I.signal("Completed"),
+				PlaybackState = Enum.PlaybackState.Begin,
+			}
 			function tween:Play()
 				local old = tweens[instance]
 				if old then
@@ -610,7 +713,11 @@ function Runtime.new(options)
 				end
 				S:delay(info.Time + info.DelayTime, function()
 					for key, value in goals do
-						if tweens[instance] and tweens[instance][key] == tween and not rawget(instance, "_locked") then
+						if
+							tweens[instance]
+							and tweens[instance][key] == tween
+							and not rawget(instance, "_locked")
+						then
 							instance[key] = value
 							tweens[instance][key] = nil
 						end
@@ -654,12 +761,18 @@ function Runtime.new(options)
 			local id = string.format("%08X-0000-4000-8000-%012X", guid, guid)
 			return if wrap == false then id else `\{{id}\}`
 		end,
-		JSONEncode = function(_, value) return net.encode("json", value) end,
-		JSONDecode = function(_, value) return net.decode("json", value) end,
+		JSONEncode = function(_, value)
+			return net.encode("json", value)
+		end,
+		JSONDecode = function(_, value)
+			return net.decode("json", value)
+		end,
 	})
 	local groups = { Default = true }
 	define("PhysicsService", {
-		RegisterCollisionGroup = function(_, name) groups[name] = true end,
+		RegisterCollisionGroup = function(_, name)
+			groups[name] = true
+		end,
 		CollisionGroupSetCollidable = function(_, a, b, value)
 			assert(groups[a] and groups[b] and type(value) == "boolean", `unknown collision group {a}/{b}`)
 		end,
@@ -679,30 +792,61 @@ function Runtime.new(options)
 			function path:GetWaypoints()
 				local list = {}
 				for _, point in path.points do
-					table.insert(list, { Position = point, Action = Enum.PathWaypointAction.Walk, Label = "" })
+					table.insert(
+						list,
+						{ Position = point, Action = Enum.PathWaypointAction.Walk, Label = "" }
+					)
 				end
 				return list
 			end
 			return path
 		end,
 	})
-	define("StarterGui", { SetCoreGuiEnabled = function(_, item, enabled) assert(typeofI(item) == "EnumItem" and type(enabled) == "boolean") end, SetCore = function() end })
-	define("GuiService", { GetGuiInset = function() return Vector2.new(0, 36), Vector2.zero end })
+	define("StarterGui", {
+		SetCoreGuiEnabled = function(_, item, enabled)
+			assert(typeofI(item) == "EnumItem" and type(enabled) == "boolean")
+		end,
+		SetCore = function() end,
+	})
+	define("GuiService", {
+		GetGuiInset = function()
+			return Vector2.new(0, 36), Vector2.zero
+		end,
+	})
 	signals("UserInputService", { "InputBegan", "InputChanged", "InputEnded", "LastInputTypeChanged" })
 	computed("UserInputService", {
-		KeyboardEnabled = function() return options.device ~= "touch" end,
-		MouseEnabled = function() return options.device ~= "touch" and options.device ~= "gamepad" end,
-		TouchEnabled = function() return options.device == "touch" end,
-		GamepadEnabled = function() return options.device == "gamepad" end,
+		KeyboardEnabled = function()
+			return options.device ~= "touch"
+		end,
+		MouseEnabled = function()
+			return options.device ~= "touch" and options.device ~= "gamepad"
+		end,
+		TouchEnabled = function()
+			return options.device == "touch"
+		end,
+		GamepadEnabled = function()
+			return options.device == "gamepad"
+		end,
 	})
 	define("UserInputService", {
-		GetFocusedTextBox = function() return nil end,
-		GetGamepadState = function() return {} end,
-		IsKeyDown = function() return false end,
+		GetFocusedTextBox = function()
+			return nil
+		end,
+		GetGamepadState = function()
+			return {}
+		end,
+		IsKeyDown = function()
+			return false
+		end,
 	})
 	define("ContextActionService", {
 		BindActionAtPriority = function(_, name, fn, touch, priority, ...)
-			assert(type(name) == "string" and type(fn) == "function" and type(touch) == "boolean" and type(priority) == "number")
+			assert(
+				type(name) == "string"
+					and type(fn) == "function"
+					and type(touch) == "boolean"
+					and type(priority) == "number"
+			)
 			for _, key in { ... } do
 				assert(typeofI(key) == "EnumItem")
 			end
@@ -718,12 +862,24 @@ function Runtime.new(options)
 		if kind == "table" then
 			local numbers, strings = 0, 0
 			for key, item in value do
-				if type(key) == "number" then numbers += 1 elseif type(key) == "string" then strings += 1 else error(`datastore: {path} key {typeofI(key)}`) end
+				if type(key) == "number" then
+					numbers += 1
+				elseif type(key) == "string" then
+					strings += 1
+				else
+					error(`datastore: {path} key {typeofI(key)}`)
+				end
 				checkJson(item, `{path}.{key}`)
 			end
-			assert(numbers == 0 or (strings == 0 and numbers == #value), `datastore: {path} is mixed or sparse`)
+			assert(
+				numbers == 0 or (strings == 0 and numbers == #value),
+				`datastore: {path} is mixed or sparse`
+			)
 		else
-			assert(kind == "string" or kind == "number" or kind == "boolean", `datastore: cannot store {kind} at {path}`)
+			assert(
+				kind == "string" or kind == "number" or kind == "boolean",
+				`datastore: cannot store {kind} at {path}`
+			)
 			assert(value == value, `datastore: NaN at {path}`)
 			if kind == "string" then
 				assert(utf8.len(value), `datastore: invalid UTF-8 at {path}`)
@@ -775,12 +931,20 @@ function Runtime.new(options)
 	local players = service("Players")
 	signals("Players", { "PlayerAdded", "PlayerRemoving" })
 	computed("Players", {
-		LocalPlayer = function() return if S.side == "client" then R.player else nil end,
+		LocalPlayer = function()
+			return if S.side == "client" then R.player else nil
+		end,
 	})
 	define("Players", {
-		GetPlayers = function() return if R.player and R.player.Parent then { R.player } else {} end,
+		GetPlayers = function()
+			return if R.player and R.player.Parent then { R.player } else {}
+		end,
 		GetPlayerFromCharacter = function(_, character)
-			return if R.player and character ~= nil and raw(R.player, "Character") == character then R.player else nil
+			return if R.player
+					and character ~= nil
+					and raw(R.player, "Character") == character
+				then R.player
+				else nil
 		end,
 	})
 	signals("Player", { "CharacterAdded", "CharacterRemoving", "Idled" })
@@ -821,11 +985,21 @@ function Runtime.new(options)
 
 	-------------------------------------------------------------- البيئة العامة للسكربتات
 	local task = {
-		spawn = function(fn, ...) return S:spawn(fn, ...) end,
-		defer = function(fn, ...) return S:defer(fn, ...) end,
-		delay = function(t, fn, ...) return S:delay(t, fn, ...) end,
-		wait = function(t) return S:wait(t) end,
-		cancel = function(thread) S:cancel(thread) end,
+		spawn = function(fn, ...)
+			return S:spawn(fn, ...)
+		end,
+		defer = function(fn, ...)
+			return S:defer(fn, ...)
+		end,
+		delay = function(t, fn, ...)
+			return S:delay(t, fn, ...)
+		end,
+		wait = function(t)
+			return S:wait(t)
+		end,
+		cancel = function(thread)
+			S:cancel(thread)
+		end,
 	}
 	local function log(kind)
 		return function(...)
@@ -843,8 +1017,13 @@ function Runtime.new(options)
 	local TweenInfo = {
 		new = function(time, style, direction, count, reverses, delay)
 			return {
-				__kind = "TweenInfo", Time = time or 1, EasingStyle = style or Enum.EasingStyle.Quad, EasingDirection = direction or Enum.EasingDirection.Out,
-				RepeatCount = count or 0, Reverses = reverses == true, DelayTime = delay or 0,
+				__kind = "TweenInfo",
+				Time = time or 1,
+				EasingStyle = style or Enum.EasingStyle.Quad,
+				EasingDirection = direction or Enum.EasingDirection.Out,
+				RepeatCount = count or 0,
+				Reverses = reverses == true,
+				DelayTime = delay or 0,
 			}
 		end,
 	}
@@ -853,11 +1032,20 @@ function Runtime.new(options)
 	local env
 	local playerModule = {
 		GetControls = function()
-			return { Enable = function() end, Disable = function() end, GetMoveVector = function() return R.moveVector or Vector3.zero end }
+			return {
+				Enable = function() end,
+				Disable = function() end,
+				GetMoveVector = function()
+					return R.moveVector or Vector3.zero
+				end,
+			}
 		end,
 	}
 	local function requireModule(module)
-		assert(typeofI(module) == "Instance" and module:IsA("ModuleScript"), `require expects a ModuleScript, got {module}`)
+		assert(
+			typeofI(module) == "Instance" and module:IsA("ModuleScript"),
+			`require expects a ModuleScript, got {module}`
+		)
 		if module.Name == "PlayerModule" then
 			return playerModule
 		end
@@ -894,17 +1082,73 @@ function Runtime.new(options)
 		return chunk()
 	end
 	env = {
-		game = game, workspace = workspace, task = task, require = requireModule, Instance = { new = I.new }, TweenInfo = TweenInfo,
-		Random = Loader.Random, typeof = I.typeof, type = I.type, print = log("print"), warn = log("warn"),
-		RaycastParams = { new = function()
-			return { __kind = "RaycastParams", FilterDescendantsInstances = {}, FilterType = Enum.RaycastFilterType.Exclude, IgnoreWater = false, RespectCanCollide = false, CollisionGroup = "Default" }
-		end },
-		OverlapParams = { new = function() return { __kind = "OverlapParams" } end },
-		os = { clock = function() return S.now end, time = function() return 1767000000 + math.floor(S.now) end, date = os.date },
-		time = function() return S.now end, tick = function() return 1767000000 + S.now end,
-		math = math, table = table, string = string, utf8 = utf8, buffer = buffer, coroutine = coroutine, debug = debug, bit32 = bit32,
-		pcall = pcall, xpcall = xpcall, error = error, assert = assert, select = select, next = next, pairs = pairs, ipairs = ipairs,
-		tostring = tostring, tonumber = tonumber, setmetatable = setmetatable, getmetatable = getmetatable, rawget = rawget, rawset = rawset, unpack = table.unpack, _G = {},
+		game = game,
+		workspace = workspace,
+		task = task,
+		require = requireModule,
+		Instance = { new = I.new },
+		TweenInfo = TweenInfo,
+		Random = Loader.Random,
+		typeof = I.typeof,
+		type = I.type,
+		print = log("print"),
+		warn = log("warn"),
+		RaycastParams = {
+			new = function()
+				return {
+					__kind = "RaycastParams",
+					FilterDescendantsInstances = {},
+					FilterType = Enum.RaycastFilterType.Exclude,
+					IgnoreWater = false,
+					RespectCanCollide = false,
+					CollisionGroup = "Default",
+				}
+			end,
+		},
+		OverlapParams = {
+			new = function()
+				return { __kind = "OverlapParams" }
+			end,
+		},
+		os = {
+			clock = function()
+				return S.now
+			end,
+			time = function()
+				return 1767000000 + math.floor(S.now)
+			end,
+			date = os.date,
+		},
+		time = function()
+			return S.now
+		end,
+		tick = function()
+			return 1767000000 + S.now
+		end,
+		math = math,
+		table = table,
+		string = string,
+		utf8 = utf8,
+		buffer = buffer,
+		coroutine = coroutine,
+		debug = debug,
+		bit32 = bit32,
+		pcall = pcall,
+		xpcall = xpcall,
+		error = error,
+		assert = assert,
+		select = select,
+		next = next,
+		pairs = pairs,
+		ipairs = ipairs,
+		tostring = tostring,
+		tonumber = tonumber,
+		setmetatable = setmetatable,
+		getmetatable = getmetatable,
+		rawget = rawget,
+		rawset = rawset,
+		unpack = table.unpack,
+		_G = {},
 	}
 	for name, value in roblox do
 		if env[name] == nil and name ~= "Instance" and type(value) ~= "function" then

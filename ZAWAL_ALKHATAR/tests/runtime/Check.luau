@@ -13,10 +13,19 @@ return function(name)
 	end
 	function Check.throws(label, fn, text)
 		local ok, message = pcall(fn)
-		Check.ok(label, not ok and (text == nil or string.find(tostring(message), text, 1, true) ~= nil), tostring(message))
+		Check.ok(
+			label,
+			not ok and (text == nil or string.find(tostring(message), text, 1, true) ~= nil),
+			tostring(message)
+		)
 	end
 	function Check.finish()
-		print(`{name}: {Check.passed} passed, {#Check.failed} failed (real {string.format("%.1f", os.clock() - began)}s)`)
+		print(
+			`{name}: {Check.passed} passed, {#Check.failed} failed (real {string.format(
+				"%.1f",
+				os.clock() - began
+			)}s)`
+		)
 		for index, text in Check.failed do
 			if index <= 30 then
 				print(`  FAIL {string.sub(text, 1, 700)}`)

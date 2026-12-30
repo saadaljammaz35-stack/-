@@ -27,7 +27,8 @@ return function(R)
 				node.text, node.textSize = instance.Text, instance.TextSize
 				node.color, node.textt = color(instance.TextColor3), instance.TextTransparency
 				node.xa, node.ya = name(instance.TextXAlignment), name(instance.TextYAlignment)
-				node.wrap, node.scaled, node.rich = instance.TextWrapped, instance.TextScaled, instance.RichText
+				node.wrap, node.scaled, node.rich =
+					instance.TextWrapped, instance.TextScaled, instance.RichText
 				node.weight = name(instance.FontFace.Weight)
 			elseif instance:IsA("ScrollingFrame") then
 				node.canvas, node.autoCanvas = dim(instance.CanvasSize), name(instance.AutomaticCanvasSize)
@@ -40,15 +41,29 @@ return function(R)
 			node.wraps = instance.Wraps
 		elseif class == "UIGridLayout" then
 			node.cell, node.cellGap = dim(instance.CellSize), dim(instance.CellPadding)
-			node.ha, node.va, node.corner = name(instance.HorizontalAlignment), name(instance.VerticalAlignment), name(instance.StartCorner)
+			node.ha, node.va, node.corner =
+				name(instance.HorizontalAlignment),
+				name(instance.VerticalAlignment),
+				name(instance.StartCorner)
 			node.max = instance.FillDirectionMaxCells
 		elseif class == "UIPadding" then
-			node.pad = { instance.PaddingLeft.Offset, instance.PaddingTop.Offset, instance.PaddingRight.Offset, instance.PaddingBottom.Offset }
-			node.padScale = { instance.PaddingLeft.Scale, instance.PaddingTop.Scale, instance.PaddingRight.Scale, instance.PaddingBottom.Scale }
+			node.pad = {
+				instance.PaddingLeft.Offset,
+				instance.PaddingTop.Offset,
+				instance.PaddingRight.Offset,
+				instance.PaddingBottom.Offset,
+			}
+			node.padScale = {
+				instance.PaddingLeft.Scale,
+				instance.PaddingTop.Scale,
+				instance.PaddingRight.Scale,
+				instance.PaddingBottom.Scale,
+			}
 		elseif class == "UICorner" then
 			node.radius, node.radiusScale = instance.CornerRadius.Offset, instance.CornerRadius.Scale
 		elseif class == "UIStroke" then
-			node.color, node.thickness, node.transparency = color(instance.Color), instance.Thickness, instance.Transparency
+			node.color, node.thickness, node.transparency =
+				color(instance.Color), instance.Thickness, instance.Transparency
 			node.border = name(instance.ApplyStrokeMode) == "Border"
 		elseif class == "UIScale" then
 			node.scale = instance.Scale

@@ -6,7 +6,14 @@ return function(R, options)
 	local Bot = { problems = {}, trail = {}, answers = options.answers or "good", log = options.log }
 	local S = R.scheduler
 	local client = function(module)
-		return R.require("client", R.player:FindFirstChild("PlayerScripts"):FindFirstChild("Client"):FindFirstChild("Controllers"):FindFirstChild(module))
+		return R.require(
+			"client",
+			R.player
+				:FindFirstChild("PlayerScripts")
+				:FindFirstChild("Client")
+				:FindFirstChild("Controllers")
+				:FindFirstChild(module)
+		)
 	end
 	local function problem(text)
 		table.insert(Bot.problems, string.format("[%.0f] %s", S.now, text))
@@ -64,12 +71,25 @@ return function(R, options)
 			end
 			button = found
 		end
-		button.Activated:Fire({ __kind = "InputObject", KeyCode = Enum.KeyCode.Return, UserInputType = Enum.UserInputType.MouseButton1 }, 1)
+		button.Activated:Fire(
+			{
+				__kind = "InputObject",
+				KeyCode = Enum.KeyCode.Return,
+				UserInputType = Enum.UserInputType.MouseButton1,
+			},
+			1
+		)
 		R.step(0.2)
 		return true
 	end
 	function Bot.key(code, hold)
-		local input = { __kind = "InputObject", KeyCode = code, UserInputType = Enum.UserInputType.Keyboard, Position = Vector3.zero, Delta = Vector3.zero }
+		local input = {
+			__kind = "InputObject",
+			KeyCode = code,
+			UserInputType = Enum.UserInputType.Keyboard,
+			Position = Vector3.zero,
+			Delta = Vector3.zero,
+		}
 		local service = R.service("UserInputService")
 		service.InputBegan:Fire(input, false)
 		R.step(hold or 0.1)
@@ -104,14 +124,18 @@ return function(R, options)
 	-- مكان واقف قريب من الهدف لا يتقاطع مع جدار، والهدف مرئي منه.
 	function Bot.standNear(target, position)
 		local accept = function(part)
-			return part.CanCollide and part.Transparency < 1 and not part:IsDescendantOf(R.player.Character) and part.Parent.Name ~= "NPCs"
+			return part.CanCollide
+				and part.Transparency < 1
+				and not part:IsDescendantOf(R.player.Character)
+				and part.Parent.Name ~= "NPCs"
 		end
 		local best
 		for _, radius in { 4, 5.5, 3, 7 } do
 			for step = 0, 15 do
 				local angle = step / 16 * math.pi * 2
 				local x, z = position.X + math.cos(angle) * radius, position.Z + math.sin(angle) * radius
-				local part, floor = R.space.raycast(Vector3.new(x, position.Y + 2.5, z), Vector3.new(0, -12, 0), accept)
+				local part, floor =
+					R.space.raycast(Vector3.new(x, position.Y + 2.5, z), Vector3.new(0, -12, 0), accept)
 				if part then
 					local at = Vector3.new(x, floor.Y + 3, z)
 					local blocked = R.space.overlap(at, Vector3.new(0.9, 2.2, 0.9), accept)
@@ -145,9 +169,16 @@ return function(R, options)
 		local interaction = client("InteractionController")
 		if interaction.Focus ~= instance then
 			local input = client("InputController")
-			problem(`focus on {interaction.Focus} instead of {instance:GetFullName()} (line of sight {clear}, context {input.Context}, menus {next(client("UIController").Menus)})`)
+			problem(
+				`focus on {interaction.Focus} instead of {instance:GetFullName()} (line of sight {clear}, context {input.Context}, menus {next(
+					client("UIController").Menus
+				)})`
+			)
 			S:spawnAs("client", function()
-				R.service("ReplicatedStorage"):FindFirstChild("Remotes"):FindFirstChild("Interact"):FireServer(instance)
+				R.service("ReplicatedStorage")
+					:FindFirstChild("Remotes")
+					:FindFirstChild("Interact")
+					:FireServer(instance)
 			end)
 		elseif options.touch then
 			S:spawnAs("client", function()

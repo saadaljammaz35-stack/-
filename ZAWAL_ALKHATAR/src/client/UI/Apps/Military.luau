@@ -71,19 +71,15 @@ return function(page: Instance, ctx: any)
 			)
 		end
 		if ready then
-			Kit.button(
-				"احضر حفل الترقية",
-				{
-					BackgroundColor3 = Theme.Sand,
-					TextColor3 = Theme.Background,
-					LayoutOrder = 9,
-					Parent = box,
-				},
-				function()
-					ctx.Close()
-					ctx.Action("promotion_attend")
-				end
-			)
+			Kit.button("احضر حفل الترقية", {
+				BackgroundColor3 = Theme.Sand,
+				TextColor3 = Theme.Background,
+				LayoutOrder = 9,
+				Parent = box,
+			}, function()
+				ctx.Close()
+				ctx.Action("promotion_attend")
+			end)
 		end
 	end
 	Kit.button(

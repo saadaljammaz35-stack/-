@@ -18,8 +18,14 @@ local Random = R.env.Random
 local TableUtil = util("TableUtil")
 do
 	local saved = { money = 5, nested = { a = 1 }, list = { 1, 2 }, off = false }
-	TableUtil.reconcile(saved, { money = 999, nested = { a = 9, b = 2 }, list = { 7, 7, 7 }, off = true, fresh = { x = 1 } })
-	ok("reconcile keeps saved values", saved.money == 5 and saved.nested.a == 1 and #saved.list == 2 and saved.off == false)
+	TableUtil.reconcile(
+		saved,
+		{ money = 999, nested = { a = 9, b = 2 }, list = { 7, 7, 7 }, off = true, fresh = { x = 1 } }
+	)
+	ok(
+		"reconcile keeps saved values",
+		saved.money == 5 and saved.nested.a == 1 and #saved.list == 2 and saved.off == false
+	)
 	ok("reconcile adds missing keys", saved.nested.b == 2 and saved.fresh.x == 1)
 	local original = { a = { b = 1 } }
 	local copy = TableUtil.deepCopy(original)
@@ -30,13 +36,26 @@ end
 ------------------------------------------------------------ Conditions
 local Conditions = util("Conditions")
 do
-	local profile = { story = { flags = { a = true, count = 2 } }, relationships = { reem = 60 }, inventory = { medkit = 1 }, money = 100 }
+	local profile = {
+		story = { flags = { a = true, count = 2 } },
+		relationships = { reem = 60 },
+		inventory = { medkit = 1 },
+		money = 100,
+	}
 	local cases = {
-		{ nil, true }, { { flag = "a" }, true }, { { flag = "b" }, false }, { { ["not"] = { flag = "b" } }, true },
-		{ { flag = "count", atLeast = 2 }, true }, { { flag = "count", atLeast = 3 }, false },
-		{ { relation = { "reem", 60 } }, true }, { { relation = { "reem", 61 } }, false },
-		{ { item = "medkit" }, true }, { { item = "x" }, false }, { { stat = { "money", 100 } }, true },
-		{ { all = { { flag = "a" }, { flag = "b" } } }, false }, { { any = { { flag = "a" }, { flag = "b" } } }, true },
+		{ nil, true },
+		{ { flag = "a" }, true },
+		{ { flag = "b" }, false },
+		{ { ["not"] = { flag = "b" } }, true },
+		{ { flag = "count", atLeast = 2 }, true },
+		{ { flag = "count", atLeast = 3 }, false },
+		{ { relation = { "reem", 60 } }, true },
+		{ { relation = { "reem", 61 } }, false },
+		{ { item = "medkit" }, true },
+		{ { item = "x" }, false },
+		{ { stat = { "money", 100 } }, true },
+		{ { all = { { flag = "a" }, { flag = "b" } } }, false },
+		{ { any = { { flag = "a" }, { flag = "b" } } }, true },
 	}
 	for index, case in cases do
 		ok(`condition {index}`, Conditions.check(case[1], profile) == case[2])
@@ -50,7 +69,13 @@ end
 local Format = util("Format")
 ok("format money", Format.money(1234567) == "١,٢٣٤,٥٦٧ ريال", Format.money(1234567))
 ok("format negative", Format.number(-1500) == "-١,٥٠٠")
-ok("format clock", Format.clock(0) == "١٢:٠٠ ص" and Format.clock(13.5) == "١:٣٠ م" and Format.clock(23.999) == "١٢:٠٠ ص", Format.clock(23.999))
+ok(
+	"format clock",
+	Format.clock(0) == "١٢:٠٠ ص"
+		and Format.clock(13.5) == "١:٣٠ م"
+		and Format.clock(23.999) == "١٢:٠٠ ص",
+	Format.clock(23.999)
+)
 
 ------------------------------------------------------------ RateLimiter / Retry
 do
@@ -109,7 +134,13 @@ end
 do
 	local Rules, Ranks = util("PromotionRules"), config("RanksConfig")
 	local function person(rank, xp, shifts)
-		return { rank = rank, xp = xp, discipline = 100, reputation = 100, service = { shifts = shifts, retired = false } }
+		return {
+			rank = rank,
+			xp = xp,
+			discipline = 100,
+			reputation = 100,
+			service = { shifts = shifts, retired = false },
+		}
 	end
 	ok("not promoted without xp", not Rules.evaluate(person(1, 0, 50)))
 	ok("not promoted without shifts", not Rules.evaluate(person(1, 9999, 0)))
@@ -117,7 +148,10 @@ do
 	ok("top rank cannot promote", not Rules.evaluate(person(#Ranks, 99999, 999)))
 	for index = 2, #Ranks do
 		local a, b = Ranks[index - 1], Ranks[index]
-		ok(`rank {b.id} is harder and pays more`, b.salary > a.salary and b.requirements.xp > a.requirements.xp)
+		ok(
+			`rank {b.id} is harder and pays more`,
+			b.salary > a.salary and b.requirements.xp > a.requirements.xp
+		)
 	end
 end
 
@@ -181,7 +215,8 @@ do
 end
 
 ------------------------------------------------------------ الإشارات بين الملفات
-local Audio, NPC, Spots = config("AudioConfig"), config("NPCConfig"), R.service("ReplicatedStorage"):FindFirstChild("Spots")
+local Audio, NPC, Spots =
+	config("AudioConfig"), config("NPCConfig"), R.service("ReplicatedStorage"):FindFirstChild("Spots")
 local function files(dir, list)
 	for _, entry in fs.readDir(dir) do
 		local full = `{dir}/{entry}`
@@ -202,7 +237,15 @@ for _, path in files("src", {}) do
 	if text:find("TODO") or text:find("FIXME") then
 		table.insert(todo, path)
 	end
-	for _, pattern in { 'sound = "([%w_]+)"', ':Play%("([%w_]+)"', ':PlayAt%("([%w_]+)"', ':Loop%("([%w_]+)"', ':Stop%("([%w_]+)"' } do
+	for _, pattern in
+		{
+			'sound = "([%w_]+)"',
+			':Play%("([%w_]+)"',
+			':PlayAt%("([%w_]+)"',
+			':Loop%("([%w_]+)"',
+			':Stop%("([%w_]+)"',
+		}
+	do
 		for name in text:gmatch(pattern) do
 			if path:find("Audio") == nil and pattern:find("sound") and not Audio.Sounds[name] then
 				table.insert(missing, `sound {name} in {path}`)

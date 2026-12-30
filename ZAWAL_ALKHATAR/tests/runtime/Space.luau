@@ -25,9 +25,28 @@ return function(instances)
 		local ey = math.abs(r10) * hx + math.abs(r11) * hy + math.abs(r12) * hz
 		local ez = math.abs(r20) * hx + math.abs(r21) * hy + math.abs(r22) * hz
 		return {
-			part = part, x = x, y = y, z = z, hx = hx, hy = hy, hz = hz,
-			r00 = r00, r01 = r01, r02 = r02, r10 = r10, r11 = r11, r12 = r12, r20 = r20, r21 = r21, r22 = r22,
-			x0 = x - ex, x1 = x + ex, y0 = y - ey, y1 = y + ey, z0 = z - ez, z1 = z + ez,
+			part = part,
+			x = x,
+			y = y,
+			z = z,
+			hx = hx,
+			hy = hy,
+			hz = hz,
+			r00 = r00,
+			r01 = r01,
+			r02 = r02,
+			r10 = r10,
+			r11 = r11,
+			r12 = r12,
+			r20 = r20,
+			r21 = r21,
+			r22 = r22,
+			x0 = x - ex,
+			x1 = x + ex,
+			y0 = y - ey,
+			y1 = y + ey,
+			z0 = z - ez,
+			z1 = z + ez,
 		}
 	end
 	function Space.add(part)
@@ -149,9 +168,12 @@ return function(instances)
 			end
 			seen[e] = true
 			if
-				e.x0 < center.X + half.X and e.x1 > center.X - half.X
-				and e.y0 < center.Y + half.Y and e.y1 > center.Y - half.Y
-				and e.z0 < center.Z + half.Z and e.z1 > center.Z - half.Z
+				e.x0 < center.X + half.X
+				and e.x1 > center.X - half.X
+				and e.y0 < center.Y + half.Y
+				and e.y1 > center.Y - half.Y
+				and e.z0 < center.Z + half.Z
+				and e.z1 > center.Z - half.Z
 			then
 				-- اختبار دقيق للمائل: أقرب نقطة في الصندوق لمركز الفحص.
 				local px, py, pz = center.X - e.x, center.Y - e.y, center.Z - e.z
@@ -162,7 +184,9 @@ return function(instances)
 				local wy = e.y + lx * e.r10 + ly * e.r11 + lz * e.r12
 				local wz = e.z + lx * e.r20 + ly * e.r21 + lz * e.r22
 				if
-					math.abs(wx - center.X) < half.X and math.abs(wy - center.Y) < half.Y and math.abs(wz - center.Z) < half.Z
+					math.abs(wx - center.X) < half.X
+					and math.abs(wy - center.Y) < half.Y
+					and math.abs(wz - center.Z) < half.Z
 					and accept(e.part)
 				then
 					table.insert(found, e.part)
