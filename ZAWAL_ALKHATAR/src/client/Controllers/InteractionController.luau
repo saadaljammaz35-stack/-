@@ -23,13 +23,17 @@ function InteractionController.Init(self: any, context: any)
 	self.Used = Signal.new() -- (instance, action, position)
 	self.Focus = nil :: Instance?
 	self._grid = SpatialGrid.new(24)
-	self._moving = {} :: { [Instance]: boolean }
+	self._moving = {} :: { [Instance]: { local_: Vector3, size: number } }
+	self._fixed = {} :: { [Instance]: { position: Vector3, size: number } }
 end
 
-local function positionOf(instance: Instance): Vector3
-	return if instance:IsA("Model")
-		then instance:GetBoundingBox().Position
-		else (instance :: BasePart).Position
+-- قياس العنصر مرة واحدة: المركز ونصف الحجم. حساب صندوق النموذج كل مسح مكلف.
+local function measure(instance: Instance): (Vector3, number)
+	if instance:IsA("Model") then
+		local frame, size = instance:GetBoundingBox()
+		return frame.Position, size.Magnitude / 2
+	end
+	return (instance :: BasePart).Position, (instance :: BasePart).Size.Magnitude / 2
 end
 
 function InteractionController.Start(self: any)
@@ -79,9 +83,13 @@ function InteractionController.Start(self: any)
 			or instance:HasTag(Tags.PlayerVehicle)
 			or instance:GetAttribute("NpcId")
 		then
-			self._moving[instance] = true
+			local position, size = measure(instance)
+			local pivot = (instance :: PVInstance):GetPivot()
+			self._moving[instance] = { local_ = pivot:PointToObjectSpace(position), size = size }
 		else
-			self._grid:Insert(instance, positionOf(instance))
+			local position, size = measure(instance)
+			self._fixed[instance] = { position = position, size = size }
+			self._grid:Insert(instance, position)
 		end
 	end
 	for _, instance in CollectionService:GetTagged(Tags.Interactable) do
@@ -95,7 +103,7 @@ function InteractionController.Start(self: any)
 		end
 	end)
 	CollectionService:GetInstanceRemovedSignal(Tags.Interactable):Connect(function(instance)
-		self._moving[instance] = nil
+		self._moving[instance], self._fixed[instance] = nil, nil
 		self._grid:Remove(instance)
 	end)
 	self.Input.Pressed:Connect(function(action)
@@ -126,12 +134,8 @@ function InteractionController.Scan(self: any)
 	local camera = workspace.CurrentCamera
 	local eye, look = camera.CFrame.Position, camera.CFrame.LookVector
 	local best, bestScore, bestPosition = nil, -math.huge, nil
-	local function consider(instance: Instance)
+	local function consider(instance: Instance, position: Vector3, size: number)
 		local range: number = (instance:GetAttribute("Range") or GameConfig.Interaction.Range) :: any
-		local position = positionOf(instance)
-		local size = if instance:IsA("Model")
-			then instance:GetExtentsSize().Magnitude / 2
-			else (instance :: BasePart).Size.Magnitude / 2
 		local distance = (position - root.Position).Magnitude - math.min(size, 6)
 		if distance > range or instance:GetAttribute("StoryOnly") == "hidden" then
 			return
@@ -141,17 +145,22 @@ function InteractionController.Scan(self: any)
 		if facing < 0.55 then
 			return
 		end
-		local score = facing * 3 - distance / range
+		-- اللي عليه مؤشر الشاشة بالضبط أولى، ثم الشخص أولى من الكرسي أو السيارة اللي جنبه.
+		local score = facing * 3
+			- math.max(0, distance) / range * 0.35
+			+ math.clamp((facing - 0.97) / 0.03, 0, 1) * 2
+			+ (if instance:HasTag(Tags.NPC) then 0.45 else 0)
 		if score > bestScore then
 			best, bestScore, bestPosition = instance, score, position
 		end
 	end
 	for _, instance in self._grid:Query(root.Position, 26) do
-		consider(instance)
+		local info = self._fixed[instance]
+		consider(instance, info.position, info.size)
 	end
-	for instance in self._moving do
+	for instance, info in self._moving do
 		if instance:IsDescendantOf(workspace) then
-			consider(instance)
+			consider(instance, (instance :: PVInstance):GetPivot() * info.local_, info.size)
 		end
 	end
 	self.Focus, self._focusAt = best, bestPosition

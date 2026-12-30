@@ -68,7 +68,7 @@ return {
 		{
 			type = "cinematic",
 			id = "allclear",
-			sound = "allclear",
+			sound = "all_clear",
 			shots = {
 				{
 					spot = "MosqueFront",

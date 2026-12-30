@@ -81,7 +81,7 @@ function CinematicController.Play(self: any, data: any)
 	}
 	self.Active = active
 	self:_bars(data.bars ~= false)
-	self._skip.Visible = active.skippable and not active.hold
+	self._skip.Visible = active.skippable == true and not active.hold
 	self._skip.Text = `تخطي: {self.Input:Hint("Skip")}`
 	self.UI:SetHudVisible(false)
 	if not active.hold then

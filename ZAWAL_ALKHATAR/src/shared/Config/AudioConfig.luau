@@ -26,6 +26,7 @@ return {
 		breath = { id = "", volume = 0.3, file = "breath.ogg" },
 		puzzle_good = { id = "", volume = 0.5, file = "puzzle_good.ogg" },
 		puzzle_bad = { id = "", volume = 0.5, file = "puzzle_bad.ogg" },
+		parade = { id = "", volume = 0.6, file = "parade.ogg" },
 		theme_calm = { id = "", volume = 0.3, looped = true, file = "theme_calm.ogg" },
 	},
 	-- الدبلجة اختيارية: ضع رقم الأصل بمفتاح سطر الحوار، والترجمة تعمل دائمًا.

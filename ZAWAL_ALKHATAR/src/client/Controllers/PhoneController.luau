@@ -85,6 +85,9 @@ function PhoneController.Start(self: any)
 		Phone = self,
 	}
 	self.Input.Pressed:Connect(function(action)
+		if self._viewfinder then
+			return -- الكاميرا مفتوحة: أزرارها تخصها
+		end
 		if action == "Phone" then
 			if self.IsOpen then
 				self:Close()
@@ -452,6 +455,7 @@ function PhoneController.OpenViewfinder(self: any)
 		Parent = screen,
 	})
 	self.Input:SetFlag("viewfinder", true)
+	self._viewfinder = true
 	local connection: any
 	connection = self.Input.Pressed:Connect(function(action)
 		if action == "Interact" then
@@ -465,6 +469,9 @@ function PhoneController.OpenViewfinder(self: any)
 			screen:Destroy()
 			self.Animation.PhoneOut = self.IsOpen
 			self.Input:SetFlag("viewfinder", false)
+			task.defer(function()
+				self._viewfinder = false
+			end)
 			self.UI:SetHudVisible(true)
 		end
 	end)

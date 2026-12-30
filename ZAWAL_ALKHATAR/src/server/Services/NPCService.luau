@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local EmergencyConfig = require(ReplicatedStorage.Shared.Config.EmergencyConfig)
+local Log = require(ReplicatedStorage.Shared.Utilities.Log)
 local MapData = require(ReplicatedStorage.Shared.Config.MapData)
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 local NPCConfig = require(ReplicatedStorage.Shared.Config.NPCConfig)
@@ -100,8 +101,11 @@ function NPCService.Start(self: any)
 	task.spawn(function()
 		while true do
 			task.wait(NPCConfig.ThinkSeconds)
-			for _, agent in self.Agents do
-				self:_think(agent)
+			for _, agent in table.clone(self.Agents) do
+				local ok, message = pcall(self._think, self, agent)
+				if not ok then
+					Log.warn("NPC", `{agent.id}: {message}`)
+				end
 			end
 		end
 	end)
@@ -161,6 +165,13 @@ local function standFrame(agent: any, spot: string): CFrame
 	local frame = Spots.Upright(spot)
 	local scale = agent.person.look.scale or 1
 	return frame * CFrame.new(0, -3 + 3 * scale, 0)
+end
+
+-- يفك التثبيت ويبقي الحركة عند الخادم (الملكية لا تُضبط إلا على جسم غير مثبت).
+local function release(model: Model)
+	local root = model.PrimaryPart :: BasePart
+	root.Anchored = false
+	root:SetNetworkOwner(nil)
 end
 
 function NPCService._setState(self: any, agent: any, state: string)
@@ -282,7 +293,6 @@ function NPCService._spawn(self: any, agent: any)
 	humanoid.WalkSpeed = NPCConfig.WalkSpeed
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
-	root:SetNetworkOwner(nil) -- Anchored parts reject ownership; harmless before the first walk.
 	agent.model = model
 end
 
@@ -338,7 +348,7 @@ function NPCService._goTo(self: any, agent: any, spot: string)
 	agent.lastPosition = agent.position
 	self:_setState(agent, if agent.sheltering then "ReturningHome" else "Walking")
 	if agent.model then
-		agent.model.PrimaryPart.Anchored = false
+		release(agent.model)
 		local humanoid = agent.model:FindFirstChildOfClass("Humanoid")
 		humanoid.WalkSpeed = if agent.sheltering or agent.run then NPCConfig.RunSpeed else NPCConfig.WalkSpeed
 	end
@@ -415,7 +425,7 @@ function NPCService.Talk(self: any, player: Player, id: string): boolean
 		agent.talking = false
 		if agent.model then
 			if agent.path then
-				agent.model.PrimaryPart.Anchored = false
+				release(agent.model)
 			else
 				agent.model:PivotTo(before)
 			end

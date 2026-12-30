@@ -111,6 +111,9 @@ end
 
 -- كل سيارة: رقم، موقع، اتجاه، سرعة، طراز. 14 بايت بدل جدول كامل.
 function TrafficService._snapshot(self: any, player: Player, center: Vector3)
+	if not player.Parent then
+		return -- خرج اللاعب وحفظه ما زال يُكتب
+	end
 	local cars: { any } = {}
 	for _, car in self.Sim.cars do
 		if (car.position - center).Magnitude < 950 and #cars < 40 then

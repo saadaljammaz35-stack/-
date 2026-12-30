@@ -56,8 +56,9 @@ function TrafficSim.LightFor(self: any, signal: number, phase: number): "green" 
 end
 
 function TrafficSim._pick(self: any, path: any): number?
-	if #path.next == 0 then
-		return nil
+	-- من داخل التقاطع لا يوجد إلا مسار واحد بعده؛ وقد يكون نهاية الخريطة.
+	if #path.next <= 1 then
+		return path.next[1]
 	end
 	-- يفضل الشوارع الأهم والاستقامة حتى لا تضيع السيارات في الحواري.
 	local total, weights = 0, {}
