@@ -1,0 +1,86 @@
+# مكتبة Roblox مختصرة لأن خادم API dump محجوب في بيئة البناء. داخل جهازك يمكنك استخدام std = "roblox".
+---
+name: roblox_min
+base: luau
+globals:
+  game:
+    any: true
+  workspace:
+    any: true
+  script:
+    any: true
+  Instance:
+    any: true
+  Vector3:
+    any: true
+  Vector2:
+    any: true
+  Vector3int16:
+    any: true
+  CFrame:
+    any: true
+  Color3:
+    any: true
+  ColorSequence:
+    any: true
+  ColorSequenceKeypoint:
+    any: true
+  NumberSequence:
+    any: true
+  NumberSequenceKeypoint:
+    any: true
+  NumberRange:
+    any: true
+  UDim:
+    any: true
+  UDim2:
+    any: true
+  Rect:
+    any: true
+  Region3:
+    any: true
+  Ray:
+    any: true
+  Enum:
+    any: true
+  BrickColor:
+    any: true
+  Font:
+    any: true
+  TweenInfo:
+    any: true
+  Random:
+    any: true
+  RaycastParams:
+    any: true
+  OverlapParams:
+    any: true
+  PhysicalProperties:
+    any: true
+  DateTime:
+    any: true
+  PathWaypoint:
+    any: true
+  task:
+    any: true
+  shared:
+    any: true
+  settings:
+    any: true
+  plugin:
+    any: true
+  SharedTable:
+    any: true
+  warn:
+    args:
+      - type: "..."
+  typeof:
+    args:
+      - type: any
+    must_use: true
+  tick:
+    args: []
+  wait:
+    args:
+      - type: number
+        required: false

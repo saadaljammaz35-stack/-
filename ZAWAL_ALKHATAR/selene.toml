@@ -1,0 +1,9 @@
+std = "roblox_min"
+exclude = ["tools/**", "tests/**"]
+
+[lints]
+shadowing = "allow"
+multiple_statements = "allow"
+
+[config]
+unused_variable = { ignore_pattern = "^_|^self$" }

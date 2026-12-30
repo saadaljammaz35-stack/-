@@ -1,0 +1,10 @@
+--!strict
+return table.freeze({
+	NORMAL = "NORMAL",
+	ALERT = "ALERT",
+	EMERGENCY = "EMERGENCY",
+	BLACKOUT = "BLACKOUT",
+	CRITICAL = "CRITICAL",
+	RECOVERY = "RECOVERY",
+	ALL_CLEAR = "ALL_CLEAR",
+})

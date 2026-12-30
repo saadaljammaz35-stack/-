@@ -1,0 +1,27 @@
+--!strict
+local rgb = Color3.fromRGB
+return {
+	Walls = { rgb(226, 212, 186), rgb(238, 230, 214), rgb(210, 190, 158), rgb(231, 220, 201), rgb(198, 176, 146), rgb(243, 238, 228), rgb(219, 203, 178) },
+	Stone = { rgb(188, 160, 122), rgb(204, 180, 146), rgb(172, 148, 118), rgb(214, 196, 168) },
+	Trim = { rgb(250, 246, 238), rgb(150, 118, 84), rgb(120, 96, 72), rgb(236, 226, 206) },
+	Metal = { rgb(74, 58, 44), rgb(46, 50, 54), rgb(120, 92, 58), rgb(30, 60, 58), rgb(96, 30, 26) },
+	Glass = rgb(74, 98, 112),
+	GlassNight = rgb(255, 214, 150),
+	Asphalt = rgb(58, 58, 60),
+	Sidewalk = rgb(186, 176, 160),
+	Sand = rgb(206, 178, 134),
+	Tile = { rgb(196, 182, 160), rgb(172, 158, 140), rgb(208, 198, 182) },
+	Concrete = rgb(168, 164, 156),
+	White = rgb(244, 243, 238),
+	Black = rgb(28, 28, 30),
+	Wood = rgb(116, 78, 48),
+	WoodLight = rgb(168, 124, 80),
+	Grass = rgb(96, 124, 62),
+	Leaf = rgb(74, 108, 54),
+	Trunk = rgb(118, 92, 66),
+	Gold = rgb(196, 156, 74),
+	Red = rgb(160, 40, 36),
+	Sadu = rgb(136, 26, 30),
+	Military = rgb(150, 134, 98),
+	MilitaryDark = rgb(98, 88, 62),
+}

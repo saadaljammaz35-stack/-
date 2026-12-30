@@ -1,0 +1,98 @@
+{
+  "name": "ZawalAlKhatar",
+  "globIgnorePaths": [
+    "**/*.spec.luau"
+  ],
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 320,
+        "StreamingTargetRadius": 1100,
+        "StreamOutBehavior": "Opportunistic",
+        "ModelStreamingBehavior": "Improved",
+        "SignalBehavior": "Deferred",
+        "Gravity": 196.2,
+        "FallenPartsDestroyHeight": -200
+      },
+      "World": {
+        "$path": "assets/Models/World.rbxm"
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 6.2,
+        "GeographicLatitude": 24.6,
+        "Brightness": 2.2,
+        "GlobalShadows": true,
+        "EnvironmentDiffuseScale": 0.6,
+        "EnvironmentSpecularScale": 0.5,
+        "OutdoorAmbient": [
+          0.42,
+          0.4,
+          0.38
+        ]
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    },
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "Spots": {
+        "$path": "assets/Models/Spots.rbxm"
+      },
+      "TrafficModels": {
+        "$path": "assets/Models/TrafficModels.rbxm"
+      },
+      "WorldGen": {
+        "$path": "src/world"
+      }
+    },
+    "ServerStorage": {
+      "VehicleTemplates": {
+        "$path": "assets/Models/VehicleTemplates.rbxm"
+      },
+      "CharacterTemplates": {
+        "$path": "assets/Models/CharacterTemplates.rbxm"
+      },
+      "WorldData": {
+        "$path": "src/worlddata"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 14,
+        "CameraMinZoomDistance": 0.5,
+        "CharacterWalkSpeed": 11,
+        "CharacterJumpHeight": 5.5,
+        "CharacterUseJumpPower": false,
+        "EnableMouseLockOption": false,
+        "UserEmotesEnabled": false
+      },
+      "StarterCharacter": {
+        "$path": "assets/Models/StarterCharacter.rbxm"
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}
