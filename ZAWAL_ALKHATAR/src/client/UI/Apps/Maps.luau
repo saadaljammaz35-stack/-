@@ -174,9 +174,7 @@ return function(page: Instance, ctx: any)
 	for order, place in MapData.Places do
 		local position = Spots.Get(place.spot).Position
 		Kit.button(
-			`{place.icon} {place.name} · {Format.arabicDigits(
-				string.format("%.1f كم", (position - here).Magnitude * MapData.MetersPerStud / 1000)
-			)}`,
+			`{place.icon} {place.name} · {Format.distance((position - here).Magnitude)}`,
 			{
 				LayoutOrder = 4 + order,
 				TextXAlignment = Enum.TextXAlignment.Center,

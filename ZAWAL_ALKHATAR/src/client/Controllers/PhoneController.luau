@@ -446,6 +446,7 @@ function PhoneController.OpenViewfinder(self: any)
 		Position = UDim2.fromScale(0.5, 0.96),
 		Size = UDim2.fromScale(0.6, 0),
 		TextXAlignment = Enum.TextXAlignment.Center,
+		Visible = self.Input.Device ~= "touch", -- على اللمس أزرار "صوّر" و"خروج" ظاهرة
 		Parent = screen,
 	})
 	local flash = Kit.frame({

@@ -19,7 +19,7 @@ return function(page: Instance, ctx: any)
 	)
 	Rows.heading(page, 2, "آخر العمليات")
 	if #profile.transactions == 0 then
-		Rows.empty(page, "ما فيه عمليات للحين")
+		Rows.empty(page, "ما فيه عمليات للحين", 3)
 	end
 	for order, entry in profile.transactions do
 		Rows.item(

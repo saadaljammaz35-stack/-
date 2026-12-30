@@ -127,6 +127,11 @@ function UIController.Toast(self: any, text: string, kind: string?)
 	end)
 end
 
+-- التنبيهات تنزل تحت شريط الطوارئ إذا ظهر.
+function UIController.SetToastTop(self: any, pixels: number)
+	Kit.tween(self._toasts, Theme.Smooth, { Position = UDim2.new(0.5, 0, 0, pixels) })
+end
+
 function UIController._buildHud(self: any)
 	local hud = self._hud
 	-- الهدف: أعلى اليمين
@@ -181,11 +186,12 @@ function UIController._buildHud(self: any)
 	self._toasts = Kit.clear({
 		Name = "Toasts",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 20),
+		Position = UDim2.new(0.5, 0, 0, 66),
 		Size = UDim2.new(0, 360, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Parent = self._over,
 	}, { Kit.list(6), Kit.new("UISizeConstraint", { MaxSize = Vector2.new(420, 600) }) })
+	Kit.scale(self._toasts, Vector2.new(980, 620))
 	-- الترجمة المشتركة
 	self._subtitle = Kit.text("", 24, {
 		Name = "Subtitle",
@@ -248,7 +254,12 @@ function UIController.Subtitle(self: any, speaker: string?, text: string?)
 		self._subtitle.Visible = false
 		return
 	end
-	self._subtitle.TextSize = 24 * (if profile then profile.settings.subtitleSize else 1)
+	-- على الجوال: أضيق وأصغر حتى لا تغطي الترجمة أزرار اللمس.
+	local touch = UserInputService.TouchEnabled and workspace.CurrentCamera.ViewportSize.Y < 500
+	self._subtitle.Size = UDim2.fromScale(if touch then 0.48 else 0.76, 0)
+	self._subtitle.Position = UDim2.fromScale(if touch then 0.42 else 0.5, 0.93)
+	self._subtitle.TextSize = (if touch then 16 else 24)
+		* (if profile then profile.settings.subtitleSize else 1)
 	self._subtitle.Text = if speaker then `<font color="#E2BE80">{speaker}</font>: {text}` else text
 	self._subtitle.Visible = true
 end
@@ -359,17 +370,14 @@ function UIController._markers(self: any)
 		x, y = size.X - x, size.Y
 	end
 	if not onScreen then
-		x, y = math.clamp(x, 40, size.X - 40), math.clamp(y, 90, size.Y - 90)
+		x, y = math.clamp(x, 76, size.X - 76), math.clamp(y, 90, size.Y - 90)
 	end
 	local inset: any = game:GetService("GuiService"):GetGuiInset()
 	local visible = distance > 7
 	self._marker.Visible, self._markerText.Visible = visible, visible
 	self._marker.Position = UDim2.fromOffset(x - inset.X, y - inset.Y)
 	self._markerText.Position = UDim2.fromOffset(x - inset.X, y - inset.Y + 14)
-	local meters = distance * MapData.MetersPerStud
-	self._markerText.Text = if meters >= 1000
-		then Format.arabicDigits(string.format("%.1f كم", meters / 1000))
-		else Format.arabicDigits(string.format("%d م", meters))
+	self._markerText.Text = Format.distance(distance)
 end
 
 function UIController.SetWaypoint(self: any, position: Vector3?)

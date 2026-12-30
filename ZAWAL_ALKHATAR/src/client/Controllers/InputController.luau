@@ -30,29 +30,30 @@ local CONTEXTS: { [string]: { string } } = {
 	Handbrake = { "vehicle" },
 	ExitVehicle = { "vehicle" },
 }
+-- أماكن أزرار اللمس محسوبة حول زر القفز الرسمي: { الفعل، الاسم، المكان، الحجم } على شاشة جوال.
 local TOUCH: { [string]: { any } } = {
 	foot = {
-		{ "Interact", "تفاعل", UDim2.new(1, -96, 1, -210), 78 },
-		{ "Sprint", "ركض", UDim2.new(1, -186, 1, -150), 62 },
-		{ "Crouch", "انحنِ", UDim2.new(1, -186, 1, -226), 56 },
-		{ "Phone", "جوال", UDim2.new(1, -70, 0, 118), 56 },
+		{ "Interact", "تفاعل", UDim2.new(1, -98, 1, -182), 78 },
+		{ "Sprint", "ركض", UDim2.new(1, -176, 1, -92), 62 },
+		{ "Crouch", "انحنِ", UDim2.new(1, -166, 1, -156), 54 },
+		{ "Phone", "جوال", UDim2.new(1, -244, 1, -86), 54 },
 	},
 	vehicle = {
-		{ "ExitVehicle", "نزول", UDim2.new(1, -70, 0, 118), 56 },
-		{ "Engine", "تشغيل", UDim2.new(1, -140, 0, 118), 56 },
-		{ "Lights", "أنوار", UDim2.new(1, -210, 0, 118), 56 },
-		{ "Horn", "بوري", UDim2.new(1, -96, 1, -210), 64 },
-		{ "Handbrake", "فرامل", UDim2.new(1, -186, 1, -150), 68 },
-		{ "SignalLeft", "◀", UDim2.new(0.5, -120, 1, -66), 48 },
-		{ "SignalRight", "▶", UDim2.new(0.5, 72, 1, -66), 48 },
-		{ "Seatbelt", "حزام", UDim2.new(1, -280, 0, 118), 56 },
-		{ "VehicleCamera", "كاميرا", UDim2.new(1, -350, 0, 118), 56 },
+		{ "ExitVehicle", "نزول", UDim2.new(1, -92, 1, -152), 56 },
+		{ "Handbrake", "فرامل", UDim2.new(1, -176, 1, -92), 64 },
+		{ "Horn", "بوري", UDim2.new(1, -166, 1, -156), 52 },
+		{ "Engine", "تشغيل", UDim2.new(1, -242, 1, -86), 56 },
+		{ "Lights", "أنوار", UDim2.new(1, -232, 1, -146), 50 },
+		{ "VehicleCamera", "كاميرا", UDim2.new(1, -298, 1, -148), 48 },
+		{ "Seatbelt", "حزام", UDim2.new(1, -298, 1, -202), 48 },
+		{ "SignalLeft", "◀", UDim2.new(0.5, -124, 1, -62), 44 },
+		{ "SignalRight", "▶", UDim2.new(0.5, 80, 1, -62), 44 },
 	},
-	cinematic = { { "Skip", "تخطي", UDim2.new(1, -96, 1, -110), 72 } },
+	cinematic = { { "Skip", "تخطي", UDim2.new(1, -98, 1, -96), 72 } },
 	menu = {},
 	viewfinder = {
-		{ "Interact", "صوّر", UDim2.new(1, -96, 1, -210), 78 },
-		{ "Phone", "خروج", UDim2.new(1, -70, 0, 118), 56 },
+		{ "Interact", "صوّر", UDim2.new(1, -98, 1, -182), 78 },
+		{ "Phone", "خروج", UDim2.new(1, -176, 1, -92), 62 },
 	},
 }
 
@@ -193,21 +194,38 @@ function InputController._touch(self: any, context: string)
 		return
 	end
 	self._gui:ClearAllChildren()
+	-- زر القفز الرسمي أكبر وأعلى على الأجهزة اللوحية، فتكبر الأزرار حوله بنفس النسبة.
+	local view = workspace.CurrentCamera.ViewportSize
+	local tablet = math.min(view.X, view.Y) > 500
+	local spread = if tablet then 1.7 else 1
+	local dash = 125 * math.clamp(math.min(view.X / 1180, view.Y / 700), 0.5, 1.5) + 14 -- نصف عرض العداد
 	for _, item in TOUCH[context] do
 		local action = item[1]
+		local at: UDim2 = item[3]
+		local side = at.X.Scale == 1 -- أزرار الوسط حول العداد لا تكبر معه
+		local grow = if side then spread else 1
+		local size = math.round(item[4] * grow)
 		local button = Kit.new("TextButton", {
 			Name = action,
 			Text = item[2],
-			Position = item[3],
-			Size = UDim2.fromOffset(item[4], item[4]),
+			Position = UDim2.new(
+				at.X.Scale,
+				if side
+					then at.X.Offset * grow - (if tablet then 8 else 0)
+					elseif at.X.Offset < 0 then -dash - size
+					else dash,
+				at.Y.Scale,
+				at.Y.Offset * grow - (if tablet and side then 57 else 0)
+			),
+			Size = UDim2.fromOffset(size, size),
 			BackgroundColor3 = Theme.Surface,
 			BackgroundTransparency = 0.35,
 			TextColor3 = Theme.Text,
 			FontFace = Theme.Bold,
-			TextSize = 15,
+			TextSize = math.round(14 * grow),
 			AutoButtonColor = true,
 			Parent = self._gui,
-		}, { Kit.corner(item[4]), Kit.stroke(Theme.Line, 1) })
+		}, { Kit.corner(size), Kit.stroke(Theme.Line, 1) })
 		button.InputBegan:Connect(function(input: InputObject)
 			if input.UserInputType == Enum.UserInputType.Touch then
 				self:Press(action)
@@ -225,6 +243,14 @@ end
 function InputController.Hint(self: any, action: string): string
 	local keys = (InputConfig :: any)[action]
 	if self.Device == "touch" then
+		-- اسم الزر المرسوم على الشاشة. السياق الحالي أولًا لأن نفس الفعل يتغير اسمه.
+		for _, list in { TOUCH[self.Context], TOUCH.foot, TOUCH.vehicle } do
+			for _, item in list do
+				if item[1] == action then
+					return item[2]
+				end
+			end
+		end
 		return "اضغط"
 	end
 	return if self.Device == "gamepad" then string.gsub(keys[2].Name, "Button", "") else keys[1].Name

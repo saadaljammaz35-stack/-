@@ -17,7 +17,7 @@ return function(page: Instance, ctx: any)
 			page,
 			order + 1,
 			spec.name,
-			`{vehicle.plate} · بنزين {Format.percent(vehicle.fuel / spec.tank)}`,
+			`{vehicle.plate} · بنزين {Format.percent(vehicle.fuel / spec.tank * 100)}`,
 			if active then "المختارة" else nil,
 			Theme.Green
 		)

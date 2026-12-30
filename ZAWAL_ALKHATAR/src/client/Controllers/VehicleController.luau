@@ -488,7 +488,7 @@ function VehicleController._gauges(self: any, model: Instance, view: any)
 		cluster.speed.Text = Format.arabicDigits(tostring(kmh))
 		cluster.unit.Text = `كم/س · {Format.arabicDigits(gear)}`
 		cluster.rpm.Text = Format.arabicDigits(string.format("%.1f", self.RPM / 1000))
-		cluster.fuel.Text = `⛽ {Format.percent(ratio)}`
+		cluster.fuel.Text = `⛽ {Format.percent(ratio * 100)}`
 		cluster.fuel.TextColor3 = if ratio < 0.12 then Theme.Red else Theme.Green
 		cluster.clock.Text = Format.clock((workspace:GetAttribute("Clock") or 0) :: any)
 		local target = self.UI:Target()
@@ -518,6 +518,7 @@ function VehicleController._buildHud(self: any)
 		Visible = false,
 		Parent = screen,
 	}, { Kit.corner(16), Kit.stroke(Theme.Line, 1) })
+	Kit.scale(self._hud)
 	self._speedText = Kit.text("٠", 40, {
 		Size = UDim2.fromOffset(110, 48),
 		Position = UDim2.fromOffset(70, 4),

@@ -149,6 +149,10 @@ return function(R, options)
 			S:spawnAs("client", function()
 				R.service("ReplicatedStorage"):FindFirstChild("Remotes"):FindFirstChild("Interact"):FireServer(instance)
 			end)
+		elseif options.touch then
+			S:spawnAs("client", function()
+				client("InputController"):Press("Interact")
+			end)
 		else
 			Bot.key(Enum.KeyCode.E)
 		end

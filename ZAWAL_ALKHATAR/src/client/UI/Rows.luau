@@ -61,11 +61,12 @@ function Rows.heading(parent: Instance, order: number, text: string)
 	)
 end
 
-function Rows.empty(parent: Instance, text: string)
+function Rows.empty(parent: Instance, text: string, order: number?)
 	Kit.text(text, 16, {
 		TextColor3 = Theme.Muted,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Size = UDim2.new(1, 0, 0, 120),
+		LayoutOrder = order or 0,
 		Parent = parent,
 	})
 end

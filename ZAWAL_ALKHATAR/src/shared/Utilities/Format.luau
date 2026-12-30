@@ -47,4 +47,12 @@ function Format.percent(value: number): string
 	return Format.arabicDigits(tostring(math.floor(value + 0.5))) .. "٪"
 end
 
+-- مسافة بوحدات Roblox (0.28 متر) إلى نص: "٤٢٠ م" أو "١.٣ كم".
+function Format.distance(studs: number): string
+	local meters = studs * 0.28
+	return Format.arabicDigits(
+		if meters >= 1000 then string.format("%.1f كم", meters / 1000) else string.format("%d م", meters)
+	)
+end
+
 return Format

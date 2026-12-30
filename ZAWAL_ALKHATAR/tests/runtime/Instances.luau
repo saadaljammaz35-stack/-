@@ -185,7 +185,17 @@ return function(scheduler)
 			local ok, items = pcall(function()
 				return roblox.Enum[string.sub(property.Datatype, 6)]:GetEnumItems()
 			end)
-			value = if ok then items[1] else nil
+			if ok then
+				-- الافتراضي في المحرك هو العنصر الأول بالقيمة (0) إلا هذه.
+				local special = ({ TextXAlignment = "Center", TextYAlignment = "Center", BorderMode = "Outline" })[key]
+				for _, item in items do
+					if special then
+						value = if item.Name == special then item else value
+					elseif value == nil or item.Value < value.Value then
+						value = item
+					end
+				end
+			end
 		end
 		return value
 	end

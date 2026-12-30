@@ -24,7 +24,8 @@ function EmergencyController.Start(self: any)
 	local screen = Kit.screen("Emergency", 15)
 	self._banner = Kit.frame({
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, -60),
+		Position = UDim2.new(0.5, 0, 0, -120),
+		Visible = false,
 		Size = UDim2.fromOffset(300, 40),
 		BackgroundTransparency = 0.15,
 		Parent = screen,
@@ -58,7 +59,15 @@ function EmergencyController.Apply(self: any)
 	local shown = state ~= "NORMAL"
 	self._bannerText.Text = profile.screen
 	self._banner.BackgroundColor3 = (profile.color :: Color3):Lerp(Color3.new(), 0.45)
-	Kit.tween(self._banner, Theme.Smooth, { Position = UDim2.new(0.5, 0, 0, if shown then 14 else -60) })
+	if shown then
+		self._banner.Visible = true
+	end
+	self.UI:SetToastTop(if shown then 126 else 66)
+	local slide =
+		Kit.tween(self._banner, Theme.Smooth, { Position = UDim2.new(0.5, 0, 0, if shown then 10 else -120) })
+	slide.Completed:Once(function()
+		self._banner.Visible = (workspace:GetAttribute("EmergencyState") or "NORMAL") ~= "NORMAL"
+	end)
 	self:_siren()
 end
 

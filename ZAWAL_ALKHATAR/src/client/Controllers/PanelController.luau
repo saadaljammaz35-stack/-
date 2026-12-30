@@ -71,7 +71,7 @@ end
 
 function PanelController._frame(self: any, title: string, width: number): ScrollingFrame
 	self:Close()
-	local screen = Kit.screen("Panel", 32)
+	local screen = Kit.screen("Panel", 32, true)
 	self._screen = screen
 	self.UI:SetMenu("Panel", true)
 	local panel = Kit.frame({
