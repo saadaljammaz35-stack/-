@@ -39,8 +39,16 @@ function TrafficSim.new(graph: any, seed: number): any
 		lights = {} :: { { phase: number, timer: number } },
 		_claims = {} :: { [number]: { edge: number, cars: { [number]: boolean }, count: number } },
 		obstacles = {} :: { { position: Vector3, radius: number } },
+		_into = {} :: { [number]: { number } }, -- مسار الوصول ← كل اللفات التي تصب فيه
 		halted = false,
 	}, TrafficSim)
+	for id, path in graph.paths do
+		if path.kind == "turn" and path.next[1] then
+			local into = self._into[path.next[1]] or {}
+			table.insert(into, id)
+			self._into[path.next[1]] = into
+		end
+	end
 	for index in graph.signals do
 		self.lights[index] = { phase = (index % 2) * 2 + 1, timer = (index * 2.5) % 10 }
 	end
@@ -218,6 +226,25 @@ function TrafficSim._gapAhead(self: any, car: Car): (number, number)
 			travelled += self.graph.paths[pathId].length
 			local following = self.graph.paths[pathId].next
 			pathId = if #following == 1 then following[1] else nil
+		end
+	end
+	-- اندماج حارتين في حارة واحدة: الأقرب للدخول يمشي، والثاني يعتبره أمامه.
+	local turnId = if path.kind == "turn" then car.path elseif toEnd < 60 then car.nextPath else nil
+	local turn = turnId and self.graph.paths[turnId]
+	if turn and turn.next[1] then
+		local remaining = if path.kind == "turn" then toEnd else toEnd + turn.length
+		for _, sibling in self._into[turn.next[1]] do
+			if sibling ~= turnId then
+				for _, other in self._onPath[sibling] or {} do
+					local left = self.graph.paths[sibling].length - other.s
+					if left < remaining or (left == remaining and other.id < car.id) then
+						local distance = remaining - left - CAR_LENGTH
+						if distance < gap then
+							gap, leaderSpeed = distance, other.speed
+						end
+					end
+				end
+			end
 		end
 	end
 	if path.kind == "lane" then

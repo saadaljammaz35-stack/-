@@ -490,7 +490,7 @@ function InteriorGenerator.home(b: any, lot: any)
 	b:Spot("LivingDoor", CFrame.new(-4, G + 3, -1.6))
 	b:Spot("LivingTV", CFrame.new(4, G + 4, -2))
 	Furniture.kitchen(b, CFrame.new(10.2, G, -12.2) * CFrame.Angles(0, math.pi, 0))
-	b:Spot("KitchenStand", CFrame.new(8, G + 3, -9) * CFrame.Angles(0, math.rad(200), 0))
+	b:Spot("KitchenStand", CFrame.new(8.6, G + 3, -14.7) * CFrame.Angles(0, math.rad(12), 0))
 	b:Spot("KitchenStove", CFrame.new(12, G + 3, -15.4))
 	-- غرفة الأم
 	Furniture.wardrobe(b, CFrame.new(-18, G, 1.2) * CFrame.Angles(0, math.pi, 0), 9)

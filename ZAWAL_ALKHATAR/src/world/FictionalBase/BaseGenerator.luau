@@ -318,8 +318,8 @@ function BaseGenerator.build(b: any, lot: any)
 	end
 	b:Spot("OpsRoom", CFrame.new(cx, 3.4, cz - 14) * CFrame.Angles(0, math.pi, 0))
 	b:Spot("OpsCommander", CFrame.new(cx + 9, 3.4, cz + 5) * CFrame.Angles(0, math.rad(20), 0))
-	b:Spot("OpsTeamA", CFrame.new(cx - 18, 3.4, cz + 10) * CFrame.Angles(0, math.pi, 0))
-	b:Spot("OpsTeamB", CFrame.new(cx + 18, 3.4, cz + 10) * CFrame.Angles(0, math.pi, 0))
+	b:Spot("OpsTeamA", CFrame.new(cx - 15.5, 3.4, cz + 11.2) * CFrame.Angles(0, math.pi, 0))
+	b:Spot("OpsTeamB", CFrame.new(cx + 15.5, 3.4, cz + 11.2) * CFrame.Angles(0, math.pi, 0))
 	b:Spot("CommandFront", CFrame.new(cx, 3, cz - 42) * CFrame.Angles(0, math.pi, 0))
 
 	-- ساحة العرض ومنصة التخرج
