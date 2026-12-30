@@ -9,14 +9,16 @@ local Net = require(ReplicatedStorage.Shared.Network.Net)
 local TrafficGraph = require(ReplicatedStorage.Shared.Utilities.TrafficGraph)
 local TrafficSim = require(ReplicatedStorage.Shared.Utilities.TrafficSim)
 
-local TrafficService = { Name = "TrafficService", Dependencies = { "PlayerService", "TimeService", "EmergencyService" } }
+local TrafficService =
+	{ Name = "TrafficService", Dependencies = { "PlayerService", "TimeService", "EmergencyService" } }
 
 TrafficService.StepSeconds = 0.1
 TrafficService.SnapshotEvery = 2 -- كل خطوتين = 5 لقطات بالثانية
 local BYTES_PER_CAR = 14
 
 function TrafficService.Init(self: any, context: any)
-	self.Players, self.Time, self.Emergency = context.Services.PlayerService, context.Services.TimeService, context.Services.EmergencyService
+	self.Players, self.Time, self.Emergency =
+		context.Services.PlayerService, context.Services.TimeService, context.Services.EmergencyService
 	self.Graph = TrafficGraph.build(MapData.Roads, MapData.RoadClasses)
 	self.Sim = TrafficSim.new(self.Graph, 20250)
 	self.Enabled = true
@@ -122,7 +124,11 @@ function TrafficService._snapshot(self: any, player: Player, center: Vector3)
 		buffer.writei16(data, at + 2, math.clamp(math.round(car.position.X * 2), -32767, 32767))
 		buffer.writei16(data, at + 4, math.clamp(math.round(car.position.Y * 16), -32767, 32767))
 		buffer.writei16(data, at + 6, math.clamp(math.round(car.position.Z * 2), -32767, 32767))
-		buffer.writeu16(data, at + 8, math.floor((math.atan2(car.direction.X, car.direction.Z) / (2 * math.pi) % 1) * 65535))
+		buffer.writeu16(
+			data,
+			at + 8,
+			math.floor((math.atan2(car.direction.X, car.direction.Z) / (2 * math.pi) % 1) * 65535)
+		)
 		buffer.writeu8(data, at + 10, math.clamp(math.floor(car.speed), 0, 255))
 		buffer.writeu8(data, at + 11, car.model % 256)
 		buffer.writeu8(data, at + 12, car.color % 256)

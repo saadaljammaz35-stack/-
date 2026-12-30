@@ -18,12 +18,19 @@ function RelationshipService.Change(self: any, player: Player, npc: string, delt
 	local person = (NPCConfig.People :: any)[npc]
 	assert(person, `unknown npc {npc}`)
 	local profile = self.Data:Get(player)
-	profile.relationships[npc] = math.clamp((profile.relationships[npc] or person.relationship) + delta, 0, 100)
+	profile.relationships[npc] =
+		math.clamp((profile.relationships[npc] or person.relationship) + delta, 0, 100)
 	if memory then
 		self:Remember(player, npc, memory)
 	end
 	if math.abs(delta) >= 3 then
-		self.Data:Notify(player, if delta > 0 then `علاقتك مع {person.name} صارت أقوى` else `{person.name} شايل بخاطره عليك`, if delta > 0 then "good" else "bad")
+		self.Data:Notify(
+			player,
+			if delta > 0
+				then `علاقتك مع {person.name} صارت أقوى`
+				else `{person.name} شايل بخاطره عليك`,
+			if delta > 0 then "good" else "bad"
+		)
 	end
 	self.Data:Touch(player)
 end

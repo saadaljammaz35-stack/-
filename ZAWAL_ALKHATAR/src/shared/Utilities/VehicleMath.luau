@@ -6,7 +6,12 @@ local VehicleMath = {}
 VehicleMath.KMH_PER_STUD = 0.28 * 3.6 -- studs/s -> km/h
 
 -- صلابة النابض ليهبط الجسم مسافة sag تحت وزنه، والتخميد كنسبة من الحرج.
-function VehicleMath.suspension(massPerWheel: number, gravity: number, sag: number, dampingRatio: number): (number, number)
+function VehicleMath.suspension(
+	massPerWheel: number,
+	gravity: number,
+	sag: number,
+	dampingRatio: number
+): (number, number)
 	local stiffness = massPerWheel * gravity / sag
 	local damping = 2 * dampingRatio * math.sqrt(stiffness * massPerWheel)
 	return stiffness, damping
@@ -38,11 +43,15 @@ end
 -- النسبة النهائية الفعلية: تُعاير بحيث تبلغ السيارة سرعتها القصوى قرب الخط الأحمر في آخر غيار.
 function VehicleMath.effectiveFinal(spec: any): number
 	local topSpeed = spec.topSpeedKmh / VehicleMath.KMH_PER_STUD
-	return spec.redlineRPM * 0.93 / (VehicleMath.wheelRPM(topSpeed, spec.wheelRadius) * VehicleMath.topGearRatio(spec))
+	return spec.redlineRPM
+		* 0.93
+		/ (VehicleMath.wheelRPM(topSpeed, spec.wheelRadius) * VehicleMath.topGearRatio(spec))
 end
 
 function VehicleMath.engineRPM(spec: any, speed: number, gear: number): number
-	local rpm = VehicleMath.wheelRPM(math.abs(speed), spec.wheelRadius) * spec.gears[gear] * VehicleMath.effectiveFinal(spec)
+	local rpm = VehicleMath.wheelRPM(math.abs(speed), spec.wheelRadius)
+		* spec.gears[gear]
+		* VehicleMath.effectiveFinal(spec)
 	return math.clamp(rpm, spec.idleRPM, spec.redlineRPM * 1.05)
 end
 
@@ -62,7 +71,13 @@ function VehicleMath.nextGear(spec: any, speed: number, gear: number, throttle: 
 	return gear
 end
 
-function VehicleMath.driveForce(spec: any, mass: number, speed: number, gear: number, throttle: number): number
+function VehicleMath.driveForce(
+	spec: any,
+	mass: number,
+	speed: number,
+	gear: number,
+	throttle: number
+): number
 	local rpm = VehicleMath.engineRPM(spec, speed, gear)
 	local gearRelative = spec.gears[gear] / spec.gears[1]
 	local force = VehicleMath.peakForce(mass, spec.zeroToHundred) * gearRelative ^ 0.55

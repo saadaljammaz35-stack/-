@@ -14,8 +14,18 @@ local BRAKE = 34
 local PHASE_SECONDS = { 14, 3, 14, 3 } -- أخضر المحور الأول، أصفر، أخضر المحور الثاني، أصفر
 
 export type Car = {
-	id: number, path: number, s: number, speed: number, model: number, color: number,
-	nextPath: number?, waiting: number, position: Vector3, direction: Vector3, temperament: number, hold: number?,
+	id: number,
+	path: number,
+	s: number,
+	speed: number,
+	model: number,
+	color: number,
+	nextPath: number?,
+	waiting: number,
+	position: Vector3,
+	direction: Vector3,
+	temperament: number,
+	hold: number?,
 }
 
 function TrafficSim.new(graph: any, seed: number): any
@@ -109,10 +119,18 @@ function TrafficSim.Spawn(self: any, center: Vector3, minRadius: number, maxRadi
 			end
 			if not blocked then
 				local car: Car = {
-					id = self._nextId, path = pathId, s = s, speed = path.speed * 0.6,
-					model = self._rng:NextInteger(1, 1000), color = self._rng:NextInteger(1, 1000),
-					nextPath = self:_pick(path), waiting = 0, position = position, direction = direction,
-					temperament = self._rng:NextNumber(0.85, 1.12), hold = nil,
+					id = self._nextId,
+					path = pathId,
+					s = s,
+					speed = path.speed * 0.6,
+					model = self._rng:NextInteger(1, 1000),
+					color = self._rng:NextInteger(1, 1000),
+					nextPath = self:_pick(path),
+					waiting = 0,
+					position = position,
+					direction = direction,
+					temperament = self._rng:NextNumber(0.85, 1.12),
+					hold = nil,
 				}
 				self._nextId = self._nextId % 60000 + 1
 				self.cars[car.id] = car
@@ -249,7 +267,8 @@ function TrafficSim.Step(self: any, dt: number)
 		local acceleration = ACCEL * (1 - (car.speed / math.max(desired, 0.1)) ^ 2)
 		if gap < math.huge then
 			local approach = car.speed - leaderSpeed
-			local wanted = MIN_GAP + math.max(0, car.speed * 0.9 + car.speed * approach / (2 * math.sqrt(ACCEL * BRAKE)))
+			local wanted = MIN_GAP
+				+ math.max(0, car.speed * 0.9 + car.speed * approach / (2 * math.sqrt(ACCEL * BRAKE)))
 			acceleration = math.min(acceleration, ACCEL * (1 - (wanted / math.max(gap, 0.5)) ^ 2))
 		end
 		car.speed = math.max(0, car.speed + math.clamp(acceleration, -BRAKE * 1.6, ACCEL) * dt)
@@ -286,7 +305,20 @@ end
 
 -- كثافة المرور حسب الساعة: ذروة الصباح والعصر وبعد العشاء.
 function TrafficSim.Density(hour: number): number
-	local curve = { { 0, 0.3 }, { 3, 0.1 }, { 5.5, 0.35 }, { 7, 1 }, { 9, 0.6 }, { 12, 0.7 }, { 14, 0.85 }, { 16.5, 1 }, { 18.5, 0.75 }, { 21, 0.95 }, { 23, 0.55 }, { 24, 0.3 } }
+	local curve = {
+		{ 0, 0.3 },
+		{ 3, 0.1 },
+		{ 5.5, 0.35 },
+		{ 7, 1 },
+		{ 9, 0.6 },
+		{ 12, 0.7 },
+		{ 14, 0.85 },
+		{ 16.5, 1 },
+		{ 18.5, 0.75 },
+		{ 21, 0.95 },
+		{ 23, 0.55 },
+		{ 24, 0.3 },
+	}
 	for index = 2, #curve do
 		if hour <= curve[index][1] then
 			local a, b = curve[index - 1], curve[index]

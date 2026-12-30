@@ -10,10 +10,24 @@ function EnvironmentGenerator.ground(b: any, data: any, studs: number): number
 	local top = EnvironmentGenerator.GroundTop
 	for _, p in data.plates do
 		local x0, z0, x1, z1 = p[1] * studs, p[2] * studs, p[3] * studs, p[4] * studs
-		g:Part("Ground", Vector3.new(x1 - x0, 2, z1 - z0), Vector3.new((x0 + x1) / 2, top - 1, (z0 + z1) / 2), Palette.Sand, Enum.Material.Sand, { shadow = false })
+		g:Part(
+			"Ground",
+			Vector3.new(x1 - x0, 2, z1 - z0),
+			Vector3.new((x0 + x1) / 2, top - 1, (z0 + z1) / 2),
+			Palette.Sand,
+			Enum.Material.Sand,
+			{ shadow = false }
+		)
 	end
 	for _, t in data.triangles do
-		g:Triangle(Vector3.new(t[1] * studs, top, t[2] * studs), Vector3.new(t[3] * studs, top, t[4] * studs), Vector3.new(t[5] * studs, top, t[6] * studs), 2, Palette.Sand, Enum.Material.Sand)
+		g:Triangle(
+			Vector3.new(t[1] * studs, top, t[2] * studs),
+			Vector3.new(t[3] * studs, top, t[4] * studs),
+			Vector3.new(t[5] * studs, top, t[6] * studs),
+			2,
+			Palette.Sand,
+			Enum.Material.Sand
+		)
 	end
 	return #data.plates
 end
@@ -40,7 +54,13 @@ function EnvironmentGenerator.edges(b: any, mapData: any, network: any): number
 				local frame = CFrame.lookAt(node.position + inward * 8, node.position + inward * 40)
 				local width = edge.road.width
 				for index = 1, math.max(2, math.floor(width / 7)) do
-					g:Part("Barrier", Vector3.new(6.4, 3.4, 1.8), frame * CFrame.new(-width / 2 + (index - 0.5) * 7, 1.7, 0), if index % 2 == 0 then Palette.White else Palette.Red, Enum.Material.Concrete)
+					g:Part(
+						"Barrier",
+						Vector3.new(6.4, 3.4, 1.8),
+						frame * CFrame.new(-width / 2 + (index - 0.5) * 7, 1.7, 0),
+						if index % 2 == 0 then Palette.White else Palette.Red,
+						Enum.Material.Concrete
+					)
 				end
 				count += 1
 			end

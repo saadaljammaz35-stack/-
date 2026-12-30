@@ -9,7 +9,10 @@ local Net = require(ReplicatedStorage.Shared.Network.Net)
 local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 local Tags = require(ReplicatedStorage.Shared.Constants.Tags)
 
-local InteractionService = { Name = "InteractionService", Dependencies = { "DataService", "PlayerService", "WorldStateService", "InventoryService" } }
+local InteractionService = {
+	Name = "InteractionService",
+	Dependencies = { "DataService", "PlayerService", "WorldStateService", "InventoryService" },
+}
 
 export type Handler = (player: Player, instance: Instance, payload: any?) -> boolean?
 
@@ -46,7 +49,12 @@ local function positionOf(instance: Instance): Vector3
 end
 InteractionService.PositionOf = positionOf
 
-function InteractionService.Perform(self: any, player: Player, instance: Instance, payload: any?): (boolean, string?)
+function InteractionService.Perform(
+	self: any,
+	player: Player,
+	instance: Instance,
+	payload: any?
+): (boolean, string?)
 	if not instance:HasTag(Tags.Interactable) or not instance:IsDescendantOf(workspace) then
 		return false, "not interactable"
 	end
@@ -54,8 +62,11 @@ function InteractionService.Perform(self: any, player: Player, instance: Instanc
 		return false, "no profile"
 	end
 	local root = self.Players:Root(player)
-	local range: number = ((instance:GetAttribute("Range") or GameConfig.Interaction.Range) :: any) + GameConfig.Interaction.ServerRangeSlack
-	local size: number = if instance:IsA("Model") then instance:GetExtentsSize().Magnitude / 2 else (instance :: BasePart).Size.Magnitude / 2
+	local range: number = ((instance:GetAttribute("Range") or GameConfig.Interaction.Range) :: any)
+		+ GameConfig.Interaction.ServerRangeSlack
+	local size: number = if instance:IsA("Model")
+		then instance:GetExtentsSize().Magnitude / 2
+		else (instance :: BasePart).Size.Magnitude / 2
 	if not root or (positionOf(instance) - root.Position).Magnitude > range + size then
 		return false, "too far"
 	end
@@ -134,9 +145,9 @@ function InteractionService._builtin(self: any)
 		end
 		Net.Event("ShowPanel"):FireClient(player, { panel = "Phone" })
 	end)
-	self:Register("ChangeClothes", function(player, _instance, payload)
+	self:Register("ChangeClothes", function(player, instance, payload)
 		if payload == nil then
-			Net.Event("ShowPanel"):FireClient(player, { panel = "Wardrobe" })
+			Net.Event("ShowPanel"):FireClient(player, { panel = "Wardrobe", instance = instance })
 			return
 		end
 		if payload == "military" or payload == "thobe" or payload == "sport" or payload == "sleep" then
@@ -159,12 +170,16 @@ function InteractionService.Sit(self: any, player: Player, instance: Instance)
 	if not humanoid or humanoid.SeatPart then
 		return
 	end
-	local part = if instance:IsA("Model") then (instance.PrimaryPart or instance:FindFirstChildWhichIsA("BasePart", true)) else instance :: BasePart
+	local part = if instance:IsA("Model")
+		then (instance.PrimaryPart or instance:FindFirstChildWhichIsA("BasePart", true))
+		else instance :: BasePart
 	if not part then
 		return
 	end
 	local face: any = instance:GetAttribute("FaceYaw")
-	local base = CFrame.new(part.Position + Vector3.new(0, part.Size.Y / 2, 0)) * part.CFrame.Rotation * CFrame.Angles(0, math.rad(face or 0), 0)
+	local base = CFrame.new(part.Position + Vector3.new(0, part.Size.Y / 2, 0))
+		* part.CFrame.Rotation
+		* CFrame.Angles(0, math.rad(face or 0), 0)
 	local seat = Instance.new("Seat")
 	seat.Name = "TemporarySeat"
 	seat.Size = Vector3.new(1.6, 0.2, 1.6)

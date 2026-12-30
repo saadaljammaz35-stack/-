@@ -12,18 +12,36 @@ local Tags = require(ReplicatedStorage.Shared.Constants.Tags)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local VehicleMath = require(ReplicatedStorage.Shared.Utilities.VehicleMath)
 
-local VehicleService = { Name = "VehicleService", Dependencies = { "DataService", "PlayerService", "InteractionService", "InventoryService", "EconomyService", "PhoneService", "TrafficService" } }
+local VehicleService = {
+	Name = "VehicleService",
+	Dependencies = {
+		"DataService",
+		"PlayerService",
+		"InteractionService",
+		"InventoryService",
+		"EconomyService",
+		"PhoneService",
+		"TrafficService",
+	},
+}
 
 local COLORS = {
-	Color3.fromRGB(236, 236, 232), Color3.fromRGB(196, 184, 160), Color3.fromRGB(34, 36, 40), Color3.fromRGB(120, 124, 130),
-	Color3.fromRGB(150, 24, 28), Color3.fromRGB(30, 56, 104), Color3.fromRGB(44, 74, 56),
+	Color3.fromRGB(236, 236, 232),
+	Color3.fromRGB(196, 184, 160),
+	Color3.fromRGB(34, 36, 40),
+	Color3.fromRGB(120, 124, 130),
+	Color3.fromRGB(150, 24, 28),
+	Color3.fromRGB(30, 56, 104),
+	Color3.fromRGB(44, 74, 56),
 }
 VehicleService.Colors = COLORS
 
 function VehicleService.Init(self: any, context: any)
 	local services = context.Services
-	self.Data, self.Players, self.Interaction, self.Inventory = services.DataService, services.PlayerService, services.InteractionService, services.InventoryService
-	self.Economy, self.Phone, self.Traffic = services.EconomyService, services.PhoneService, services.TrafficService
+	self.Data, self.Players, self.Interaction, self.Inventory =
+		services.DataService, services.PlayerService, services.InteractionService, services.InventoryService
+	self.Economy, self.Phone, self.Traffic =
+		services.EconomyService, services.PhoneService, services.TrafficService
 	self.Entered = Signal.new()
 	self.Exited = Signal.new()
 	self._folder = Instance.new("Folder")
@@ -43,7 +61,9 @@ function VehicleService.Start(self: any)
 		return self:Wash(player)
 	end)
 	self.Interaction:Register("OpenDealer", function(player)
-		require(ReplicatedStorage.Shared.Network.Net).Event("ShowPanel"):FireClient(player, { panel = "Dealer" })
+		require(ReplicatedStorage.Shared.Network.Net)
+			.Event("ShowPanel")
+			:FireClient(player, { panel = "Dealer" })
 	end)
 	self.Phone:Register("car_buy", function(player, payload)
 		if type(payload) == "table" then
@@ -129,7 +149,12 @@ function VehicleService.Spawn(self: any, player: Player, record: any, frame: CFr
 	local chassis = model.PrimaryPart :: BasePart
 	model:PivotTo(ground * CFrame.new(0, chassis.Position.Y, 0))
 	model.Parent = self._folder
-	local stiffness, damping = VehicleMath.suspension(chassis.AssemblyMass / 4, workspace.Gravity, spec.suspensionSag, spec.suspensionDamping)
+	local stiffness, damping = VehicleMath.suspension(
+		chassis.AssemblyMass / 4,
+		workspace.Gravity,
+		spec.suspensionSag,
+		spec.suspensionDamping
+	)
 	for _, spring in model:GetDescendants() do
 		if spring:IsA("SpringConstraint") then
 			spring.Stiffness, spring.Damping = stiffness, damping
@@ -137,7 +162,15 @@ function VehicleService.Spawn(self: any, player: Player, record: any, frame: CFr
 	end
 	model:SetAttribute("Mass", chassis.AssemblyMass)
 	local seat = model:FindFirstChild("DriverSeat") :: VehicleSeat
-	local car = { model = model, record = record, spec = spec, seat = seat, position = chassis.Position, fineAt = 0, emptyNotified = false }
+	local car = {
+		model = model,
+		record = record,
+		spec = spec,
+		seat = seat,
+		position = chassis.Position,
+		fineAt = 0,
+		emptyNotified = false,
+	}
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		self:_occupant(car)
 	end)
@@ -218,13 +251,19 @@ function VehicleService.Command(self: any, player: Player, command: any, value: 
 	local model = car.model
 	if command == "engine" then
 		if not model:GetAttribute("Engine") and model:GetAttribute("Fuel") <= 0 then
-			self.Data:Notify(player, "ما فيها بنزين. استدعِ السيارة من تطبيق السيارات يعبونها لك", "bad")
+			self.Data:Notify(
+				player,
+				"ما فيها بنزين. استدعِ السيارة من تطبيق السيارات يعبونها لك",
+				"bad"
+			)
 			return
 		end
 		model:SetAttribute("Engine", not model:GetAttribute("Engine"))
 	elseif command == "lights" then
 		model:SetAttribute("Lights", not model:GetAttribute("Lights"))
-	elseif command == "signal" and (value == "left" or value == "right" or value == "hazard" or value == "off") then
+	elseif
+		command == "signal" and (value == "left" or value == "right" or value == "hazard" or value == "off")
+	then
 		model:SetAttribute("Signal", if model:GetAttribute("Signal") == value then "off" else value)
 	elseif command == "horn" then
 		model:SetAttribute("Horn", value == true)
@@ -246,7 +285,9 @@ function VehicleService.Exit(self: any, player: Player)
 		humanoid.Sit = false
 		task.wait(0.1)
 		local side = car.model.PrimaryPart.CFrame * CFrame.new(-car.spec.size.X / 2 - 2.6, 2.4, 0)
-		character:PivotTo(CFrame.lookAt(side.Position, side.Position + side.LookVector * Vector3.new(1, 0, 1)))
+		character:PivotTo(
+			CFrame.lookAt(side.Position, side.Position + side.LookVector * Vector3.new(1, 0, 1))
+		)
 	end
 end
 
@@ -260,22 +301,43 @@ function VehicleService._tick(self: any, player: Player, car: any, dt: number)
 		self:Rescue(player)
 		return
 	end
+	-- انقلبت؟ نرجعها على كفراتها بعد ثلاث ثواني.
+	car.flipped = if chassis.CFrame.UpVector.Y < 0.25 then (car.flipped or 0) + dt else 0
+	if car.flipped > 3 then
+		car.flipped = 0
+		car.position = chassis.Position
+		self:Rescue(player)
+		return
+	end
 	local distance = math.min((chassis.Position - car.position).Magnitude, 220 * dt * 2)
 	car.position = chassis.Position
 	if not car.model:GetAttribute("Engine") then
 		return
 	end
 	local speed = distance / dt
-	local fuel = math.max(0, car.model:GetAttribute("Fuel") - VehicleMath.fuelUsed(car.spec, distance, math.clamp(speed / 90, 0, 1), dt))
+	local fuel = math.max(
+		0,
+		car.model:GetAttribute("Fuel")
+			- VehicleMath.fuelUsed(car.spec, distance, math.clamp(speed / 90, 0, 1), dt)
+	)
 	car.model:SetAttribute("Fuel", fuel)
 	car.record.fuel = fuel
-	car.record.dirt = math.clamp((car.record.dirt or 0) + distance / 260000 * (if workspace:GetAttribute("Weather") == "dust" then 5 else 1), 0, 1)
+	car.record.dirt = math.clamp(
+		(car.record.dirt or 0)
+			+ distance / 260000 * (if workspace:GetAttribute("Weather") == "dust" then 5 else 1),
+		0,
+		1
+	)
 	if fuel <= 0 then
 		car.model:SetAttribute("Engine", false)
 		self.Data:Notify(player, "خلص البنزين", "bad")
 	elseif fuel < car.spec.tank * 0.12 and not car.emptyNotified then
 		car.emptyNotified = true
-		self.Data:Notify(player, "البنزين قرب يخلص. أقرب محطة: محطة الواحة", "bad")
+		self.Data:Notify(
+			player,
+			"البنزين قرب يخلص. أقرب محطة: محطة الواحة",
+			"bad"
+		)
 	end
 	local kmh = speed * VehicleMath.KMH_PER_STUD
 	if kmh > 165 and os.clock() > car.fineAt and workspace:GetAttribute("EmergencyState") == "NORMAL" then
@@ -283,7 +345,11 @@ function VehicleService._tick(self: any, player: Player, car: any, dt: number)
 		local profile = self.Data:Get(player)
 		local fine = math.min(EconomyConfig.TrafficFine, profile.money)
 		if self.Economy:Spend(player, fine, "مخالفة سرعة") then
-			self.Phone:Message(player, "المرور", "تم رصد مخالفة تجاوز السرعة. لا تسرع، أهلك ينتظرونك.")
+			self.Phone:Message(
+				player,
+				"المرور",
+				"تم رصد مخالفة تجاوز السرعة. لا تسرع، أهلك ينتظرونك."
+			)
 		end
 	end
 end
@@ -306,7 +372,13 @@ function VehicleService.Refuel(self: any, player: Player): boolean
 		self.Data:Notify(player, "رصيدك ما يكفي للبنزين", "bad")
 		return false
 	end
-	if self.Economy:Spend(player, liters * EconomyConfig.FuelPricePerUnit, "بنزين - محطة الواحة") then
+	if
+		self.Economy:Spend(
+			player,
+			liters * EconomyConfig.FuelPricePerUnit,
+			"بنزين - محطة الواحة"
+		)
+	then
 		car.model:SetAttribute("Fuel", car.model:GetAttribute("Fuel") + liters)
 		car.record.fuel = car.model:GetAttribute("Fuel")
 		car.emptyNotified = false
@@ -349,10 +421,16 @@ function VehicleService.Buy(self: any, player: Player, modelId: any, colorIndex:
 	if not self.Economy:Spend(player, spec.price, `شراء {spec.name}`) then
 		return false
 	end
-	local color = COLORS[if type(colorIndex) == "number" then math.clamp(math.floor(colorIndex), 1, #COLORS) else 1]
+	local color =
+		COLORS[if type(colorIndex) == "number" then math.clamp(math.floor(colorIndex), 1, #COLORS) else 1]
 	local record = {
-		id = `v{os.time()}_{#profile.vehicles + 1}`, model = modelId, fuel = spec.tank * 0.6, dirt = 0,
-		plate = `ح ز م {require(ReplicatedStorage.Shared.Utilities.Format).arabicDigits(tostring(100 + (os.time() + #profile.vehicles * 37) % 900))}`,
+		id = `v{os.time()}_{#profile.vehicles + 1}`,
+		model = modelId,
+		fuel = spec.tank * 0.6,
+		dirt = 0,
+		plate = `ح ز م {require(ReplicatedStorage.Shared.Utilities.Format).arabicDigits(
+			tostring(100 + (os.time() + #profile.vehicles * 37) % 900)
+		)}`,
 		color = { math.round(color.R * 255), math.round(color.G * 255), math.round(color.B * 255) },
 	}
 	table.insert(profile.vehicles, record)
@@ -363,7 +441,13 @@ function VehicleService.Buy(self: any, player: Player, modelId: any, colorIndex:
 	local position = self.Players:Position(player)
 	local atDealer = position and (position - Spots.Get("DealerDelivery").Position).Magnitude < 260
 	self:Spawn(player, record, Spots.Upright(if atDealer then "DealerDelivery" else "HomeDriveway"))
-	self.Phone:Message(player, "معرض السيارات", `مبروك {spec.name}. {if atDealer then "سيارتك جاهزة قدام المعرض" else "وصلناها قدام بيتك"}.`)
+	self.Phone:Message(
+		player,
+		"معرض السيارات",
+		`مبروك {spec.name}. {if atDealer
+			then "سيارتك جاهزة قدام المعرض"
+			else "وصلناها قدام بيتك"}.`
+	)
 	self.Data:Touch(player)
 	self.Data:Save(player, "vehicle purchase")
 	return true
@@ -373,7 +457,10 @@ function VehicleService.Select(self: any, player: Player, id: any)
 	if type(id) == "string" and self:Owned(player, id) then
 		self.Data:Get(player).activeVehicle = id
 		self.Data:Touch(player)
-		self.Data:Notify(player, "تم اختيار السيارة. اطلب إحضارها إذا احتجتها")
+		self.Data:Notify(
+			player,
+			"تم اختيار السيارة. اطلب إحضارها إذا احتجتها"
+		)
 	end
 end
 
@@ -393,7 +480,13 @@ function VehicleService.Summon(self: any, player: Player): boolean
 		return false
 	end
 	local side = Vector3.new(-direction.Z, 0, direction.X) * 4
-	local model = self:SpawnActive(player, CFrame.lookAt(point + side + Vector3.new(0, 2.6, 0), point + side + direction * 10 + Vector3.new(0, 2.6, 0)))
+	local model = self:SpawnActive(
+		player,
+		CFrame.lookAt(
+			point + side + Vector3.new(0, 2.6, 0),
+			point + side + direction * 10 + Vector3.new(0, 2.6, 0)
+		)
+	)
 	if model:GetAttribute("Fuel") < 8 then
 		model:SetAttribute("Fuel", 8)
 	end
@@ -407,7 +500,9 @@ function VehicleService.Rescue(self: any, player: Player)
 	if car then
 		local point, direction = self.Traffic:NearestLane(car.position)
 		if point and direction then
-			car.model:PivotTo(CFrame.lookAt(point + Vector3.new(0, 3, 0), point + direction * 10 + Vector3.new(0, 3, 0)))
+			car.model:PivotTo(
+				CFrame.lookAt(point + Vector3.new(0, 3, 0), point + direction * 10 + Vector3.new(0, 3, 0))
+			)
 			car.model.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
 			car.position = point
 		end

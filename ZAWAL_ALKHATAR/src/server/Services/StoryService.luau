@@ -10,16 +10,34 @@ local Net = require(ReplicatedStorage.Shared.Network.Net)
 local StepHandlers = require(script.Parent.Parent.Story.StepHandlers)
 local StoryRunner = require(script.Parent.Parent.Story.StoryRunner)
 
-local StoryService = { Name = "StoryService", Dependencies = {
-	"DataService", "PlayerService", "TimeService", "WeatherService", "EmergencyService", "NPCService", "MissionService", "DialogueService", "EconomyService", "PhoneService",
-	"RelationshipService", "PromotionService", "VehicleService", "InventoryService", "WorldStateService", "CheckpointService", "HousingService",
-} }
+local StoryService = {
+	Name = "StoryService",
+	Dependencies = {
+		"DataService",
+		"PlayerService",
+		"TimeService",
+		"WeatherService",
+		"EmergencyService",
+		"NPCService",
+		"MissionService",
+		"DialogueService",
+		"EconomyService",
+		"PhoneService",
+		"RelationshipService",
+		"PromotionService",
+		"VehicleService",
+		"InventoryService",
+		"WorldStateService",
+		"CheckpointService",
+		"HousingService",
+	},
+}
 
 function StoryService.Init(self: any, context: any)
 	self.Services = context.Services
 	self.Data, self.Players = context.Services.DataService, context.Services.PlayerService
 	self.Chapters = {} :: { any }
-	self.SideMissions = (require :: any)((script.Parent.Parent.Story :: any).SideMissions)
+	self.SideMissions = require(ReplicatedStorage.Shared.Config.SideMissionsConfig) :: any
 	self._runners = {} :: { [Player]: any }
 	self._side = {} :: { [Player]: any }
 	for index = 1, 8 do
@@ -58,9 +76,18 @@ function StoryService.Start(self: any)
 	self.Players.Ready:Connect(function(player, profile, status)
 		self.Services.WorldStateService:Restore(profile)
 		self.Services.HousingService:ApplyFurniture(profile)
+		if profile.world.memorialPalm then
+			self.Services.HousingService:PlantPalm()
+		end
 		Net.Event("StoryEvent"):FireClient(player, {
-			kind = "menu", fresh = status == "new", chapter = profile.story.chapter, title = self.Chapters[profile.story.chapter] and self.Chapters[profile.story.chapter].title or "الحياة بعد الخطر",
-			finished = profile.story.finished, storage = self.Data._store.Mode, host = self.Players.Host == player,
+			kind = "menu",
+			fresh = status == "new",
+			chapter = profile.story.chapter,
+			title = self.Chapters[profile.story.chapter] and self.Chapters[profile.story.chapter].title
+				or "الحياة بعد الخطر",
+			finished = profile.story.finished,
+			storage = self.Data._store.Mode,
+			host = self.Players.Host == player,
 		})
 	end)
 	self.Players.Leaving:Connect(function(player)
@@ -71,6 +98,11 @@ function StoryService.Start(self: any)
 	end)
 	self.Services.PhoneService:Register("mission_start", function(player, id)
 		self:StartSide(player, id)
+	end)
+	self.Services.PhoneService:Register("call_out", function(player, id)
+		if self:IsIdle(player) then
+			self.Services.NPCService:CallOut(player, id)
+		end
 	end)
 	self.Services.PhoneService:Register("mission_cancel", function(player)
 		self:CancelSide(player)
@@ -83,7 +115,11 @@ end
 -- اللاعب حر: لا مشهد ولا حوار ولا مهمة دفاع.
 function StoryService.IsIdle(self: any, player: Player): boolean
 	local runner = self._runners[player]
-	return not (runner and runner.cinematic) and not self.Services.DialogueService:IsActive(player) and self.Services.EmergencyService._sessions[player] == nil and self._side[player] == nil and self.Services.EmergencyService:State() == "NORMAL"
+	return not (runner and runner.cinematic)
+		and not self.Services.DialogueService:IsActive(player)
+		and self.Services.EmergencyService._sessions[player] == nil
+		and self._side[player] == nil
+		and self.Services.EmergencyService:State() == "NORMAL"
 end
 
 function StoryService._runner(self: any, player: Player): any
@@ -94,11 +130,24 @@ function StoryService._runner(self: any, player: Player): any
 			self.Services.CheckpointService:Save(player)
 		end,
 		chapterStart = function(chapter)
-			Net.Event("StoryEvent"):FireClient(player, { kind = "chapter", number = chapter.number, title = chapter.title, subtitle = chapter.subtitle })
+			Net.Event("StoryEvent"):FireClient(player, {
+				kind = "chapter",
+				number = chapter.number,
+				title = chapter.title,
+				subtitle = chapter.subtitle,
+			})
 		end,
 		chapterEnd = function(chapter)
-			self.Services.EconomyService:Reward(player, { xp = EconomyConfig.XP.ChapterComplete, title = "إكمال فصل" })
-			Net.Event("StoryEvent"):FireClient(player, { kind = "chapter_done", number = chapter.number, title = chapter.title, next = self.Chapters[chapter.number + 1] and self.Chapters[chapter.number + 1].title })
+			self.Services.EconomyService:Reward(
+				player,
+				{ xp = EconomyConfig.XP.ChapterComplete, title = "إكمال فصل" }
+			)
+			Net.Event("StoryEvent"):FireClient(player, {
+				kind = "chapter_done",
+				number = chapter.number,
+				title = chapter.title,
+				next = self.Chapters[chapter.number + 1] and self.Chapters[chapter.number + 1].title,
+			})
 			task.wait(6)
 		end,
 	})
@@ -110,7 +159,10 @@ function StoryService.Begin(self: any, player: Player)
 		return
 	end
 	if self.Players.Host ~= player then
-		self.Data:Notify(player, "القصة تخص صاحب السيرفر. تقدر تتجول معه في الحي")
+		self.Data:Notify(
+			player,
+			"القصة تخص صاحب السيرفر. تقدر تتجول معه في الحي"
+		)
 		return
 	end
 	local runner = self:_runner(player)
@@ -132,7 +184,11 @@ function StoryService.Begin(self: any, player: Player)
 		end)
 		if not ok then
 			Log.warn("Story", `chapter {profile.story.chapter} step {profile.story.step}: {message}`)
-			self.Data:Notify(player, "صار خطأ في المشهد. افتح الإعدادات واختر: ارجع لآخر نقطة حفظ", "bad")
+			self.Data:Notify(
+				player,
+				"صار خطأ في المشهد. افتح الإعدادات واختر: ارجع لآخر نقطة حفظ",
+				"bad"
+			)
 		end
 	end)
 end
@@ -212,14 +268,29 @@ function StoryService.StartSide(self: any, player: Player, id: any): boolean
 	for _, mission in self:Available(player) do
 		if mission.id == id then
 			-- ملف ظل: نفس بيانات اللاعب، لكن خطوات المهمة لا تلمس تقدم القصة الرئيسية.
-			local shadow = setmetatable({ story = { chapter = 1, step = 1, flags = profile.story.flags, completed = {}, endings = {}, finished = false, context = {} } }, { __index = profile })
+			local shadow = setmetatable({
+				story = {
+					chapter = 1,
+					step = 1,
+					flags = profile.story.flags,
+					completed = {},
+					endings = {},
+					finished = false,
+					context = {},
+				},
+			}, { __index = profile })
 			local chapter = { number = 1, title = mission.title, subtitle = "", steps = mission.steps }
-			local runner = StoryRunner.new({ chapter }, StepHandlers.build(self.Services, player, "side"), shadow, {})
+			local runner = StoryRunner.new(
+				{ chapter },
+				StepHandlers.build(self.Services, player, "side"),
+				shadow,
+				{}
+			)
 			self._side[player] = runner
 			profile.missions.active = { [id] = true }
 			self.Data:Touch(player)
 			task.spawn(function()
-				local ok, finished = pcall(function()
+				local ok, finished: any = pcall(function()
 					return runner:Run()
 				end)
 				self._side[player] = nil

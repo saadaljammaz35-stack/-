@@ -3,16 +3,24 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 
-local CheckpointService = { Name = "CheckpointService", Dependencies = { "DataService", "PlayerService", "VehicleService" } }
+local CheckpointService =
+	{ Name = "CheckpointService", Dependencies = { "DataService", "PlayerService", "VehicleService" } }
 
 function CheckpointService.Init(self: any, context: any)
 	local services = context.Services
-	self.Data, self.Players, self.Vehicles = services.DataService, services.PlayerService, services.VehicleService
+	self.Data, self.Players, self.Vehicles =
+		services.DataService, services.PlayerService, services.VehicleService
 end
 
 local function pack(frame: CFrame): { number }
 	local p, l = frame.Position, frame.LookVector
-	return { math.round(p.X * 10) / 10, math.round(p.Y * 10) / 10, math.round(p.Z * 10) / 10, math.round(l.X * 100) / 100, math.round(l.Z * 100) / 100 }
+	return {
+		math.round(p.X * 10) / 10,
+		math.round(p.Y * 10) / 10,
+		math.round(p.Z * 10) / 10,
+		math.round(l.X * 100) / 100,
+		math.round(l.Z * 100) / 100,
+	}
 end
 
 function CheckpointService.Unpack(self: any, data: { number }): CFrame

@@ -6,11 +6,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CharacterGenerator = require(ReplicatedStorage.WorldGen.Characters.CharacterGenerator)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Guard = require(script.Parent.Parent.Systems.Guard)
+local Net = require(ReplicatedStorage.Shared.Network.Net)
 local RanksConfig = require(ReplicatedStorage.Shared.Config.RanksConfig)
 local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 local Spots = require(ReplicatedStorage.Shared.Utilities.Spots)
 
-local PlayerService = { Name = "PlayerService", Dependencies = { "DataService", "TimeService" }, Critical = true }
+local PlayerService =
+	{ Name = "PlayerService", Dependencies = { "DataService", "TimeService" }, Critical = true }
 
 function PlayerService.Init(self: any, context: any)
 	self.Data = context.Services.DataService
@@ -36,7 +38,10 @@ function PlayerService.Start(self: any)
 	Guard.connect("SettingsChanged", 4, 10, function(player, key, value)
 		local profile = self.Data:Get(player)
 		if profile and type(key) == "string" and type(value) == type(profile.settings[key]) then
-			profile.settings[key] = if type(value) == "number" then math.clamp(Guard.finite(value) or 1, 0, 5) elseif type(value) == "string" then string.sub(value, 1, 16) else value
+			profile.settings[key] = if type(value) == "number"
+				then math.clamp(Guard.finite(value) or 1, 0, 5)
+				elseif type(value) == "string" then string.sub(value, 1, 16)
+				else value
 		end
 	end)
 	Players.PlayerAdded:Connect(function(player)
@@ -67,7 +72,11 @@ function PlayerService._join(self: any, player: Player)
 	end
 	if not profile then
 		-- لا نلعب بحفظ افتراضي فوق حفظ لم نستطع قراءته.
-		player:Kick(if status == "locked" then "حفظك مفتوح في سيرفر ثاني. انتظر كم دقيقة وارجع ادخل." else "تعذر تحميل حفظك وما راح نغامر فيه. جرب بعد شوي.")
+		player:Kick(
+			if status == "locked"
+				then "حفظك مفتوح في سيرفر ثاني. انتظر كم دقيقة وارجع ادخل."
+				else "تعذر تحميل حفظك وما راح نغامر فيه. جرب بعد شوي."
+		)
 		return
 	end
 	if not self.Host then
@@ -98,6 +107,7 @@ function PlayerService.Spawn(self: any, player: Player, frame: CFrame)
 	player:LoadCharacterAsync()
 	local character = player.Character :: Model
 	character:PivotTo(frame)
+	Net.Event("StoryEvent"):FireClient(player, { kind = "face", look = frame.LookVector })
 	local profile = self.Data:Get(player)
 	self:SetOutfit(player, profile.outfit)
 	self:SetMode(player, "walk")
@@ -130,6 +140,7 @@ function PlayerService.Teleport(self: any, player: Player, target: string | CFra
 		task.wait(0.15)
 	end
 	character:PivotTo(frame)
+	Net.Event("StoryEvent"):FireClient(player, { kind = "face", look = frame.LookVector })
 end
 
 function PlayerService.Root(self: any, player: Player): BasePart?
@@ -161,7 +172,10 @@ function PlayerService.SetMode(self: any, player: Player, mode: string)
 		local move = GameConfig.Movement
 		local profile = self.Data:Get(player)
 		local tired = profile ~= nil and (profile.needs.energy < 8 or profile.needs.hunger < 5)
-		humanoid.WalkSpeed = if mode == "crouch" then move.CrouchSpeed elseif mode == "sprint" and not tired then move.SprintSpeed else move.WalkSpeed
+		humanoid.WalkSpeed = if mode == "crouch"
+			then move.CrouchSpeed
+			elseif mode == "sprint" and not tired then move.SprintSpeed
+			else move.WalkSpeed
 	end
 end
 
@@ -172,7 +186,13 @@ function PlayerService._needs(self: any, player: Player, profile: any)
 	needs.energy = math.clamp(needs.energy - config.EnergyPerGameHour, 0, 100)
 	local now = math.min(needs.hunger, needs.energy)
 	if before > config.LowThreshold and now <= config.LowThreshold then
-		self.Data:Notify(player, if needs.hunger < needs.energy then "جوعان... كل لك شي" else "تعبان... تحتاج نوم أو قهوة", "bad")
+		self.Data:Notify(
+			player,
+			if needs.hunger < needs.energy
+				then "جوعان... كل لك شي"
+				else "تعبان... تحتاج نوم أو قهوة",
+			"bad"
+		)
 	end
 	self.Data:Touch(player)
 end

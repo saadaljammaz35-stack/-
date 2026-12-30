@@ -6,7 +6,9 @@ local EmergencyConfig = require(script.Parent.Parent.Config.EmergencyConfig)
 local TableUtil = require(script.Parent.TableUtil)
 
 export type Round = {
-	index: number, kind: string, seconds: number,
+	index: number,
+	kind: string,
+	seconds: number,
 	public: any, -- ما يراه اللاعب
 	secret: any, -- الجواب يبقى على الخادم
 }
@@ -72,13 +74,25 @@ function PuzzleLogic.makeRound(index: number, difficulty: any, rng: Random): Rou
 				answer = optionIndex
 			end
 		end
-		return { index = index, kind = kind, seconds = seconds, public = { code = code, options = options }, secret = answer }
+		return {
+			index = index,
+			kind = kind,
+			seconds = seconds,
+			public = { code = code, options = options },
+			secret = answer,
+		}
 	elseif kind == "sequence" then
 		local order = {}
 		for _ = 1, difficulty.sequence do
 			table.insert(order, rng:NextInteger(1, 4))
 		end
-		return { index = index, kind = kind, seconds = seconds + difficulty.sequence, public = { order = order, pads = 4 }, secret = order }
+		return {
+			index = index,
+			kind = kind,
+			seconds = seconds + difficulty.sequence,
+			public = { order = order, pads = 4 },
+			secret = order,
+		}
 	elseif kind == "team" then
 		-- كل فرد في الفريق له تخصص، وكل قطاع يطلب تخصصًا.
 		local skills = pick(rng, 3)
@@ -88,12 +102,20 @@ function PuzzleLogic.makeRound(index: number, difficulty: any, rng: Random): Rou
 		for sector, need in needs do
 			answer[sector] = table.find(skills, need) :: number
 		end
-		return { index = index, kind = kind, seconds = seconds, public = { skills = skills, needs = needs }, secret = answer }
+		return {
+			index = index,
+			kind = kind,
+			seconds = seconds,
+			public = { skills = skills, needs = needs },
+			secret = answer,
+		}
 	end
 	local center = rng:NextNumber(0.25, 0.85)
 	local width = math.clamp(0.2 - index * 0.007, 0.1, 0.2)
 	return {
-		index = index, kind = "timing", seconds = seconds,
+		index = index,
+		kind = "timing",
+		seconds = seconds,
 		public = { center = center, width = width, period = math.max(1.1, 2.1 - index * 0.08) },
 		secret = { center = center, width = width },
 	}
@@ -105,7 +127,8 @@ function PuzzleLogic.check(round: Round, answer: any): boolean
 	elseif round.kind == "sequence" or round.kind == "team" then
 		return sameList(answer, round.secret)
 	elseif round.kind == "timing" then
-		return type(answer) == "number" and answer == answer
+		return type(answer) == "number"
+			and answer == answer
 			and math.abs(answer - round.secret.center) <= round.secret.width / 2 + 0.02
 	end
 	return false

@@ -17,4 +17,12 @@ for _ in report.failed do
 	failed += 1
 end
 workspace:SetAttribute("ServerReady", true)
-Log.info("Server", string.format("%d خدمة شغالة، %d فشلت، خلال %.2f ثانية", #report.started, failed, os.clock() - started))
+Log.info(
+	"Server",
+	string.format(
+		"%d خدمة شغالة، %d فشلت، خلال %.2f ثانية",
+		#report.started,
+		failed,
+		os.clock() - started
+	)
+)

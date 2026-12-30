@@ -63,7 +63,12 @@ function SpatialGrid.Query(self: any, position: Vector3, radius: number): { any 
 	return found
 end
 
-function SpatialGrid.Nearest(self: any, position: Vector3, radius: number, filter: ((any) -> boolean)?): (any, number)
+function SpatialGrid.Nearest(
+	self: any,
+	position: Vector3,
+	radius: number,
+	filter: ((any) -> boolean)?
+): (any, number)
 	local best, bestDistance = nil, radius
 	for _, item in self:Query(position, radius) do
 		if not filter or filter(item) then

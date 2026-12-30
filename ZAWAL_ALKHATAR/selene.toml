@@ -4,6 +4,7 @@ exclude = ["tools/**", "tests/**"]
 [lints]
 shadowing = "allow"
 multiple_statements = "allow"
+mixed_table = "allow"
 
 [config]
 unused_variable = { ignore_pattern = "^_|^self$" }

@@ -9,6 +9,7 @@ return {
 		{ id = "News", name = "الأخبار", icon = "▤", color = Color3.fromRGB(196, 62, 52) },
 		{ id = "Camera", name = "الكاميرا", icon = "◉", color = Color3.fromRGB(70, 74, 84) },
 		{ id = "Photos", name = "الصور", icon = "▦", color = Color3.fromRGB(214, 128, 52) },
+		{ id = "Bag", name = "الشنطة", icon = "▣", color = Color3.fromRGB(150, 98, 60) },
 		{ id = "Tasks", name = "المهام", icon = "✓", color = Color3.fromRGB(122, 92, 190) },
 		{ id = "Military", name = "منصة درع", icon = "⛨", color = Color3.fromRGB(98, 104, 66) },
 		{ id = "RealEstate", name = "العقارات", icon = "⌂", color = Color3.fromRGB(168, 118, 72) },

@@ -20,7 +20,10 @@ end
 function Spots.Upright(id: string): CFrame
 	local frame = Spots.Get(id)
 	local look = frame.LookVector * Vector3.new(1, 0, 1)
-	return CFrame.lookAt(frame.Position, frame.Position + (if look.Magnitude > 0.01 then look else Vector3.zAxis))
+	return CFrame.lookAt(
+		frame.Position,
+		frame.Position + (if look.Magnitude > 0.01 then look else Vector3.zAxis)
+	)
 end
 
 return Spots

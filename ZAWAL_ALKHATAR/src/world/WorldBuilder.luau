@@ -55,7 +55,8 @@ local LOTS: { [string]: (b: any, lot: any) -> () } = {
 	base = BaseGenerator.build,
 }
 
-local DAMAGEABLE = { villa = true, apartment = true, clinic = true, school = true, restaurant = true, grocery = true }
+local DAMAGEABLE =
+	{ villa = true, apartment = true, clinic = true, school = true, restaurant = true, grocery = true }
 
 function WorldBuilder.build(parent: Instance, worldData: any): any
 	local context = Builder.context()
@@ -71,7 +72,12 @@ function WorldBuilder.build(parent: Instance, worldData: any): any
 	for index = 1, 9 do
 		local module = worldData:FindFirstChild(`Sidewalks{index}`)
 		if module then
-			stats.sidewalks += SidewalkGenerator.build(walks, (require :: any)(module), MapData.StudsPerMeter, MapData.LotHeight)
+			stats.sidewalks += SidewalkGenerator.build(
+				walks,
+				(require :: any)(module),
+				MapData.StudsPerMeter,
+				MapData.LotHeight
+			)
 		end
 	end
 	local graph = TrafficGraph.build(MapData.Roads, MapData.RoadClasses)

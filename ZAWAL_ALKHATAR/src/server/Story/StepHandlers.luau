@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Network.Net)
+local RanksConfig = require(ReplicatedStorage.Shared.Config.RanksConfig)
 local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 local Spots = require(ReplicatedStorage.Shared.Utilities.Spots)
 
@@ -19,21 +20,43 @@ function StepHandlers.resolveShots(shots: { any }): { any }
 	for _, shot in shots do
 		local lookSpot = shot.lookSpot or shot.spot
 		local eye, target = point(shot.spot, shot.from), point(lookSpot, shot.look)
-		local toEye, toTarget = if shot.to then point(shot.toSpot or shot.spot, shot.to) else eye, if shot.lookTo then point(lookSpot, shot.lookTo) else target
-		table.insert(result, { from = CFrame.lookAt(eye, target), to = CFrame.lookAt(toEye, toTarget), duration = shot.t, fov = shot.fov or 60, fovTo = shot.fovTo or shot.fov or 60, cut = shot.cut })
+		local toEye, toTarget =
+			if shot.to then point(shot.toSpot or shot.spot, shot.to) else eye,
+			if shot.lookTo then point(lookSpot, shot.lookTo) else target
+		table.insert(result, {
+			from = CFrame.lookAt(eye, target),
+			to = CFrame.lookAt(toEye, toTarget),
+			duration = shot.t,
+			fov = shot.fov or 60,
+			fovTo = shot.fovTo or shot.fov or 60,
+			cut = shot.cut,
+		})
 	end
 	return result
 end
 
 function StepHandlers.build(services: any, player: Player, slot: string): { [string]: any }
-	local Data, Players, Time, Weather = services.DataService, services.PlayerService, services.TimeService, services.WeatherService
-	local Emergency, NPCs, Missions, Dialogue = services.EmergencyService, services.NPCService, services.MissionService, services.DialogueService
-	local Economy, Phone, Relations, Promotion = services.EconomyService, services.PhoneService, services.RelationshipService, services.PromotionService
-	local Vehicles, Inventory, World, Checkpoints = services.VehicleService, services.InventoryService, services.WorldStateService, services.CheckpointService
+	local Data, Players, Time, Weather =
+		services.DataService, services.PlayerService, services.TimeService, services.WeatherService
+	local Emergency, NPCs, Missions, Dialogue =
+		services.EmergencyService, services.NPCService, services.MissionService, services.DialogueService
+	local Economy, Phone, Relations, Promotion =
+		services.EconomyService,
+		services.PhoneService,
+		services.RelationshipService,
+		services.PromotionService
+	local Vehicles, Inventory, World, Checkpoints =
+		services.VehicleService,
+		services.InventoryService,
+		services.WorldStateService,
+		services.CheckpointService
 	local H: { [string]: any } = {}
 
 	function H.fade(step: any)
-		Net.Event("Fade"):FireClient(player, { to = step.to, seconds = step.seconds or 1, text = step.text, subtext = step.subtext })
+		Net.Event("Fade"):FireClient(
+			player,
+			{ to = step.to, seconds = step.seconds or 1, text = step.text, subtext = step.subtext }
+		)
 		task.wait((step.seconds or 1) + (step.hold or 0))
 	end
 
@@ -42,7 +65,13 @@ function StepHandlers.build(services: any, player: Player, slot: string): { [str
 	end
 
 	function H.say(step: any)
-		Net.Event("StoryEvent"):FireClient(player, { kind = "say", speaker = step.speaker, text = step.text, seconds = step.seconds or 4, key = step.key })
+		Net.Event("StoryEvent"):FireClient(player, {
+			kind = "say",
+			speaker = step.speaker,
+			text = step.text,
+			seconds = step.seconds or 4,
+			key = step.key,
+		})
 		task.wait(if step.async then 0 else step.seconds or 4)
 	end
 
@@ -65,7 +94,15 @@ function StepHandlers.build(services: any, player: Player, slot: string): { [str
 		pcall(function()
 			player:RequestStreamAroundAsync(point(step.shots[1].spot, step.shots[1].from), 5)
 		end)
-		Net.Event("Cinematic"):FireClient(player, { id = step.id, shots = StepHandlers.resolveShots(step.shots), subtitles = step.subtitles or {}, duration = total, skippable = step.skippable ~= false, sound = step.sound, bars = true })
+		Net.Event("Cinematic"):FireClient(player, {
+			id = step.id,
+			shots = StepHandlers.resolveShots(step.shots),
+			subtitles = step.subtitles or {},
+			duration = total,
+			skippable = step.skippable ~= false,
+			sound = step.sound,
+			bars = true,
+		})
 		local timer = task.delay(total + 4, function()
 			done:Fire()
 		end)
@@ -74,8 +111,32 @@ function StepHandlers.build(services: any, player: Player, slot: string): { [str
 		runner.cinematic = nil
 	end
 
+	-- camera: لقطة ثابتة تبقى طول الحوار ثم ترجع الكاميرا للاعب.
 	function H.dialogue(step: any)
+		if step.camera then
+			Net.Event("Cinematic"):FireClient(player, {
+				id = step.id,
+				shots = StepHandlers.resolveShots({ step.camera }),
+				subtitles = {},
+				duration = step.camera.t,
+				hold = true,
+				bars = true,
+			})
+			task.wait(0.4)
+		end
 		Dialogue:Play(player, step.id, nil)
+		if step.camera then
+			Net.Event("Cinematic"):FireClient(player, { release = true })
+		end
+	end
+
+	function H.wake()
+		Net.Event("StoryEvent"):FireClient(player, { kind = "wake" })
+		task.wait(4)
+	end
+
+	function H.alarm()
+		Net.Event("PhoneEvent"):FireClient(player, { kind = "alarm", text = "يوم التخرج" })
 	end
 
 	function H.objective(step: any, runner: any)
@@ -187,27 +248,58 @@ function StepHandlers.build(services: any, player: Player, slot: string): { [str
 			NPCs:Release(step.id)
 			held[step.id] = nil
 		else
-			NPCs:Hold(step.id, step.spot, step.state, { walk = step.walk, run = step.run, outfit = step.outfit })
+			NPCs:Hold(
+				step.id,
+				step.spot,
+				step.state,
+				{ walk = step.walk, run = step.run, outfit = step.outfit }
+			)
 			held[step.id] = { spot = step.spot, state = step.state, outfit = step.outfit }
 		end
 		runner:Remember("npcs", held)
 	end
 
-	function H.cast(step: any)
-		NPCs:Cast(step.id, step.person, step.spot, step.state, { outfit = step.outfit, rank = step.rank, offset = step.offset and Vector3.new(step.offset[1], step.offset[2], step.offset[3]) })
+	function H.cast(step: any, runner: any)
+		local casts = runner.state.context.casts or {}
+		casts[step.id] = {
+			id = step.id,
+			person = step.person,
+			spot = step.spot,
+			state = step.state,
+			outfit = step.outfit,
+			rank = step.rank,
+			offset = step.offset,
+		}
+		runner:Remember("casts", casts)
+		NPCs:Cast(step.id, step.person, step.spot, step.state, {
+			outfit = step.outfit,
+			rank = step.rank,
+			offset = step.offset and Vector3.new(step.offset[1], step.offset[2], step.offset[3]),
+		})
 	end
 
-	function H.castMove(step: any)
+	function H.castMove(step: any, runner: any)
+		local casts = runner.state.context.casts
+		if casts and casts[step.id] then
+			casts[step.id].spot = step.spot
+		end
 		NPCs:Hold(step.id, step.spot, step.state or "Idle", { walk = true, run = step.run })
 	end
 
-	function H.parade()
+	function H.parade(_step: any, runner: any)
 		for index = 1, 12 do
-			NPCs:Cast(`parade{index}`, "soldier", `ParadeSoldier{index}`, "Idle", { rank = 1 })
+			H.cast({
+				id = `parade{index}`,
+				person = "soldier",
+				spot = `ParadeSoldier{index}`,
+				state = "Idle",
+				rank = 1,
+			}, runner)
 		end
 	end
 
-	function H.clearCast()
+	function H.clearCast(_step: any, runner: any)
+		runner:Remember("casts", nil)
 		NPCs:ClearCast()
 	end
 
@@ -264,6 +356,31 @@ function StepHandlers.build(services: any, player: Player, slot: string): { [str
 		task.wait(step.seconds or 6)
 	end
 
+	function H.breakPower(step: any)
+		World:BreakPower(Data:Get(player), { table.unpack({ "box1", "box2", "box3" }, 1, step.severity) })
+		Data:Touch(player)
+	end
+
+	-- الإعلان بصوت اللاعب: النص حسب اختياره في الحوار.
+	function H.announce(_step: any, runner: any)
+		H.emergency({ state = "ALL_CLEAR", text = runner.state.flags.announcement, hold = 11 }, runner)
+	end
+
+	function H.promote(step: any)
+		local profile = Data:Get(player)
+		if RanksConfig[profile.rank + 1] then
+			Promotion:SetRank(player, profile.rank + 1, step.title)
+			Economy:Reward(player, { money = 3000, xp = 200, reputation = 8, title = step.title })
+			task.wait(8)
+		end
+	end
+
+	-- نخلة تذكارية تبقى في العالم وفي الحفظ.
+	function H.plant_palm()
+		Data:Get(player).world.memorialPalm = true
+		services.HousingService:PlantPalm()
+	end
+
 	function H.repairAll()
 		Emergency:RepairBuildings(player)
 	end
@@ -286,7 +403,10 @@ function StepHandlers.build(services: any, player: Player, slot: string): { [str
 	end
 
 	function H.card(step: any)
-		Net.Event("StoryEvent"):FireClient(player, { kind = "card", title = step.title, subtitle = step.subtitle, seconds = step.seconds or 5 })
+		Net.Event("StoryEvent"):FireClient(
+			player,
+			{ kind = "card", title = step.title, subtitle = step.subtitle, seconds = step.seconds or 5 }
+		)
 		task.wait(step.seconds or 5)
 	end
 
@@ -312,6 +432,11 @@ function StepHandlers.build(services: any, player: Player, slot: string): { [str
 		npcs = function(value: any)
 			for id, hold in value do
 				NPCs:Hold(id, hold.spot, hold.state, { outfit = hold.outfit })
+			end
+		end,
+		casts = function(value: any, runner: any)
+			for _, cast in table.clone(value) do
+				H.cast(cast, runner)
 			end
 		end,
 		vehicle = function(value: any)

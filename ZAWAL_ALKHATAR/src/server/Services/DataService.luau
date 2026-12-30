@@ -23,19 +23,53 @@ function DataService.Defaults(): any
 	end
 	return {
 		version = GameConfig.SaveVersion,
-		money = START.Money, rank = START.Rank, xp = START.XP, discipline = START.Discipline, reputation = START.Reputation,
+		money = START.Money,
+		rank = START.Rank,
+		xp = START.XP,
+		discipline = START.Discipline,
+		reputation = START.Reputation,
 		needs = { energy = START.Energy, hunger = START.Hunger },
 		clock = { day = 1, hour = GameConfig.StartClock },
 		outfit = "sleep",
-		story = { chapter = 1, step = 1, flags = {}, completed = {}, endings = {}, finished = false, context = {} },
+		story = {
+			chapter = 1,
+			step = 1,
+			flags = {},
+			completed = {},
+			endings = {},
+			finished = false,
+			context = {},
+		},
 		transactions = {},
 		vehicles = { { id = "v1", model = "naseem", fuel = 34, plate = "ح ز م ٢٤٦", dirt = 0.2 } },
 		activeVehicle = "v1",
 		homes = { owned = { "family_home" }, current = "family_home", furniture = {}, states = {} },
-		inventory = {}, relationships = relationships, memories = {}, medals = {},
-		service = { shifts = 0, wins = 0, losses = 0, leaveBalance = 2, leaveUntil = 0, retired = false, lastSalaryDay = 1 },
+		inventory = {},
+		relationships = relationships,
+		memories = {},
+		medals = {},
+		service = {
+			shifts = 0,
+			wins = 0,
+			losses = 0,
+			leaveBalance = 2,
+			leaveUntil = 0,
+			retired = false,
+			lastSalaryDay = 1,
+		},
 		phone = { messages = {}, alarms = { { hour = 5.5, enabled = true } }, photos = {}, news = {} },
-		settings = { graphics = "AUTO", music = 0.6, effects = 0.8, ambience = 0.7, subtitles = true, subtitleSize = 1, headBob = true, sensitivity = 1, invertY = false, motion = true },
+		settings = {
+			graphics = "AUTO",
+			music = 0.6,
+			effects = 0.8,
+			ambience = 0.7,
+			subtitles = true,
+			subtitleSize = 1,
+			headBob = true,
+			sensitivity = 1,
+			invertY = false,
+			motion = true,
+		},
 		world = { damaged = {}, brokenPower = {} },
 		missions = { active = {}, completed = {} },
 	}
@@ -49,7 +83,10 @@ function DataService.Init(self: any, _context: any)
 	self._session = game.JobId ~= "" and game.JobId or HttpService:GenerateGUID(false)
 	self._store = self._store or DataStoreAdapter.open(GameConfig.DataStoreName, GameConfig.DataStoreScope)
 	if self._store.Mode == "memory" then
-		Log.info("Data", "Studio بدون صلاحية API: الحفظ في الذاكرة لهذه الجلسة فقط")
+		Log.info(
+			"Data",
+			"Studio بدون صلاحية API: الحفظ في الذاكرة لهذه الجلسة فقط"
+		)
 	end
 end
 
@@ -88,9 +125,14 @@ end
 function DataService.Load(self: any, player: Player): (any, string)
 	local data: any = nil
 	local locked = false
-	local ok, message = Retry.run({ attempts = 5, baseDelay = 1, maxDelay = 8, onError = function(err, attempt)
-		Log.warn("Data", `load attempt {attempt}: {err}`)
-	end }, function()
+	local ok, message = Retry.run({
+		attempts = 5,
+		baseDelay = 1,
+		maxDelay = 8,
+		onError = function(err, attempt)
+			Log.warn("Data", `load attempt {attempt}: {err}`)
+		end,
+	}, function()
 		locked = false
 		self._store.Update(keyOf(player), function(record: any)
 			local now = os.time()

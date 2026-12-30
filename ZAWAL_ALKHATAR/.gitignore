@@ -2,3 +2,7 @@ sourcemap.json
 globalTypes.d.luau
 roblox.yml
 /tmp/
+
+# يُبنى محليًا بأمر واحد (انظر README)، والنسخة المسلمة داخل builds/
+builds/*.rbxlx.lock
+builds/*.rbxl.lock

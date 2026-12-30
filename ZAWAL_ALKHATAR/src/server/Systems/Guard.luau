@@ -9,7 +9,12 @@ local RateLimiter = require(ReplicatedStorage.Shared.Utilities.RateLimiter)
 
 local Guard = {}
 
-function Guard.connect(name: string, perSecond: number, burst: number, handler: (player: Player, ...any) -> ())
+function Guard.connect(
+	name: string,
+	perSecond: number,
+	burst: number,
+	handler: (player: Player, ...any) -> ()
+)
 	local limiter = RateLimiter.new(perSecond, burst)
 	Net.Event(name).OnServerEvent:Connect(function(player: Player, ...: any)
 		if not limiter:Allow(player) then

@@ -11,7 +11,12 @@ export type Pool<T> = {
 local ObjectPool = {}
 ObjectPool.__index = ObjectPool
 
-function ObjectPool.new(create: () -> any, reset: ((any) -> ())?, dispose: ((any) -> ())?, limit: number?): any
+function ObjectPool.new(
+	create: () -> any,
+	reset: ((any) -> ())?,
+	dispose: ((any) -> ())?,
+	limit: number?
+): any
 	return setmetatable({
 		_create = create,
 		_reset = reset,

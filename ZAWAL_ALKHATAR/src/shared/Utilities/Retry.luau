@@ -3,7 +3,12 @@
 
 local Retry = {}
 
-export type Options = { attempts: number, baseDelay: number, maxDelay: number?, onError: ((any, number) -> ())? }
+export type Options = {
+	attempts: number,
+	baseDelay: number,
+	maxDelay: number?,
+	onError: ((any, number) -> ())?,
+}
 
 function Retry.run<T>(options: Options, fn: () -> T): (boolean, T | string)
 	local lastError: any = "no attempts"

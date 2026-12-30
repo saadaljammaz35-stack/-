@@ -9,6 +9,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local EmergencyConfig = require(ReplicatedStorage.Shared.Config.EmergencyConfig)
 local MapData = require(ReplicatedStorage.Shared.Config.MapData)
+local Net = require(ReplicatedStorage.Shared.Network.Net)
 local NPCConfig = require(ReplicatedStorage.Shared.Config.NPCConfig)
 local NPCStates = require(ReplicatedStorage.Shared.Constants.NPCStates)
 local CharacterGenerator = require(ReplicatedStorage.WorldGen.Characters.CharacterGenerator)
@@ -19,7 +20,18 @@ local StateMachine = require(ReplicatedStorage.Shared.Utilities.StateMachine)
 local Tags = require(ReplicatedStorage.Shared.Constants.Tags)
 local WalkGraph = require(ReplicatedStorage.Shared.Utilities.WalkGraph)
 
-local NPCService = { Name = "NPCService", Dependencies = { "PlayerService", "TimeService", "InteractionService", "DialogueService", "EmergencyService", "RelationshipService", "WorldStateService" } }
+local NPCService = {
+	Name = "NPCService",
+	Dependencies = {
+		"PlayerService",
+		"TimeService",
+		"InteractionService",
+		"DialogueService",
+		"EmergencyService",
+		"RelationshipService",
+		"WorldStateService",
+	},
+}
 
 local INDOOR_REACH = 170 -- أقرب من هذا نجرب PathfindingService، وأبعد نستخدم أرصفة الحي
 
@@ -42,8 +54,13 @@ local TRANSITIONS = allTransitions()
 
 function NPCService.Init(self: any, context: any)
 	local services = context.Services
-	self.Players, self.Time, self.Interaction = services.PlayerService, services.TimeService, services.InteractionService
-	self.Dialogue, self.Emergency, self.Relations, self.World = services.DialogueService, services.EmergencyService, services.RelationshipService, services.WorldStateService
+	self.Players, self.Time, self.Interaction =
+		services.PlayerService, services.TimeService, services.InteractionService
+	self.Dialogue, self.Emergency, self.Relations, self.World =
+		services.DialogueService,
+		services.EmergencyService,
+		services.RelationshipService,
+		services.WorldStateService
 	self.Talked = Signal.new() -- (player, npcId)
 	self.Arrived = Signal.new() -- (npcId, spot)
 	self.Agents = {} :: { [string]: any }
@@ -102,9 +119,23 @@ end
 
 function NPCService._agent(self: any, id: string, personId: string, person: any): any
 	local agent = {
-		id = id, personId = personId, person = person, machine = StateMachine.new({ initial = "Idle", transitions = TRANSITIONS }),
-		position = Vector3.new(0, -1000, 0), facing = CFrame.identity, spot = nil :: string?, model = nil :: any, path = nil :: any, waypoint = 1,
-		hold = nil :: any, outfit = person.look.outfit, mood = "عادي", cast = false, run = false, stuck = 0, talking = false,
+		id = id,
+		personId = personId,
+		person = person,
+		machine = StateMachine.new({ initial = "Idle", transitions = TRANSITIONS }),
+		position = Vector3.new(0, -1000, 0),
+		facing = CFrame.identity,
+		spot = nil :: string?,
+		model = nil :: any,
+		path = nil :: any,
+		waypoint = 1,
+		hold = nil :: any,
+		outfit = person.look.outfit,
+		mood = "عادي",
+		cast = false,
+		run = false,
+		stuck = 0,
+		talking = false,
 	}
 	agent.machine.Changed:Connect(function(state)
 		if agent.model then
@@ -181,7 +212,11 @@ end
 function NPCService._mood(self: any, agent: any)
 	local emergency = (EmergencyConfig.Profile :: any)[self.Emergency:State()].npcReact
 	local hour = self.Time.Hour
-	agent.mood = if emergency then "قلق" elseif agent.machine.State == "Working" then "مشغول" elseif hour >= 16 and hour < 21 then "رايق" else "عادي"
+	agent.mood = if emergency
+		then "قلق"
+		elseif agent.machine.State == "Working" then "مشغول"
+		elseif hour >= 16 and hour < 21 then "رايق"
+		else "عادي"
 	if agent.model then
 		agent.model:SetAttribute("Mood", agent.mood)
 	end
@@ -190,7 +225,18 @@ end
 -- الظهور والاختفاء حسب المسافة. النائم في مكان عام لا يظهر.
 function NPCService._presence(self: any, agent: any)
 	local distance = self:_nearestPlayer(agent.position)
-	local hidden = agent.machine.State == "Sleeping" and agent.spot ~= "MotherBed" and agent.spot ~= "ReemRoom"
+	-- إذا لعبت القصة دور هذا الشخص في مشهد، تختفي نسخته اليومية.
+	local doubled = false
+	if not agent.cast then
+		for _, other in self.Agents do
+			doubled = doubled or (other.cast and other.personId == agent.id)
+		end
+	end
+	local hidden = doubled
+		or agent.machine.State == "Sleeping"
+			and agent.spot ~= "MotherBed"
+			and agent.spot ~= "ReemRoom"
+			and agent.spot ~= "ClinicBed"
 	if agent.model and (distance > NPCConfig.SpawnDistance + 40 or hidden) then
 		agent.model:Destroy()
 		agent.model = nil
@@ -209,7 +255,10 @@ function NPCService._spawn(self: any, agent: any)
 	model:SetAttribute("NPCState", agent.machine.State)
 	model:SetAttribute("Mood", agent.mood)
 	if agent.outfit ~= agent.person.look.outfit or agent.rank then
-		CharacterGenerator.applyOutfit(model, agent.outfit, { accent = agent.person.look.accent, chevrons = agent.rank and RanksConfig[agent.rank].chevrons or 2 })
+		CharacterGenerator.applyOutfit(model, agent.outfit, {
+			accent = agent.person.look.accent,
+			chevrons = agent.rank and RanksConfig[agent.rank].chevrons or 2,
+		})
 	end
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
@@ -254,14 +303,20 @@ function NPCService._goTo(self: any, agent: any, spot: string)
 	agent.spot = spot
 	local target = standFrame(agent, spot).Position
 	local distance = (target - agent.position).Magnitude
-	local near = math.min(self:_nearestPlayer(agent.position), self:_nearestPlayer(target)) < NPCConfig.NearDistance
+	local near = math.min(self:_nearestPlayer(agent.position), self:_nearestPlayer(target))
+		< NPCConfig.NearDistance
 	if first or not near or distance > 2600 or distance < 2 then
 		self:_place(agent, spot)
 		return
 	end
 	local points: { Vector3 }? = nil
 	if distance < INDOOR_REACH then
-		local path = PathfindingService:CreatePath({ AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 8 })
+		local path = PathfindingService:CreatePath({
+			AgentRadius = 1.5,
+			AgentHeight = 5,
+			AgentCanJump = false,
+			WaypointSpacing = 8,
+		})
 		local ok = pcall(function()
 			path:ComputeAsync(agent.position, target)
 		end)
@@ -308,7 +363,13 @@ function NPCService._follow(self: any, agent: any)
 	-- يفتح الباب أمامه ويقفله بعده.
 	for _, door in self._doors do
 		local at = door.WorldPivot.Position
-		if math.abs(at.X - root.Position.X) < 6 and math.abs(at.Z - root.Position.Z) < 6 and math.abs(at.Y - root.Position.Y) < 6 and door:GetAttribute("State") ~= "Open" and not door:GetAttribute("Locked") then
+		if
+			math.abs(at.X - root.Position.X) < 6
+			and math.abs(at.Z - root.Position.Z) < 6
+			and math.abs(at.Y - root.Position.Y) < 6
+			and door:GetAttribute("State") ~= "Open"
+			and not door:GetAttribute("Locked")
+		then
 			door:SetAttribute("State", "Open")
 			task.delay(2.5, function()
 				door:SetAttribute("State", "Closed")
@@ -320,7 +381,7 @@ function NPCService._follow(self: any, agent: any)
 		agent.stuck += 1
 		if agent.stuck > 15 then
 			agent.stuck = 0
-			agent.model:PivotTo(CFrame.new(target.X, target.Y + 2.6, target.Z))
+			agent.model:PivotTo(CFrame.new(target.X, target.Y + 2.9, target.Z))
 		end
 	else
 		agent.stuck = 0
@@ -370,6 +431,23 @@ function NPCService.Talk(self: any, player: Player, id: string): boolean
 	return true
 end
 
+-- مكالمة صادرة من جوال اللاعب لشخص يعرفه.
+function NPCService.CallOut(self: any, player: Player, id: any)
+	local agent = type(id) == "string" and self.Agents[id]
+	if not agent or agent.cast or not agent.person.dialogue or self.Dialogue:IsActive(player) then
+		return
+	end
+	if agent.machine.State == "Sleeping" or agent.talking then
+		self.Players.Data:Notify(player, `{agent.person.name} ما رد. جرب وقت ثاني`)
+		return
+	end
+	Net.Event("CallEvent"):FireClient(player, { state = "connected", from = agent.person.name })
+	self.Dialogue:Play(player, agent.person.dialogue)
+	if player.Parent then
+		Net.Event("CallEvent"):FireClient(player, { state = "ended", from = agent.person.name })
+	end
+end
+
 -- أمر تفاعل خاص بمشهد (إنقاذ، تسليم...).
 function NPCService.Tag(self: any, agent: any)
 	local keep = agent.keepTag
@@ -382,7 +460,13 @@ function NPCService.Tag(self: any, agent: any)
 end
 
 -- القصة تثبت شخصية في مكان محدد حتى تطلقها.
-function NPCService.Hold(self: any, id: string, spot: string, state: string?, options: { walk: boolean?, run: boolean?, outfit: string? }?)
+function NPCService.Hold(
+	self: any,
+	id: string,
+	spot: string,
+	state: string?,
+	options: { walk: boolean?, run: boolean?, outfit: string? }?
+)
 	local agent = self.Agents[id]
 	assert(agent, `unknown npc {id}`)
 	local o: any = options or {}
@@ -392,7 +476,11 @@ function NPCService.Hold(self: any, id: string, spot: string, state: string?, op
 	if o.outfit and o.outfit ~= agent.outfit then
 		agent.outfit = o.outfit
 		if agent.model then
-			CharacterGenerator.applyOutfit(agent.model, o.outfit, { accent = agent.person.look.accent, chevrons = 2 } :: any)
+			CharacterGenerator.applyOutfit(
+				agent.model,
+				o.outfit,
+				{ accent = agent.person.look.accent, chevrons = 2 } :: any
+			)
 		end
 	end
 	if o.walk then
@@ -413,7 +501,14 @@ function NPCService.Release(self: any, id: string)
 end
 
 -- ممثلون للمشهد فقط: الأب، فهد الصغير، جنود الطابور، المصابون.
-function NPCService.Cast(self: any, id: string, personId: string, spot: string, state: string?, options: { outfit: string?, rank: number?, silent: boolean?, offset: Vector3? }?): any
+function NPCService.Cast(
+	self: any,
+	id: string,
+	personId: string,
+	spot: string,
+	state: string?,
+	options: { outfit: string?, rank: number?, silent: boolean?, offset: Vector3? }?
+): any
 	self:Uncast(id)
 	local person = (NPCConfig.People :: any)[personId]
 	assert(person, `unknown person {personId}`)

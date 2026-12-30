@@ -45,7 +45,10 @@ return {
 		{ id = "coffee_corner", name = "ركن القهوة", price = 980, slot = "CoffeeCorner" },
 	},
 
-	Leave = { { id = "short", name = "إجازة يومين", days = 2 }, { id = "annual", name = "إجازة سنوية", days = 7 } },
+	Leave = {
+		{ id = "short", name = "إجازة يومين", days = 2 },
+		{ id = "annual", name = "إجازة سنوية", days = 7 },
+	},
 	LeaveDaysPerSalary = 1,
 
 	Retirement = { MinimumRank = 5, MinimumShifts = 12, BonusMonths = 6, PensionShare = 0.6 },

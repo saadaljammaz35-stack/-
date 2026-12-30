@@ -43,7 +43,8 @@ templates.Name, traffic.Name = "VehicleTemplates", "TrafficModels"
 for id, spec in vehicles do
 	VehicleGenerator.build(spec).Parent = templates
 	if spec.forSale then
-		VehicleGenerator.build(spec, { simple = true, color = roblox.Color3.fromRGB(230, 230, 228) }).Parent = traffic
+		VehicleGenerator.build(spec, { simple = true, color = roblox.Color3.fromRGB(230, 230, 228) }).Parent =
+			traffic
 	end
 end
 save("VehicleTemplates", { templates })
@@ -61,7 +62,10 @@ local player = CharacterGenerator.build("StarterCharacter", { beard = "short", o
 save("StarterCharacter", { player })
 
 stats.spots = spotTable
-stats.descendants = { world = count(world), vehicles = count(templates), traffic = count(traffic), people = count(people) }
+stats.descendants =
+	{ world = count(world), vehicles = count(templates), traffic = count(traffic), people = count(people) }
 fs.writeFile(root .. "/assets/Models/bake-stats.json", serde.encode("json", stats, true))
-print(`parts {stats.parts}, road segments {stats.roads.segments}, joints {stats.roads.joints}, sidewalks {stats.sidewalks}, signals {stats.signals}, map edges {stats.edges}, lots {stats.lots}`)
+print(
+	`parts {stats.parts}, road segments {stats.roads.segments}, joints {stats.roads.joints}, sidewalks {stats.sidewalks}, signals {stats.signals}, map edges {stats.edges}, lots {stats.lots}`
+)
 print(string.format("baked in %.1fs", os.clock() - clock))

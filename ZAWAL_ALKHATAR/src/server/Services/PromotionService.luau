@@ -3,20 +3,35 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
+local MedalsConfig = require(ReplicatedStorage.Shared.Config.MedalsConfig)
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 local PromotionRules = require(ReplicatedStorage.Shared.Utilities.PromotionRules)
 local RanksConfig = require(ReplicatedStorage.Shared.Config.RanksConfig)
 local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 
-local PromotionService = { Name = "PromotionService", Dependencies = { "DataService", "PlayerService", "EconomyService", "PhoneService", "NPCService", "VehicleService" } }
+local PromotionService = {
+	Name = "PromotionService",
+	Dependencies = {
+		"DataService",
+		"PlayerService",
+		"EconomyService",
+		"PhoneService",
+		"NPCService",
+		"VehicleService",
+	},
+}
 
-PromotionService.Medals = {
-	graduation = "وسام التخرج", steadfast = "وسام الثبات", rescue = "وسام الإنقاذ", shield = "وسام درع الصحراء", loyalty = "وسام الوفاء", service = "وسام الخدمة الطويلة",
-} :: { [string]: string }
+PromotionService.Medals = MedalsConfig
 
 function PromotionService.Init(self: any, context: any)
 	local services = context.Services
-	self.Data, self.Players, self.Economy, self.Phone, self.NPCs, self.Vehicles = services.DataService, services.PlayerService, services.EconomyService, services.PhoneService, services.NPCService, services.VehicleService
+	self.Data, self.Players, self.Economy, self.Phone, self.NPCs, self.Vehicles =
+		services.DataService,
+		services.PlayerService,
+		services.EconomyService,
+		services.PhoneService,
+		services.NPCService,
+		services.VehicleService
 	self.Promoted = Signal.new()
 	self._offered = {} :: { [Player]: number }
 	self._busy = {} :: { [Player]: boolean }
@@ -50,7 +65,11 @@ function PromotionService._offer(self: any, player: Player)
 	end
 	if PromotionRules.evaluate(profile) then
 		self._offered[player] = profile.rank
-		self.Phone:Message(player, "منصة درع", `استوفيت شروط الترقية إلى {RanksConfig[profile.rank + 1].name}. افتح منصة درع واحضر حفل التكريم.`)
+		self.Phone:Message(
+			player,
+			"منصة درع",
+			`استوفيت شروط الترقية إلى {RanksConfig[profile.rank + 1].name}. افتح منصة درع واحضر حفل التكريم.`
+		)
 	end
 end
 
@@ -63,7 +82,12 @@ function PromotionService.SetRank(self: any, player: Player, rank: number, text:
 	if profile.outfit == "military" then
 		self.Players:SetOutfit(player, "military")
 	end
-	Net.Event("Ceremony"):FireClient(player, { rank = RanksConfig[rank].name, chevrons = RanksConfig[rank].chevrons, salary = RanksConfig[rank].salary, text = text })
+	Net.Event("Ceremony"):FireClient(player, {
+		rank = RanksConfig[rank].name,
+		chevrons = RanksConfig[rank].chevrons,
+		salary = RanksConfig[rank].salary,
+		text = text,
+	})
 	self.Data:Touch(player)
 	self.Promoted:Fire(player, rank, previous)
 end

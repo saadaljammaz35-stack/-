@@ -7,14 +7,38 @@ local Net = require(ReplicatedStorage.Shared.Network.Net)
 local RanksConfig = require(ReplicatedStorage.Shared.Config.RanksConfig)
 local Spots = require(ReplicatedStorage.Shared.Utilities.Spots)
 
-local MilitaryService = { Name = "MilitaryService", Dependencies = { "DataService", "PlayerService", "EconomyService", "PhoneService", "EmergencyService", "TimeService", "MissionService", "WorldStateService", "InteractionService", "StoryService" } }
+local MilitaryService = {
+	Name = "MilitaryService",
+	Dependencies = {
+		"DataService",
+		"PlayerService",
+		"EconomyService",
+		"PhoneService",
+		"EmergencyService",
+		"TimeService",
+		"MissionService",
+		"WorldStateService",
+		"InteractionService",
+		"StoryService",
+	},
+}
 
 local SHIFT_HOURS = 6
 
 function MilitaryService.Init(self: any, context: any)
 	local services = context.Services
-	self.Data, self.Players, self.Economy, self.Phone, self.Emergency = services.DataService, services.PlayerService, services.EconomyService, services.PhoneService, services.EmergencyService
-	self.Time, self.Missions, self.World, self.Interaction, self.Story = services.TimeService, services.MissionService, services.WorldStateService, services.InteractionService, services.StoryService
+	self.Data, self.Players, self.Economy, self.Phone, self.Emergency =
+		services.DataService,
+		services.PlayerService,
+		services.EconomyService,
+		services.PhoneService,
+		services.EmergencyService
+	self.Time, self.Missions, self.World, self.Interaction, self.Story =
+		services.TimeService,
+		services.MissionService,
+		services.WorldStateService,
+		services.InteractionService,
+		services.StoryService
 	self._shift = {} :: { [Player]: boolean }
 end
 
@@ -24,7 +48,10 @@ function MilitaryService.Start(self: any)
 		if expected and expected.defense_console then
 			return true
 		end
-		self.Data:Notify(player, "اللوحة جاهزة. ابدأ مناوبة من منصة درع في الجوال")
+		self.Data:Notify(
+			player,
+			"اللوحة جاهزة. ابدأ مناوبة من منصة درع في الجوال"
+		)
 		return false
 	end)
 	self.Interaction:Register("ReadLetter", function()
@@ -80,7 +107,8 @@ function MilitaryService.Shift(self: any, player: Player): boolean
 	if self._shift[player] then
 		return false
 	end
-	local problem = if profile.service.retired then "أنت متقاعد، ارتح يا بطل"
+	local problem = if profile.service.retired
+		then "أنت متقاعد، ارتح يا بطل"
 		elseif not profile.story.flags.graduated then "لازم تتخرج أول"
 		elseif self.Time.Day < profile.service.leaveUntil then "أنت بإجازة، استمتع بأهلك"
 		elseif not self:AtBase(player) then "لازم تكون في القاعدة"
@@ -94,16 +122,33 @@ function MilitaryService.Shift(self: any, player: Player): boolean
 	end
 	self._shift[player] = true
 	task.spawn(function()
-		local ok = self.Missions:Run(player, { id = "shift_console", text = "استلم لوحة شبكة الدرع في غرفة العمليات", kind = "interact", interact = { "defense_console" } }, "side")
+		local ok = self.Missions:Run(player, {
+			id = "shift_console",
+			text = "استلم لوحة شبكة الدرع في غرفة العمليات",
+			kind = "interact",
+			interact = { "defense_console" },
+		}, "side")
 		if ok and self.Data:Get(player) then
-			local result = self.Emergency:StartDefense(player, if profile.rank >= 4 then "normal" elseif profile.rank >= 2 then "easy" else "drill")
+			local result = self.Emergency:StartDefense(
+				player,
+				if profile.rank >= 4 then "normal" elseif profile.rank >= 2 then "easy" else "drill"
+			)
 			if not result.cancelled and self.Data:Get(player) then
-				Net.Event("Fade"):FireClient(player, { to = 1, seconds = 1, text = "بعد ست ساعات من المناوبة" })
+				Net.Event("Fade"):FireClient(
+					player,
+					{ to = 1, seconds = 1, text = "بعد ست ساعات من المناوبة" }
+				)
 				task.wait(1.4)
 				self.Time:Advance(SHIFT_HOURS)
 				profile.service.shifts += 1
 				profile.needs.energy = math.max(5, profile.needs.energy - 20)
-				self.Economy:Reward(player, { money = EconomyConfig.Rewards.ShiftBase * (1 + profile.rank * 0.15), xp = EconomyConfig.XP.Shift, discipline = 2, reputation = 1, title = "بدل مناوبة" })
+				self.Economy:Reward(player, {
+					money = EconomyConfig.Rewards.ShiftBase * (1 + profile.rank * 0.15),
+					xp = EconomyConfig.XP.Shift,
+					discipline = 2,
+					reputation = 1,
+					title = "بدل مناوبة",
+				})
 				task.wait(0.6)
 				Net.Event("Fade"):FireClient(player, { to = 0, seconds = 1 })
 				self.Data:Save(player, "shift")
@@ -119,7 +164,10 @@ function MilitaryService.Leave(self: any, player: Player, id: any): boolean
 	for _, leave in EconomyConfig.Leave do
 		if leave.id == id then
 			if profile.service.leaveBalance < leave.days then
-				self.Data:Notify(player, `رصيد إجازاتك {profile.service.leaveBalance} يوم فقط`)
+				self.Data:Notify(
+					player,
+					`رصيد إجازاتك {profile.service.leaveBalance} يوم فقط`
+				)
 				return false
 			end
 			if not profile.story.finished and profile.story.chapter < 4 then
@@ -128,7 +176,11 @@ function MilitaryService.Leave(self: any, player: Player, id: any): boolean
 			end
 			profile.service.leaveBalance -= leave.days
 			profile.service.leaveUntil = self.Time.Day + leave.days
-			self.Phone:Message(player, "منصة درع", `تمت الموافقة على {leave.name}. ترجع للدوام بعد {leave.days} أيام.`)
+			self.Phone:Message(
+				player,
+				"منصة درع",
+				`تمت الموافقة على {leave.name}. ترجع للدوام بعد {leave.days} أيام.`
+			)
 			self.Data:Touch(player)
 			return true
 		end
@@ -142,14 +194,34 @@ function MilitaryService.Retire(self: any, player: Player): boolean
 	if profile.service.retired then
 		return false
 	end
-	if profile.rank < rules.MinimumRank or profile.service.shifts < rules.MinimumShifts or not profile.story.finished then
-		self.Data:Notify(player, `التقاعد يحتاج رتبة {RanksConfig[rules.MinimumRank].name} و{rules.MinimumShifts} مناوبة وإكمال القصة`)
+	if
+		profile.rank < rules.MinimumRank
+		or profile.service.shifts < rules.MinimumShifts
+		or not profile.story.finished
+	then
+		self.Data:Notify(
+			player,
+			`التقاعد يحتاج رتبة {RanksConfig[rules.MinimumRank].name} و{rules.MinimumShifts} مناوبة وإكمال القصة`
+		)
 		return false
 	end
 	profile.service.retired = true
-	self.Economy:Add(player, RanksConfig[profile.rank].salary * rules.BonusMonths, "مكافأة نهاية الخدمة")
-	self.Phone:Message(player, "منصة درع", "شكرًا على خدمتك. اسمك محفوظ عندنا، والباب مفتوح لك دايم.")
-	Net.Event("Ceremony"):FireClient(player, { rank = "متقاعد", chevrons = RanksConfig[profile.rank].chevrons, salary = self.Economy:SalaryOf(profile), text = "نهاية خدمة مشرّفة" })
+	self.Economy:Add(
+		player,
+		RanksConfig[profile.rank].salary * rules.BonusMonths,
+		"مكافأة نهاية الخدمة"
+	)
+	self.Phone:Message(
+		player,
+		"منصة درع",
+		"شكرًا على خدمتك. اسمك محفوظ عندنا، والباب مفتوح لك دايم."
+	)
+	Net.Event("Ceremony"):FireClient(player, {
+		rank = "متقاعد",
+		chevrons = RanksConfig[profile.rank].chevrons,
+		salary = self.Economy:SalaryOf(profile),
+		text = "نهاية خدمة مشرّفة",
+	})
 	self.Data:Touch(player)
 	return true
 end

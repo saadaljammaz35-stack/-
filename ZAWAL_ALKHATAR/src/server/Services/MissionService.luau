@@ -8,19 +8,51 @@ local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 local Spots = require(ReplicatedStorage.Shared.Utilities.Spots)
 local Tags = require(ReplicatedStorage.Shared.Constants.Tags)
 
-local MissionService = { Name = "MissionService", Dependencies = { "DataService", "PlayerService", "InteractionService", "NPCService", "VehicleService", "WorldStateService", "EmergencyService", "TimeService", "InventoryService" } }
+local MissionService = {
+	Name = "MissionService",
+	Dependencies = {
+		"DataService",
+		"PlayerService",
+		"InteractionService",
+		"NPCService",
+		"VehicleService",
+		"WorldStateService",
+		"EmergencyService",
+		"TimeService",
+		"InventoryService",
+	},
+}
 
 export type Objective = {
-	id: string, text: string, kind: string, spot: string?, radius: number?, vehicle: boolean?, interact: { string }?, action: string?,
-	npc: string?, dialogue: string?, people: { any }?, item: string?, hour: number?, count: number?, hint: string?,
+	id: string,
+	text: string,
+	kind: string,
+	spot: string?,
+	radius: number?,
+	vehicle: boolean?,
+	interact: { string }?,
+	action: string?,
+	npc: string?,
+	dialogue: string?,
+	people: { any }?,
+	item: string?,
+	hour: number?,
+	count: number?,
+	hint: string?,
 }
 
 local Kinds: { [string]: any } = {}
 
 function MissionService.Init(self: any, context: any)
 	local services = context.Services
-	self.Data, self.Players, self.Interaction, self.NPCs, self.Vehicles = services.DataService, services.PlayerService, services.InteractionService, services.NPCService, services.VehicleService
-	self.World, self.Emergency, self.Time, self.Inventory = services.WorldStateService, services.EmergencyService, services.TimeService, services.InventoryService
+	self.Data, self.Players, self.Interaction, self.NPCs, self.Vehicles =
+		services.DataService,
+		services.PlayerService,
+		services.InteractionService,
+		services.NPCService,
+		services.VehicleService
+	self.World, self.Emergency, self.Time, self.Inventory =
+		services.WorldStateService, services.EmergencyService, services.TimeService, services.InventoryService
 	self.Completed = Signal.new() -- (player, objectiveId, slot)
 	self.Jobs = {} :: { [Player]: { [string]: any } }
 end
@@ -38,7 +70,12 @@ function MissionService.Start(self: any)
 			if job.objective.kind == "rescue" and job.people[model:GetAttribute("NpcId")] == false then
 				job.people[model:GetAttribute("NpcId")] = true
 				model:RemoveTag(Tags.Interactable)
-				self.NPCs:Hold(model:GetAttribute("NpcId"), job.objective.spot or "ClinicFront", "Helping", { walk = true, run = true })
+				self.NPCs:Hold(
+					model:GetAttribute("NpcId"),
+					job.objective.spot or "ClinicFront",
+					"Helping",
+					{ walk = true, run = true }
+				)
 				self:_advance(job, 1)
 			end
 		end)
@@ -46,7 +83,10 @@ function MissionService.Start(self: any)
 	self.Interaction.Interacted:Connect(function(player, action, id)
 		self:_each(player, function(job)
 			local o = job.objective
-			if o.kind == "interact" and ((o.action and o.action == action) or (id and o.interact and table.find(o.interact, id))) then
+			if
+				o.kind == "interact"
+				and ((o.action and o.action == action) or (id and o.interact and table.find(o.interact, id)))
+			then
 				self:_advance(job, 1)
 			end
 		end)
@@ -126,7 +166,15 @@ end
 function MissionService._send(self: any, job: any, done: boolean?)
 	local o = job.objective
 	Net.Event("ObjectiveUpdate"):FireClient(job.player, {
-		slot = job.slot, id = o.id, text = o.text, hint = o.hint, progress = job.progress, total = job.total, position = job.marker, done = done == true, cancelled = job.cancelled == true,
+		slot = job.slot,
+		id = o.id,
+		text = o.text,
+		hint = o.hint,
+		progress = job.progress,
+		total = job.total,
+		position = job.marker,
+		done = done == true,
+		cancelled = job.cancelled == true,
 	})
 end
 
@@ -191,8 +239,17 @@ end
 function MissionService.Run(self: any, player: Player, objective: Objective, slot: string?): boolean
 	local where = slot or "story"
 	local job = {
-		player = player, slot = where, objective = objective, progress = 0, total = objective.count or 1, done = Signal.new(),
-		finished = false, cancelled = false, marker = nil :: Vector3?, people = {} :: { [string]: boolean }, due = 0,
+		player = player,
+		slot = where,
+		objective = objective,
+		progress = 0,
+		total = objective.count or 1,
+		done = Signal.new(),
+		finished = false,
+		cancelled = false,
+		marker = nil :: Vector3?,
+		people = {} :: { [string]: boolean },
+		due = 0,
 	}
 	self.Jobs[player] = self.Jobs[player] or {}
 	assert(not self.Jobs[player][where], `objective slot {where} is busy`)
@@ -213,7 +270,13 @@ function MissionService.Run(self: any, player: Player, objective: Objective, slo
 		for index, person in objective.people :: { any } do
 			local id = `rescue_{index}`
 			job.people[id] = false
-			local agent = self.NPCs:Cast(id, person.person, person.spot, "Sitting", { offset = Vector3.new(person.x or 0, 0, person.z or 0) })
+			local agent = self.NPCs:Cast(
+				id,
+				person.person,
+				person.spot,
+				"Sitting",
+				{ offset = Vector3.new(person.x or 0, 0, person.z or 0) }
+			)
 			agent.keepTag = { action = "Rescue", prompt = "ساعده يوصل المستوصف" }
 			self.NPCs:Tag(agent)
 		end

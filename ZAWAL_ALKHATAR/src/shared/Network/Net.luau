@@ -9,14 +9,35 @@ local Net = {}
 
 Net.Events = {
 	-- client -> server
-	"ClientReady", "Interact", "PhoneAction", "DialogueChoose", "DialogueAdvance", "CinematicDone", "DefenseAnswer",
-	"VehicleCommand", "SettingsChanged", "MoveMode", "StoryCommand", "ServiceAction",
+	"ClientReady",
+	"Interact",
+	"PhoneAction",
+	"DialogueChoose",
+	"DialogueAdvance",
+	"CinematicDone",
+	"DefenseAnswer",
+	"VehicleCommand",
+	"SettingsChanged",
+	"MoveMode",
+	"StoryCommand",
 	-- server -> client
-	"ProfileSync", "Notify", "Cinematic", "DialogueShow", "DialogueClose", "ObjectiveUpdate", "DefenseEvent",
-	"PhoneEvent", "SkyEvent", "Fade", "Ceremony", "ShowPanel", "CallEvent", "StoryEvent", "CameraShake",
+	"ProfileSync",
+	"Notify",
+	"Cinematic",
+	"DialogueShow",
+	"DialogueClose",
+	"ObjectiveUpdate",
+	"DefenseEvent",
+	"PhoneEvent",
+	"SkyEvent",
+	"Fade",
+	"Ceremony",
+	"ShowPanel",
+	"CallEvent",
+	"StoryEvent",
+	"CameraShake",
 }
-Net.Unreliable = { "TrafficSnapshot", "VehicleTelemetry" }
-Net.Functions = { "Query" }
+Net.Unreliable = { "TrafficSnapshot" }
 
 local folder: Folder
 
@@ -31,11 +52,6 @@ function Net.Setup()
 	end
 	for _, name in Net.Unreliable do
 		local remote = Instance.new("UnreliableRemoteEvent")
-		remote.Name = name
-		remote.Parent = folder
-	end
-	for _, name in Net.Functions do
-		local remote = Instance.new("RemoteFunction")
 		remote.Name = name
 		remote.Parent = folder
 	end
@@ -57,10 +73,6 @@ end
 
 function Net.UnreliableEvent(name: string): UnreliableRemoteEvent
 	return find(name) :: UnreliableRemoteEvent
-end
-
-function Net.Function(name: string): RemoteFunction
-	return find(name) :: RemoteFunction
 end
 
 return Net

@@ -9,13 +9,34 @@ local M = Enum.Material
 function MosqueGenerator.build(b: any, lot: any)
 	local W, D = lot.size.X, lot.size.Z
 	local stone, trim = Color3.fromRGB(230, 218, 194), Palette.White
-	b:Part("Plaza", Vector3.new(W, 1, D), Vector3.new(0, -0.5, 0), Color3.fromRGB(206, 198, 184), M.Marble, { shadow = false })
+	b:Part(
+		"Plaza",
+		Vector3.new(W, 1, D),
+		Vector3.new(0, -0.5, 0),
+		Color3.fromRGB(206, 198, 184),
+		M.Marble,
+		{ shadow = false }
+	)
 	local hw, hd, h = 92, 78, 24
 	local z0 = -D / 2 + 58
 	local zc = z0 + hd / 2
-	b:Part("Floor", Vector3.new(hw, 0.6, hd), Vector3.new(0, 0.3, zc), Color3.fromRGB(120, 28, 34), M.Carpet, { shadow = false })
+	b:Part(
+		"Floor",
+		Vector3.new(hw, 0.6, hd),
+		Vector3.new(0, 0.3, zc),
+		Color3.fromRGB(120, 28, 34),
+		M.Carpet,
+		{ shadow = false }
+	)
 	for index = 1, 12 do
-		b:Part("CarpetLine", Vector3.new(hw - 4, 0.04, 0.3), Vector3.new(0, 0.62, z0 + index * 6), Palette.Gold, M.Fabric, { collide = false, shadow = false, tags = { "SmallProp" } })
+		b:Part(
+			"CarpetLine",
+			Vector3.new(hw - 4, 0.04, 0.3),
+			Vector3.new(0, 0.62, z0 + index * 6),
+			Palette.Gold,
+			M.Fabric,
+			{ collide = false, shadow = false, tags = { "SmallProp" } }
+		)
 	end
 	local openings = {}
 	for index = -2, 2 do
@@ -33,21 +54,58 @@ function MosqueGenerator.build(b: any, lot: any)
 		end
 		b:Wall("Side", "z", side * hw / 2, z0, z0 + hd, 0, h, 1.4, stone, M.Limestone, list)
 		for _, o in list do
-			b:Part("Window", Vector3.new(0.3, 12, 6), Vector3.new(side * hw / 2, 11, o.at), Color3.fromRGB(96, 150, 140), M.Glass, { transparency = 0.3, tags = { "NightWindow" } })
-			b:Cylinder("Arch", 6, 1.7, CFrame.new(side * hw / 2, 17, o.at) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(96, 150, 140), M.Glass, { collide = false, transparency = 0.2 })
+			b:Part(
+				"Window",
+				Vector3.new(0.3, 12, 6),
+				Vector3.new(side * hw / 2, 11, o.at),
+				Color3.fromRGB(96, 150, 140),
+				M.Glass,
+				{ transparency = 0.3, tags = { "NightWindow" } }
+			)
+			b:Cylinder(
+				"Arch",
+				6,
+				1.7,
+				CFrame.new(side * hw / 2, 17, o.at) * CFrame.Angles(0, 0, math.rad(90)),
+				Color3.fromRGB(96, 150, 140),
+				M.Glass,
+				{ collide = false, transparency = 0.2 }
+			)
 		end
 	end
 	for _, o in openings do
 		if o.width == 6 then
-			b:Part("Window", Vector3.new(6, 12, 0.3), Vector3.new(o.at, 11, z0), Color3.fromRGB(96, 150, 140), M.Glass, { transparency = 0.3, tags = { "NightWindow" } })
-			b:Cylinder("Arch", 6, 1.7, CFrame.new(o.at, 17, z0) * CFrame.Angles(math.rad(90), 0, 0), Color3.fromRGB(96, 150, 140), M.Glass, { collide = false, transparency = 0.2 })
+			b:Part(
+				"Window",
+				Vector3.new(6, 12, 0.3),
+				Vector3.new(o.at, 11, z0),
+				Color3.fromRGB(96, 150, 140),
+				M.Glass,
+				{ transparency = 0.3, tags = { "NightWindow" } }
+			)
+			b:Cylinder(
+				"Arch",
+				6,
+				1.7,
+				CFrame.new(o.at, 17, z0) * CFrame.Angles(math.rad(90), 0, 0),
+				Color3.fromRGB(96, 150, 140),
+				M.Glass,
+				{ collide = false, transparency = 0.2 }
+			)
 		end
 	end
 	b:Part("Roof", Vector3.new(hw + 2, 1.6, hd + 2), Vector3.new(0, h + 0.8, zc), stone, M.Concrete)
 	for _, z in { z0 - 0.4, z0 + hd + 0.4 } do
 		b:Part("Parapet", Vector3.new(hw + 2, 4, 1), Vector3.new(0, h + 3.4, z), stone, M.Limestone)
 		for index = 0, 14 do
-			b:Part("Merlon", Vector3.new(2.6, 2.6, 0.9), CFrame.new(-hw / 2 + 4 + index * 6, h + 5.4, z) * CFrame.Angles(0, 0, math.rad(45)), trim, M.Limestone, { collide = false, shadow = false })
+			b:Part(
+				"Merlon",
+				Vector3.new(2.6, 2.6, 0.9),
+				CFrame.new(-hw / 2 + 4 + index * 6, h + 5.4, z) * CFrame.Angles(0, 0, math.rad(45)),
+				trim,
+				M.Limestone,
+				{ collide = false, shadow = false }
+			)
 		end
 	end
 	-- القبة: رقبة ثم كرة نصفها داخل السقف وهلال
@@ -60,29 +118,81 @@ function MosqueGenerator.build(b: any, lot: any)
 		for index = 1, 3 do
 			local z = z0 + hd * index / 4
 			b:Cylinder("Column", 3, h, Vector3.new(x, h / 2, z), trim, M.Marble)
-			b:Part("Capital", Vector3.new(4.4, 1.4, 4.4), Vector3.new(x, h - 1.4, z), Palette.Gold, M.Limestone)
+			b:Part(
+				"Capital",
+				Vector3.new(4.4, 1.4, 4.4),
+				Vector3.new(x, h - 1.4, z),
+				Palette.Gold,
+				M.Limestone
+			)
 		end
 	end
-	local chandelier = b:Cylinder("Chandelier", 14, 0.7, Vector3.new(0, 17.5, zc), Palette.Gold, M.Metal, { collide = false })
+	local chandelier = b:Cylinder(
+		"Chandelier",
+		14,
+		0.7,
+		Vector3.new(0, 17.5, zc),
+		Palette.Gold,
+		M.Metal,
+		{ collide = false }
+	)
 	b:Cylinder("Chain", 0.2, 8, Vector3.new(0, 21.6, zc), Palette.Gold, M.Metal, { collide = false })
 	b:Light(chandelier, "PointLight", 58, 1.3, Color3.fromRGB(255, 232, 190), true)
 	for index = 1, 10 do
 		local angle = index / 10 * math.pi * 2
-		b:Ball("Bulb", 0.8, Vector3.new(math.cos(angle) * 6.6, 18.2, zc + math.sin(angle) * 6.6), Color3.fromRGB(255, 236, 200), M.Neon, { collide = false, shadow = false, tags = { "SmallProp" } })
+		b:Ball(
+			"Bulb",
+			0.8,
+			Vector3.new(math.cos(angle) * 6.6, 18.2, zc + math.sin(angle) * 6.6),
+			Color3.fromRGB(255, 236, 200),
+			M.Neon,
+			{ collide = false, shadow = false, tags = { "SmallProp" } }
+		)
 	end
-	b:Part("Mihrab", Vector3.new(9, 14, 1), Vector3.new(0, 7.4, z0 + hd - 1), Color3.fromRGB(70, 118, 104), M.Marble)
-	b:Part("MihrabFrame", Vector3.new(12, 17, 0.6), Vector3.new(0, 8.8, z0 + hd - 0.8), Palette.Gold, M.Limestone)
+	b:Part(
+		"Mihrab",
+		Vector3.new(9, 14, 1),
+		Vector3.new(0, 7.4, z0 + hd - 1),
+		Color3.fromRGB(70, 118, 104),
+		M.Marble
+	)
+	b:Part(
+		"MihrabFrame",
+		Vector3.new(12, 17, 0.6),
+		Vector3.new(0, 8.8, z0 + hd - 0.8),
+		Palette.Gold,
+		M.Limestone
+	)
 	for step = 1, 4 do
-		b:Part("Minbar", Vector3.new(4, step * 1.2, 2), Vector3.new(11, step * 0.6 + 0.6, z0 + hd - 10 + step * 2), Palette.Wood, M.Wood)
+		b:Part(
+			"Minbar",
+			Vector3.new(4, step * 1.2, 2),
+			Vector3.new(11, step * 0.6 + 0.6, z0 + hd - 10 + step * 2),
+			Palette.Wood,
+			M.Wood
+		)
 	end
 	for _, x in { -30, 30 } do
 		b:Part("BookShelf", Vector3.new(8, 6, 1.4), Vector3.new(x, 3.6, z0 + hd - 2), Palette.Wood, M.Wood)
 	end
 	b:Door("DoorL", CFrame.new(-5.5, 0.6, z0), Vector3.new(5.4, 12, 0.5), Palette.Wood, M.Wood)
-	b:Door("DoorR", CFrame.new(5.5, 0.6, z0) * CFrame.Angles(0, math.pi, 0), Vector3.new(5.4, 12, 0.5), Palette.Wood, M.Wood, { angle = -96 })
+	b:Door(
+		"DoorR",
+		CFrame.new(5.5, 0.6, z0) * CFrame.Angles(0, math.pi, 0),
+		Vector3.new(5.4, 12, 0.5),
+		Palette.Wood,
+		M.Wood,
+		{ angle = -96 }
+	)
 	-- رواق أمامي
 	for index = -3, 3 do
-		b:Part("ArcadePier", Vector3.new(2.4, 15, 2.4), Vector3.new(index * 14, 7.5, z0 - 13), stone, M.Limestone)
+		b:Part(
+			"ArcadePier",
+			Vector3.new(2.4, 15, 2.4),
+			Vector3.new(index * 14, 7.5, z0 - 13),
+			stone,
+			M.Limestone
+		)
 	end
 	b:Part("ArcadeRoof", Vector3.new(90, 1.4, 16), Vector3.new(0, 15.6, z0 - 7), stone, M.Concrete)
 	-- المنارة
@@ -92,16 +202,37 @@ function MosqueGenerator.build(b: any, lot: any)
 	b:Cylinder("MinaretBalcony", 12, 1.6, Vector3.new(mx, 70, mz), trim, M.Marble)
 	for index = 1, 8 do
 		local angle = index / 8 * math.pi * 2
-		b:Part("BalconyPost", Vector3.new(0.6, 3, 0.6), Vector3.new(mx + math.cos(angle) * 5.4, 72, mz + math.sin(angle) * 5.4), trim, M.Marble, { collide = false, shadow = false })
+		b:Part(
+			"BalconyPost",
+			Vector3.new(0.6, 3, 0.6),
+			Vector3.new(mx + math.cos(angle) * 5.4, 72, mz + math.sin(angle) * 5.4),
+			trim,
+			M.Marble,
+			{ collide = false, shadow = false }
+		)
 	end
 	b:Cylinder("MinaretTop", 5.4, 14, Vector3.new(mx, 78, mz), stone, M.Limestone)
 	b:Ball("MinaretDome", 6.4, Vector3.new(mx, 86, mz), Palette.Gold, M.Metal)
 	b:Cylinder("MinaretFinial", 0.5, 6, Vector3.new(mx, 91, mz), Palette.Gold, M.Metal, { collide = false })
-	local beacon = b:Part("MinaretLight", Vector3.new(3, 1, 3), Vector3.new(mx, 74, mz), Color3.fromRGB(130, 255, 170), M.Neon, { collide = false, shadow = false, tags = { "NightWindow" } })
+	local beacon = b:Part(
+		"MinaretLight",
+		Vector3.new(3, 1, 3),
+		Vector3.new(mx, 74, mz),
+		Color3.fromRGB(130, 255, 170),
+		M.Neon,
+		{ collide = false, shadow = false, tags = { "NightWindow" } }
+	)
 	b:Light(beacon, "PointLight", 40, 1.4, Color3.fromRGB(110, 255, 160), false)
 	-- الوضوء والحديقة
 	b:Part("Wudu", Vector3.new(26, 12, 20), Vector3.new(W / 2 - 17, 6, z0 + 14), stone, M.Limestone)
-	local plate = b:Part("NameBoard", Vector3.new(22, 3.4, 0.5), Vector3.new(0, 20, z0 - 1.2), Color3.fromRGB(24, 74, 58), M.Marble, { collide = false })
+	local plate = b:Part(
+		"NameBoard",
+		Vector3.new(22, 3.4, 0.5),
+		Vector3.new(0, 20, z0 - 1.2),
+		Color3.fromRGB(24, 74, 58),
+		M.Marble,
+		{ collide = false }
+	)
 	b:Sign(plate, lot.name or "جامع الحي", Enum.NormalId.Front, Palette.Gold, false)
 	for _, x in { -46, -28, 28, 46 } do
 		PalmTreeGenerator.palm(b, CFrame.new(x, 0, -D / 2 + 10), 24, 2, x)

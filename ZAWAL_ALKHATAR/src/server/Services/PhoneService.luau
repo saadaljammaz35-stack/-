@@ -57,7 +57,11 @@ function PhoneService.Start(self: any)
 		end
 	end)
 	self:Register("photo", function(player, payload)
-		if typeof(payload) ~= "table" or typeof(payload.frame) ~= "CFrame" or type(payload.place) ~= "string" then
+		if
+			typeof(payload) ~= "table"
+			or typeof(payload.frame) ~= "CFrame"
+			or type(payload.place) ~= "string"
+		then
 			return
 		end
 		local p, l = payload.frame.Position, payload.frame.LookVector
@@ -68,7 +72,17 @@ function PhoneService.Start(self: any)
 		local function round(n: number): number
 			return math.floor(n * 100 + 0.5) / 100
 		end
-		table.insert(photos, 1, { place = string.sub(payload.place, 1, 60), day = self.Time.Day, clock = self.Time.Hour, x = round(p.X), y = round(p.Y), z = round(p.Z), lx = round(l.X), ly = round(l.Y), lz = round(l.Z) })
+		table.insert(photos, 1, {
+			place = string.sub(payload.place, 1, 60),
+			day = self.Time.Day,
+			clock = self.Time.Hour,
+			x = round(p.X),
+			y = round(p.Y),
+			z = round(p.Z),
+			lx = round(l.X),
+			ly = round(l.Y),
+			lz = round(l.Z),
+		})
 		while #photos > PhoneConfig.MaxPhotos do
 			table.remove(photos)
 		end
@@ -124,7 +138,11 @@ end
 function PhoneService.Message(self: any, player: Player, from: string, text: string)
 	local profile = self.Data:Get(player)
 	local messages = profile.phone.messages
-	table.insert(messages, 1, { from = from, text = text, day = self.Time.Day, clock = self.Time.Hour, read = false })
+	table.insert(
+		messages,
+		1,
+		{ from = from, text = text, day = self.Time.Day, clock = self.Time.Hour, read = false }
+	)
 	while #messages > PhoneConfig.MaxMessages do
 		table.remove(messages)
 	end
@@ -158,7 +176,10 @@ function PhoneService.Call(self: any, player: Player, from: string): string
 	if self._calls[player] == call then
 		self._calls[player] = nil
 	end
-	Net.Event("CallEvent"):FireClient(player, { state = if result == "accepted" then "connected" else "ended", from = from, id = call.id })
+	Net.Event("CallEvent"):FireClient(
+		player,
+		{ state = if result == "accepted" then "connected" else "ended", from = from, id = call.id }
+	)
 	return result
 end
 

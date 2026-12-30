@@ -40,7 +40,10 @@ function RoadNetwork.build(roads: { any }, classes: any, filter: ((any) -> boole
 		if not id then
 			id = #nodes + 1
 			byKey[key] = id
-			table.insert(nodes, ({ id = id, position = point, edges = {}, radius = 0, rank = 0 } :: any) :: Node)
+			table.insert(
+				nodes,
+				({ id = id, position = point, edges = {}, radius = 0, rank = 0 } :: any) :: Node
+			)
 		end
 		return id
 	end
@@ -54,7 +57,14 @@ function RoadNetwork.build(roads: { any }, classes: any, filter: ((any) -> boole
 				if touches[keyOf(point)] >= 2 then
 					local a, b = nodeAt(current[1]), nodeAt(point)
 					if a ~= b or #current > 2 then
-						local edge: Edge = { id = #edges + 1, a = a, b = b, points = current, length = RoadNetwork.length(current), road = road }
+						local edge: Edge = {
+							id = #edges + 1,
+							a = a,
+							b = b,
+							points = current,
+							length = RoadNetwork.length(current),
+							road = road,
+						}
 						table.insert(edges, edge)
 						for _, id in { a, b } do
 							table.insert(nodes[id].edges, edge.id)

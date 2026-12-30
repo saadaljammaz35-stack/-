@@ -7,11 +7,25 @@ local Guard = require(script.Parent.Parent.Systems.Guard)
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 
-local DialogueService = { Name = "DialogueService", Dependencies = { "DataService", "RelationshipService", "EconomyService", "InventoryService", "PlayerService" } }
+local DialogueService = {
+	Name = "DialogueService",
+	Dependencies = {
+		"DataService",
+		"RelationshipService",
+		"EconomyService",
+		"InventoryService",
+		"PlayerService",
+	},
+}
 
 function DialogueService.Init(self: any, context: any)
 	local services = context.Services
-	self.Data, self.Relations, self.Economy, self.Inventory, self.Players = services.DataService, services.RelationshipService, services.EconomyService, services.InventoryService, services.PlayerService
+	self.Data, self.Relations, self.Economy, self.Inventory, self.Players =
+		services.DataService,
+		services.RelationshipService,
+		services.EconomyService,
+		services.InventoryService,
+		services.PlayerService
 	self.Finished = Signal.new() -- (player, id)
 	self.Library = {} :: { [string]: any }
 	self._active = {} :: { [Player]: any }
@@ -33,7 +47,13 @@ function DialogueService.Start(self: any)
 	end)
 	Guard.connect("DialogueChoose", 6, 8, function(player, token, index)
 		local active = self._active[player]
-		if active and active.token == token and active.options and type(index) == "number" and active.options[index] then
+		if
+			active
+			and active.token == token
+			and active.options
+			and type(index) == "number"
+			and active.options[index]
+		then
 			active.input:Fire(index)
 		end
 	end)
@@ -101,7 +121,14 @@ function DialogueService.Play(self: any, player: Player, id: string, speakerPart
 			end
 			active.token += 1
 			active.options = if #visible > 0 then visible else nil
-			Net.Event("DialogueShow"):FireClient(player, { token = active.token, speaker = node.speaker, text = node.text, options = texts, key = `{id}.{key}`, source = speakerPart })
+			Net.Event("DialogueShow"):FireClient(player, {
+				token = active.token,
+				speaker = node.speaker,
+				text = node.text,
+				options = texts,
+				key = `{id}.{key}`,
+				source = speakerPart,
+			})
 			local seconds = 3.5 + utf8.len(node.text) :: number * 0.09
 			local token = active.token
 			if not active.options then

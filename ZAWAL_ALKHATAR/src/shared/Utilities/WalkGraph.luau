@@ -9,7 +9,11 @@ local WalkGraph = {}
 function WalkGraph.build(roads: { any }, classes: any): any
 	local network = RoadNetwork.build(roads, classes, function(road)
 		local rank = classes[road.class].rank
-		return rank >= 2 and road.layer == 0 and road.class ~= "trunk" and road.class ~= "primary" and not road.bus
+		return rank >= 2
+			and road.layer == 0
+			and road.class ~= "trunk"
+			and road.class ~= "primary"
+			and not road.bus
 	end)
 	local cells: { [number]: { number } } = {}
 	local CELL = 220
@@ -47,11 +51,13 @@ function WalkGraph.project(graph: any, position: Vector3): (any, number, Vector3
 							local a, b = edge.points[index - 1], edge.points[index]
 							local span = b - a
 							local length = span.Magnitude
-							local t = math.clamp((position - a):Dot(span) / math.max(length * length, 1e-6), 0, 1)
+							local t =
+								math.clamp((position - a):Dot(span) / math.max(length * length, 1e-6), 0, 1)
 							local point = a + span * t
 							local distance = ((point - position) * Vector3.new(1, 0, 1)).Magnitude
 							if distance < bestDistance then
-								best, bestAlong, bestPoint, bestDistance = edge, travelled + length * t, point, distance
+								best, bestAlong, bestPoint, bestDistance =
+									edge, travelled + length * t, point, distance
 							end
 							travelled += length
 						end
@@ -83,7 +89,10 @@ function WalkGraph.route(graph: any, from: Vector3, to: Vector3, side: number?):
 	end
 	local pieces: { { points: { Vector3 }, width: number } } = {}
 	if startEdge == endEdge then
-		table.insert(pieces, { points = slice(startEdge.points, startAlong, endAlong), width = startEdge.road.width })
+		table.insert(
+			pieces,
+			{ points = slice(startEdge.points, startAlong, endAlong), width = startEdge.road.width }
+		)
 	else
 		local nodes, edges = graph.network.nodes, graph.network.edges
 		local cost: { [number]: number }, via: { [number]: { edge: any, from: number? } } = {}, {}
@@ -128,15 +137,30 @@ function WalkGraph.route(graph: any, from: Vector3, to: Vector3, side: number?):
 		if not goal then
 			return { from, to } -- جزيرتان غير متصلتين في الشبكة
 		end
-		table.insert(pieces, { points = if goal == endEdge.a then slice(endEdge.points, 0, endAlong) else slice(endEdge.points, endEdge.length, endAlong), width = endEdge.road.width })
+		table.insert(pieces, {
+			points = if goal == endEdge.a
+				then slice(endEdge.points, 0, endAlong)
+				else slice(endEdge.points, endEdge.length, endAlong),
+			width = endEdge.road.width,
+		})
 		local cursor: number? = goal
 		while cursor do
 			local step = via[cursor]
 			if step.from then
 				local forward = step.edge.b == cursor
-				table.insert(pieces, 1, { points = if forward then step.edge.points else RoadNetwork.reversed(step.edge.points), width = step.edge.road.width })
+				table.insert(pieces, 1, {
+					points = if forward then step.edge.points else RoadNetwork.reversed(step.edge.points),
+					width = step.edge.road.width,
+				})
 			else
-				table.insert(pieces, 1, { points = slice(step.edge.points, startAlong, if step.edge.a == cursor then 0 else step.edge.length), width = step.edge.road.width })
+				table.insert(pieces, 1, {
+					points = slice(
+						step.edge.points,
+						startAlong,
+						if step.edge.a == cursor then 0 else step.edge.length
+					),
+					width = step.edge.road.width,
+				})
 			end
 			cursor = step.from
 		end

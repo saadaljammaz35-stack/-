@@ -11,7 +11,8 @@ StoryRunner.__index = StoryRunner
 export type Step = { type: string, [string]: any }
 export type Chapter = { number: number, title: string, subtitle: string, steps: { Step } }
 
-local STRUCTURAL = { label = true, ["goto"] = true, branch = true, flag = true, checkpoint = true, ending = true }
+local STRUCTURAL =
+	{ label = true, ["goto"] = true, branch = true, flag = true, checkpoint = true, ending = true }
 
 -- يفحص الفصل قبل التشغيل: كل goto له label، وكل نوع خطوة معروف.
 function StoryRunner.validate(chapter: Chapter, handlers: { [string]: any }): { string }
@@ -28,7 +29,13 @@ function StoryRunner.validate(chapter: Chapter, handlers: { [string]: any }): { 
 		if not STRUCTURAL[step.type] and not handlers[step.type] then
 			table.insert(problems, `step {index}: unknown type {step.type}`)
 		end
-		for _, target in { step.type == "goto" and step.to or false, step.type == "branch" and step.yes or false, step.type == "branch" and step.no or false } :: { any } do
+		for _, target in
+			{
+				step.type == "goto" and step.to or false,
+				step.type == "branch" and step.yes or false,
+				step.type == "branch" and step.no or false,
+			} :: { any }
+		do
 			if target and not labels[target] then
 				table.insert(problems, `step {index}: missing label {target}`)
 			end
@@ -37,10 +44,26 @@ function StoryRunner.validate(chapter: Chapter, handlers: { [string]: any }): { 
 	return problems
 end
 
-function StoryRunner.new(chapters: { Chapter }, handlers: { [string]: any }, profile: any, hooks: { checkpoint: (() -> ())?, chapterStart: ((Chapter) -> ())?, chapterEnd: ((Chapter) -> ())?, ending: ((string) -> ())? }): any
+function StoryRunner.new(
+	chapters: { Chapter },
+	handlers: { [string]: any },
+	profile: any,
+	hooks: {
+		checkpoint: (() -> ())?,
+		chapterStart: ((Chapter) -> ())?,
+		chapterEnd: ((Chapter) -> ())?,
+		ending: ((string) -> ())?,
+	}
+): any
 	return setmetatable({
-		chapters = chapters, handlers = handlers, profile = profile, state = profile.story, hooks = hooks,
-		running = false, cancelled = false, executed = 0,
+		chapters = chapters,
+		handlers = handlers,
+		profile = profile,
+		state = profile.story,
+		hooks = hooks,
+		running = false,
+		cancelled = false,
+		executed = 0,
 	}, StoryRunner)
 end
 
@@ -64,7 +87,7 @@ end
 
 -- يعيد السياق المحفوظ قبل متابعة القصة من نقطة الحفظ.
 function StoryRunner.Resume(self: any)
-	local order = { "clock", "outfit", "weather", "emergency", "power", "npcs", "vehicle", "place" }
+	local order = { "clock", "outfit", "weather", "emergency", "npcs", "casts", "vehicle", "place" }
 	for _, key in order do
 		local value = self.state.context[key]
 		if value ~= nil and self.handlers.restore[key] then
@@ -108,7 +131,10 @@ function StoryRunner.Run(self: any): boolean
 					nextIndex = indexOfLabel(chapter, target)
 				end
 			elseif step.type == "flag" then
-				state.flags[step.key] = if step.add then (tonumber(state.flags[step.key]) or 0) + step.add elseif step.value == nil then true else step.value
+				state.flags[step.key] = if step.add
+					then (tonumber(state.flags[step.key]) or 0) + step.add
+					elseif step.value == nil then true
+					else step.value
 			elseif step.type == "checkpoint" then
 				self:_checkpoint(nextIndex)
 			elseif step.type == "ending" then

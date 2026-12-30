@@ -4,6 +4,7 @@
 local K = Enum.KeyCode
 
 return {
+	Back = { Enum.KeyCode.Backspace, Enum.KeyCode.ButtonB },
 	Interact = { K.E, K.ButtonX },
 	Phone = { K.P, K.ButtonSelect },
 	Sprint = { K.LeftShift, K.ButtonL3 },

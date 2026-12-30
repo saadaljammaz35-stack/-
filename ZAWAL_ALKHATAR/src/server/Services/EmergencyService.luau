@@ -11,7 +11,17 @@ local Net = require(ReplicatedStorage.Shared.Network.Net)
 local StateMachine = require(ReplicatedStorage.Shared.Utilities.StateMachine)
 local Tags = require(ReplicatedStorage.Shared.Constants.Tags)
 
-local EmergencyService = { Name = "EmergencyService", Dependencies = { "DataService", "PlayerService", "WorldStateService", "EconomyService", "PhoneService", "RelationshipService" } }
+local EmergencyService = {
+	Name = "EmergencyService",
+	Dependencies = {
+		"DataService",
+		"PlayerService",
+		"WorldStateService",
+		"EconomyService",
+		"PhoneService",
+		"RelationshipService",
+	},
+}
 
 local PROFILE = EmergencyConfig.Profile :: any
 local DAMAGE_POOL = { "villa3", "villa7", "villa10", "apartment2", "restaurant", "villa15" }
@@ -19,8 +29,10 @@ local POWER_BOXES = { "box1", "box2", "box3" }
 
 function EmergencyService.Init(self: any, context: any)
 	local services = context.Services
-	self.Data, self.Players, self.World = services.DataService, services.PlayerService, services.WorldStateService
-	self.Economy, self.Phone, self.Relations = services.EconomyService, services.PhoneService, services.RelationshipService
+	self.Data, self.Players, self.World =
+		services.DataService, services.PlayerService, services.WorldStateService
+	self.Economy, self.Phone, self.Relations =
+		services.EconomyService, services.PhoneService, services.RelationshipService
 	self._rng = Random.new()
 	self._sessions = {} :: { [Player]: any }
 	self:_create("NORMAL")
@@ -55,7 +67,8 @@ function EmergencyService.Start(self: any)
 			if show > 0 then
 				local kinds = EmergencyConfig.SkyEvents
 				local pick = kinds[self._rng:NextInteger(1, #kinds)]
-				Net.Event("SkyEvent"):FireAllClients({ id = pick.id, seed = self._rng:NextInteger(1, 1e6), power = show })
+				Net.Event("SkyEvent")
+					:FireAllClients({ id = pick.id, seed = self._rng:NextInteger(1, 1e6), power = show })
 			end
 		end
 	end)
@@ -120,7 +133,8 @@ end
 -- يشغل الألغاز وينتظر النتيجة. لا يغير القصة، فقط يعيد النتيجة.
 function EmergencyService.StartDefense(self: any, player: Player, difficulty: string): any
 	assert(not self._sessions[player], "defense already running")
-	local bonus = (if self.Relations:Get(player, "turki") >= 65 then 1 else 0) + (if self.Relations:Get(player, "saud") >= 65 then 1 else 0)
+	local bonus = (if self.Relations:Get(player, "turki") >= 65 then 1 else 0)
+		+ (if self.Relations:Get(player, "saud") >= 65 then 1 else 0)
 	local session = DefenseSession.new(difficulty, {
 		bonusSeconds = bonus,
 		send = function(message)
@@ -142,7 +156,13 @@ function EmergencyService.StartDefense(self: any, player: Player, difficulty: st
 		local xp = EconomyConfig.XP
 		if result.success then
 			profile.service.wins += 1
-			self.Economy:Reward(player, { money = math.floor(EconomyConfig.Rewards.DefenseBase * (0.6 + result.score * 0.8)), xp = xp.DefenseSuccess, discipline = 3, reputation = 4, title = "مكافأة مهمة الدرع" })
+			self.Economy:Reward(player, {
+				money = math.floor(EconomyConfig.Rewards.DefenseBase * (0.6 + result.score * 0.8)),
+				xp = xp.DefenseSuccess,
+				discipline = 3,
+				reputation = 4,
+				title = "مكافأة مهمة الدرع",
+			})
 		else
 			profile.service.losses += 1
 			self.Economy:Reward(player, { xp = xp.DefenseFailure, reputation = -2 })
@@ -186,8 +206,13 @@ function EmergencyService.AllClear(self: any, announcement: string?)
 		task.wait(EmergencyConfig.PowerRestoreSeconds / 8)
 	end
 	self:GoTo("ALL_CLEAR", 0.5)
-	Net.Event("StoryEvent"):FireAllClients({ kind = "allclear", text = announcement or "زوال الخطر" })
-	self.Phone:News("زوال الخطر", announcement or "أعلنت الجهات المختصة زوال الخطر وعودة الحياة إلى طبيعتها.")
+	Net.Event("StoryEvent")
+		:FireAllClients({ kind = "allclear", text = announcement or "زوال الخطر" })
+	self.Phone:News(
+		"زوال الخطر",
+		announcement
+			or "أعلنت الجهات المختصة زوال الخطر وعودة الحياة إلى طبيعتها."
+	)
 	task.wait(EmergencyConfig.AllClearHoldSeconds)
 	if self.Machine.State == "ALL_CLEAR" then
 		self.Machine:Go("NORMAL")

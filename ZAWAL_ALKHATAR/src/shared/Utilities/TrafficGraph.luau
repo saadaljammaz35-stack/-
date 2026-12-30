@@ -158,9 +158,22 @@ function TrafficGraph.build(roads: { any }, classes: any): any
 				phase = if math.abs(heading:Dot(signals[signal].axis)) > 0.7 then 1 else 3
 			end
 			local path: Path = {
-				id = #paths + 1, kind = "lane", points = line, length = length, speed = class.limitKmh * KMH * 0.8,
-				toNode = to, fromNode = from, next = {}, signal = signal, phase = phase, lane = lane, lanes = count,
-				edge = edge.id, rank = class.rank, turn = nil, mid = (TrafficGraph.sample({ points = line, length = length }, length / 2)),
+				id = #paths + 1,
+				kind = "lane",
+				points = line,
+				length = length,
+				speed = class.limitKmh * KMH * 0.8,
+				toNode = to,
+				fromNode = from,
+				next = {},
+				signal = signal,
+				phase = phase,
+				lane = lane,
+				lanes = count,
+				edge = edge.id,
+				rank = class.rank,
+				turn = nil,
+				mid = (TrafficGraph.sample({ points = line, length = length }, length / 2)),
 			}
 			table.insert(paths, path)
 			table.insert(lanes, path.id)
@@ -200,10 +213,22 @@ function TrafficGraph.build(roads: { any }, classes: any): any
 			points[#points] = b
 		end
 		local connector: Path = {
-			id = #paths + 1, kind = "turn", points = points, length = RoadNetwork.length(points),
+			id = #paths + 1,
+			kind = "turn",
+			points = points,
+			length = RoadNetwork.length(points),
 			speed = if turn == "straight" then math.min(arriving.speed, leaving.speed) else 18,
-			toNode = arriving.toNode, fromNode = arriving.toNode, next = { leaving.id }, signal = nil, phase = 1,
-			lane = arriving.lane, lanes = 1, edge = 0, rank = arriving.rank, turn = turn, mid = (a + b) / 2,
+			toNode = arriving.toNode,
+			fromNode = arriving.toNode,
+			next = { leaving.id },
+			signal = nil,
+			phase = 1,
+			lane = arriving.lane,
+			lanes = 1,
+			edge = 0,
+			rank = arriving.rank,
+			turn = turn,
+			mid = (a + b) / 2,
 		}
 		table.insert(paths, connector)
 		table.insert(arriving.next, connector.id)
@@ -212,7 +237,8 @@ function TrafficGraph.build(roads: { any }, classes: any): any
 	for nodeId, arrivals in incoming do
 		for _, inId in arrivals do
 			local arriving = paths[inId]
-			local inDirection = flat(arriving.points[#arriving.points] - arriving.points[#arriving.points - 1])
+			local inDirection =
+				flat(arriving.points[#arriving.points] - arriving.points[#arriving.points - 1])
 			local options: { { path: Path, turn: string } } = {}
 			for _, outId in outgoing[nodeId] or {} do
 				local leaving = paths[outId]
@@ -220,11 +246,16 @@ function TrafficGraph.build(roads: { any }, classes: any): any
 					local outDirection = flat(leaving.points[2] - leaving.points[1])
 					local dot = inDirection:Dot(outDirection)
 					local cross = inDirection.X * outDirection.Z - inDirection.Z * outDirection.X
-					local turn = if dot > 0.8 then "straight" elseif dot < -0.86 then "uturn" elseif cross > 0 then "right" else "left"
+					local turn = if dot > 0.8
+						then "straight"
+						elseif dot < -0.86 then "uturn"
+						elseif cross > 0 then "right"
+						else "left"
 					local allowed = if turn == "straight"
 						then leaving.lane == math.min(arriving.lane, leaving.lanes) or (arriving.lanes == 1)
 						elseif turn == "right" then arriving.lane == 1 and leaving.lane == 1
-						elseif turn == "left" then arriving.lane == arriving.lanes and leaving.lane == leaving.lanes
+						elseif turn == "left" then arriving.lane == arriving.lanes
+							and leaving.lane == leaving.lanes
 						else arriving.lane == arriving.lanes and leaving.lane == leaving.lanes
 					if allowed then
 						table.insert(options, { path = leaving, turn = turn })
@@ -245,7 +276,7 @@ function TrafficGraph.build(roads: { any }, classes: any): any
 			if #arriving.next == 0 then
 				-- نهاية مسدودة: رجوع على نفس الشارع إن كان باتجاهين، وإلا أي مخرج متاح.
 				for _, outId in outgoing[nodeId] or {} do
-					if paths[outId].edge == arriving.edge or #(outgoing[nodeId]) <= 2 then
+					if paths[outId].edge == arriving.edge or #outgoing[nodeId] <= 2 then
 						connect(arriving, paths[outId], "uturn")
 						break
 					end
@@ -268,7 +299,15 @@ function TrafficGraph.build(roads: { any }, classes: any): any
 			end
 		end
 	end
-	return { paths = paths, lanes = lanes, signals = signals, network = network, cells = cells, cellSize = CELL, incoming = incoming }
+	return {
+		paths = paths,
+		lanes = lanes,
+		signals = signals,
+		network = network,
+		cells = cells,
+		cellSize = CELL,
+		incoming = incoming,
+	}
 end
 
 function TrafficGraph.lanesNear(graph: any, position: Vector3, radius: number): { number }

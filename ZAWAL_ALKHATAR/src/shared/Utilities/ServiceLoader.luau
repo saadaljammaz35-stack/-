@@ -61,7 +61,10 @@ function ServiceLoader.load(folder: Instance, scope: string): { [string]: Module
 				error(`{scope}: failed to require {child.Name}: {result}`, 0)
 			end
 			local module = result :: any
-			assert(type(module) == "table" and module.Name == child.Name, `{child.Name} must export a table with matching Name`)
+			assert(
+				type(module) == "table" and module.Name == child.Name,
+				`{child.Name} must export a table with matching Name`
+			)
 			modules[child.Name] = module
 		end
 	end

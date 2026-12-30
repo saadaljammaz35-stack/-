@@ -32,8 +32,15 @@ MapData.RoadClasses = {
 } :: { [string]: RoadClass }
 
 export type Road = {
-	index: number, class: string, oneway: boolean, width: number, layer: number,
-	name: string?, fictional: boolean, points: { Vector3 }, bus: boolean,
+	index: number,
+	class: string,
+	oneway: boolean,
+	width: number,
+	layer: number,
+	name: string?,
+	fictional: boolean,
+	points: { Vector3 },
+	bus: boolean,
 }
 
 MapData.Roads = {} :: { Road }
@@ -44,8 +51,15 @@ for index, source in HazmRoads :: { any } do
 		table.insert(points, Vector3.new(source.xz[k] * S, y * S, source.xz[k + 1] * S))
 	end
 	table.insert(MapData.Roads, {
-		index = index, class = source.class, oneway = source.oneway, width = source.width * S, layer = source.layer,
-		name = source.name, fictional = source.fictional == true, points = points, bus = source.name == "BRT 12",
+		index = index,
+		class = source.class,
+		oneway = source.oneway,
+		width = source.width * S,
+		layer = source.layer,
+		name = source.name,
+		fictional = source.fictional == true,
+		points = points,
+		bus = source.name == "BRT 12",
 	})
 end
 
@@ -55,12 +69,25 @@ for k = 1, #HazmBoundary, 2 do
 end
 
 -- الواجهة الأمامية لأي مبنى هي -Z المحلي وتواجه شارعها الحقيقي.
-export type Lot = { id: string, kind: string, center: Vector3, size: Vector3, yaw: number, variant: number, name: string? }
+export type Lot = {
+	id: string,
+	kind: string,
+	center: Vector3,
+	size: Vector3,
+	yaw: number,
+	variant: number,
+	name: string?,
+}
 MapData.Lots = {} :: { Lot }
 for _, item in HazmLots do
 	table.insert(MapData.Lots, {
-		id = item.id, kind = item.kind, center = Vector3.new(item.x * S, MapData.LotHeight, item.z * S),
-		size = Vector3.new(item.w * S, 0, item.d * S), yaw = item.yaw, variant = item.variant, name = item.name,
+		id = item.id,
+		kind = item.kind,
+		center = Vector3.new(item.x * S, MapData.LotHeight, item.z * S),
+		size = Vector3.new(item.w * S, 0, item.d * S),
+		yaw = item.yaw,
+		variant = item.variant,
+		name = item.name,
 	})
 end
 
@@ -78,7 +105,12 @@ MapData.Places = {
 	{ id = "dealer", name = "معرض السيارات", spot = "DealerFront", icon = "⛟" },
 	{ id = "school", name = "المدرسة", spot = "SchoolFront", icon = "✎" },
 	{ id = "substation", name = "محطة الكهرباء", spot = "SubstationFront", icon = "⚡" },
-	{ id = "base", name = "قاعدة درع الصحراء (خيالية)", spot = "BaseGate", icon = "⛨" },
+	{
+		id = "base",
+		name = "قاعدة درع الصحراء (خيالية)",
+		spot = "BaseGate",
+		icon = "⛨",
+	},
 }
 
 function MapData.LotById(id: string): Lot
@@ -102,10 +134,21 @@ function MapData.District(): { Lot }
 		for _, chunk in (require :: any)(module) do
 			for row in string.gmatch(chunk, "[^;]+") do
 				local v = string.split(row, ",")
-				local x, z, yaw, w, d, variant = tonumber(v[1]) :: number, tonumber(v[2]) :: number, tonumber(v[3]) :: number, tonumber(v[4]) :: number, tonumber(v[5]) :: number, tonumber(v[6]) :: number
+				local x, z, yaw, w, d, variant =
+					tonumber(v[1]) :: number,
+					tonumber(v[2]) :: number,
+					tonumber(v[3]) :: number,
+					tonumber(v[4]) :: number,
+					tonumber(v[5]) :: number,
+					tonumber(v[6]) :: number
 				table.insert(lots, {
-					id = `{kind}_{#lots + 1}`, kind = kind, center = Vector3.new(x * S, MapData.LotHeight, z * S),
-					size = Vector3.new(w * S, 0, d * S), yaw = yaw, variant = variant, name = nil,
+					id = `{kind}_{#lots + 1}`,
+					kind = kind,
+					center = Vector3.new(x * S, MapData.LotHeight, z * S),
+					size = Vector3.new(w * S, 0, d * S),
+					yaw = yaw,
+					variant = variant,
+					name = nil,
 				})
 			end
 		end

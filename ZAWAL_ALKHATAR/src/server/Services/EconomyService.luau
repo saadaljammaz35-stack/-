@@ -8,7 +8,10 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local RanksConfig = require(ReplicatedStorage.Shared.Config.RanksConfig)
 local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 
-local EconomyService = { Name = "EconomyService", Dependencies = { "DataService", "TimeService", "InventoryService", "PhoneService" } }
+local EconomyService = {
+	Name = "EconomyService",
+	Dependencies = { "DataService", "TimeService", "InventoryService", "PhoneService" },
+}
 
 function EconomyService.Init(self: any, context: any)
 	self.Data = context.Services.DataService
@@ -29,7 +32,13 @@ function EconomyService.Start(self: any)
 end
 
 function EconomyService._record(self: any, profile: any, title: string, amount: number)
-	table.insert(profile.transactions, 1, { title = title, amount = amount, balance = profile.money, day = self.Time.Day, clock = self.Time.Hour })
+	table.insert(profile.transactions, 1, {
+		title = title,
+		amount = amount,
+		balance = profile.money,
+		day = self.Time.Day,
+		clock = self.Time.Hour,
+	})
 	while #profile.transactions > EconomyConfig.TransactionHistory do
 		table.remove(profile.transactions)
 	end
@@ -73,14 +82,22 @@ end
 
 function EconomyService.SalaryOf(self: any, profile: any): number
 	local salary = RanksConfig[profile.rank].salary
-	return if profile.service.retired then math.floor(salary * EconomyConfig.Retirement.PensionShare) else salary
+	return if profile.service.retired
+		then math.floor(salary * EconomyConfig.Retirement.PensionShare)
+		else salary
 end
 
 function EconomyService.PaySalary(self: any, player: Player)
 	local profile = self.Data:Get(player)
 	profile.service.lastSalaryDay = self.Time.Day
 	local salary = self:SalaryOf(profile)
-	self:Add(player, salary, if profile.service.retired then "راتب التقاعد" else `راتب {RanksConfig[profile.rank].name}`)
+	self:Add(
+		player,
+		salary,
+		if profile.service.retired
+			then "راتب التقاعد"
+			else `راتب {RanksConfig[profile.rank].name}`
+	)
 	if not profile.service.retired then
 		profile.service.leaveBalance += EconomyConfig.LeaveDaysPerSalary
 	end
@@ -90,7 +107,13 @@ function EconomyService.PaySalary(self: any, player: Player)
 		profile.money -= paid
 		self:_record(profile, "فاتورة الكهرباء والماء", -paid)
 	end
-	self.Phone:Message(player, "بنك الديرة", `تم إيداع راتبك {Format.money(salary)} وخصم الفواتير {Format.money(paid)}. رصيدك الآن {Format.money(profile.money)}`)
+	self.Phone:Message(
+		player,
+		"بنك الديرة",
+		`تم إيداع راتبك {Format.money(salary)} وخصم الفواتير {Format.money(paid)}. رصيدك الآن {Format.money(
+			profile.money
+		)}`
+	)
 	self.Data:Touch(player)
 end
 
@@ -109,7 +132,17 @@ function EconomyService.BuyItem(self: any, player: Player, itemId: string): bool
 end
 
 -- خبرة وانضباط وسمعة من مكان واحد حتى تبقى الحدود محترمة.
-function EconomyService.Reward(self: any, player: Player, reward: { money: number?, xp: number?, discipline: number?, reputation: number?, title: string? })
+function EconomyService.Reward(
+	self: any,
+	player: Player,
+	reward: {
+		money: number?,
+		xp: number?,
+		discipline: number?,
+		reputation: number?,
+		title: string?,
+	}
+)
 	local profile = self.Data:Get(player)
 	if not profile then
 		return
@@ -119,8 +152,10 @@ function EconomyService.Reward(self: any, player: Player, reward: { money: numbe
 	end
 	profile.xp = math.max(0, profile.xp + (reward.xp or 0))
 	local limits = GameConfig.Limits
-	profile.discipline = math.clamp(profile.discipline + (reward.discipline or 0), limits.Discipline[1], limits.Discipline[2])
-	profile.reputation = math.clamp(profile.reputation + (reward.reputation or 0), limits.Reputation[1], limits.Reputation[2])
+	profile.discipline =
+		math.clamp(profile.discipline + (reward.discipline or 0), limits.Discipline[1], limits.Discipline[2])
+	profile.reputation =
+		math.clamp(profile.reputation + (reward.reputation or 0), limits.Reputation[1], limits.Reputation[2])
 	self.Data:Touch(player)
 	self.Changed:Fire(player, reward.money or 0, reward.title or "reward")
 end

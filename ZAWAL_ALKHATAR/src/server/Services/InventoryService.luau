@@ -6,7 +6,13 @@ local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 
 local InventoryService = { Name = "InventoryService", Dependencies = { "DataService" } }
 
-InventoryService.Names = { car_keys = "مفاتيح السيارة", office_key = "مفتاح مكتب أبوي", father_letter = "رسالة أبوي", father_badge = "شارة أبوي" } :: { [string]: string }
+InventoryService.Names = {
+	car_keys = "مفاتيح السيارة",
+	office_key = "مفتاح مكتب أبوي",
+	father_letter = "رسالة أبوي",
+	father_badge = "شارة أبوي",
+	shield_part = "قطعة شبكة الدرع",
+} :: { [string]: string }
 InventoryService.Meals = {
 	home_meal = { name = "أكل البيت", hunger = 38, energy = 6 },
 	breakfast = { name = "فطور أمي", hunger = 45, energy = 12 },

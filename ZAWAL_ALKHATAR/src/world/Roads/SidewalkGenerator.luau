@@ -21,7 +21,14 @@ function SidewalkGenerator.build(b: any, strips: { string }, studs: number, heig
 				if not groups[key] then
 					groups[key] = b:Group(key)
 				end
-				groups[key]:Part("Sidewalk", Vector3.new(width, 1, (q - p).Magnitude), CFrame.lookAt(p:Lerp(q, 0.5), q) * CFrame.new(0, height - 0.5, 0), Palette.Sidewalk, Enum.Material.Pavement, { shadow = false })
+				groups[key]:Part(
+					"Sidewalk",
+					Vector3.new(width, 1, (q - p).Magnitude),
+					CFrame.lookAt(p:Lerp(q, 0.5), q) * CFrame.new(0, height - 0.5, 0),
+					Palette.Sidewalk,
+					Enum.Material.Pavement,
+					{ shadow = false }
+				)
 				count += 1
 			end
 		end
