@@ -29,9 +29,9 @@ return {
 			shots = {
 				{
 					spot = "HomeSidewalk",
-					from = { 6, 5, 16 },
-					to = { 2, 4, 12 },
-					look = { 0, 4, -20 },
+					from = { 18, 9, -34 },
+					to = { 10, 7, -27 },
+					look = { -8, 7, 20 },
 					t = 5,
 					fov = 62,
 				},
@@ -59,7 +59,7 @@ return {
 			id = "ch1_father",
 			camera = {
 				spot = "LivingCenter",
-				from = { -4.5, 1.4, 2.5 },
+				from = { -7, 2.4, -1.5 },
 				look = { 0, 0.6, 0 },
 				lookSpot = "LivingDoor",
 				t = 8,
@@ -67,24 +67,40 @@ return {
 			},
 		},
 		-- الأب يغادر
-		{ type = "castMove", id = "father", spot = "HomeSidewalk" },
+		{
+			type = "cast",
+			id = "child",
+			person = "fahd_child",
+			spot = "HomeYard",
+			state = "Idle",
+			offset = { -2.5, 1, 7.5 },
+		},
+		{
+			type = "cast",
+			id = "father",
+			person = "father",
+			spot = "HomeYard",
+			state = "Idle",
+			offset = { 2, 0, 8 },
+		},
+		{ type = "castMove", id = "father", spot = "HomeYard" },
 		{
 			type = "cinematic",
 			id = "farewell",
 			shots = {
 				{
 					spot = "HomeYard",
-					from = { 5, 1.5, 7 },
-					to = { 4, 1.5, 6 },
-					look = { 0, 0.5, -6 },
+					from = { 6, 2.4, 9 },
+					to = { 5, 2.2, 8 },
+					look = { -1.5, 0.8, -4 },
 					t = 5,
 					fov = 58,
 				},
 				{
-					spot = "HomeSidewalk",
-					from = { -8, 1, -8 },
-					to = { -9, 1, -10 },
-					look = { 0, 1, 0 },
+					spot = "HomeYard",
+					from = { -5, 1.8, 0 },
+					to = { -4.4, 1.5, 1.5 },
+					look = { -2.5, 0.5, 7.5 },
 					t = 5,
 					fov = 48,
 				},
@@ -236,6 +252,7 @@ return {
 			spot = "ParadePlayer",
 			radius = 9,
 		},
+		{ type = "teleport", spot = "ParadePlayer" },
 		{
 			type = "cinematic",
 			id = "graduation",
@@ -243,9 +260,9 @@ return {
 			shots = {
 				{
 					spot = "ParadeFormation",
-					from = { -60, 26, -40 },
-					to = { 40, 18, -46 },
-					look = { 0, 0, 0 },
+					from = { -60, 26, -28 },
+					to = { 40, 18, -32 },
+					look = { 0, 0, 2 },
 					t = 7,
 					fov = 60,
 				},
@@ -259,9 +276,9 @@ return {
 				},
 				{
 					spot = "ParadePlayer",
-					from = { 4, 0.6, -7 },
-					to = { 2, 0.8, -5 },
-					look = { 0, 0.8, 0 },
+					from = { -5.4, 1, -4.6 },
+					to = { -3.8, 1.1, -3.4 },
+					look = { 0, 0.9, 0 },
 					t = 5,
 					fov = 48,
 				},
@@ -282,7 +299,6 @@ return {
 				{ at = 12.5, seconds = 4, speaker = "فهد", text = "يبه، وصلت." },
 			},
 		},
-		{ type = "teleport", spot = "ParadePlayer" },
 		{
 			type = "dialogue",
 			id = "ch1_ceremony",

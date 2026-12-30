@@ -66,6 +66,11 @@ end
 function CameraController.Face(self: any, look: Vector3)
 	self.Yaw = math.atan2(-look.X, -look.Z)
 	self.Pitch = 0
+	-- الجسم يلتفت فورًا، لأن مشهدًا سينمائيًا ممكن يبدأ قبل الإطار القادم.
+	local _, humanoid, root = self:_character()
+	if root and humanoid and not humanoid.SeatPart then
+		root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, self.Yaw, 0)
+	end
 end
 
 function CameraController.Shake(self: any, power: number, seconds: number)

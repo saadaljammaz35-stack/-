@@ -49,17 +49,14 @@ return function(scheduler)
 	function SignalMeta:Connect(fn)
 		assert(rawtype(fn) == "function", `{self.name}:Connect expects a function`)
 		self.order += 1
-		local connection = setmetatable(
-			{
-				__kind = "RBXScriptConnection",
-				Connected = true,
-				signal = self,
-				fn = fn,
-				side = scheduler.side,
-				order = self.order,
-			},
-			ConnectionMeta
-		)
+		local connection = setmetatable({
+			__kind = "RBXScriptConnection",
+			Connected = true,
+			signal = self,
+			fn = fn,
+			side = scheduler.side,
+			order = self.order,
+		}, ConnectionMeta)
 		self.listeners[connection] = true
 		return connection
 	end

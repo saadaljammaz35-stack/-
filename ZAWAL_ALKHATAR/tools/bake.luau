@@ -22,7 +22,7 @@ end
 local clock = os.clock()
 local world = roblox.Instance.new("Model")
 world.Name = "World"
-local stats = L.require(L.world.WorldBuilder).build(world, L.data)
+local stats = L.require(L.world.AlHazm.WorldBuilder).build(world, L.data)
 save("World", { world })
 local spots = roblox.Instance.new("Folder")
 spots.Name = "Spots"

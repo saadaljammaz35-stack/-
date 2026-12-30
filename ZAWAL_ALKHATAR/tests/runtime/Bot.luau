@@ -71,14 +71,11 @@ return function(R, options)
 			end
 			button = found
 		end
-		button.Activated:Fire(
-			{
-				__kind = "InputObject",
-				KeyCode = Enum.KeyCode.Return,
-				UserInputType = Enum.UserInputType.MouseButton1,
-			},
-			1
-		)
+		button.Activated:Fire({
+			__kind = "InputObject",
+			KeyCode = Enum.KeyCode.Return,
+			UserInputType = Enum.UserInputType.MouseButton1,
+		}, 1)
 		R.step(0.2)
 		return true
 	end

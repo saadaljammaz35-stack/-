@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Builder = require(ReplicatedStorage.WorldGen.Builder)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
-local Furniture = require(ReplicatedStorage.WorldGen.Interiors.Furniture)
+local Furniture = require(ReplicatedStorage.WorldGen.Props.Furniture)
 local HousingConfig = require(ReplicatedStorage.Shared.Config.HousingConfig)
 local MapData = require(ReplicatedStorage.Shared.Config.MapData)
 local PalmTreeGenerator = require(ReplicatedStorage.WorldGen.Environment.PalmTreeGenerator)

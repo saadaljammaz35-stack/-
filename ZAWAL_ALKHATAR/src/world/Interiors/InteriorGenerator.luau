@@ -1,6 +1,6 @@
 --!strict
 -- بيت العائلة: دور أرضي (مدخل، مجلس، صالة، مطبخ، غرفة الأم، مكتب الأب، دورة مياه، درج) ودور أول (غرفة فهد، غرفة ريم، صالة علوية، حمام).
-local Furniture = require(script.Parent.Furniture)
+local Furniture = require(script.Parent.Parent.Props.Furniture)
 local Palette = require(script.Parent.Parent.Palette)
 local PalmTreeGenerator = require(script.Parent.Parent.Environment.PalmTreeGenerator)
 

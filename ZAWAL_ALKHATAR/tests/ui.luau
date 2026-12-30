@@ -63,54 +63,42 @@ for index, message in
 		"الاجتماع الساعة ثمان في غرفة العمليات، كن جاهز بدري",
 	}
 do
-	table.insert(
-		profile.phone.messages,
-		{
-			from = ({ "أمي نورة", "ريم", "الرقيب ماجد" })[index],
-			text = message,
-			day = 3,
-			clock = 7 + index,
-			read = index > 1,
-		}
-	)
+	table.insert(profile.phone.messages, {
+		from = ({ "أمي نورة", "ريم", "الرقيب ماجد" })[index],
+		text = message,
+		day = 3,
+		clock = 7 + index,
+		read = index > 1,
+	})
 end
-table.insert(
-	profile.phone.news,
-	{
-		title = "انتهاء صيانة شبكة الكهرباء في الحزم",
-		body = "عادت الخدمة لكل البيوت، وشكرت الشركة أهالي الحي على صبرهم.",
-		day = 2,
-	}
-)
+table.insert(profile.phone.news, {
+	title = "انتهاء صيانة شبكة الكهرباء في الحزم",
+	body = "عادت الخدمة لكل البيوت، وشكرت الشركة أهالي الحي على صبرهم.",
+	day = 2,
+})
 service("DataService"):Touch(R.player)
 R.step(0.5)
 bot.click(bot.find("ابدأ القصة") or bot.find("كمّل"))
 R.step(6)
 bot.moveTo(Vector3.new(0, 4, 0) + service("PlayerService"):Position(R.player))
-event(
-	"ObjectiveUpdate",
-	{
-		slot = "story",
-		id = "x",
-		text = "وصّل ريم للمدرسة قبل الساعة سبع ونص، والبس الحزام",
-		hint = "المدرسة شمال البيت، تابع العلامة",
-		progress = 1,
-		total = 3,
-		position = service("PlayerService"):Position(R.player) + Vector3.new(120, 0, -300),
-	}
-)
+event("ObjectiveUpdate", {
+	slot = "story",
+	id = "x",
+	text = "وصّل ريم للمدرسة قبل الساعة سبع ونص، والبس الحزام",
+	hint = "المدرسة شمال البيت، تابع العلامة",
+	progress = 1,
+	total = 3,
+	position = service("PlayerService"):Position(R.player) + Vector3.new(120, 0, -300),
+})
 event("ObjectiveUpdate", { slot = "side", id = "y", text = "شنطة أم سعد", progress = 0, total = 1 })
 event("Notify", { text = "وصلك راتبك: ٨,٦٠٠ ريال", kind = "good" })
 event("Notify", { text = "تعبان... تحتاج نوم أو قهوة", kind = "bad" })
-event(
-	"StoryEvent",
-	{
-		kind = "say",
-		speaker = "أبوي سالم",
-		text = "يا ولدي، الخطر إذا جا ما يفرق بين كبير وصغير. خلك سند لأمك وأختك، ولا تخلي بابنا يتقفل بوجه أحد.",
-		seconds = 60,
-	}
-)
+event("StoryEvent", {
+	kind = "say",
+	speaker = "أبوي سالم",
+	text = "يا ولدي، الخطر إذا جا ما يفرق بين كبير وصغير. خلك سند لأمك وأختك، ولا تخلي بابنا يتقفل بوجه أحد.",
+	seconds = 60,
+})
 R.step(0.5)
 shot("hud")
 event(
@@ -120,20 +108,17 @@ event(
 R.step(1.5)
 shot("chapter_card")
 R.step(8)
-event(
-	"DialogueShow",
-	{
-		token = 1,
-		speaker = "أمي نورة",
-		text = "أبوك كان يقول: اللي يخاف على أهله ما ينام وبابه مفتوح. قم يا فهد، الفطور برد واللي وراك أكثر من اللي قدامك.",
-		options = {
-			"سمّي يمه، دقيقة وأنا عندك",
-			"خليني أنام شوي بس",
-			"وش صاير بالأخبار؟",
-		},
-		key = "x.y",
-	}
-)
+event("DialogueShow", {
+	token = 1,
+	speaker = "أمي نورة",
+	text = "أبوك كان يقول: اللي يخاف على أهله ما ينام وبابه مفتوح. قم يا فهد، الفطور برد واللي وراك أكثر من اللي قدامك.",
+	options = {
+		"سمّي يمه، دقيقة وأنا عندك",
+		"خليني أنام شوي بس",
+		"وش صاير بالأخبار؟",
+	},
+	key = "x.y",
+})
 R.step(6)
 shot("dialogue")
 event("DialogueClose")
@@ -190,15 +175,12 @@ do
 	end)
 	R.step(0.8)
 end
-event(
-	"Ceremony",
-	{
-		rank = "وكيل رقيب",
-		chevrons = 3,
-		salary = 9600,
-		text = "تقديرًا لانضباطك وإخلاصك",
-	}
-)
+event("Ceremony", {
+	rank = "وكيل رقيب",
+	chevrons = 3,
+	salary = 9600,
+	text = "تقديرًا لانضباطك وإخلاصك",
+})
 R.step(2)
 shot("ceremony")
 R.step(12)

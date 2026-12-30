@@ -51,7 +51,8 @@ function CinematicController.Start(self: any)
 	end)
 	self.Input.Pressed:Connect(function(action)
 		local active = self.Active
-		if action == "Skip" and active and active.skippable and not active.hold then
+		-- أول ثانية ما تنحسب: اللاعب ممكن يكون للحين يضغط لإنهاء الحوار اللي قبل المشهد.
+		if action == "Skip" and active and active.skippable and not active.hold and active.t > 1 then
 			self:_finish()
 		end
 	end)

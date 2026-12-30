@@ -3,6 +3,7 @@
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Runtime = require("./runtime/Runtime")
+local SceneExport = require("./runtime/SceneExport")
 local makeBot = require("./runtime/Bot")
 local Vector3, CFrame, Enum = roblox.Vector3, roblox.CFrame, roblox.Enum
 
@@ -11,6 +12,12 @@ local startChapter, endChapter = string.match(process.args[2] or "1-8", "^(%d)%-
 startChapter, endChapter = tonumber(startChapter), tonumber(endChapter) or 8
 local rejoin = table.find(process.args, "--rejoin") ~= nil
 local verbose = table.find(process.args, "--verbose") ~= nil
+-- --shots=<folder>: يصدّر منتصف كل لقطة سينمائية وكاميرا حوار لمعاينتها.
+local shotsFolder
+for _, item in process.args do
+	shotsFolder = shotsFolder or string.match(item, "^%-%-shots=(.+)$")
+end
+local pendingShots, shotCount = {}, 0
 local seed = tonumber(policy)
 local random = seed and seed * 7919 or 1
 local function roll(n)
@@ -37,6 +44,18 @@ local function attach()
 		device = policy == "bad" and "gamepad" or nil,
 	})
 	R.onRemote = function(name, _, data)
+		if name == "Cinematic" and shotsFolder and data.shots then
+			local at = R.scheduler.now + 0.3
+			table.clear(pendingShots)
+			for index, shot in data.shots do
+				table.insert(pendingShots, {
+					at = at + (if data.hold then 0.5 else math.min(shot.duration * 0.6, 3)),
+					name = `{data.id}_{index}`,
+					data = shot,
+				})
+				at += shot.duration
+			end
+		end
 		if name == "Cinematic" and not data.release and not data.hold then
 			report.cinematics += 1
 			R.cinematic =
@@ -45,6 +64,19 @@ local function attach()
 			report.ending = data.title
 		elseif name == "Notify" or name == "PhoneEvent" and data.text then
 			note(`[{name}] {data.text}`)
+		end
+	end
+	R.onStep = function()
+		local item = pendingShots[1]
+		if item and R.scheduler.now >= item.at then
+			table.remove(pendingShots, 1)
+			shotCount += 1
+			local camera = R.workspace.CurrentCamera
+			local file = string.format("%s/%d_%02d_%s.json", shotsFolder, startChapter, shotCount, item.name)
+			local inside = SceneExport(R, file, camera.CFrame, camera.FieldOfView, 420)
+			if inside then
+				table.insert(problems, `camera inside {inside} in shot {item.name}`)
+			end
 		end
 	end
 	R.startServer()
@@ -566,14 +598,11 @@ print(
 if verbose then
 	local rows = {}
 	for source, seconds in R.profile do
-		table.insert(
-			rows,
-			{
-				string.match(source, '([%w]+)"%](:%d+)$') and string.gsub(source, '^.*%.(%w+)"%]', "%1")
-					or source,
-				seconds,
-			}
-		)
+		table.insert(rows, {
+			string.match(source, '([%w]+)"%](:%d+)$') and string.gsub(source, '^.*%.(%w+)"%]', "%1")
+				or source,
+			seconds,
+		})
 	end
 	table.sort(rows, function(a, b)
 		return a[2] > b[2]

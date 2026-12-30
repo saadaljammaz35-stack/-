@@ -1,25 +1,25 @@
 --!strict
 -- يجمع كل المولدات ويبني العالم الثابت: كل شوارع الحزم + مباني القصة + القاعدة.
 -- يعمل من tools/bake.luau، أو من شريط أوامر Studio:
---   require(game.ReplicatedStorage.WorldGen.WorldBuilder).rebuild(workspace, game.ServerStorage.WorldData)
+--   require(game.ReplicatedStorage.WorldGen.AlHazm.WorldBuilder).rebuild(workspace, game.ServerStorage.WorldData)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapData = require(ReplicatedStorage.Shared.Config.MapData)
 local TrafficGraph = require(ReplicatedStorage.Shared.Utilities.TrafficGraph)
 
-local ApartmentGenerator = require(script.Parent.Buildings.ApartmentGenerator)
-local BaseGenerator = require(script.Parent.FictionalBase.BaseGenerator)
-local Builder = require(script.Parent.Builder)
-local Civic = require(script.Parent.Buildings.CivicGenerator)
-local EnvironmentGenerator = require(script.Parent.Environment.EnvironmentGenerator)
-local InteriorGenerator = require(script.Parent.Interiors.InteriorGenerator)
-local IntersectionGenerator = require(script.Parent.Roads.IntersectionGenerator)
-local MosqueGenerator = require(script.Parent.Buildings.MosqueGenerator)
-local ParkingGenerator = require(script.Parent.Buildings.ParkingGenerator)
-local RoadGenerator = require(script.Parent.Roads.RoadGenerator)
-local ShopGenerator = require(script.Parent.Buildings.ShopGenerator)
-local SidewalkGenerator = require(script.Parent.Roads.SidewalkGenerator)
-local VillaGenerator = require(script.Parent.Buildings.VillaGenerator)
+local ApartmentGenerator = require(script.Parent.Parent.Buildings.ApartmentGenerator)
+local BaseGenerator = require(script.Parent.Parent.FictionalBase.BaseGenerator)
+local Builder = require(script.Parent.Parent.Builder)
+local Civic = require(script.Parent.Parent.Buildings.CivicGenerator)
+local EnvironmentGenerator = require(script.Parent.Parent.Environment.EnvironmentGenerator)
+local InteriorGenerator = require(script.Parent.Parent.Interiors.InteriorGenerator)
+local IntersectionGenerator = require(script.Parent.Parent.Roads.IntersectionGenerator)
+local MosqueGenerator = require(script.Parent.Parent.Buildings.MosqueGenerator)
+local ParkingGenerator = require(script.Parent.Parent.Buildings.ParkingGenerator)
+local RoadGenerator = require(script.Parent.Parent.Roads.RoadGenerator)
+local ShopGenerator = require(script.Parent.Parent.Buildings.ShopGenerator)
+local SidewalkGenerator = require(script.Parent.Parent.Roads.SidewalkGenerator)
+local VillaGenerator = require(script.Parent.Parent.Buildings.VillaGenerator)
 
 local WorldBuilder = {}
 
