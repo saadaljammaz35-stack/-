@@ -97,7 +97,6 @@ return {
 	},
 
 	Defense = {
-		StartIntegrity = 100,
 		CorrectHeal = 4,
 		WrongDamage = 14,
 		TimeoutDamage = 18,

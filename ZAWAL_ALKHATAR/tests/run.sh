@@ -38,7 +38,7 @@ JOBS=(
 	"save|lune run tests/save"
 	"world|lune run tests/world"
 )
-for part in phone cars missions service touch doors; do
+for part in phone cars missions service touch doors endurance; do
 	JOBS+=("play-$part|lune run tests/freeroam $part")
 done
 for screen in "desktop 1280 720" "desktop 1920 1080" "touch 844 390" "touch 1180 820" "gamepad 1280 720"; do

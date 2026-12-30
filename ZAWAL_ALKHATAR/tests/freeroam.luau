@@ -20,7 +20,7 @@ local function attach(prepare, device)
 	R = Runtime.new({ place = "builds/ZawalAlKhatar.rbxl", rate = 6, stores = stores, device = device })
 	R.startServer()
 	R.step(0.5)
-	R.join("Yazid", 77)
+	R.join("Player1", 77)
 	bot = makeBot(R, {})
 	server = function(name)
 		return R.require(
@@ -279,6 +279,81 @@ if part == "phone" then
 	R.step(0.5)
 	closePhone()
 	report("purchases")
+elseif part == "endurance" then
+	-- نفس الدورة عشر مرات: جوال، سيارة، موت ورجوع. لا شيء يتراكم.
+	local vehicles = server("VehicleService")
+	local own = { count = 0 }
+	for _, side in { "server", "client" } do
+		local Signal =
+			R.require(side, R.service("ReplicatedStorage").Shared.Utilities:FindFirstChild("Signal"))
+		local connect = Signal.Connect
+		Signal.Connect = function(self, fn)
+			local connection = connect(self, fn)
+			own.count += 1
+			local disconnect = connection.Disconnect
+			connection.Disconnect = function(c)
+				if c.Connected then
+					own.count -= 1
+				end
+				disconnect(c)
+			end
+			return connection
+		end
+	end
+	local function measure()
+		local engine = 0
+		for signal in R.instances.signals do
+			for connection in signal.listeners do
+				if connection.Connected then
+					engine += 1
+				end
+			end
+		end
+		return {
+			connections = engine,
+			signals = own.count,
+			instances = #R.game:GetDescendants(),
+			threads = #R.scheduler._heap,
+		}
+	end
+	local record = { id = "endurance", model = "naseem", fuel = 30, plate = "ح ز م ١٢٣", dirt = 0 }
+	local readings = {}
+	for round = 1, 10 do
+		for _, app in { "Maps", "Bank", "Military", "Settings" } do
+			phone(app)
+		end
+		closePhone()
+		vehicles:Spawn(R.player, record, spot("GarageStand"))
+		R.step(0.5)
+		bot.use(vehicles:Active(R.player).model)
+		R.step(0.5)
+		check(`round {round}: driving`, vehicles:IsDriving(R.player))
+		bot.key(Enum.KeyCode.F)
+		R.step(0.8)
+		local character = R.player.Character
+		bot.humanoid().Health = 0
+		R.step(5)
+		check(`round {round}: new character`, R.player.Character ~= character and character.Parent == nil)
+		check(`round {round}: alive`, bot.humanoid().Health > 0)
+		local fell = (bot.root().Position - spot("FahdBedSide").Position).Magnitude
+		check(`round {round}: back at the last safe spot`, fell < 8, `{fell} studs away`)
+		check(`round {round}: can act`, bot.client("InputController").Context == "foot")
+		bot.moveTo(spot("GarageStand").Position + Vector3.new(0, 0, 12))
+		R.step(4)
+		table.insert(readings, measure())
+	end
+	local warm, last = readings[3], readings[10]
+	for _, key in { "connections", "signals", "instances", "threads" } do
+		local list = {}
+		for _, reading in readings do
+			table.insert(list, reading[key])
+		end
+		print(`  {key}: {table.concat(list, " ")}`)
+		-- سبع دورات بعد الإحماء: تسرب اتصال واحد في الدورة يعني +7.
+		local slack = if key == "instances" then warm.instances * 0.02 else 5
+		check(`{key} do not pile up`, last[key] - warm[key] <= slack, `{warm[key]} -> {last[key]}`)
+	end
+	report("endurance")
 elseif part == "cars" then
 	local vehicles = server("VehicleService")
 	local page = phone("Cars")

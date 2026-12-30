@@ -40,11 +40,12 @@ return function(scheduler)
 		self.Connected = false
 		self.signal.listeners[self] = nil
 	end
+	M.signals = setmetatable({}, { __mode = "k" }) -- لقياس تسرب الاتصالات
 	function M.signal(name)
-		return setmetatable(
-			{ __kind = "RBXScriptSignal", name = name, listeners = {}, order = 0 },
-			SignalMeta
-		)
+		local signal =
+			setmetatable({ __kind = "RBXScriptSignal", name = name, listeners = {}, order = 0 }, SignalMeta)
+		M.signals[signal] = true
+		return signal
 	end
 	function SignalMeta:Connect(fn)
 		assert(rawtype(fn) == "function", `{self.name}:Connect expects a function`)
@@ -664,10 +665,13 @@ return function(scheduler)
 		if rawget(self, "_locked") then
 			return
 		end
-		local signals = rawget(self, "_signals")
-		if signals.Destroying then
-			signals.Destroying:Fire()
-		end
+		-- مثل Roblox: الحدث يصل العنصر وكل ما بداخله.
+		walk(self, function(instance)
+			local destroying = rawget(instance, "_signals").Destroying
+			if destroying then
+				destroying:Fire()
+			end
+		end)
 		M.setParent(self, nil)
 		walk(self, function(instance)
 			rawset(instance, "_locked", true)

@@ -14,7 +14,7 @@ local function start(stores, prepare)
 	end
 	R.startServer()
 	R.step(0.5)
-	R.join("Yazid", 77)
+	R.join("Player1", 77)
 	R.step(5)
 	local data = R.require(
 		"server",

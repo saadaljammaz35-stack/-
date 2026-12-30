@@ -19,7 +19,7 @@ local R = Runtime.new({
 })
 R.startServer()
 R.step(0.5)
-R.join("Yazid", 77)
+R.join("Player1", 77)
 local bot = makeBot(R, { touch = device == "touch" })
 local snapshot = Snapshot(R)
 local count = 0
@@ -239,3 +239,7 @@ for _, e in R.scheduler.errors do
 	print("ERROR", e.side, e.message)
 end
 print(`{device} {width}x{height}: {count} screens`)
+for _, p in bot.problems do
+	print("PROBLEM", p)
+end
+process.exit(if #R.scheduler.errors == 0 and #bot.problems == 0 and count >= 32 then 0 else 1)

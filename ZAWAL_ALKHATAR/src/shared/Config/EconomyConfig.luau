@@ -12,16 +12,12 @@ return {
 	Rewards = {
 		ShiftBase = 180,
 		DefenseBase = 600,
-		RescuePerPerson = 150,
-		RepairPerBox = 90,
 	},
 
 	XP = {
 		Shift = 60,
 		DefenseSuccess = 160,
 		DefenseFailure = 50,
-		Rescue = 30,
-		Repair = 20,
 		ChapterComplete = 120,
 	},
 

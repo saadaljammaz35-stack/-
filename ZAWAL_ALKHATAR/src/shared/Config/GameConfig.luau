@@ -2,7 +2,7 @@
 -- القيم العامة. كل رقم توازن في اللعبة موجود في مجلد Config وقابل للتعديل من هنا.
 
 return {
-	Version = "0.1.0",
+	Version = "1.0.0",
 	SaveVersion = 1,
 	DataStoreName = "ZawalAlKhatar_Profiles",
 	DataStoreScope = "v1",
@@ -22,9 +22,6 @@ return {
 	Limits = {
 		Discipline = { 0, 100 },
 		Reputation = { 0, 100 },
-		Relationship = { 0, 100 },
-		Energy = { 0, 100 },
-		Hunger = { 0, 100 },
 	},
 
 	-- ساعة داخل اللعبة = 60 ثانية حقيقية. One in-game hour in real seconds.
@@ -46,15 +43,10 @@ return {
 		StaminaRegenPerSecond = 16,
 		StaminaRegenDelay = 1.2,
 		StaminaSprintMinimum = 12,
-		CrouchHipHeightScale = 0.62,
 	},
 
 	Interaction = {
 		Range = 9,
 		ServerRangeSlack = 6,
-		HoldSeconds = 0.35,
 	},
-
-	-- أدوات التطوير تعمل داخل Studio فقط.
-	DevToolsInStudioOnly = true,
 }

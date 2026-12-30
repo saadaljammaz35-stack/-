@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Format = require(ReplicatedStorage.Shared.Utilities.Format)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local MapData = require(ReplicatedStorage.Shared.Config.MapData)
 local Net = require(ReplicatedStorage.Shared.Network.Net)
@@ -580,7 +581,7 @@ function UIController._mainMenu(self: any, data: any)
 		)
 	end
 	Kit.text(
-		"كل الأحداث والشخصيات والقاعدة خيالية.",
+		`كل الأحداث والشخصيات والقاعدة خيالية. الإصدار {GameConfig.Version}`,
 		12,
 		{ TextColor3 = Theme.Muted, LayoutOrder = 6, Parent = column }
 	)

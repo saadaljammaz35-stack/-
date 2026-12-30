@@ -82,7 +82,7 @@ local function attach()
 	R.startServer()
 	R.step(0.5)
 	assert(R.workspace:GetAttribute("ServerReady"), "server did not start")
-	R.join("Yazid", 77)
+	R.join("Player1", 77)
 	bot = makeBot(R, { log = verbose })
 	bot.problems = problems
 	server = function(name)

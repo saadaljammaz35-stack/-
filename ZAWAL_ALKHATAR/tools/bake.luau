@@ -10,6 +10,10 @@ local root = process.cwd:gsub("/$", "")
 local L = Loader.new(root)
 local out = root .. "/assets/Models"
 
+if not fs.isDir("assets/Models") then
+	fs.writeDir("assets/Models")
+end
+
 local function save(name, instances)
 	local data = roblox.serializeModel(instances)
 	fs.writeFile(`{out}/{name}.rbxm`, data)

@@ -22,3 +22,5 @@ print(
 	"real",
 	os.clock() - t
 )
+local ready = R.workspace:GetAttribute("ServerReady") == true
+require("@lune/process").exit(if ready and #R.scheduler.errors == 0 then 0 else 1)
