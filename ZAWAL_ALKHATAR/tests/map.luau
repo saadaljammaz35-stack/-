@@ -2,7 +2,7 @@
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
-local Vector3 = roblox.Vector3
+local Vector3, CFrame = roblox.Vector3, roblox.CFrame
 local Check = require("./runtime/Check")("map")
 local ok = Check.ok
 
@@ -234,6 +234,10 @@ for _, list in { MapData.Lots, district } do
 		end
 		total += 1
 		local frame = MapData.LotCFrame(lot)
+		-- الأرض كلها بسورها، إلا المبنى المنحني مع الشارع (x) فتُفحص كتله نفسها لأنه بلا سور.
+		local masses = if lot.open and string.find(lot.open, "x")
+			then lot.parts
+			else { { x = 0, z = 0, w = lot.size.X, d = lot.size.Z } }
 		local hit = false
 		local reach = math.ceil((lot.size.Magnitude / 2 + 40) / CELL)
 		for gx = -reach, reach do
@@ -242,21 +246,164 @@ for _, list in { MapData.Lots, district } do
 					grid[(math.floor(lot.center.X / CELL) + gx) * 4096 + math.floor(lot.center.Z / CELL) + gz] or {}
 				do
 					local p = frame:PointToObjectSpace(Vector3.new(sample[1].X, lot.center.Y, sample[1].Z))
-					local dx = math.max(0, math.abs(p.X) - lot.size.X / 2)
-					local dz = math.max(0, math.abs(p.Z) - lot.size.Z / 2)
-					if math.sqrt(dx * dx + dz * dz) < sample[2] - 0.5 then
-						hit = true
+					for _, m in masses do
+						local dx = math.max(0, math.abs(p.X - m.x) - m.w / 2)
+						local dz = math.max(0, math.abs(p.Z - m.z) - m.d / 2)
+						if math.sqrt(dx * dx + dz * dz) < sample[2] - 0.5 then
+							hit = true
+						end
 					end
 				end
 			end
 		end
 		if hit then
+			if onRoad < 6 then
+				print("  on street:", lot.id, lot.kind, lot.center * METERS, lot.size * METERS, lot.yaw)
+			end
 			onRoad += 1
 		end
 	end
 end
 ok("no building stands on a street", onRoad == 0, `{onRoad} of {total}`)
 
+-- 7) البيوت على أشكالها الحقيقية: نأخذ عينات كل 2.5 م داخل كل مبنى في المصدر ونسأل هل في اللعبة مبنى عندها، والعكس.
+local buildings = serde.decode("json", fs.readFile("assets/MapSource/AlHazm-Buildings.json"))
+local STEP, BOX = 2.5, 25
+local function gridKey(x, z)
+	return math.floor(x / BOX) * 4096 + math.floor(z / BOX)
+end
+local function addTo(target, item, x0, z0, x1, z1)
+	for gx = math.floor(x0 / BOX), math.floor(x1 / BOX) do
+		for gz = math.floor(z0 / BOX), math.floor(z1 / BOX) do
+			local key = gx * 4096 + gz
+			target[key] = target[key] or {}
+			table.insert(target[key], item)
+		end
+	end
+end
+local realGrid, gameGrid, gameMasses = {}, {}, {}
+for _, item in buildings.buildings do
+	local xs, zs = {}, {}
+	for k = 1, #item.p, 2 do
+		table.insert(xs, item.p[k] + buildings.align[1])
+		table.insert(zs, item.p[k + 1] + buildings.align[2])
+	end
+	item.xs, item.zs = xs, zs
+	item.box = {
+		math.min(table.unpack(xs)),
+		math.min(table.unpack(zs)),
+		math.max(table.unpack(xs)),
+		math.max(table.unpack(zs)),
+	}
+	addTo(realGrid, item, table.unpack(item.box))
+end
+for _, list in { MapData.Lots, district } do
+	for _, lot in list do
+		local frame = MapData.LotCFrame(lot)
+		local real = lot.parts ~= nil
+		for _, m in lot.parts or { { x = 0, z = 0, w = lot.size.X, d = lot.size.Z } } do
+			local at = frame * Vector3.new(m.x, 0, m.z)
+			local reach = math.sqrt(m.w * m.w + m.d * m.d) / 2 * METERS
+			local item = {
+				frame = frame * CFrame.new(m.x, 0, m.z),
+				w = m.w * METERS / 2,
+				d = m.d * METERS / 2,
+				real = real,
+			}
+			addTo(
+				gameGrid,
+				item,
+				at.X * METERS - reach,
+				at.Z * METERS - reach,
+				at.X * METERS + reach,
+				at.Z * METERS + reach
+			)
+			if real then
+				table.insert(gameMasses, item)
+			end
+		end
+	end
+end
+local function inReal(x, z)
+	for _, item in realGrid[gridKey(x, z)] or {} do
+		local xs, zs, odd, j = item.xs, item.zs, false, #item.xs
+		for i = 1, #xs do
+			if (zs[i] > z) ~= (zs[j] > z) and x < (xs[j] - xs[i]) * (z - zs[i]) / (zs[j] - zs[i]) + xs[i] then
+				odd = not odd
+			end
+			j = i
+		end
+		if odd then
+			return true
+		end
+	end
+	return false
+end
+local function inGame(x, z)
+	for _, item in gameGrid[gridKey(x, z)] or {} do
+		local p = item.frame:PointToObjectSpace(Vector3.new(x / METERS, item.frame.Position.Y, z / METERS))
+		if math.abs(p.X) * METERS <= item.w and math.abs(p.Z) * METERS <= item.d then
+			return true
+		end
+	end
+	return false
+end
+local samples, covered, found = 0, 0, 0
+for _, item in buildings.buildings do
+	local mine, hits = 0, 0
+	for x = item.box[1] + STEP / 2, item.box[3], STEP do
+		for z = item.box[2] + STEP / 2, item.box[4], STEP do
+			if inReal(x, z) then
+				mine += 1
+				if inGame(x, z) then
+					hits += 1
+				end
+			end
+		end
+	end
+	samples += mine
+	covered += hits
+	if mine == 0 or hits > mine * 0.5 then
+		found += 1
+	end
+end
+local built, true_ = 0, 0
+for _, item in gameMasses do
+	for u = -item.w + STEP / 2, item.w, STEP do
+		for v = -item.d + STEP / 2, item.d, STEP do
+			local p = item.frame * Vector3.new(u / METERS, 0, v / METERS)
+			built += 1
+			if inReal(p.X * METERS, p.Z * METERS) then
+				true_ += 1
+			end
+		end
+	end
+end
+ok(
+	"99% of the real buildings stand in their place",
+	found / #buildings.buildings > 0.99,
+	string.format("%d of %d", found, #buildings.buildings)
+)
+ok(
+	"real floor area covered > 96%",
+	covered / samples > 0.96,
+	string.format("%.1f%%", covered / samples * 100)
+)
+ok(
+	"game floor area is on real buildings > 97%",
+	true_ / built > 0.97,
+	string.format("%.1f%%", true_ / built * 100)
+)
+
+print(
+	string.format(
+		"  real buildings standing: %d of %d; floor area covered %.1f%%, and %.1f%% of the game's area is on a real building",
+		found,
+		#buildings.buildings,
+		covered / samples * 100,
+		true_ / built * 100
+	)
+)
 print(
 	string.format(
 		"  784 roads, %d vertices, %d segments -> %d parts; %.1f km; worst offset %.4f m; %d shared junctions; %d layered ways; %d buildings; extra roads: %s",

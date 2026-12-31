@@ -2,14 +2,102 @@
 -- جامع الحي: قاعة صلاة قابلة للدخول، محراب، قبة، منارة، صحن، ودورات وضوء. الأذان ليس مؤثرًا في اللعبة.
 local PalmTreeGenerator = require(script.Parent.Parent.Environment.PalmTreeGenerator)
 local Palette = require(script.Parent.Parent.Palette)
+local Facade = require(script.Parent.Facade)
 
 local MosqueGenerator = {}
 local M = Enum.Material
 
-function MosqueGenerator.build(b: any, lot: any)
+-- اتجاه القبلة في الرياض 244 درجة من الشمال تقريبًا. المحراب في +Z المحلي، فالواجهة عكسه.
+local QIBLA = math.rad(244)
+
+function MosqueGenerator.qiblaTurn(lotYaw: number): number
+	-- LookVector(yaw) = (-sin yaw, -cos yaw) يساوي عكس القبلة (-sin Q, cos Q) في محاور X شرق وZ جنوب
+	local wanted = math.atan2(math.sin(QIBLA), -math.cos(QIBLA))
+	local turn = wanted - math.rad(lotYaw)
+	return math.atan2(math.sin(turn), math.cos(turn))
+end
+
+-- الجوامع الحقيقية الأخرى في الحي: قاعة على شكلها الفعلي، قبة، ومنارة.
+function MosqueGenerator.small(b: any, lot: any, detail: number)
+	local parts = Facade.parts(lot)
+	local main = Facade.main(parts)
+	local stone, trim = Color3.fromRGB(232, 222, 200), Palette.White
+	local look = {
+		wall = stone,
+		accent = Color3.fromRGB(206, 188, 152),
+		trim = trim,
+		metal = Palette.Wood,
+		frame = Color3.fromRGB(86, 70, 48),
+		material = M.Limestone,
+		accentMaterial = M.Limestone,
+	}
+	local h = 21
+	Facade.yard(b, lot, Facade.parts(lot), Color3.fromRGB(206, 198, 184), M.Marble)
+	for _, m in parts do
+		Facade.mass(b, m, if m == main then h else 14, look, detail, 3)
+	end
+	local dome = math.clamp(math.min(main.w, main.d) * 0.4, 12, 34)
+	b:Cylinder("Drum", dome, 5, Vector3.new(main.x, h + 2.5, main.z), trim, M.Marble)
+	b:Ball("Dome", dome, Vector3.new(main.x, h + 5, main.z), Color3.fromRGB(196, 206, 196), M.Marble)
+	local mx, mz = main.x - main.w / 2 + 6, main.z - main.d / 2 + 6
+	b:Cylinder("MinaretShaft", 7, 62, Vector3.new(mx, 31, mz), stone, M.Limestone)
+	b:Cylinder("MinaretBalcony", 10, 1.4, Vector3.new(mx, 56, mz), trim, M.Marble)
+	b:Cylinder("MinaretTop", 4.6, 10, Vector3.new(mx, 66, mz), stone, M.Limestone)
+	b:Ball("MinaretDome", 5.4, Vector3.new(mx, 72, mz), Palette.Gold, M.Metal)
+	if detail == 1 then
+		return
+	end
+	b:Part(
+		"Light",
+		Vector3.new(2.6, 1, 2.6),
+		Vector3.new(mx, 60, mz),
+		Color3.fromRGB(130, 255, 170),
+		M.Neon,
+		{
+			collide = false,
+			shadow = false,
+			tags = { "NightWindow" },
+		}
+	)
+	local rng = Random.new(lot.variant)
+	local faces = Facade.faces(main)
+	for _, face in
+		if detail >= 3 then { faces.front, faces.left, faces.right, faces.back } else { faces.front }
+	do
+		Facade.row(b, lot, parts, main, face, 1, 0, look, detail, rng, {
+			width = 4,
+			height = 9,
+			sill = 4.5,
+			spacing = 11,
+			night = 0.8,
+			arched = true,
+			skip = function(x: number): boolean
+				return face.name == "front" and math.abs(x) < 7
+			end,
+		})
+	end
+	b:Part(
+		"Portal",
+		Vector3.new(13, 17, 1.4),
+		faces.front.frame * CFrame.new(0, 8.5, 0),
+		look.accent,
+		M.Limestone
+	)
+	b:Part(
+		"PortalDoor",
+		Vector3.new(7, 11, 0.5),
+		faces.front.frame * CFrame.new(0, 5.5, -0.6),
+		Palette.Wood,
+		M.Wood
+	)
+end
+
+function MosqueGenerator.build(ground: any, lot: any)
 	local W, D = lot.size.X, lot.size.Z
 	local stone, trim = Color3.fromRGB(230, 218, 194), Palette.White
-	b:Part(
+	-- الساحة على حدود الشارع، أما المبنى نفسه فمتجه إلى القبلة كالجامع الحقيقي في مكانه.
+	local b = ground:At(CFrame.Angles(0, MosqueGenerator.qiblaTurn(lot.yaw), 0))
+	ground:Part(
 		"Plaza",
 		Vector3.new(W, 1, D),
 		Vector3.new(0, -0.5, 0),
@@ -196,7 +284,7 @@ function MosqueGenerator.build(b: any, lot: any)
 	end
 	b:Part("ArcadeRoof", Vector3.new(90, 1.4, 16), Vector3.new(0, 15.6, z0 - 7), stone, M.Concrete)
 	-- المنارة
-	local mx, mz = -W / 2 + 14, -D / 2 + 30
+	local mx, mz = -W / 2 + 22, -D / 2 + 34
 	b:Part("MinaretBase", Vector3.new(11, 24, 11), Vector3.new(mx, 12, mz), stone, M.Limestone)
 	b:Cylinder("MinaretShaft", 8, 46, Vector3.new(mx, 47, mz), stone, M.Limestone)
 	b:Cylinder("MinaretBalcony", 12, 1.6, Vector3.new(mx, 70, mz), trim, M.Marble)
@@ -235,7 +323,7 @@ function MosqueGenerator.build(b: any, lot: any)
 	)
 	b:Sign(plate, lot.name or "جامع الحي", Enum.NormalId.Front, Palette.Gold, false)
 	for _, x in { -46, -28, 28, 46 } do
-		PalmTreeGenerator.palm(b, CFrame.new(x, 0, -D / 2 + 10), 24, 2, x)
+		PalmTreeGenerator.palm(b, CFrame.new(x, 0, -D / 2 + 18), 24, 2, x)
 	end
 	b:Spot("MosqueFront", CFrame.new(0, 3, z0 - 22))
 	b:Spot("MosqueInside", CFrame.new(0, 3.6, zc + 20) * CFrame.Angles(0, math.pi, 0))

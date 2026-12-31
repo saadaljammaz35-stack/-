@@ -1,29 +1,52 @@
 --!strict
--- بقية حي الحزم (أكثر من سبعة آلاف قطعة أرض على شوارعها الحقيقية) تُبنى حول اللاعب فقط وبثلاث درجات تفصيل،
+-- بقية حي الحزم (أكثر من ستة آلاف مبنى على أشكالها وأماكنها الحقيقية) تُبنى حول اللاعب فقط وبثلاث درجات تفصيل،
 -- ومعها أعمدة الإنارة والنخيل وخطوط المسارات. العمل مقسم على الإطارات حتى لا يتعلق الجهاز.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local WorldGen = ReplicatedStorage:WaitForChild("WorldGen")
+local CarModels = require(script.Parent.Parent.Visuals.CarModels)
 local ApartmentGenerator = require(WorldGen.Buildings.ApartmentGenerator)
 local Builder = require(WorldGen.Builder)
+local MosqueGenerator = require(WorldGen.Buildings.MosqueGenerator)
 local MapData = require(ReplicatedStorage.Shared.Config.MapData)
-local Palette = require(WorldGen.Palette)
 local PalmTreeGenerator = require(WorldGen.Environment.PalmTreeGenerator)
 local SpatialGrid = require(ReplicatedStorage.Shared.Utilities.SpatialGrid)
+local RoadNetwork = require(ReplicatedStorage.Shared.Utilities.RoadNetwork)
+local SidewalkGenerator = require(WorldGen.Roads.SidewalkGenerator)
+local StreetDetailGenerator = require(WorldGen.Roads.StreetDetailGenerator)
 local StreetLightGenerator = require(WorldGen.Roads.StreetLightGenerator)
 local VillaGenerator = require(WorldGen.Buildings.VillaGenerator)
 
 local DistrictController =
 	{ Name = "DistrictController", Dependencies = { "GraphicsController", "LightingController" } }
 
+local BUILD: { [string]: (b: any, lot: any, detail: number) -> () } = {
+	villa = VillaGenerator.build,
+	house = VillaGenerator.house,
+	shed = VillaGenerator.shed,
+	block = ApartmentGenerator.build,
+	commercial = function(b: any, lot: any, detail: number)
+		ApartmentGenerator.build(b, lot, detail, { shops = true })
+	end,
+	hall = ApartmentGenerator.hall,
+	school = ApartmentGenerator.school,
+	mosque = MosqueGenerator.small,
+}
 local BUDGET = 0.0035 -- ثانية لكل إطار
-local ITEM_DISTANCE = { lamp = 460, palm = 420, dash = 330 }
+local ITEM_DISTANCE = table.clone(StreetDetailGenerator.Distance)
+ITEM_DISTANCE.lamp, ITEM_DISTANCE.palm, ITEM_DISTANCE.kerb, ITEM_DISTANCE.corner = 460, 420, 340, 460
+-- على الإعداد المنخفض نترك ما يحدد شكل الشارع ونحذف الزينة الصغيرة.
+local LOW_SKIP =
+	{ wear = true, crack = true, patch = true, trench = true, cabinet = true, gravel = true, tracks = true }
+local REACH = 460 -- أبعد عنصر شارع يظهر على الإعداد المتوسط
 
 function DistrictController.Init(self: any, context: any)
 	self.Graphics = context.Services.GraphicsController
 	self._lots = SpatialGrid.new(200)
 	self._items = SpatialGrid.new(160)
+	self._edges = SpatialGrid.new(240)
+	self._streets = {} :: { [number]: { any } }
 	self._built = {} :: { [any]: any }
 	self._builtItems = {} :: { [any]: Instance }
 	self._queue = {} :: { any }
@@ -49,6 +72,7 @@ function DistrictController.Start(self: any)
 				task.wait()
 			end
 		end
+		self:_street()
 		self.Ready = true
 		while true do
 			self:_plan(workspace.CurrentCamera.CFrame.Position)
@@ -58,6 +82,93 @@ function DistrictController.Start(self: any)
 	RunService.Heartbeat:Connect(function()
 		self:_work()
 	end)
+end
+
+-- الأرصفة والزوايا والخطوط وكل ما على الشارع، بالدفعات حتى لا يتجمد الإطار.
+function DistrictController._street(self: any)
+	local function insert(list: { any })
+		for index, item in list do
+			self._items:Insert(item, item.frame.Position)
+			if index % 700 == 0 then
+				task.wait()
+			end
+		end
+		task.wait()
+	end
+	insert(SidewalkGenerator.kerbs(MapData.Walks()))
+	local corners = MapData.Corners() :: { any }
+	for _, corner in corners do
+		corner.kind = "corner"
+	end
+	insert(corners)
+	local avoid, crossings = {}, {}
+	for _, spot in ReplicatedStorage:WaitForChild("Spots"):GetChildren() do
+		table.insert(avoid, (spot :: any).Value.Position)
+	end
+	for _, list in { MapData.Lots, MapData.District() } do
+		for _, lot in list do
+			if lot.kind == "school" or lot.kind == "mosque" or lot.kind == "park" then
+				table.insert(crossings, lot.center)
+			end
+		end
+	end
+	task.wait()
+	local network = RoadNetwork.build(MapData.Roads, MapData.RoadClasses, function(road)
+		return not road.bus
+	end)
+	task.wait()
+	insert(MapData.Vacant())
+	self._avoid, self._network = avoid, network
+	self._crossings = StreetDetailGenerator.crossings(network, MapData.RoadClasses, crossings)
+	-- كل شارع يُسجل بعلامات على طوله، وتفاصيله تُحسب عند اقتراب اللاعب وتُنسى إذا ابتعد.
+	for index, edge in network.edges do
+		local step = 0
+		for k = 2, #edge.points do
+			local a, c = edge.points[k - 1], edge.points[k]
+			local pieces = math.max(1, math.ceil((c - a).Magnitude / 160))
+			for piece = 1, pieces do
+				step += 1
+				self._edges:Insert({ edge = index }, a:Lerp(c, (piece - 0.5) / pieces))
+			end
+		end
+		if index % 100 == 0 then
+			task.wait()
+		end
+	end
+end
+
+function DistrictController._loadStreets(self: any, center: Vector3, radius: number)
+	local near = {}
+	for _, mark in self._edges:Query(center, radius + 90) do
+		near[mark.edge] = true
+	end
+	for index in near do
+		if not self._streets[index] then
+			local items = StreetDetailGenerator.items(
+				self._network,
+				MapData.RoadClasses,
+				index,
+				self._avoid,
+				self._crossings[index]
+			)
+			for _, item in items do
+				self._items:Insert(item, item.frame.Position)
+			end
+			self._streets[index] = items
+		end
+	end
+	local keep = {}
+	for _, mark in self._edges:Query(center, radius + 420) do
+		keep[mark.edge] = true
+	end
+	for index, items in self._streets do
+		if not keep[index] then
+			for _, item in items do
+				self._items:Remove(item)
+			end
+			self._streets[index] = nil
+		end
+	end
 end
 
 -- الدرجة المطلوبة حسب البعد عن حافة المبنى.
@@ -98,8 +209,10 @@ function DistrictController._plan(self: any, center: Vector3)
 		end
 	end
 	local scale = math.clamp(self.Graphics.Level.buildingDistance / 850, 0.6, 1.4)
-	for _, item in self._items:Query(center, 460 * scale) do
-		local reach = (ITEM_DISTANCE :: any)[item.kind] * scale
+	local low = self.Graphics.LevelName == "LOW"
+	self:_loadStreets(center, REACH * scale)
+	for _, item in self._items:Query(center, REACH * scale) do
+		local reach = if low and LOW_SKIP[item.kind] then 0 else ITEM_DISTANCE[item.kind] * scale
 		local distance = (item.frame.Position - center).Magnitude
 		if distance < reach then
 			wanted[item] = true
@@ -111,7 +224,7 @@ function DistrictController._plan(self: any, center: Vector3)
 	for item, model in self._builtItems do
 		if
 			not wanted[item]
-			and (item.frame.Position - center).Magnitude > (ITEM_DISTANCE :: any)[item.kind] * scale + 40
+			and (item.frame.Position - center).Magnitude > ITEM_DISTANCE[item.kind] * scale + 40
 		then
 			model:Destroy()
 			self._builtItems[item] = nil
@@ -140,13 +253,7 @@ function DistrictController._buildLot(self: any, lot: any, detail: number)
 	local model = Instance.new("Model")
 	model.Name = lot.id
 	local b = Builder.new(model, MapData.LotCFrame(lot), Builder.context())
-	if lot.kind == "villa" then
-		VillaGenerator.build(b, lot, detail)
-	elseif lot.kind == "house" then
-		ApartmentGenerator.house(b, lot, detail)
-	else
-		ApartmentGenerator.build(b, lot, detail, { shops = lot.kind == "commercial" })
-	end
+	BUILD[lot.kind](b, lot, detail)
 	model.Parent = self._folder
 	local old = self._built[lot]
 	self._built[lot] = { model = model, detail = detail }
@@ -157,6 +264,12 @@ end
 
 function DistrictController._buildItem(self: any, item: any)
 	if self._builtItems[item] then
+		return
+	end
+	if item.kind == "car" then
+		local car = CarModels.Parked(item.frame, item.seed)
+		car.Parent = self._folder
+		self._builtItems[item] = car
 		return
 	end
 	local model = Instance.new("Model")
@@ -173,15 +286,12 @@ function DistrictController._buildItem(self: any, item: any)
 			if self.Graphics.LevelName == "LOW" then 1 else 2,
 			math.floor(math.abs(p.X)) % 9
 		)
+	elseif item.kind == "kerb" then
+		SidewalkGenerator.kerb(b, item)
+	elseif item.kind == "corner" then
+		SidewalkGenerator.corner(b, item, MapData.LotHeight)
 	else
-		b:Part(
-			"Dash",
-			Vector3.new(0.5, 0.05, item.length),
-			item.frame,
-			Palette.White,
-			Enum.Material.SmoothPlastic,
-			{ collide = false, shadow = false }
-		)
+		StreetDetailGenerator.build(b, item)
 	end
 	model.Parent = self._folder
 	self._builtItems[item] = model

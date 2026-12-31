@@ -1,467 +1,659 @@
 --!strict
--- فلل سعودية: سور، بوابة سيارة، باب مشاة، مدخل بارز، نوافذ بإطارات، كرانيش، مكيفات، خزان، وبيت درج.
--- detail: 3 = قصة/قريب جدًا، 2 = قريب، 1 = بعيد. نفس الأبعاد والألوان في الدرجات الثلاث فلا يتغير الشكل عند الاقتراب.
+-- فلل وبيوت الحزم: كل بيت على شكله ومكانه واتجاهه الحقيقي، والواجهة من تصميم اللعبة على طراز بيوت الرياض.
+-- detail: 3 = قصة/قريب جدًا، 2 = قريب، 1 = بعيد. نفس الكتل والألوان في الدرجات الثلاث فلا يتغير الشكل عند الاقتراب.
 local PalmTreeGenerator = require(script.Parent.Parent.Environment.PalmTreeGenerator)
 local Palette = require(script.Parent.Parent.Palette)
+local Facade = require(script.Parent.Facade)
 
 local VillaGenerator = {}
 
 local M = Enum.Material
-local STYLES = { "modern", "najdi", "classic", "stone", "plain" }
-
-local function pick(list: { any }, n: number): any
-	return list[n % #list + 1]
-end
+local rgb = Color3.fromRGB
+local pick = Facade.pick
+local SMALL = Facade.SMALL
+local FLOOR = Facade.FLOOR
+local STYLES = { "modern", "plain", "stone", "classic", "modern", "najdi", "plain" }
+local CLAY = { rgb(206, 178, 138), rgb(196, 164, 122), rgb(214, 190, 152) }
+local DARK = { rgb(74, 66, 58), rgb(92, 78, 62), rgb(66, 68, 70), rgb(120, 96, 72) }
 
 function VillaGenerator.traits(variant: number): any
 	local rng = Random.new(variant * 7919 + 13)
+	local style = pick(STYLES, variant)
+	local wall = pick(Palette.Walls, rng:NextInteger(0, 90))
+	local modern = style == "modern"
 	return {
-		style = pick(STYLES, variant),
-		wall = pick(Palette.Walls, rng:NextInteger(0, 90)),
-		accent = pick(Palette.Stone, rng:NextInteger(0, 90)),
-		trim = pick(Palette.Trim, rng:NextInteger(0, 90)),
+		style = style,
+		wall = if style == "najdi" then pick(CLAY, rng:NextInteger(0, 60)) else wall,
+		accent = if modern
+			then pick(DARK, rng:NextInteger(0, 60))
+			else pick(Palette.Stone, rng:NextInteger(0, 90)),
+		trim = if modern then rgb(236, 232, 224) else pick(Palette.Trim, rng:NextInteger(0, 90)),
 		metal = pick(Palette.Metal, rng:NextInteger(0, 90)),
-		floors = if rng:NextNumber() < 0.16 then 1 elseif rng:NextNumber() < 0.14 then 3 else 2,
+		frame = if modern or rng:NextNumber() < 0.5 then rgb(52, 50, 48) else rgb(226, 222, 212),
+		material = if style == "stone"
+			then M.Limestone
+			elseif style == "najdi" then M.Sandstone
+			else M.Concrete,
+		accentMaterial = if modern then M.Slate else M.Limestone,
 		flip = if rng:NextNumber() < 0.5 then 1 else -1,
-		front = rng:NextNumber(0.2, 0.25),
-		annex = rng:NextNumber() < 0.55,
+		upper = rng:NextNumber(),
+		shade = rng:NextNumber(),
 		seed = rng:NextInteger(1, 9999),
 	}
 end
 
-local function window(b: any, frame: CFrame, w: number, h: number, t: any, detail: number, night: boolean)
-	b:Part("Window", Vector3.new(w, h, 0.25), frame * CFrame.new(0, 0, -0.05), Palette.Glass, M.Glass, {
-		collide = false,
-		shadow = false,
-		reflectance = 0.12,
-		tags = if night then { "NightWindow" } else nil,
-	})
-	if detail >= 3 then
-		b:Part(
-			"Sill",
-			Vector3.new(w + 1, 0.4, 0.8),
-			frame * CFrame.new(0, -h / 2 - 0.2, -0.3),
-			t.trim,
-			M.Limestone,
-			{ collide = false }
-		)
-		b:Part(
-			"Lintel",
-			Vector3.new(w + 1, 0.5, 0.6),
-			frame * CFrame.new(0, h / 2 + 0.25, -0.25),
-			t.trim,
-			M.Limestone,
-			{ collide = false }
-		)
-		b:Part(
-			"Mullion",
-			Vector3.new(0.18, h, 0.34),
-			frame * CFrame.new(0, 0, -0.08),
-			t.metal,
-			M.Metal,
-			{ collide = false, shadow = false }
-		)
-	elseif detail == 2 then
-		b:Part(
-			"Lintel",
-			Vector3.new(w + 0.8, 0.45, 0.5),
-			frame * CFrame.new(0, h / 2 + 0.22, -0.2),
-			t.trim,
-			M.Limestone,
-			{ collide = false, shadow = false }
-		)
+-- واجهة الشارع للكتلة الرئيسية.
+local function street(
+	b: any,
+	lot: any,
+	parts: any,
+	m: any,
+	t: any,
+	floors: number,
+	height: number,
+	detail: number,
+	rng: Random
+)
+	local face = Facade.faces(m).front
+	local at = function(x: number, y: number, z: number): CFrame
+		return face.frame * CFrame.new(x, y, z)
 	end
+	local half = m.w / 2
+	local doorX = -t.flip * math.min(half - 4.4, half * 0.42)
+	local wide = m.w > 30
+	local function clear(x: number, floor: number): boolean
+		return math.abs(x - doorX) < (if floor == 1 then 6.4 else 5.2)
+	end
+	-- المدخل
+	b:Part("EntryDoor", Vector3.new(4.8, 9, 0.4), at(doorX, 5, -0.05), Palette.Wood, M.Wood)
+	b:Part("EntryFrame", Vector3.new(6.2, 10.2, 0.3), at(doorX, 5.3, 0), t.accent, t.accentMaterial)
+	b:Part("Porch", Vector3.new(9, 0.7, 4.6), at(doorX, 0.35, -2.3), t.accent, M.Marble)
+	if t.style == "modern" then
+		-- كتلة حجرية داكنة بارتفاع الواجهة ومظلة رفيعة وشريط إضاءة
+		b:Part(
+			"Fin",
+			Vector3.new(7.4, height + 4.6, 1.1),
+			at(doorX, (height + 4.6) / 2, 0.36),
+			t.accent,
+			M.Slate
+		)
+		b:Part("PorchRoof", Vector3.new(11, 0.6, 5), at(doorX, 11.2, -2.4), t.trim, M.Concrete)
+		b:Part(
+			"LightLine",
+			Vector3.new(0.22, height - 1, 0.2),
+			at(doorX + t.flip * 4, height / 2, -0.1),
+			rgb(255, 220, 160),
+			M.Neon,
+			{
+				collide = false,
+				shadow = false,
+				tags = { "NightWindow" },
+			}
+		)
+		for floor = 1, floors do
+			Facade.row(b, lot, parts, m, face, floor, (floor - 1) * FLOOR + 1, t, detail, rng, {
+				width = if wide then 8.4 else 6,
+				height = if floor == 1 then 5 else 6.4,
+				sill = if floor == 1 then 4.4 else 2.8,
+				spacing = 15,
+				skip = clear,
+			})
+		end
+		if floors >= 2 then
+			b:Part(
+				"SlabBand",
+				Vector3.new(m.w + 0.4, 0.9, 1.2),
+				at(0, FLOOR + 1, -0.3),
+				t.trim,
+				M.Concrete,
+				{ shadow = false }
+			)
+		end
+	elseif t.style == "classic" then
+		for _, side in { -1, 1 } do
+			b:Cylinder("Column", 1.3, 11, at(doorX + side * 3.8, 6, -3.9), Palette.White, M.Marble)
+			b:Part(
+				"Capital",
+				Vector3.new(1.9, 0.8, 1.9),
+				at(doorX + side * 3.8, 11.7, -3.9),
+				Palette.White,
+				M.Marble,
+				SMALL
+			)
+		end
+		b:Part("PorchRoof", Vector3.new(10.4, 1, 5.4), at(doorX, 12.5, -2.6), t.trim, M.Limestone)
+		for floor = 1, floors do
+			Facade.row(b, lot, parts, m, face, floor, (floor - 1) * FLOOR + 1, t, detail, rng, {
+				width = 3.8,
+				height = 6,
+				sill = 3.2,
+				spacing = 11,
+				skip = clear,
+				arched = floor == floors,
+			})
+			b:Part(
+				"Cornice",
+				Vector3.new(m.w + 0.6, 0.7, 1.1),
+				at(0, floor * FLOOR + 1, -0.2),
+				t.trim,
+				M.Limestone,
+				{ shadow = false }
+			)
+		end
+		for _, side in { -1, 1 } do
+			b:Part(
+				"Quoin",
+				Vector3.new(1.8, height, 0.5),
+				at(side * (half - 0.8), height / 2, 0),
+				t.trim,
+				M.Limestone,
+				{ shadow = false }
+			)
+		end
+	elseif t.style == "najdi" then
+		b:Part("PorchRoof", Vector3.new(8.4, 0.9, 4.4), at(doorX, 11.4, -2), t.accent, M.Sandstone)
+		for floor = 1, floors do
+			Facade.row(b, lot, parts, m, face, floor, (floor - 1) * FLOOR + 1, t, detail, rng, {
+				width = 2.8,
+				height = 5,
+				sill = 3.6,
+				spacing = 8.5,
+				skip = clear,
+			})
+		end
+		-- شرفات نجدية وفتحات مثلثة فوق النوافذ
+		local count = math.max(3, math.floor(m.w / 4.4))
+		for index = 1, count do
+			local x = -half + m.w * (index - 0.5) / count
+			b:Part(
+				"Shurfa",
+				Vector3.new(1.7, 1.7, 0.7),
+				at(x, height + 3.7, 0.4) * CFrame.Angles(0, 0, math.rad(45)),
+				t.wall,
+				M.Sandstone,
+				{
+					collide = false,
+					shadow = false,
+				}
+			)
+			if detail >= 3 and index % 2 == 0 then
+				b:Part(
+					"Vent",
+					Vector3.new(0.9, 0.9, 0.3),
+					at(x, height - 1.4, 0) * CFrame.Angles(0, 0, math.rad(45)),
+					rgb(70, 52, 38),
+					M.Sandstone,
+					SMALL
+				)
+			end
+		end
+	else
+		local stone = t.style == "stone"
+		b:Part("PorchRoof", Vector3.new(9.6, 0.8, 5), at(doorX, 11.8, -2.4), t.trim, M.Concrete)
+		for _, side in { -1, 1 } do
+			b:Part("Post", Vector3.new(1, 11, 1), at(doorX + side * 4, 5.9, -4.2), t.accent, t.accentMaterial)
+		end
+		for floor = 1, floors do
+			Facade.row(b, lot, parts, m, face, floor, (floor - 1) * FLOOR + 1, t, detail, rng, {
+				width = if stone then 4.4 else 5.4,
+				height = if stone then 6 else 4.8,
+				sill = if stone then 3.4 else 4.4,
+				spacing = 12,
+				skip = clear,
+				units = not stone,
+			})
+			if stone then
+				b:Part(
+					"Band",
+					Vector3.new(m.w + 0.4, 0.8, 0.8),
+					at(0, floor * FLOOR + 0.8, -0.1),
+					t.trim,
+					M.Limestone,
+					{ shadow = false }
+				)
+			end
+		end
+		if stone then
+			b:Part(
+				"Plinth",
+				Vector3.new(m.w + 0.3, 3.4, 0.7),
+				at(0, 1.7, 0),
+				t.accent,
+				M.Cobblestone,
+				{ shadow = false }
+			)
+		end
+	end
+	-- نافذة طويلة أو شرفة فوق المدخل
+	if floors >= 2 then
+		if t.style == "classic" or t.style == "plain" then
+			b:Part("Balcony", Vector3.new(9.4, 0.7, 4.4), at(doorX, FLOOR + 1.2, -2.2), t.trim, M.Concrete)
+			b:Part(
+				"BalconyRail",
+				Vector3.new(9.4, 3, 0.24),
+				at(doorX, FLOOR + 3, -4.3),
+				t.metal,
+				M.Metal,
+				{ shadow = false }
+			)
+			for _, side in { -1, 1 } do
+				b:Part(
+					"BalconyRail",
+					Vector3.new(0.24, 3, 4.2),
+					at(doorX + side * 4.6, FLOOR + 3, -2.2),
+					t.metal,
+					M.Metal,
+					{ shadow = false }
+				)
+			end
+			b:Part(
+				"BalconyDoor",
+				Vector3.new(5, 7.6, 0.36),
+				at(doorX, FLOOR + 5.2, 0),
+				Palette.Glass,
+				M.Glass,
+				{
+					collide = false,
+					shadow = false,
+					reflectance = 0.18,
+					tags = { "NightWindow" },
+				}
+			)
+		else
+			Facade.window(
+				b,
+				at(doorX, FLOOR + 6.6, if t.style == "modern" then -0.24 else 0),
+				2.6,
+				7.6,
+				t,
+				detail,
+				true
+			)
+		end
+	end
+	return doorX
 end
 
 function VillaGenerator.build(b: any, lot: any, detail: number)
 	local W, D = lot.size.X, lot.size.Z
 	local t = VillaGenerator.traits(lot.variant)
 	local rng = Random.new(t.seed)
-	local floorHeight = 12.4
-	local setback = math.max(10, D * t.front)
-	local hw, hd = W - 11, D - setback - 7
-	local z0 = -D / 2 + setback -- وجه المبنى الأمامي
-	local zc = z0 + hd / 2
-	local height = t.floors * floorHeight + 1
-	local smooth = if t.style == "stone" then M.Limestone else M.Concrete
+	local floors = lot.floors or 2
+	local parts = Facade.parts(lot)
+	local main = Facade.main(parts)
+	local height = floors * FLOOR + 1
 
-	b:Part(
-		"Yard",
-		Vector3.new(W, 1, D),
-		Vector3.new(0, -0.5, 0),
+	Facade.yard(
+		b,
+		lot,
+		Facade.parts(lot),
 		pick(Palette.Tile, lot.variant),
 		if detail >= 2 then M.CeramicTiles else M.Concrete,
-		{ shadow = false }
+		{
+			shadow = false,
+		}
 	)
-	b:Part("Body", Vector3.new(hw, height, hd), Vector3.new(0, height / 2, zc), t.wall, smooth)
-
-	-- السور
-	local wh = 9.2
-	local gateX = t.flip * (W / 2 - 10)
-	local doorX = -t.flip * (W / 4 - 2)
-	b:Part("WallBack", Vector3.new(W, wh, 0.9), Vector3.new(0, wh / 2, D / 2 - 0.45), t.wall, smooth)
-	for _, side in { -1, 1 } do
-		b:Part(
-			"WallSide",
-			Vector3.new(0.9, wh, D - 1.8),
-			Vector3.new(side * (W / 2 - 0.45), wh / 2, 0),
-			t.wall,
-			smooth
-		)
+	for _, m in parts do
+		local low = m ~= main and m.w * m.d < 290 -- ملحق صغير: مجلس أو غرفة سائق بدور واحد
+		local h = if low then 11.4 else height
+		Facade.mass(b, m, h, t, detail, if low then 1.6 else nil)
 	end
-	local front = -D / 2 + 0.45
-	if detail == 1 then
-		b:Part("WallFront", Vector3.new(W, wh, 0.9), Vector3.new(0, wh / 2, front), t.wall, smooth)
+	-- ملحق علوي متراجع عن الواجهة
+	local roofY = height
+	if floors == 2 and t.upper < 0.42 and main.d > 26 then
+		local up = { x = main.x, z = main.z + main.d * 0.2, w = main.w - 5, d = main.d * 0.52 }
 		b:Part(
-			"CarGate",
-			Vector3.new(13, 8.4, 0.2),
-			Vector3.new(gateX, 4.2, front - 0.5),
-			t.metal,
-			M.Metal,
-			{ shadow = false }
+			"UpperAnnex",
+			Vector3.new(up.w, 11, up.d),
+			Vector3.new(up.x, height + 5.5, up.z),
+			t.wall,
+			t.material
 		)
-		for floor = 1, t.floors do
+		if detail >= 2 then
+			Facade.row(
+				b,
+				lot,
+				{},
+				up,
+				Facade.faces(up).front,
+				3,
+				height,
+				t,
+				detail,
+				rng,
+				{ width = 5, height = 4.6, sill = 3.6, spacing = 14 }
+			)
+			b:Part(
+				"AnnexEdge",
+				Vector3.new(up.w + 0.8, 0.6, up.d + 0.8),
+				Vector3.new(up.x, height + 11.2, up.z),
+				t.trim,
+				M.Limestone
+			)
+			b:Cylinder(
+				"Tank",
+				5,
+				5.2,
+				Vector3.new(up.x - t.flip * up.w * 0.25, height + 14.2, up.z),
+				Palette.White,
+				M.SmoothPlastic
+			)
+		end
+		roofY = height + 11
+	else
+		Facade.roof(b, main, height, t, detail, rng)
+	end
+
+	local yard = (main.z - main.d / 2) + D / 2
+	local gateW = if W > 46 then 13.5 elseif W > 30 then 11.5 else 0
+	local gateX = t.flip * (W / 2 - 2 - gateW / 2)
+	local walkX = if gateW > 0 then gateX - t.flip * (gateW / 2 + 4.6) else 0
+	Facade.fence(b, lot, t, detail, {
+		gateX = if gateW > 0 then gateX else nil,
+		gateWidth = gateW,
+		doorX = if math.abs(walkX) < W / 2 - 3 then walkX else nil,
+	})
+	if detail == 1 then
+		for floor = 1, floors do
 			b:Part(
 				"WindowBand",
-				Vector3.new(hw * 0.72, 5, 0.2),
-				Vector3.new(0, 1 + (floor - 0.45) * floorHeight, z0 - 0.1),
+				Vector3.new(main.w * 0.62, 4.6, 0.2),
+				Vector3.new(
+					main.x + t.flip * main.w * 0.06,
+					1 + (floor - 0.48) * FLOOR,
+					main.z - main.d / 2 - 0.1
+				),
 				Palette.Glass,
 				M.Glass,
-				{ collide = false, shadow = false, tags = { "NightWindow" } }
+				{
+					collide = false,
+					shadow = false,
+					tags = { "NightWindow" },
+				}
 			)
 		end
-		b:Part(
-			"StairRoom",
-			Vector3.new(14, 9, 13),
-			Vector3.new(t.flip * hw * 0.22, height + 4.5, zc + hd * 0.2),
-			t.accent,
-			smooth
-		)
 		return
 	end
-	b:Wall("WallFront", "x", front, -W / 2, W / 2, 0, wh, 0.9, t.wall, smooth, {
-		{ at = gateX, width = 14, bottom = 0, top = wh },
-		{ at = doorX, width = 4.6, bottom = 0, top = 8 },
-	})
-	b:Part(
-		"Coping",
-		Vector3.new(W + 0.4, 0.5, 1.5),
-		Vector3.new(0, wh + 0.25, front),
-		t.trim,
-		M.Limestone,
-		{ shadow = false }
-	)
-	b:Part("CarGate", Vector3.new(13.6, 8.6, 0.3), Vector3.new(gateX, 4.4, front), t.metal, M.Metal)
-	b:Part("WalkDoor", Vector3.new(4.4, 7.8, 0.3), Vector3.new(doorX, 3.9, front), t.metal, M.Metal)
 
-	-- النوافذ
-	local columns = math.max(2, math.floor(hw / 15))
-	for floor = 1, t.floors do
-		local y = 1 + (floor - 1) * floorHeight + 6.4
-		for column = 1, columns do
-			local x = -hw / 2 + hw * (column - 0.5) / columns
-			local isEntry = floor == 1 and math.abs(x - doorX) < 8
-			if not isEntry then
-				local tall = t.style == "classic" or t.style == "najdi"
-				window(
-					b,
-					CFrame.new(x, y, z0),
-					if tall then 4 else 6.4,
-					if tall then 6.6 else 5,
-					t,
-					detail,
-					rng:NextNumber() < 0.6
-				)
-			end
-		end
-	end
-
-	-- المدخل البارز
-	b:Part("Porch", Vector3.new(11, 1, 6), Vector3.new(doorX, 0.5, z0 - 3), t.accent, M.Marble)
-	b:Part("PorchRoof", Vector3.new(12, 1, 6.6), Vector3.new(doorX, 12.4, z0 - 3.2), t.trim, M.Concrete)
-	b:Part("EntryDoor", Vector3.new(5, 9, 0.35), Vector3.new(doorX, 5.5, z0 - 0.1), Palette.Wood, M.Wood)
-	for _, side in { -1, 1 } do
-		if t.style == "classic" then
-			b:Cylinder(
-				"Column",
-				1.4,
-				11,
-				Vector3.new(doorX + side * 4.6, 6.4, z0 - 5.2),
-				Palette.White,
-				M.Marble
-			)
-		else
+	street(b, lot, parts, main, t, floors, height, detail, rng)
+	Facade.others(b, lot, parts, main, floors, FLOOR, FLOOR + 1, t, detail, rng)
+	if t.shade < 0.5 and yard > 17 and gateW > 0 then
+		-- مظلة سيارات قماشية فوق المدخل
+		local depth = yard - 3
+		for index = 0, 2 do
+			local tilt = (index - 1) * 14
 			b:Part(
-				"Column",
-				Vector3.new(1.3, 11, 1.3),
-				Vector3.new(doorX + side * 4.8, 6.4, z0 - 5.4),
-				t.accent,
-				smooth
+				"CarShade",
+				Vector3.new((gateW + 1) / 3 + 0.2, 0.16, depth),
+				CFrame.new(
+					gateX + (index - 1) * (gateW + 1) / 3,
+					11 - math.abs(index - 1) * 0.55,
+					-D / 2 + 1.6 + depth / 2
+				) * CFrame.Angles(0, 0, math.rad(-tilt)),
+				if t.shade < 0.25 then rgb(206, 190, 156) else rgb(120, 104, 84),
+				M.Fabric,
+				{ collide = false }
 			)
 		end
-	end
-
-	-- السطح: دروة بارتفاعات مختلفة وبيت الدرج والخزان
-	local parapet = 3.6
-	b:Part(
-		"ParapetF",
-		Vector3.new(hw + 1, parapet, 0.8),
-		Vector3.new(0, height + parapet / 2, z0 - 0.1),
-		t.wall,
-		smooth
-	)
-	b:Part(
-		"ParapetB",
-		Vector3.new(hw + 1, parapet, 0.8),
-		Vector3.new(0, height + parapet / 2, z0 + hd),
-		t.wall,
-		smooth
-	)
-	for _, side in { -1, 1 } do
-		b:Part(
-			"ParapetS",
-			Vector3.new(0.8, parapet, hd),
-			Vector3.new(side * hw / 2, height + parapet / 2, zc),
-			t.wall,
-			smooth
-		)
-	end
-	b:Part(
-		"StairRoom",
-		Vector3.new(14, 9, 13),
-		Vector3.new(t.flip * hw * 0.22, height + 4.5, zc + hd * 0.2),
-		t.accent,
-		smooth
-	)
-	b:Cylinder(
-		"Tank",
-		6.4,
-		6.6,
-		Vector3.new(-t.flip * hw * 0.28, height + 4.3, zc + hd * 0.25),
-		Palette.White,
-		M.SmoothPlastic
-	)
-	b:Part(
-		"Cornice",
-		Vector3.new(hw + 1.6, 0.7, 1.4),
-		Vector3.new(0, height, z0 - 0.3),
-		t.trim,
-		M.Limestone,
-		{ shadow = false }
-	)
-
-	-- لمسات الطراز
-	if t.style == "najdi" then
-		for index = 0, math.floor(hw / 5) - 1 do
+		for _, side in { -1, 1 } do
 			b:Part(
-				"Shurfa",
-				Vector3.new(1.9, 1.9, 0.8),
-				CFrame.new(-hw / 2 + 2.5 + index * 5, height + parapet, z0 - 0.1)
-					* CFrame.Angles(0, 0, math.rad(45)),
-				t.trim,
-				M.Sandstone,
-				{ collide = false, shadow = false }
+				"ShadePost",
+				Vector3.new(0.4, 10.6, 0.4),
+				Vector3.new(gateX + side * gateW * 0.46, 5.3, -D / 2 + 2 + depth),
+				rgb(90, 88, 84),
+				M.Metal,
+				SMALL
 			)
 		end
-	elseif t.style == "modern" then
-		b:Part(
-			"Fin",
-			Vector3.new(9, height + 6, 1.8),
-			Vector3.new(t.flip * hw * 0.32, (height + 6) / 2, z0 - 0.8),
-			t.accent,
-			M.Slate
-		)
-		b:Part(
-			"LightLine",
-			Vector3.new(0.3, height, 0.2),
-			Vector3.new(t.flip * hw * 0.32 - 4.8 * t.flip, height / 2, z0 - 1),
-			Color3.fromRGB(255, 220, 160),
-			M.Neon,
-			{ collide = false, shadow = false, tags = { "NightWindow" } }
-		)
-	elseif t.style == "stone" then
-		b:Part("Base", Vector3.new(hw + 0.5, 4, hd + 0.5), Vector3.new(0, 2, zc), t.accent, M.Cobblestone)
-		b:Part(
-			"Band",
-			Vector3.new(hw + 0.6, 0.8, hd + 0.6),
-			Vector3.new(0, floorHeight + 1, zc),
-			t.trim,
-			M.Limestone,
-			{ shadow = false }
-		)
-	elseif t.style == "classic" then
-		b:Part(
-			"Band",
-			Vector3.new(hw + 0.6, 0.9, hd + 0.6),
-			Vector3.new(0, floorHeight + 1, zc),
-			t.trim,
-			M.Marble,
-			{ shadow = false }
-		)
-	end
-	if t.floors >= 2 then
-		b:Part(
-			"Balcony",
-			Vector3.new(11, 0.8, 5),
-			Vector3.new(doorX, floorHeight + 1.4, z0 - 2.6),
-			t.trim,
-			M.Concrete
-		)
-		b:Part(
-			"BalconyRail",
-			Vector3.new(11, 3, 0.3),
-			Vector3.new(doorX, floorHeight + 3.2, z0 - 5),
-			if t.style == "modern" then Palette.Glass else t.metal,
-			if t.style == "modern" then M.Glass else M.Metal,
-			{ transparency = if t.style == "modern" then 0.5 else 0 }
-		)
-	end
-	if t.annex then
-		-- ملحق خارجي (مجلس أو غرفة سائق) بارتفاع أقل
-		b:Part(
-			"Annex",
-			Vector3.new(W * 0.3, 10.4, math.max(8, setback - 6)),
-			Vector3.new(-t.flip * (W * 0.35 - 1), 5.2, -D / 2 + math.max(8, setback - 6) / 2 + 1),
-			t.accent,
-			smooth
-		)
 	end
 
 	if detail < 3 then
 		return
 	end
-	-- تفاصيل القرب
-	for side = -1, 1, 2 do
-		for floor = 1, t.floors do
-			for index = 0, 1 do
-				window(
-					b,
-					CFrame.new(
-						side * hw / 2,
-						1 + (floor - 1) * floorHeight + 6.6,
-						zc - hd * 0.22 + index * hd * 0.42
-					) * CFrame.Angles(0, math.rad(-90 * side), 0),
-					4.4,
-					4.4,
-					t,
-					detail,
-					rng:NextNumber() < 0.4
-				)
-			end
-			local ac = CFrame.new(side * (hw / 2 + 0.8), 1 + (floor - 1) * floorHeight + 3, zc + hd * 0.02)
-			b:Part(
-				"ACUnit",
-				Vector3.new(1.4, 2.4, 3.6),
-				ac,
-				Color3.fromRGB(222, 220, 212),
-				M.Metal,
-				{ collide = false, tags = { "SmallProp" } }
+	if yard > 9 then
+		local planted = -t.flip * (W / 2 - 4.4)
+		if rng:NextNumber() < 0.6 and math.abs(planted - walkX) > 5 then
+			PalmTreeGenerator.palm(
+				b,
+				CFrame.new(planted, 0, -D / 2 + math.min(5, yard / 2)),
+				rng:NextNumber(17, 24),
+				2,
+				t.seed
 			)
-			b:Cylinder(
-				"ACFan",
-				1.9,
-				0.1,
-				ac * CFrame.new(side * 0.72, 0, 0) * CFrame.Angles(0, 0, math.rad(90)),
-				Palette.Black,
-				M.Metal,
-				{ collide = false, shadow = false, tags = { "SmallProp" } }
+		end
+		for index = 1, 2 do
+			PalmTreeGenerator.bush(
+				b,
+				Vector3.new(planted + t.flip * index * 3.2, 0, -D / 2 + 3),
+				rng:NextNumber(1.8, 2.8)
 			)
 		end
 	end
-	for index = 0, 6 do
+	if roofY > height then
 		b:Part(
-			"GateBar",
-			Vector3.new(0.35, 8, 0.24),
-			Vector3.new(gateX - 6 + index * 2, 4.4, front - 0.24),
-			t.trim,
+			"RoofRail",
+			Vector3.new(main.w - 2, 0.2, 0.2),
+			Vector3.new(main.x, height + 4.8, main.z - main.d / 2 + 0.6),
+			rgb(120, 118, 114),
 			M.Metal,
-			{ collide = false, shadow = false, tags = { "SmallProp" } }
+			SMALL
 		)
 	end
-	for _, y in { 1.4, 7.6 } do
+end
+
+-- بيت على حد الرصيف مباشرة: الباب والكراج في واجهة المبنى نفسه.
+function VillaGenerator.house(b: any, lot: any, detail: number)
+	local W, D = lot.size.X, lot.size.Z
+	local t = VillaGenerator.traits(lot.variant)
+	local rng = Random.new(t.seed)
+	local floors = lot.floors or 2
+	local parts = Facade.parts(lot)
+	local main = Facade.main(parts)
+	local height = floors * FLOOR + 1
+	Facade.yard(b, lot, Facade.parts(lot), pick(Palette.Tile, lot.variant), M.Concrete)
+	for _, m in parts do
+		local low = m ~= main and m.w * m.d < 290
+		Facade.mass(b, m, if low then 11.4 else height, t, detail, if low then 1.4 else 3.2)
+	end
+	-- الأحواش الجانبية والخلفية بينه وبين الجيران
+	Facade.fence(b, lot, t, 1, {})
+	Facade.roof(b, main, height, t, detail, rng)
+	local front = Facade.faces(main).front
+	local z = -D / 2 - 0.02
+	local flush = main.z - main.d / 2 + D / 2 < 3
+	local face = if flush then front.frame else CFrame.new(0, 0, z)
+	local half = (if flush then main.w else W) / 2
+	local garage = half * 2 > 27
+	local garageX = t.flip * (half - 7.4)
+	local doorX = if garage then garageX - t.flip * 10.4 else -t.flip * half * 0.3
+	if garage then
 		b:Part(
-			"GateRail",
-			Vector3.new(13.4, 0.4, 0.3),
-			Vector3.new(gateX, y, front - 0.3),
-			t.trim,
+			"CarDoor",
+			Vector3.new(11.4, 8.8, 0.5),
+			face * CFrame.new(garageX, 4.4, 0),
+			t.metal,
 			M.Metal,
-			{ collide = false, shadow = false, tags = { "SmallProp" } }
+			{ shadow = false }
 		)
 	end
-	for _, x in { gateX - 7.8, gateX + 7.8, doorX - 3.2, doorX + 3.2 } do
-		if math.abs(x) < W / 2 - 0.6 then
-			b:Part(
-				"GatePillar",
-				Vector3.new(1.5, wh + 1.4, 1.5),
-				Vector3.new(x, (wh + 1.4) / 2, front),
-				t.accent,
-				M.Limestone
-			)
-			local lamp = b:Part(
-				"GateLamp",
-				Vector3.new(0.9, 1.3, 0.9),
-				Vector3.new(x, wh + 2, front),
-				Color3.fromRGB(255, 226, 176),
-				M.Neon,
-				{ collide = false, shadow = false, tags = { "NightWindow", "SmallProp" } }
-			)
-			if x == doorX - 3.2 then
-				b:Light(lamp, "PointLight", 16, 0.9, Color3.fromRGB(255, 206, 140), false)
-			end
-		end
-	end
 	b:Part(
-		"HouseNumber",
-		Vector3.new(1.8, 1.2, 0.12),
-		Vector3.new(doorX + 4.6, 6, front - 0.55),
-		Color3.fromRGB(24, 70, 120),
+		"Door",
+		Vector3.new(4.6, 8, 0.5),
+		face * CFrame.new(doorX, 4, 0),
+		t.metal,
 		M.Metal,
-		{ collide = false, shadow = false }
-	)
-	b:Part(
-		"Intercom",
-		Vector3.new(0.5, 0.8, 0.2),
-		Vector3.new(doorX - 2.6, 4.6, front - 0.6),
-		Palette.Black,
-		M.SmoothPlastic,
-		{ collide = false, shadow = false }
-	)
-	b:Cylinder(
-		"Dish",
-		3.4,
-		0.25,
-		CFrame.new(t.flip * hw * 0.36, height + 3, zc - hd * 0.2)
-			* CFrame.Angles(math.rad(50), math.rad(30), 0),
-		Color3.fromRGB(226, 226, 222),
-		M.Metal,
-		{ collide = false, tags = { "SmallProp" } }
-	)
-	b:Part(
-		"Path",
-		Vector3.new(5, 0.12, setback - 6),
-		Vector3.new(doorX, 0.06, -D / 2 + (setback - 6) / 2 + 1),
-		t.accent,
-		M.Pavement,
 		{ shadow = false }
 	)
-	if not t.annex or rng:NextNumber() < 0.5 then
-		PalmTreeGenerator.palm(b, CFrame.new(t.flip * 3, 0, -D / 2 + 6), rng:NextNumber(17, 24), 2, t.seed)
+	if detail == 1 then
+		for floor = 1, floors do
+			b:Part(
+				"WindowBand",
+				Vector3.new(main.w * 0.6, 4.2, 0.2),
+				front.frame * CFrame.new(0, 1 + (floor - 0.4) * FLOOR, -0.1),
+				Palette.Glass,
+				M.Glass,
+				{
+					collide = false,
+					shadow = false,
+					tags = { "NightWindow" },
+				}
+			)
+		end
+		return
 	end
-	for index = 1, 3 do
-		PalmTreeGenerator.bush(
-			b,
-			Vector3.new(doorX + t.flip * (4 + index * 3.4), 0, -D / 2 + 3),
-			rng:NextNumber(2, 3.2)
+	for floor = 1, floors do
+		Facade.row(b, lot, parts, main, front, floor, (floor - 1) * FLOOR + 1, t, detail, rng, {
+			width = if t.style == "modern" then 6 else 4,
+			height = if floor == 1 and flush then 2.6 else 4.8,
+			sill = if floor == 1 and flush then 8.6 else 4.2,
+			spacing = 11,
+			units = floor > 1,
+		})
+		if t.style ~= "plain" and floor < floors then
+			b:Part(
+				"Band",
+				Vector3.new(main.w + 0.3, 0.7, 0.7),
+				front.frame * CFrame.new(0, floor * FLOOR + 1, -0.1),
+				t.trim,
+				M.Limestone,
+				{ shadow = false }
+			)
+		end
+	end
+	Facade.others(b, lot, parts, main, floors, FLOOR, FLOOR + 1, t, detail, rng)
+	if t.style == "modern" or t.style == "stone" then
+		b:Part(
+			"Cladding",
+			Vector3.new(6.4, height + 3.2, 0.5),
+			front.frame * CFrame.new(-t.flip * (main.w / 2 - 3.2), (height + 3.2) / 2, 0),
+			t.accent,
+			t.accentMaterial,
+			{ shadow = false }
 		)
 	end
+	if detail < 3 then
+		return
+	end
 	b:Part(
-		"Bin",
-		Vector3.new(2.6, 3.6, 2.4),
-		Vector3.new(doorX - t.flip * 7, 1.8, front - 2.2),
-		Color3.fromRGB(40, 84, 58),
-		M.Plastic,
-		{ tags = { "SmallProp" } }
+		"DoorHood",
+		Vector3.new(6.4, 0.4, 2.6),
+		face * CFrame.new(doorX, 9, -1.2),
+		t.trim,
+		M.Concrete,
+		SMALL
 	)
+	if garage then
+		for index = 1, 5 do
+			b:Part(
+				"Slat",
+				Vector3.new(11.2, 0.12, 0.1),
+				face * CFrame.new(garageX, index * 1.6, -0.28),
+				t.metal:Lerp(Color3.new(), 0.3),
+				M.Metal,
+				SMALL
+			)
+		end
+	end
+	local lamp = b:Part(
+		"DoorLamp",
+		Vector3.new(0.7, 1.1, 0.6),
+		face * CFrame.new(doorX + t.flip * 3.4, 8, -0.4),
+		rgb(255, 226, 176),
+		M.Neon,
+		{
+			collide = false,
+			shadow = false,
+			tags = { "NightWindow", "SmallProp" },
+		}
+	)
+	b:Light(lamp, "PointLight", 14, 0.8, rgb(255, 206, 140), false)
+	b:Part(
+		"MeterBox",
+		Vector3.new(2, 2.8, 0.6),
+		face * CFrame.new(doorX - t.flip * 3.6, 3, -0.1),
+		rgb(196, 190, 176),
+		M.Metal,
+		SMALL
+	)
+	b:Part(
+		"HouseNumber",
+		Vector3.new(1.6, 1, 0.12),
+		face * CFrame.new(doorX - t.flip * 3.6, 6, -0.12),
+		rgb(24, 92, 66),
+		M.Metal,
+		SMALL
+	)
+end
+
+-- مبانٍ صغيرة حقيقية بين البيوت: غرف كهرباء الشارع وغرف الحراسة والملاحق.
+function VillaGenerator.shed(b: any, lot: any, detail: number)
+	local t = VillaGenerator.traits(lot.variant)
+	local m = Facade.main(Facade.parts(lot))
+	local kiosk = m.w * m.d < 260
+	local height = if kiosk then 8.6 else 10.8
+	local color = if kiosk then rgb(204, 194, 172) else t.wall
+	Facade.yard(b, lot, Facade.parts(lot), Palette.Concrete, M.Concrete)
+	b:Part(
+		"Body",
+		Vector3.new(m.w, height, m.d),
+		Vector3.new(m.x, height / 2, m.z),
+		color,
+		if kiosk then M.Metal else M.Concrete
+	)
+	b:Part(
+		"RoofSlab",
+		Vector3.new(m.w + 0.8, 0.5, m.d + 0.8),
+		Vector3.new(m.x, height + 0.25, m.z),
+		t.trim,
+		M.Concrete,
+		{ shadow = false }
+	)
+	if detail == 1 then
+		return
+	end
+	local face = Facade.faces(m).front.frame
+	if kiosk then
+		for index = -1, 1, 2 do
+			b:Part(
+				"Hatch",
+				Vector3.new(m.w * 0.42, height - 1.8, 0.24),
+				face * CFrame.new(index * m.w * 0.22, height / 2, 0),
+				rgb(186, 176, 152),
+				M.Metal,
+				SMALL
+			)
+			for row = 1, if detail >= 3 then 4 else 0 do
+				b:Part(
+					"Louver",
+					Vector3.new(m.w * 0.32, 0.2, 0.1),
+					face * CFrame.new(index * m.w * 0.22, 1.6 + row * 0.7, -0.16),
+					rgb(128, 120, 104),
+					M.Metal,
+					SMALL
+				)
+			end
+		end
+		b:Part(
+			"Warning",
+			Vector3.new(1.4, 1.4, 0.1),
+			face * CFrame.new(-m.w * 0.22, height * 0.72, -0.18) * CFrame.Angles(0, 0, math.rad(45)),
+			rgb(240, 196, 30),
+			M.SmoothPlastic,
+			SMALL
+		)
+	else
+		b:Part(
+			"Door",
+			Vector3.new(math.min(4.4, m.w * 0.4), 7.6, 0.3),
+			face * CFrame.new(-m.w * 0.2, 3.8, 0),
+			t.metal,
+			M.Metal,
+			{ shadow = false }
+		)
+		if m.w > 13 then
+			Facade.window(b, face * CFrame.new(m.w * 0.22, 6, 0), 3.4, 3.4, t, detail, false)
+		end
+	end
 end
 
 return VillaGenerator

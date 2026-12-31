@@ -67,19 +67,7 @@ function WorldBuilder.build(parent: Instance, worldData: any): any
 	local roads = root:Group("Roads")
 	stats.roads = RoadGenerator.build(roads, MapData)
 	RoadGenerator.structures(roads, MapData)
-	stats.sidewalks = 0
-	local walks = root:Group("Sidewalks")
-	for index = 1, 9 do
-		local module = worldData:FindFirstChild(`Sidewalks{index}`)
-		if module then
-			stats.sidewalks += SidewalkGenerator.build(
-				walks,
-				(require :: any)(module),
-				MapData.StudsPerMeter,
-				MapData.LotHeight
-			)
-		end
-	end
+	stats.sidewalks = SidewalkGenerator.build(root:Group("Sidewalks"), MapData.Walks(), MapData.LotHeight)
 	local graph = TrafficGraph.build(MapData.Roads, MapData.RoadClasses)
 	stats.signals = IntersectionGenerator.build(root:Group("Intersections"), graph)
 	stats.edges = EnvironmentGenerator.edges(root, MapData, graph.network)

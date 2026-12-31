@@ -43,11 +43,16 @@ return function(page: Instance, ctx: any)
 		end)
 	end
 	Rows.heading(page, 20, "عن اللعبة")
-	Rows.item(page, 21, "بيانات الشوارع", `{MapData.Credit}\nopenstreetmap.org/copyright`)
+	Rows.item(
+		page,
+		21,
+		"بيانات الشوارع والمباني",
+		`الشوارع {MapData.Credit}\n{MapData.BuildingsCredit}\nopenstreetmap.org/copyright · overturemaps.org`
+	)
 	Rows.item(
 		page,
 		22,
 		"تنبيه",
-		"المباني والقاعدة والشخصيات والأحداث خيالية، ولا تمثل أماكن أو جهات حقيقية."
+		"أماكن المباني وأشكالها من بيانات مفتوحة، أما واجهاتها والمحلات والقاعدة والشخصيات والأحداث فخيالية ولا تمثل جهات حقيقية."
 	)
 end

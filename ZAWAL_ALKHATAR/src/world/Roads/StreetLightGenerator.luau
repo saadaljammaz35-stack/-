@@ -1,10 +1,10 @@
 --!strict
--- مواقع الإنارة وخطوط المسارات تُحسب من الشوارع الحقيقية، وتُبنى حول اللاعب فقط (وعند البناء قرب البيت).
+-- مواقع الإنارة والنخيل تُحسب من الشوارع الحقيقية، وتُبنى حول اللاعب فقط (وعند البناء قرب البيت).
 local RoadNetworkOffset = 3.2
 
 local StreetLightGenerator = {}
 
-export type Item = { kind: "lamp" | "dash" | "palm", frame: CFrame, twin: boolean, length: number }
+export type Item = { kind: "lamp" | "palm", frame: CFrame, twin: boolean, length: number }
 
 -- عناصر الشارع المتكررة لمقطع واحد، حتمية ولا تعتمد على العشوائية.
 function StreetLightGenerator.itemsFor(road: any, class: any): { Item }
@@ -14,7 +14,6 @@ function StreetLightGenerator.itemsFor(road: any, class: any): { Item }
 	end
 	local lampEvery = if class.rank >= 6 then 128 elseif class.rank >= 3 then 118 else 100
 	local travelled = lampEvery / 2
-	local dash = 20
 	local side = 1
 	for index = 2, #road.points do
 		local a, c = road.points[index - 1], road.points[index]
@@ -48,29 +47,6 @@ function StreetLightGenerator.itemsFor(road: any, class: any): { Item }
 					travelled += lampEvery
 				end
 				travelled -= length
-			end
-			if class.marked then
-				local lanes = if road.oneway
-					then math.max(1, math.floor(road.width / (class.laneWidth / 0.28) + 0.15))
-					else 2
-				local spacing = road.width / lanes
-				while dash <= length - 6 do
-					if dash > 24 and length - dash > 24 then
-						for lane = 1, lanes - 1 do
-							table.insert(items :: { any }, {
-								kind = "dash",
-								frame = frame * CFrame.new(-road.width / 2 + lane * spacing, 0.13, -dash),
-								twin = false,
-								length = 11,
-							})
-						end
-					end
-					dash += 43
-				end
-				dash -= length
-				if dash < 0 then
-					dash = 20
-				end
 			end
 		end
 	end

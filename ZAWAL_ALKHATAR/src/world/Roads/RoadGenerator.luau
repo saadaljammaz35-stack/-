@@ -13,6 +13,11 @@ function RoadGenerator.surfaceOffset(rank: number): number
 	return rank * 0.012
 end
 
+-- أسفلت الشوارع الرئيسية أغمق، وشوارع الحارة باهتة من الشمس والغبار كما في الواقع.
+function RoadGenerator.color(rank: number): Color3
+	return if rank >= 6 then Palette.Asphalt elseif rank >= 2 then Palette.AsphaltOld else Palette.AsphaltDusty
+end
+
 local function folderFor(b: any, cells: { [string]: any }, point: Vector3): any
 	-- مجموعات مكانية حتى يسهل التعديل اليدوي في Studio.
 	local key = `R_{math.floor(point.X / 1024)}_{math.floor(point.Z / 1024)}`
@@ -64,7 +69,7 @@ function RoadGenerator.build(b: any, mapData: any): { segments: number, joints: 
 						road.name or road.class,
 						Vector3.new(road.width, THICKNESS, (c - a).Magnitude + (if sloped then 0.6 else 0)),
 						frame * CFrame.new(0, lift - THICKNESS / 2, 0),
-						Palette.Asphalt,
+						RoadGenerator.color(rank),
 						Enum.Material.Asphalt,
 						{ shadow = false }
 					)
@@ -82,7 +87,7 @@ function RoadGenerator.build(b: any, mapData: any): { segments: number, joints: 
 				entry.width,
 				THICKNESS,
 				entry.position + Vector3.new(0, lift - THICKNESS / 2, 0),
-				Palette.Asphalt,
+				RoadGenerator.color(entry.rank),
 				Enum.Material.Asphalt,
 				{ shadow = false }
 			)

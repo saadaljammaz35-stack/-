@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CarModels = require(script.Parent.Parent.Visuals.CarModels)
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 local ObjectPool = require(ReplicatedStorage.Shared.Utilities.ObjectPool)
 
@@ -10,17 +11,6 @@ local TrafficController =
 	{ Name = "TrafficController", Dependencies = { "GraphicsController", "LightingController" } }
 
 local BYTES = 14
-local PAINTS = {
-	Color3.fromRGB(238, 238, 234),
-	Color3.fromRGB(238, 238, 234),
-	Color3.fromRGB(196, 198, 200),
-	Color3.fromRGB(40, 42, 46),
-	Color3.fromRGB(110, 114, 120),
-	Color3.fromRGB(186, 172, 146),
-	Color3.fromRGB(132, 28, 30),
-	Color3.fromRGB(34, 62, 110),
-	Color3.fromRGB(72, 52, 40),
-}
 
 function TrafficController.Init(self: any, context: any)
 	self.Graphics, self.Lighting = context.Services.GraphicsController, context.Services.LightingController
@@ -31,58 +21,10 @@ function TrafficController.Init(self: any, context: any)
 	self._folder.Parent = workspace
 end
 
--- كل القطع ملحومة في الشاسيه المثبت، فتحريك السيارة قطعة واحدة.
-local function prepare(template: Model): any
-	local model = template:Clone()
-	local chassis = model.PrimaryPart :: BasePart
-	local paint, heads, tails = {}, {}, {}
-	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") and part ~= chassis then
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0, weld.Part1 = chassis, part
-			weld.Parent = part
-			part.Anchored = false
-			part.Massless = true
-			if part:GetAttribute("Paint") then
-				table.insert(paint, part)
-			elseif part.Name == "Headlight" then
-				table.insert(heads, part)
-			elseif part.Name == "TailLight" then
-				table.insert(tails, part)
-			end
-		end
-	end
-	local size = model:GetExtentsSize()
-	local collider = Instance.new("Part")
-	collider.Name = "Collider"
-	collider.Size = Vector3.new(size.X - 1, size.Y - 1.6, size.Z)
-	collider.CFrame = chassis.CFrame * CFrame.new(0, size.Y / 2 - 0.2, 0)
-	collider.Transparency = 1
-	collider.Massless = true
-	collider.CanQuery = false
-	collider.Parent = model
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0, weld.Part1 = chassis, collider
-	weld.Parent = collider
-	chassis.Anchored = true
-	return {
-		model = model,
-		chassis = chassis,
-		height = chassis.Position.Y,
-		paint = paint,
-		heads = heads,
-		tails = tails,
-	}
-end
-
 function TrafficController.Start(self: any)
-	local templates = ReplicatedStorage:WaitForChild("TrafficModels"):GetChildren()
-	table.sort(templates, function(a: Instance, b: Instance)
-		return a.Name < b.Name
-	end)
-	for index, template in templates do
+	for index, template in CarModels.Templates() do
 		self._pools[index] = ObjectPool.new(function()
-			return prepare(template :: Model)
+			return CarModels.Prepare(template)
 		end, function(car)
 			car.model.Parent = nil
 		end, function(car)
@@ -117,10 +59,7 @@ function TrafficController.Read(self: any, data: buffer)
 				local kind = (buffer.readu8(data, at + 11) - 1) % #self._pools + 1
 				local body = self._pools[kind]:Get()
 				car = { body = body, kind = kind, position = position, direction = direction }
-				local color = PAINTS[buffer.readu8(data, at + 12) % #PAINTS + 1]
-				for _, part in body.paint do
-					part.Color = color
-				end
+				CarModels.Paint(body, buffer.readu8(data, at + 12))
 				body.chassis.CFrame = CFrame.lookAt(position, position + direction)
 					+ Vector3.new(0, body.height, 0)
 				body.model.Parent = self._folder

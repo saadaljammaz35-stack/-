@@ -586,7 +586,7 @@ function UIController._mainMenu(self: any, data: any)
 		{ TextColor3 = Theme.Muted, LayoutOrder = 6, Parent = column }
 	)
 	Kit.text(
-		`الشوارع: {MapData.Credit}`,
+		`الشوارع: {MapData.Credit}\n{MapData.BuildingsCredit}`,
 		12,
 		{ TextColor3 = Theme.Muted, LayoutOrder = 7, Parent = column }
 	)
