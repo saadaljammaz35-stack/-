@@ -42,6 +42,7 @@ local function attach()
 		rate = 6,
 		stores = stores,
 		device = policy == "bad" and "gamepad" or nil,
+		meshes = not rejoin, -- الدخول المتكرر يفحص الحفظ، والأشكال تأكل ذاكرة الجهاز بدون فائدة هنا
 	})
 	R.onRemote = function(name, _, data)
 		if name == "Cinematic" and shotsFolder and data.shots then
@@ -97,6 +98,15 @@ local function attach()
 	R.waitFor(function()
 		return bot.find("ابدأ القصة") or bot.find("كمّل")
 	end, 20, "main menu")
+end
+
+local function collectWarnings()
+	for _, w in R.warnings() do
+		-- الأشكال مقفلة عمدًا في الدخول المتكرر
+		if not (rejoin and string.find(w.text, "الأشكال الناعمة", 1, true)) then
+			table.insert(problems, `WARN {w.side}: {w.text}`)
+		end
+	end
 end
 
 local function profile()
@@ -525,9 +535,7 @@ while true do
 			for _, e in R.scheduler.errors do
 				table.insert(problems, `ERROR {e.side}: {e.message}`)
 			end
-			for _, w in R.warnings() do
-				table.insert(problems, `WARN {w.side}: {w.text}`)
-			end
+			collectWarnings()
 			attach()
 			bot_busy_install()
 			local after = profile()
@@ -558,9 +566,7 @@ local p = profile()
 for _, e in R.scheduler.errors do
 	table.insert(problems, `ERROR {e.side}: {e.message}`)
 end
-for _, w in R.warnings() do
-	table.insert(problems, `WARN {w.side}: {w.text}`)
-end
+collectWarnings()
 print(
 	string.format(
 		"policy=%s finished=%s ending=%s (%s) virtual=%.0fs real=%.0fs",

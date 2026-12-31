@@ -82,7 +82,7 @@ return {
 		{ type = "item", item = "shield_part" },
 		{ type = "npc", id = "hind", spot = "ClinicDoctor", state = "Working" },
 		{ type = "fade", to = 1, seconds = 0.8, text = "بندر ركب معك", hold = 0.8 },
-		{ type = "npc", id = "bandar", spot = "ClinicBed", state = "Sleeping" },
+		{ type = "npc", id = "bandar", spot = "ClinicPatient", state = "Sleeping" },
 		{ type = "fade", to = 0, seconds = 0.8 },
 		{
 			type = "objective",

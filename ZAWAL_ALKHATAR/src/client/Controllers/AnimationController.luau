@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local AnimationConfig = require(ReplicatedStorage.Shared.Config.AnimationConfig)
+local BodyRig = require(ReplicatedStorage.Shared.Config.BodyRig)
 local Tags = require(ReplicatedStorage.Shared.Constants.Tags)
 
 local AnimationController = {
@@ -15,14 +16,33 @@ local AnimationController = {
 }
 
 local rad, sin = math.rad, math.sin
--- مفصل الورك فوق مركز HumanoidRootPart، ونصف سماكة الفخذ، ونزول الجسم للانحناء والجلوس والنوم (stud).
+-- مفصل الورك فوق مركز HumanoidRootPart، ونصف سماكة الفخذ، ونزول الجسم للانحناء (stud).
 local HIP, THIGH = 0.151, 0.3
-local CROUCH_DROP, CHAIR_DROP, BED_DROP = 1.42, 0.95, 3.23
+local CROUCH_DROP = 1.42
+-- أقل ارتفاع يعتبر مقعدًا؛ تحته يجلس على الأرض متربعًا.
+local SEAT_HEIGHT = 0.8
 -- الثوب والعباية يقصّرون الخطوة.
 local ROBES = { thobe = true, child = true, home = true, abaya = true }
 -- الجوال مقابل باطن الكف: الشاشة عكس الكف، والطول مع الأصابع.
 local PALM =
 	CFrame.fromMatrix(Vector3.new(-0.17, -0.03, -0.02), Vector3.zAxis, -Vector3.xAxis, -Vector3.yAxis)
+local WHEEL_TURN = rad(210) -- لفة الطارة الكاملة، مثل VehicleController
+local RIM = 0.62
+local ARMS: { [string]: { shoulder: Vector3, upper: Vector3, lower: Vector3 } } = {}
+do
+	local at: { [string]: Vector3 } = {}
+	for _, joint in BodyRig.Joints do
+		at[joint.name] = joint.at
+	end
+	for _, side in { "Left", "Right" } do
+		local shoulder, elbow, wrist = at[side .. "Shoulder"], at[side .. "Elbow"], at[side .. "Wrist"]
+		ARMS[side] = {
+			shoulder = shoulder - BodyRig.Bones.UpperTorso.center,
+			upper = elbow - shoulder,
+			lower = wrist - elbow + Vector3.new(0, -0.3, -0.05), -- إلى وسط الكف
+		}
+	end
+end
 local function rx(degrees: number): CFrame
 	return CFrame.Angles(rad(degrees), 0, 0)
 end
@@ -235,8 +255,22 @@ function AnimationController._animate(self: any, rig: any, dt: number)
 		self:_playerLayers(rig, seat, dt)
 		return
 	end
+	local resting = sitting or state == "Sleeping"
+	if resting then
+		self:_surface(rig)
+	end
+	local drop = CFrame.new(0, -((rig.above or 3 * rig.scale) + (HIP - THIGH) * rig.scale), 0)
 	local chair = self:_weight(rig, "chair", sitting, dt, 14)
-	blend(rig, "Root", CFrame.new(0, -CHAIR_DROP * rig.scale, 0), chair)
+	blend(rig, "Root", drop, chair)
+	local onFloor = 3 * rig.scale - (rig.above or 0) < SEAT_HEIGHT
+	local floor = self:_weight(rig, "floor", sitting and onFloor, dt, 14)
+	for _, side in { "Left", "Right" } do
+		local s = if side == "Left" then 1 else -1
+		blend(rig, side .. "Hip", CFrame.Angles(0, 0, rad(-38 * s)) * rx(96), floor)
+		blend(rig, side .. "Knee", rx(-132), floor)
+		blend(rig, side .. "Shoulder", rx(24), floor)
+		blend(rig, side .. "Elbow", rx(44), floor)
+	end
 	local cover = self:_weight(rig, "cover", reacting, dt)
 	local work = self:_weight(rig, "work", state == "Working" or state == "Helping", dt)
 	local talk = self:_weight(rig, "talk", state == "Talking", dt)
@@ -255,7 +289,7 @@ function AnimationController._animate(self: any, rig: any, dt: number)
 	end
 	if sleep > 0.01 then
 		-- مستلقٍ على ظهره فوق السرير، وصدره يتحرك مع النفس.
-		blend(rig, "Root", CFrame.new(0, -BED_DROP * rig.scale, 0) * rx(90), sleep)
+		blend(rig, "Root", drop * CFrame.new(0, 0, 0.45 * rig.scale) * rx(90), sleep)
 		blend(rig, "Waist", rx(sin(t * 1.2) * 1.4), sleep)
 		for _, joint in
 			{
@@ -287,6 +321,55 @@ function AnimationController._animate(self: any, rig: any, dt: number)
 	end
 end
 
+-- كم يرتفع مركز الجسم عن السطح اللي تحته: كنبة، كرسي، سرير، أو الأرض.
+function AnimationController._surface(self: any, rig: any)
+	local position = rig.root.Position
+	if rig.above and (position - rig.surfaceAt).Magnitude < 0.2 then
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { rig.model }
+	params.RespectCanCollide = true
+	local hit = workspace:Raycast(position, Vector3.new(0, -4 * rig.scale, 0), params)
+	rig.surfaceAt = position
+	rig.above = if hit then position.Y - hit.Position.Y else 3 * rig.scale
+end
+
+-- اليد على طارة الدركسون: ذراع من عظمتين توصل للنقطة بالضبط، وتلف مع الطارة لفة قصيرة.
+function AnimationController._grip(self: any, rig: any, hub: BasePart, side: string, weight: number)
+	local torso = rig.model:FindFirstChild("UpperTorso") :: BasePart?
+	local reach = ARMS[side]
+	if not torso or not reach then
+		return
+	end
+	local s = if side == "Left" then -1 else 1
+	local steer: number = self.Vehicle.Steer
+	local rest = hub.CFrame * CFrame.Angles(0, 0, steer * WHEEL_TURN)
+	local point = (rest * CFrame.Angles(0, 0, -steer * rad(40)) * CFrame.new(s * RIM, 0.08, 0.06)).Position
+	local target = torso.CFrame:PointToObjectSpace(point) - reach.shoulder * rig.scale
+	local wanted = target.Magnitude / rig.scale
+	local low, high = 0, 2.5
+	for _ = 1, 14 do
+		local middle = (low + high) / 2
+		if (reach.upper + CFrame.Angles(middle, 0, 0):VectorToWorldSpace(reach.lower)).Magnitude > wanted then
+			low = middle
+		else
+			high = middle
+		end
+	end
+	local arm = reach.upper + CFrame.Angles(low, 0, 0):VectorToWorldSpace(reach.lower)
+	local lift = CFrame.Angles(math.atan2(target.Z, target.Y) - math.atan2(arm.Z, arm.Y), 0, 0)
+	local from, to = lift:VectorToWorldSpace(arm).Unit, target.Unit
+	local axis = from:Cross(to)
+	local aim = if axis.Magnitude > 1e-4
+		then CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(from:Dot(to), -1, 1))) * lift
+		else lift
+	blend(rig, side .. "Shoulder", aim, weight)
+	blend(rig, side .. "Elbow", CFrame.Angles(low, 0, 0), weight)
+	blend(rig, side .. "Wrist", CFrame.identity, weight)
+end
+
 function AnimationController._playerLayers(self: any, rig: any, seat: BasePart?, dt: number)
 	local pitch = self.Camera.Pitch
 	blend(rig, "Neck", CFrame.Angles(math.clamp(pitch, -0.9, 0.9) * 0.6, 0, 0), 0.7)
@@ -301,18 +384,19 @@ function AnimationController._playerLayers(self: any, rig: any, seat: BasePart?,
 	end
 	local driving = self:_weight(rig, "drive", seat ~= nil and seat:IsA("VehicleSeat"), dt, 14)
 	if driving > 0.01 then
-		local steer = self.Vehicle.Steer
+		local vehicle = seat and seat:FindFirstAncestorWhichIsA("Model")
+		local wheel = vehicle and vehicle:FindFirstChild("SteeringWheel")
+		local hub = wheel and wheel:FindFirstChild("Hub") :: BasePart?
 		for _, side in { "Left", "Right" } do
 			local s = if side == "Left" then 1 else -1
 			blend(rig, side .. "Hip", CFrame.Angles(rad(82), 0, rad(-4 * s)), driving)
 			blend(rig, side .. "Knee", rx(-58), driving)
-			blend(
-				rig,
-				side .. "Shoulder",
-				CFrame.Angles(rad(58 + steer * s * 16), rad(-10 * s), rad(8 * s)),
-				driving
-			)
-			blend(rig, side .. "Elbow", rx(26 - steer * s * 10), driving)
+			if hub then
+				self:_grip(rig, hub, side, driving)
+			else
+				blend(rig, side .. "Shoulder", rx(58), driving)
+				blend(rig, side .. "Elbow", rx(26), driving)
+			end
 		end
 	end
 	local phone = self:_weight(rig, "phone", self.PhoneOut, dt, 9)

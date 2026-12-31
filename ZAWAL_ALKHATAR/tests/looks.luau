@@ -191,6 +191,40 @@ for _, warning in P.warnings() do
 end
 ok("plain game says why", told)
 
+------------------------------------------------------------ شخصان عند نفس النقطة لا يتداخلان، والنائم له سرير
+local service = P.require("server", P.service("ServerScriptService").Server.Services.NPCService)
+for _, spot in { "MosqueInside", "LivingSofa", "ParkBench", "RestaurantTable" } do
+	for _, id in { "mother", "reem", "abu_khaled" } do
+		service:Hold(id, spot, "Sitting")
+	end
+	P.step(1)
+	local at = {}
+	for id, agent in service.Agents do
+		if agent.spot == spot and not agent.formation then
+			table.insert(at, { id, agent.position })
+		end
+	end
+	ok(`{spot} holds everyone`, #at >= 3, #at)
+	for index, first in at do
+		for other = index + 1, #at do
+			local gap = (first[2] - at[other][2]).Magnitude
+			ok(`{first[1]} and {at[other][1]} are apart at {spot}`, gap > 2, gap)
+		end
+	end
+end
+local Spots = P.require("server", P.service("ReplicatedStorage").Shared.Utilities.Spots)
+for _, spot in { "MotherBed", "ReemBed", "ClinicPatient", "FahdBed" } do
+	local center = Spots.Get(spot).Position
+	local under = P.space.raycast(center + Vector3.new(0, 1, 0), Vector3.new(0, -6, 0), function(part)
+		return part.CanCollide and part.Transparency < 1
+	end)
+	ok(
+		`{spot} is on a bed`,
+		under and (under.Name == "Mattress" or under.Name == "ClinicBed"),
+		under and under.Name
+	)
+end
+
 local heaviest, name = 0, nil
 for id, count in triangles do
 	if count > heaviest then

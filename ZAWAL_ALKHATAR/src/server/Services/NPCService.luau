@@ -21,6 +21,9 @@ local StateMachine = require(ReplicatedStorage.Shared.Utilities.StateMachine)
 local Tags = require(ReplicatedStorage.Shared.Constants.Tags)
 local WalkGraph = require(ReplicatedStorage.Shared.Utilities.WalkGraph)
 
+local ELBOW_ROOM = 2.8 -- المسافة بين اثنين عند نفس النقطة
+local BEDS = { MotherBed = true, ReemBed = true, ClinicPatient = true }
+
 local NPCService = {
 	Name = "NPCService",
 	Dependencies = {
@@ -161,10 +164,40 @@ function NPCService.SlotFor(self: any, person: any, hour: number): { any }?
 	return current
 end
 
-local function standFrame(agent: any, spot: string): CFrame
-	local frame = Spots.Upright(spot)
+-- مكان الوقوف عند النقطة. إذا سبقه أحد ياخذ المكان اللي جنبه، والقصة لها الأولوية في النص.
+function NPCService._frame(self: any, agent: any, spot: string): CFrame
+	local center = Spots.Upright(spot)
 	local scale = agent.person.look.scale or 1
-	return frame * CFrame.new(0, -3 + 3 * scale, 0)
+	if agent.formation then
+		return center * CFrame.new(0, -3 + 3 * scale, 0)
+	end
+	local taken: { [number]: any } = {}
+	for _, other in self.Agents do
+		if other ~= agent and other.spot == spot and other.place and not other.formation then
+			taken[other.place] = other
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { self._folder }
+	params.RespectCanCollide = true
+	local place, shift = 0, 0
+	for index = 0, 6 do
+		local side = (if index % 2 == 1 then 1 else -1) * math.ceil(index / 2)
+		local reach = center.RightVector * (side * ELBOW_ROOM + math.sign(side) * 1.2)
+		local mine = not taken[index] or (agent.hold and not taken[index].hold)
+		if mine and (side == 0 or not workspace:Raycast(center.Position, reach, params)) then
+			place, shift = index, side * ELBOW_ROOM
+			break
+		end
+	end
+	agent.place = place
+	local other = taken[place]
+	if other and agent.hold and not other.hold and not other.path then
+		other.place = nil
+		self:_place(other, spot)
+	end
+	return center * CFrame.new(shift, -3 + 3 * scale, 0)
 end
 
 -- يفك التثبيت ويبقي الحركة عند الخادم (الملكية لا تُضبط إلا على جسم غير مثبت).
@@ -243,11 +276,7 @@ function NPCService._presence(self: any, agent: any)
 			doubled = doubled or (other.cast and other.personId == agent.id)
 		end
 	end
-	local hidden = doubled
-		or agent.machine.State == "Sleeping"
-			and agent.spot ~= "MotherBed"
-			and agent.spot ~= "ReemRoom"
-			and agent.spot ~= "ClinicBed"
+	local hidden = doubled or agent.machine.State == "Sleeping" and not BEDS[agent.spot]
 	if agent.model and (distance > NPCConfig.SpawnDistance + 40 or hidden) then
 		agent.model:Destroy()
 		agent.model = nil
@@ -297,7 +326,7 @@ function NPCService._spawn(self: any, agent: any)
 end
 
 function NPCService._place(self: any, agent: any, spot: string)
-	local frame = standFrame(agent, spot)
+	local frame = self:_frame(agent, spot)
 	agent.position, agent.facing, agent.path, agent.stuck = frame.Position, frame, nil, 0
 	if agent.model then
 		local root = agent.model.PrimaryPart
@@ -311,7 +340,7 @@ end
 function NPCService._goTo(self: any, agent: any, spot: string)
 	local first = agent.spot == nil
 	agent.spot = spot
-	local target = standFrame(agent, spot).Position
+	local target = self:_frame(agent, spot).Position
 	local distance = (target - agent.position).Magnitude
 	local near = math.min(self:_nearestPlayer(agent.position), self:_nearestPlayer(target))
 		< NPCConfig.NearDistance
@@ -527,6 +556,7 @@ function NPCService.Cast(
 	agent.cast, agent.silent, agent.rank = true, o.silent ~= false, o.rank
 	agent.outfit = o.outfit or person.look.outfit
 	agent.hold = { spot = spot, state = state or "Idle" }
+	agent.formation = o.offset ~= nil
 	agent.goalState, agent.spot = agent.hold.state, spot
 	self:_place(agent, spot)
 	if o.offset then

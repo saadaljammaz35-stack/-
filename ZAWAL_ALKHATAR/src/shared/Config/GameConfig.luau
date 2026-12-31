@@ -2,7 +2,7 @@
 -- القيم العامة. كل رقم توازن في اللعبة موجود في مجلد Config وقابل للتعديل من هنا.
 
 return {
-	Version = "1.0.0",
+	Version = "1.1.0",
 	SaveVersion = 1,
 	DataStoreName = "ZawalAlKhatar_Profiles",
 	DataStoreScope = "v1",

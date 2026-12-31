@@ -242,6 +242,7 @@ function Civic.clinic(b: any, lot: any)
 	b:Spot("ClinicFront", CFrame.new(0, 3, z0 - 12))
 	b:Spot("ClinicInside", CFrame.new(0, 3.4, z0 + d * 0.3) * CFrame.Angles(0, math.pi, 0))
 	b:Spot("ClinicBed", CFrame.new(-w / 2 + 13, 3.4, z0 + d - 11) * CFrame.Angles(0, math.pi, 0))
+	b:Spot("ClinicPatient", CFrame.new(-w / 2 + 13, 3.4, z0 + d - 6))
 	b:Spot("ClinicDoctor", CFrame.new(-w / 2 + 16, 3.4, z0 + d - 8) * CFrame.Angles(0, math.rad(90), 0))
 end
 
@@ -608,7 +609,7 @@ function Civic.park(b: any, lot: any)
 	b:Spot("ParkCenter", CFrame.new(0, 3, -16))
 	b:Spot(
 		"ParkBench",
-		b.Origin:ToObjectSpace(b.Origin * CFrame.Angles(0, math.pi / 4, 0) * CFrame.new(0, 3, -22))
+		CFrame.Angles(0, math.pi / 4, 0) * CFrame.new(0, 3, -25.8) * CFrame.Angles(0, math.pi, 0)
 	)
 	b:Spot("ParkPlay", CFrame.new(px, 3, pz - 10))
 end

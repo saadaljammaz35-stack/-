@@ -13,7 +13,7 @@ return {
 		{ type = "vehicle", spot = "BaseParking" },
 		{ type = "npc", id = "majid", spot = "CommandFront", state = "Idle" },
 		{ type = "npc", id = "saud", spot = "OpsTeamB", state = "Working" },
-		{ type = "npc", id = "mother", spot = "ClinicBed", state = "Sleeping" },
+		{ type = "npc", id = "mother", spot = "ClinicPatient", state = "Sleeping" },
 		{ type = "npc", id = "reem", spot = "ClinicInside", state = "Idle", outfit = "abaya" },
 		{ type = "npc", id = "hind", spot = "ClinicDoctor", state = "Working" },
 		{ type = "fade", to = 0, seconds = 1.5 },

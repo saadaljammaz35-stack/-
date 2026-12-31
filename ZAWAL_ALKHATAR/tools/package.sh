@@ -10,7 +10,7 @@ rojo build -o builds/ZawalAlKhatar.rbxlx
 CONFIG=(default.project.json rokit.toml selene.toml roblox_min.yml stylua.toml .luaurc .gitignore)
 DOCS=(README.md README_AR.md CHANGELOG.md DEVELOPMENT_STATUS.md TEST_REPORT.md PROJECT_MEMORY.md)
 SKIP=(-x '*__pycache__*' -x '*.pyc' -x '*.DS_Store')
-zip -qr9 builds/ZawalAlKhatar-Source.zip src tools tests assets/MapSource "${CONFIG[@]}" "${DOCS[@]}" "${SKIP[@]}"
-zip -qr9 builds/ZawalAlKhatar-Assets.zip assets README_AR.md "${SKIP[@]}"
-zip -qr9 builds/ZawalAlKhatar-Backup.zip src tools tests assets builds/ZawalAlKhatar.rbxl "${CONFIG[@]}" "${DOCS[@]}" "${SKIP[@]}"
+zip -qr9 builds/ZawalAlKhatar-Source.zip src tools tests assets/MapSource docs "${CONFIG[@]}" "${DOCS[@]}" "${SKIP[@]}"
+zip -qr9 builds/ZawalAlKhatar-Assets.zip assets docs README_AR.md "${SKIP[@]}"
+zip -qr9 builds/ZawalAlKhatar-Backup.zip src tools tests assets docs builds/ZawalAlKhatar.rbxl "${CONFIG[@]}" "${DOCS[@]}" "${SKIP[@]}"
 ls -la builds

@@ -52,7 +52,7 @@ local people: { [string]: Person } = {
 			{ 10, "ReemRoom", "Working" },
 			{ 17, "HomeYard", "Idle" },
 			{ 19, "ReemRoom", "Working" },
-			{ 23.5, "ReemRoom", "Sleeping" },
+			{ 23.5, "ReemBed", "Sleeping" },
 		},
 	},
 	father = {
