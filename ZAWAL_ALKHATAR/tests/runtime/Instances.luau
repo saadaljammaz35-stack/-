@@ -698,6 +698,7 @@ return function(scheduler)
 			map[source] = target
 			rawset(target, "_props", table.clone(rawget(source, "_props")))
 			rawset(target, "_raw", rawget(source, "_raw"))
+			rawset(target, "_shape", rawget(source, "_shape")) -- شبكة EditableMesh
 			rawset(
 				target,
 				"_attributes",

@@ -15,6 +15,8 @@ local Theme = require(script.Parent.Parent.UI.Theme)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local VehicleMath = require(ReplicatedStorage.Shared.Utilities.VehicleMath)
 
+local CarVisual = require(script.Parent.Parent.Visuals.CarVisual)
+
 local VehicleController = {
 	Name = "VehicleController",
 	Dependencies = {
@@ -332,6 +334,7 @@ function VehicleController._view(self: any, model: Instance)
 	view.steeringRest = view.steering and view.steering.C0
 	view.cluster = self:_cluster(model)
 	self._views[model] = view
+	CarVisual.Dress(model)
 end
 
 function VehicleController._cluster(self: any, model: Model): any

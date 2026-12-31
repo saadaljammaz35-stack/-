@@ -11,6 +11,7 @@ local TrafficController =
 	{ Name = "TrafficController", Dependencies = { "GraphicsController", "LightingController" } }
 
 local BYTES = 14
+local ROLL_DISTANCE = 140 -- أبعد من كذا ما يبان دوران الجنوط
 
 function TrafficController.Init(self: any, context: any)
 	self.Graphics, self.Lighting = context.Services.GraphicsController, context.Services.LightingController
@@ -72,13 +73,7 @@ function TrafficController.Read(self: any, data: buffer)
 			local look = (if lit then 1 else 0) + (if braking then 2 else 0)
 			if car.look ~= look then
 				car.look = look
-				for _, part in car.body.heads do
-					part.Material = if lit then Enum.Material.Neon else Enum.Material.Glass
-				end
-				for _, part in car.body.tails do
-					part.Material = if lit or braking then Enum.Material.Neon else Enum.Material.Glass
-					part.Color = if braking then Color3.fromRGB(255, 40, 30) else Color3.fromRGB(140, 18, 16)
-				end
+				CarModels.Lamps(car.body, lit, braking)
 			end
 		end
 	end
@@ -93,13 +88,18 @@ end
 function TrafficController._move(self: any, dt: number)
 	local now = os.clock()
 	local parts, frames = {}, {}
+	local eye = workspace.CurrentCamera.CFrame.Position
 	local blend = 1 - math.exp(-dt * 7)
 	for _, car in self.Cars do
 		-- نتوقع مكانها الحالي من آخر سرعة، ونقترب منه بنعومة.
 		local ahead = car.target + car.targetDirection * car.speed * math.min(now - car.at, 0.5)
+		local before = car.position
 		car.position = if (ahead - car.position).Magnitude > 60
 			then ahead
 			else car.position:Lerp(ahead, blend)
+		if (car.position - eye).Magnitude < ROLL_DISTANCE then
+			CarModels.Roll(car.body, (car.position - before).Magnitude)
+		end
 		local direction = car.direction:Lerp(car.targetDirection, blend)
 		car.direction = if direction.Magnitude > 0.05 then direction.Unit else car.targetDirection
 		table.insert(parts, car.body.chassis)

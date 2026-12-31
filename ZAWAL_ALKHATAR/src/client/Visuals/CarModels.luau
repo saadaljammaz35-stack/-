@@ -2,6 +2,10 @@
 -- تجهيز نماذج سيارات الحي: المتحركة والواقفة عند البيوت.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CarVisual = require(script.Parent.CarVisual)
+local MeshLibrary = require(script.Parent.MeshLibrary)
+local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
+
 local CarModels = {}
 
 CarModels.Paints = {
@@ -23,6 +27,9 @@ export type Body = {
 	paint: { BasePart },
 	heads: { BasePart },
 	tails: { BasePart },
+	rims: { { weld: Weld, rest: CFrame, side: number } },
+	radius: number,
+	turned: number,
 }
 
 local templates: { Model }? = nil
@@ -35,6 +42,90 @@ function CarModels.Templates(): { Model }
 		templates = list
 	end
 	return templates :: { Model }
+end
+
+-- يستبدل القطع المبنية بالشكل الحقيقي الخفيف، ويحافظ على لون السيارة وحالة أنوارها.
+local function dress(body: Body, spec: any, set: MeshLibrary.Set)
+	if body.chassis.Parent ~= body.model then
+		return -- انحذفت وهي في الانتظار
+	end
+	local color = if body.paint[1] then body.paint[1].Color else CarModels.Paints[1]
+	local lit = body.heads[1] ~= nil and body.heads[1].Material == Enum.Material.Neon
+	local tail = body.tails[1]
+	local tailColor, tailMaterial = tail and tail.Color, tail and tail.Material
+	for _, part in body.model:GetDescendants() do
+		if
+			part:IsA("BasePart")
+			and part ~= body.chassis
+			and part.Name ~= "Collider"
+			and part.Name ~= "Plate"
+		then
+			part:Destroy()
+		end
+	end
+	body.chassis.Transparency = 1
+	body.paint, body.heads, body.tails, body.rims = {}, {}, {}, {}
+	local ground = body.chassis.CFrame * CFrame.new(0, -body.height, 0)
+	local scale = spec.meshScale or Vector3.one
+	for slot, template in set do
+		if string.sub(slot, 1, 6) == "Wheel." then
+			continue
+		end
+		local copy = MeshLibrary.Attach(template, body.chassis, ground, scale, body.model)
+		CarVisual.Dye(copy, CarVisual.Finish[slot])
+		if slot == "Paint" then
+			copy.Color = color
+			table.insert(body.paint, copy)
+		elseif slot == "Glass" then
+			copy.Transparency = 0.12 -- المقصورة فاضية، فالزجاج شبه معتم
+		elseif slot == "Head" then
+			copy.Material = if lit then Enum.Material.Neon else copy.Material
+			table.insert(body.heads, copy)
+		elseif slot == "Tail" then
+			if tailColor and tailMaterial then
+				copy.Color, copy.Material = tailColor, tailMaterial
+			end
+			table.insert(body.tails, copy)
+		end
+	end
+	for _, z in { spec.body.axleFront, spec.body.axleRear } do
+		for _, side in { -1, 1 } do
+			local center = CFrame.new(side * spec.body.track / 2, spec.wheelRadius, z)
+				* CFrame.Angles(0, if side < 0 then math.pi else 0, 0)
+			for _, kind in { "Tire", "Rim" } do
+				local copy = MeshLibrary.Attach(
+					set["Wheel." .. kind],
+					body.chassis,
+					ground * center,
+					Vector3.one * spec.wheelRadius,
+					body.model
+				)
+				CarVisual.Dye(copy, CarVisual.Finish[kind])
+				if kind == "Rim" then
+					local weld = copy:FindFirstChild("MeshWeld") :: Weld
+					table.insert(body.rims, { weld = weld, rest = weld.C0, side = side })
+				end
+			end
+		end
+	end
+end
+
+-- يلف الجنوط بقدر المسافة المقطوعة.
+function CarModels.Roll(body: Body, distance: number)
+	body.turned = (body.turned + distance / body.radius) % (math.pi * 2)
+	for _, rim in body.rims do
+		rim.weld.C0 = rim.rest * CFrame.Angles(-body.turned * rim.side, 0, 0)
+	end
+end
+
+function CarModels.Lamps(body: Body, lit: boolean, braking: boolean)
+	for _, part in body.heads do
+		part.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	end
+	for _, part in body.tails do
+		part.Material = if lit or braking then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		part.Color = if braking then Color3.fromRGB(255, 40, 30) else Color3.fromRGB(140, 18, 16)
+	end
 end
 
 -- كل القطع ملحومة في الشاسيه المثبت، فتحريك السيارة قطعة واحدة.
@@ -71,14 +162,22 @@ function CarModels.Prepare(template: Model): Body
 	weld.Part0, weld.Part1 = chassis, collider
 	weld.Parent = collider
 	chassis.Anchored = true
-	return {
+	local spec = (VehicleConfig :: any)[template.Name]
+	local body: Body = {
 		model = model,
 		chassis = chassis,
 		height = chassis.Position.Y,
 		paint = paint,
 		heads = heads,
 		tails = tails,
+		rims = {},
+		radius = spec.wheelRadius,
+		turned = 0,
 	}
+	MeshLibrary.When("Cars", `{spec.mesh}Far`, function(set)
+		dress(body, spec, set)
+	end)
+	return body
 end
 
 function CarModels.Paint(body: Body, index: number)
@@ -94,13 +193,7 @@ function CarModels.Parked(frame: CFrame, seed: number): Model
 	local list = CarModels.Templates()
 	local body = CarModels.Prepare(list[rng:NextInteger(1, #list)])
 	CarModels.Paint(body, rng:NextInteger(0, #CarModels.Paints - 1))
-	for _, part in body.heads do
-		part.Material = Enum.Material.Glass
-	end
-	for _, part in body.tails do
-		part.Material = Enum.Material.Glass
-		part.Color = Color3.fromRGB(140, 18, 16)
-	end
+	CarModels.Lamps(body, false, false)
 	body.chassis.CFrame = frame
 		* CFrame.new(0, body.height, 0)
 		* CFrame.Angles(0, rng:NextNumber(-0.02, 0.02), 0)

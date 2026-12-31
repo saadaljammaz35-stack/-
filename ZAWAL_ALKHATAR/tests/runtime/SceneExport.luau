@@ -7,6 +7,43 @@ end
 return function(R, path, frame, fov, radius)
 	local eye, look = frame.Position, frame.LookVector
 	local list, signs, inside = {}, {}, nil
+	local meshes, known = {}, {}
+	-- الشبكات تنكتب مرة وحدة، والقطع تشير لها برقمها (من 100).
+	local function shapeOf(mesh)
+		if known[mesh] then
+			return known[mesh]
+		end
+		local position, normal, color = {}, {}, nil
+		local lo, hi = mesh.Vertex[1], mesh.Vertex[1]
+		for _, v in mesh.Vertex do
+			lo, hi = lo:Min(v), hi:Max(v)
+		end
+		local size = hi - lo
+		if #mesh.Color > 0 then
+			color = {}
+		end
+		for _, face in mesh.Face do
+			for corner = 1, 3 do
+				local v, n = mesh.Vertex[face.v[corner]], mesh.Normal[face.Normal[corner]]
+				table.insert(position, r(v.X / math.max(size.X, 1e-4)))
+				table.insert(position, r(v.Y / math.max(size.Y, 1e-4)))
+				table.insert(position, r(v.Z / math.max(size.Z, 1e-4)))
+				-- المصفوفة في المعاينة فيها تكبير، فنعوض عنه في النواظم.
+				table.insert(normal, r(n.X * size.X))
+				table.insert(normal, r(n.Y * size.Y))
+				table.insert(normal, r(n.Z * size.Z))
+				if color then
+					local c = mesh.Color[face.Color[corner]]
+					table.insert(color, r(c.R))
+					table.insert(color, r(c.G))
+					table.insert(color, r(c.B))
+				end
+			end
+		end
+		table.insert(meshes, { p = position, n = normal, c = color })
+		known[mesh] = 99 + #meshes
+		return known[mesh]
+	end
 	for _, d in R.workspace:GetDescendants() do
 		if
 			d:IsA("BasePart")
@@ -20,7 +57,9 @@ return function(R, path, frame, fov, radius)
 			local distance = offset.Magnitude - reach
 			if distance < radius and offset:Dot(look) > -reach then
 				local shape = 0
-				if d.ClassName == "WedgePart" then
+				if rawget(d, "_shape") then
+					shape = shapeOf(rawget(d, "_shape"))
+				elseif d.ClassName == "WedgePart" then
 					shape = 1
 				elseif d.ClassName == "Part" then
 					local kind = string.match(tostring(d.Shape), "(%w+)$")
@@ -36,6 +75,9 @@ return function(R, path, frame, fov, radius)
 					table.insert(row, r(c[i]))
 				end
 				local material = string.match(tostring(d.Material), "(%w+)$")
+				if d.Reflectance > 0.03 and material ~= "Neon" then
+					material = `R{math.floor(d.Reflectance * 20 + 0.5) / 20}`
+				end
 				for _, value in { r(d.Color.R), r(d.Color.G), r(d.Color.B), r(d.Transparency), material } do
 					table.insert(row, value)
 				end
@@ -67,6 +109,7 @@ return function(R, path, frame, fov, radius)
 		serde.encode("json", {
 			parts = list,
 			signs = signs,
+			meshes = meshes,
 			eye = { eye.X, eye.Y, eye.Z },
 			at = { eye.X + look.X * 10, eye.Y + look.Y * 10, eye.Z + look.Z * 10 },
 			fov = fov,

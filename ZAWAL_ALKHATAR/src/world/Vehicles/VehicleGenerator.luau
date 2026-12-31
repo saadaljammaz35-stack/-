@@ -10,37 +10,23 @@ local VehicleGenerator = {}
 local M = Enum.Material
 local rgb = Color3.fromRGB
 
-local PROFILE = {
-	["سيدان"] = { hood = 0.27, cabin = 0.52, belt = 0.5, rearSlope = 0.13, bed = false },
-	["رياضية"] = { hood = 0.34, cabin = 0.46, belt = 0.52, rearSlope = 0.2, bed = false },
-	["عائلية دفع رباعي"] = {
-		hood = 0.25,
-		cabin = 0.73,
-		belt = 0.5,
-		rearSlope = 0.03,
-		bed = false,
-	},
-	["وانيت"] = { hood = 0.27, cabin = 0.29, belt = 0.52, rearSlope = 0.02, bed = true },
-	["عسكرية خيالية"] = { hood = 0.24, cabin = 0.46, belt = 0.54, rearSlope = 0.02, bed = true },
-} :: { [string]: any }
-
 function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: Color3? }?): Model
 	local simple = options ~= nil and options.simple == true
 	local color: Color3 = if options and options.color then options.color else spec.color
 	local W, H, L = spec.size.X, spec.size.Y, spec.size.Z
-	local p = PROFILE[spec.class]
+	local b = spec.body
 	local model = Instance.new("Model")
 	model.Name = spec.id
 	model:SetAttribute("SpecId", spec.id)
 
 	local r, clear = spec.wheelRadius, spec.groundClearance
 	local wellTop = r * 2 + 0.32
-	local belt = math.max(clear + (H - clear) * p.belt, wellTop + 0.62)
+	local belt = b.belt
 	local zf, zr = -L / 2, L / 2
-	local hoodEnd = zf + L * p.hood
-	local cabinEnd = hoodEnd + L * p.cabin
-	local wheelFront, wheelRear = -spec.wheelBase / 2 - L * 0.01, spec.wheelBase / 2 - L * 0.01
-	local tire = math.max(0.75, W * 0.125)
+	local hoodEnd, cabinEnd = b.hoodEnd, b.cabinEnd
+	local wheelFront, wheelRear = b.axleFront, b.axleRear
+	local tire, wheelX = b.tire, b.track / 2
+	local cabin = b.cabinWidth
 	local paint = M.SmoothPlastic
 
 	-- الشاسيه: القطعة الأم وصاحبة الكتلة
@@ -98,7 +84,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 		return attach(part, parent or model)
 	end
 	local shine = { Reflectance = 0.08 }
-	local inner = W - tire * 2 - 0.3
+	local inner = b.track - tire - 0.3
 
 	-- المقدمة: كتلة بين العجلات + رفارف فوقها + صدام
 	box(
@@ -171,7 +157,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 		Palette.Black,
 		M.Metal
 	)
-	if p.bed then
+	if b.bed then
 		-- صندوق الوانيت
 		local bedLength = zr - cabinEnd
 		box(
@@ -232,9 +218,8 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 
 	-- المقصورة: أعمدة وسقف وزجاج مائل
 	local roofY = H - 0.18
-	local rake = math.min(2.6, (H - belt) * (if spec.class == "رياضية" then 1.35 else 0.95))
-	local rearSlope = L * p.rearSlope
-	local roofFront, roofRear = hoodEnd + rake, cabinEnd - rearSlope
+	local roofFront, roofRear = b.roofFront, b.roofRear
+	local rake, rearSlope = roofFront - hoodEnd, cabinEnd - roofRear
 	box(
 		"Roof",
 		Vector3.new(W - 0.9, 0.3, roofRear - roofFront + 0.3),
@@ -277,15 +262,14 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 	end
 
 	-- الأبواب: مجموعات مستقلة تدور عند المقدمة
-	local doorsEach = if spec.seats > 2 then 2 else 1
-	local doorZone0, doorZone1 = hoodEnd + 0.35, cabinEnd - math.max(0.3, rearSlope * 0.45)
-	local doorLength = (doorZone1 - doorZone0) / doorsEach
+	local doorsEach = #b.doors - 1
 	local doors = Instance.new("Folder")
 	doors.Name = "Doors"
 	doors.Parent = model
 	for index = 1, doorsEach do
 		for _, side in { -1, 1 } do
-			local z0 = doorZone0 + (index - 1) * doorLength
+			local z0 = b.doors[index]
+			local doorLength = b.doors[index + 1] - z0
 			local zc = z0 + doorLength / 2
 			local name = (if index == 1 then "Front" else "Rear") .. (if side < 0 then "Left" else "Right")
 			if simple then
@@ -315,6 +299,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 				hinge.Transparency = 1
 				hinge.CFrame = CFrame.new(side * (W / 2 - 0.15), (belt + clear) / 2, z0)
 				attach(hinge, door)
+				hinge:SetAttribute("Rest", chassis.CFrame:ToObjectSpace(hinge.CFrame))
 				local function doorPart(
 					partName: string,
 					size: Vector3,
@@ -345,7 +330,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 				doorPart(
 					"Trim",
 					Vector3.new(0.2, belt - clear - 0.8, doorLength - 0.4),
-					Vector3.new(side * (W / 2 - 0.36), (belt + clear + 0.5) / 2, zc),
+					Vector3.new(side * (cabin / 2 + 0.12), (belt + clear + 0.5) / 2, zc),
 					rgb(70, 62, 54),
 					M.Fabric
 				)
@@ -359,11 +344,11 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 				doorPart(
 					"ArmRest",
 					Vector3.new(0.4, 0.2, doorLength * 0.5),
-					Vector3.new(side * (W / 2 - 0.55), belt - 0.75, zc),
+					Vector3.new(side * (cabin / 2 - 0.1), belt - 0.75, zc),
 					rgb(50, 46, 42),
 					M.Fabric
 				)
-				doorPart(
+				local pane = doorPart(
 					"SideGlass",
 					Vector3.new(0.1, roofY - belt - 0.1, doorLength - 0.35),
 					Vector3.new(side * (W / 2 - 0.42), (roofY + belt) / 2, zc + 0.05),
@@ -371,6 +356,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 					M.Glass,
 					{ Transparency = 0.6 }
 				)
+				pane:SetAttribute("Rest", chassis.CFrame:ToObjectSpace(pane.CFrame))
 				doorPart(
 					"Frame",
 					Vector3.new(0.18, roofY - belt, 0.2),
@@ -450,11 +436,12 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 			glow.Parent = tail
 		end
 	end
-	for _, z in { zf - 0.06, zr + 0.06 } do
+	for _, spot in { b.plateFront, b.plateRear } do
+		local z = spot.Z
 		local plate = box(
 			"Plate",
 			Vector3.new(1.9, 0.62, 0.08),
-			Vector3.new(0, clear + (if z < 0 then 1.05 else 1.25), z),
+			spot + Vector3.new(0, 0, if z < 0 then -0.05 else 0.05),
 			Palette.White,
 			M.SmoothPlastic
 		)
@@ -500,7 +487,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 				box(
 					`Wheel{index}{side}`,
 					Vector3.new(tire, r * 2, r * 2),
-					Vector3.new(side * (W / 2 - tire / 2), r, z),
+					Vector3.new(side * wheelX, r, z),
 					Palette.Black,
 					M.Rubber,
 					{ Shape = Enum.PartType.Cylinder }
@@ -508,7 +495,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 				box(
 					"Rim",
 					Vector3.new(tire + 0.06, r * 1.15, r * 1.15),
-					Vector3.new(side * (W / 2 - tire / 2), r, z),
+					Vector3.new(side * wheelX, r, z),
 					rgb(170, 172, 174),
 					M.Metal,
 					{ Shape = Enum.PartType.Cylinder }
@@ -522,34 +509,48 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 	local floorY = clear + 0.62
 	box(
 		"CabinFloor",
-		Vector3.new(W - 0.7, 0.2, cabinEnd - hoodEnd),
-		Vector3.new(0, floorY, (hoodEnd + cabinEnd) / 2),
+		Vector3.new(cabin + 0.2, 0.2, b.floorEnd - hoodEnd - 0.7),
+		Vector3.new(0, floorY, (hoodEnd + 0.7 + b.floorEnd) / 2),
 		rgb(46, 44, 42),
 		M.Fabric
 	)
 	box(
 		"Firewall",
-		Vector3.new(W - 0.7, belt - floorY, 0.2),
-		Vector3.new(0, (belt + floorY) / 2, hoodEnd + 0.2),
+		Vector3.new(cabin, belt - floorY - 0.3, 0.2),
+		Vector3.new(0, (belt - 0.3 + floorY) / 2, hoodEnd + 0.8),
 		rgb(40, 38, 36),
 		M.SmoothPlastic
 	)
 	local dashZ = hoodEnd + 1.15
+	for _, side in { -1, 1 } do
+		-- جانب القدمين بين الطبلون والباب
+		box(
+			"KickPanel",
+			Vector3.new(0.12, belt - floorY - 0.35, b.doors[1] + 0.5 - (hoodEnd + 0.7)),
+			Vector3.new(
+				side * (cabin / 2 + 0.06),
+				(belt - 0.35 + floorY) / 2,
+				(b.doors[1] + 0.5 + hoodEnd + 0.7) / 2
+			),
+			rgb(58, 54, 50),
+			M.Fabric
+		)
+	end
 	box(
 		"Dashboard",
-		Vector3.new(W - 0.8, 0.8, 1.7),
+		Vector3.new(cabin, 0.8, 1.7),
 		Vector3.new(0, belt - 0.28, dashZ),
 		rgb(52, 48, 44),
 		M.Leather
 	)
 	box(
 		"DashTop",
-		Vector3.new(W - 0.8, 0.12, 1.9),
+		Vector3.new(cabin - 0.1, 0.12, 1.9),
 		Vector3.new(0, belt + 0.14, dashZ - 0.05),
 		rgb(36, 34, 32),
 		M.Leather
 	)
-	local driverX = -W * 0.235
+	local driverX = -cabin * 0.27
 	local cluster = box(
 		"Cluster",
 		Vector3.new(1.7, 0.56, 0.16),
@@ -621,7 +622,10 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 
 	-- المقاعد
 	local seatColor = if spec.class == "رياضية" then rgb(120, 26, 28) else rgb(110, 92, 72)
-	local rows = if spec.seats > 2 then { dashZ + 3.4, dashZ + 6.9 } else { dashZ + 3.4 }
+	local rows = { dashZ + 3.4 }
+	if spec.seats > 2 then
+		rows[2] = if b.bed then b.floorEnd - 1.15 else dashZ + 6.9
+	end
 	local seatIndex = 0
 	for row, z in rows do
 		for _, x in { driverX, -driverX } do
@@ -703,7 +707,7 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 	for index, z in { wheelFront, wheelRear } do
 		for _, side in { -1, 1 } do
 			local name = (if index == 1 then "Front" else "Rear") .. (if side < 0 then "Left" else "Right")
-			local center = CFrame.new(side * (W / 2 - tire / 2), r, z)
+			local center = CFrame.new(side * wheelX, r, z)
 			local wheel = Instance.new("Part")
 			wheel.Name = name
 			wheel.Shape = Enum.PartType.Cylinder

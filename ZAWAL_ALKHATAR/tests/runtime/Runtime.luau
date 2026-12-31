@@ -8,6 +8,7 @@ local roblox = require("@lune/roblox")
 local process = require("@lune/process")
 local Scheduler = require("./Scheduler")
 local makeInstances = require("./Instances")
+local makeMeshes = require("./Meshes")
 local makeSpace = require("./Space")
 local Loader = require("../../tools/lib_loader")
 
@@ -1155,6 +1156,7 @@ function Runtime.new(options)
 			env[name] = value
 		end
 	end
+	env.Content = makeMeshes(R, I, S)
 	R.env = env
 
 	-------------------------------------------------------------- التشغيل

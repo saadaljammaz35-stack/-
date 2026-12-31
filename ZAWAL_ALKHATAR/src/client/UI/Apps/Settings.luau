@@ -1,6 +1,7 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rows = require(script.Parent.Parent.Rows)
+local Credits = require(ReplicatedStorage.Shared.Config.Credits)
 local MapData = require(ReplicatedStorage.Shared.Config.MapData)
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 
@@ -49,9 +50,11 @@ return function(page: Instance, ctx: any)
 		"بيانات الشوارع والمباني",
 		`الشوارع {MapData.Credit}\n{MapData.BuildingsCredit}\nopenstreetmap.org/copyright · overturemaps.org`
 	)
+	Rows.item(page, 22, "مجسمات السيارات", Credits.Cars)
+	Rows.item(page, 23, "مجسمات الشخصيات", Credits.People)
 	Rows.item(
 		page,
-		22,
+		24,
 		"تنبيه",
 		"أماكن المباني وأشكالها من بيانات مفتوحة، أما واجهاتها والمحلات والقاعدة والشخصيات والأحداث فخيالية ولا تمثل جهات حقيقية."
 	)
