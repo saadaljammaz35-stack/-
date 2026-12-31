@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local BodyRig = require(ReplicatedStorage.Shared.Config.BodyRig)
 
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 local Spring = require(ReplicatedStorage.Shared.Utilities.Spring)
@@ -11,7 +12,7 @@ local Spring = require(ReplicatedStorage.Shared.Utilities.Spring)
 local CameraController =
 	{ Name = "CameraController", Dependencies = { "StateController", "InputController", "UIController" } }
 
-local EYE_HEIGHT = 1.55 -- فوق مركز HumanoidRootPart
+local EYE_HEIGHT = BodyRig.EyeHeight - BodyRig.RootHeight -- فوق مركز HumanoidRootPart
 local PITCH_LIMIT = math.rad(80)
 
 function CameraController.Init(self: any, context: any)
@@ -243,8 +244,9 @@ function CameraController._foot(
 	local flat = CFrame.Angles(0, self.Yaw, 0)
 	-- العين تتقدم قليلًا حتى لا تدخل في الرقبة، وأكثر عند النظر للأسفل ليظهر الجسم والقدم.
 	local down = math.clamp(-self.Pitch / PITCH_LIMIT, 0, 1)
-	local base = root.Position + Vector3.new(0, EYE_HEIGHT - crouch * 1.25 + kick * 0.2, 0)
-	local wanted = base + flat:VectorToWorldSpace(Vector3.new(bob.X, bob.Y, -0.45 - down * 0.35))
+	local base = root.Position + Vector3.new(0, EYE_HEIGHT - crouch * 1.5 + kick * 0.2, 0)
+	local wanted = base
+		+ flat:VectorToWorldSpace(Vector3.new(bob.X, bob.Y, -0.45 - down * 0.35 - crouch * 0.25))
 	local eye = self:_clip(base, wanted, { character })
 	local tilt = CFrame.Angles(0, 0, math.rad(bob.Z) + sway.X)
 	local frame = CFrame.new(eye) * rotation * tilt

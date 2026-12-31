@@ -141,7 +141,10 @@ function InteractionController.Scan(self: any)
 			return
 		end
 		local direction = position - eye
-		local facing = if direction.Magnitude < 2.5 then 0.9 else direction.Unit:Dot(look)
+		local facing = direction.Magnitude > 0.05 and direction.Unit:Dot(look) or 1
+		if direction.Magnitude < 2.5 then
+			facing = math.max(facing, 0.9)
+		end
 		if facing < 0.55 then
 			return
 		end

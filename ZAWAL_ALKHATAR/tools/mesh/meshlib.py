@@ -95,7 +95,7 @@ def corner_normals(v, f, crease=38):
     return out.reshape(-1, 3, 3)
 
 
-def simplify(v, f, n, target, worst, bend=0.12):
+def simplify(v, f, n, target, worst, bend=0.12, lock=False):
     """تبسيط يحسب حساب الناظم، فيبقى لمعان السطح على الأصل. يرجع مواضع ومثلثات ونواظم الزوايا.
 
     worst أكبر انحراف مسموح بوحدة النموذج: إذا ما كفى للوصول للميزانية نزيد المثلثات ولا نخرب الشكل.
@@ -120,7 +120,7 @@ def simplify(v, f, n, target, worst, bend=0.12):
             np.full(3, bend / extent, np.float32),
             target_index_count=0,
             target_error=error / extent,
-            options=meshoptimizer.SIMPLIFY_PRUNE,
+            options=meshoptimizer.SIMPLIFY_LOCK_BORDER if lock else meshoptimizer.SIMPLIFY_PRUNE,
         )
         return out[:count]
 
@@ -170,9 +170,10 @@ class Shape:
         self.color, self.uv = color, uv  # لكل رأس
 
     @staticmethod
-    def reduced(v, f, target, crease=38, worst=0.05, bend=0.12):
-        v, f = weld(v, f)
-        n = corner_normals(v, f, crease)
+    def reduced(v, f, target, crease=38, worst=0.05, bend=0.12, n=None):
+        if n is None:
+            v, f = weld(v, f)
+            n = corner_normals(v, f, crease)
         if len(f) <= target:
             return Shape(v, f, n)
         return Shape(*simplify(v, f, n, target, worst, bend))

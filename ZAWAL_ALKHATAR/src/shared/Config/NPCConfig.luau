@@ -23,7 +23,7 @@ local people: { [string]: Person } = {
 	mother = {
 		name = "أمي نورة",
 		job = "ربة بيت",
-		look = { skin = LIGHT, female = true, outfit = "home" },
+		look = { skin = LIGHT, female = true, outfit = "home", face = "woman_b" },
 		home = "MotherBed",
 		relationship = 85,
 		dialogue = "mother_daily",

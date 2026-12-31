@@ -11,6 +11,8 @@ local RanksConfig = require(ReplicatedStorage.Shared.Config.RanksConfig)
 local Signal = require(ReplicatedStorage.Shared.Utilities.Signal)
 local Spots = require(ReplicatedStorage.Shared.Utilities.Spots)
 
+local WARDROBE = { thobe = true, military = true, sport = true, sleep = true }
+
 local PlayerService =
 	{ Name = "PlayerService", Dependencies = { "DataService", "TimeService" }, Critical = true }
 
@@ -155,6 +157,9 @@ end
 
 function PlayerService.SetOutfit(self: any, player: Player, outfit: string)
 	assert(table.find(CharacterGenerator.Outfits, outfit), `unknown outfit {outfit}`)
+	if not WARDROBE[outfit] then
+		outfit = "sleep" -- حفظ قديم سجّل زيًا ما هو من خزانة فهد
+	end
 	local profile = self.Data:Get(player)
 	profile.outfit = outfit
 	local character = player.Character

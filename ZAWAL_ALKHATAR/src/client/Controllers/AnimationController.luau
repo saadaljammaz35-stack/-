@@ -15,6 +15,14 @@ local AnimationController = {
 }
 
 local rad, sin = math.rad, math.sin
+-- مفصل الورك فوق مركز HumanoidRootPart، ونصف سماكة الفخذ، ونزول الجسم للانحناء والجلوس والنوم (stud).
+local HIP, THIGH = 0.151, 0.3
+local CROUCH_DROP, CHAIR_DROP, BED_DROP = 1.42, 0.95, 3.23
+-- الثوب والعباية يقصّرون الخطوة.
+local ROBES = { thobe = true, child = true, home = true, abaya = true }
+-- الجوال مقابل باطن الكف: الشاشة عكس الكف، والطول مع الأصابع.
+local PALM =
+	CFrame.fromMatrix(Vector3.new(-0.17, -0.03, -0.02), Vector3.zAxis, -Vector3.xAxis, -Vector3.yAxis)
 local function rx(degrees: number): CFrame
 	return CFrame.Angles(rad(degrees), 0, 0)
 end
@@ -203,12 +211,19 @@ function AnimationController._animate(self: any, rig: any, dt: number)
 		self:_fallback(rig, base, speed, dt, t)
 	end
 
+	if (base == "walk" or base == "run") and ROBES[rig.model:GetAttribute("Outfit")] then
+		for _, side in { "Left", "Right" } do
+			blend(rig, side .. "Hip", CFrame.identity, 0.3)
+			blend(rig, side .. "Knee", CFrame.identity, 0.5)
+		end
+	end
+
 	local reacting = state == "Reacting"
 	local crouch = if rig.player
 		then math.clamp(self.Camera.Crouch.Position, 0, 1)
 		else self:_weight(rig, "crouch", reacting or state == "Helping", dt)
 	if crouch > 0.01 then
-		blend(rig, "Root", CFrame.new(0, -0.92 * rig.scale, 0), crouch)
+		blend(rig, "Root", CFrame.new(0, -CROUCH_DROP * rig.scale, 0), crouch)
 		for _, side in { "Left", "Right" } do
 			blend(rig, side .. "Hip", rx(75), crouch * 0.9)
 			blend(rig, side .. "Knee", rx(-122), crouch * 0.9)
@@ -220,6 +235,8 @@ function AnimationController._animate(self: any, rig: any, dt: number)
 		self:_playerLayers(rig, seat, dt)
 		return
 	end
+	local chair = self:_weight(rig, "chair", sitting, dt, 14)
+	blend(rig, "Root", CFrame.new(0, -CHAIR_DROP * rig.scale, 0), chair)
 	local cover = self:_weight(rig, "cover", reacting, dt)
 	local work = self:_weight(rig, "work", state == "Working" or state == "Helping", dt)
 	local talk = self:_weight(rig, "talk", state == "Talking", dt)
@@ -238,7 +255,7 @@ function AnimationController._animate(self: any, rig: any, dt: number)
 	end
 	if sleep > 0.01 then
 		-- مستلقٍ على ظهره فوق السرير، وصدره يتحرك مع النفس.
-		blend(rig, "Root", CFrame.new(0, -2.1 * rig.scale, 0) * rx(90), sleep)
+		blend(rig, "Root", CFrame.new(0, -BED_DROP * rig.scale, 0) * rx(90), sleep)
 		blend(rig, "Waist", rx(sin(t * 1.2) * 1.4), sleep)
 		for _, joint in
 			{
@@ -273,12 +290,18 @@ end
 function AnimationController._playerLayers(self: any, rig: any, seat: BasePart?, dt: number)
 	local pitch = self.Camera.Pitch
 	blend(rig, "Neck", CFrame.Angles(math.clamp(pitch, -0.9, 0.9) * 0.6, 0, 0), 0.7)
-	local vehicle = seat and seat:FindFirstAncestorWhichIsA("Model")
+	-- نقيس مكان الجسم فوق المقعد نفسه، فيجلس عليه بالضبط مهما كان ارتفاعه.
+	local seated = self:_weight(rig, "seated", seat ~= nil, dt, 14)
+	if seat then
+		local above = seat.CFrame:PointToObjectSpace(rig.root.Position).Y
+		rig.drop = above + (HIP - THIGH) * rig.scale - seat.Size.Y / 2
+	end
+	if seated > 0.01 then
+		blend(rig, "Root", CFrame.new(0, -(rig.drop or 0), 0), seated)
+	end
 	local driving = self:_weight(rig, "drive", seat ~= nil and seat:IsA("VehicleSeat"), dt, 14)
 	if driving > 0.01 then
 		local steer = self.Vehicle.Steer
-		local drop: number = (vehicle and vehicle:GetAttribute("SeatDrop") or 0.5) :: any
-		blend(rig, "Root", CFrame.new(0, -drop, 0), driving)
 		for _, side in { "Left", "Right" } do
 			local s = if side == "Left" then 1 else -1
 			blend(rig, side .. "Hip", CFrame.Angles(rad(82), 0, rad(-4 * s)), driving)
@@ -295,7 +318,8 @@ function AnimationController._playerLayers(self: any, rig: any, seat: BasePart?,
 	local phone = self:_weight(rig, "phone", self.PhoneOut, dt, 9)
 	if phone > 0.01 then
 		blend(rig, "RightShoulder", CFrame.Angles(rad(46), rad(14), 0), phone)
-		blend(rig, "RightElbow", rx(82), phone)
+		blend(rig, "RightElbow", rx(82) * CFrame.Angles(0, rad(-35), 0), phone)
+		blend(rig, "RightWrist", CFrame.Angles(0, rad(-50), 0), phone)
 	end
 	self:_handset(rig, phone > 0.4)
 	if self._reach > 0 and driving < 0.2 then
@@ -313,13 +337,13 @@ function AnimationController._handset(self: any, rig: any, shown: boolean)
 		end
 		local part = Instance.new("Part")
 		part.Name = "Handset"
-		part.Size = Vector3.new(0.42, 0.06, 0.82)
+		part.Size = Vector3.new(0.28, 0.035, 0.58)
 		part.Color = Color3.fromRGB(22, 24, 28)
 		part.Material = Enum.Material.Glass
 		part.CanCollide, part.CanQuery, part.CanTouch, part.Massless = false, false, false, true
 		local weld = Instance.new("Weld")
 		weld.Part0, weld.Part1 = hand, part
-		weld.C0 = CFrame.new(-0.05, -0.2, -0.3) * rx(-38)
+		weld.C0 = PALM
 		weld.Parent = part
 		local light = Instance.new("PointLight")
 		light.Range, light.Brightness, light.Color = 4, 0.7, Color3.fromRGB(180, 210, 255)
@@ -361,6 +385,7 @@ function AnimationController._fallback(
 		blend(rig, side .. "Ankle", rx(if base == "sit" then 0 else -(hip + knee) * 0.4), 1)
 		blend(rig, side .. "Shoulder", rx(shoulder), 1)
 		blend(rig, side .. "Elbow", rx(elbow), 1)
+		blend(rig, side .. "Wrist", CFrame.identity, 1)
 	end
 	blend(rig, "Root", CFrame.identity, 1)
 	blend(rig, "Waist", rx(if base == "run" then -8 else sin(t * 1.3) * 1.2), 1)

@@ -34,6 +34,7 @@ JOBS=(
 	"format|stylua --check src tools tests"
 	"smoke|lune run tests/smoke"
 	"unit|lune run tests/unit"
+	"looks|lune run tests/looks"
 	"map|lune run tests/map"
 	"save|lune run tests/save"
 	"world|lune run tests/world"

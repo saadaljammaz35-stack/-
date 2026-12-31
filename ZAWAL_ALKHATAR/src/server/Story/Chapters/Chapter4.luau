@@ -12,7 +12,7 @@ return {
 		{ type = "emergency", state = "NORMAL" },
 		{ type = "weather", kind = "clear", locked = true },
 		{ type = "clock", hour = 9.5 },
-		{ type = "outfit", outfit = "home" },
+		{ type = "outfit", outfit = "sleep" },
 		{ type = "teleport", spot = "FahdRoom" },
 		{ type = "vehicle", spot = "HomeDriveway" },
 		{ type = "npc", id = "reem", spot = "UpperHall", state = "Idle" },

@@ -1,6 +1,9 @@
 --!strict
--- شخصيات R15 بمقاسات ومفاصل قياسية (تعمل عليها حركات Roblox الافتراضية) مع ملابس سعودية مبنية بالقطع.
+-- شخصيات R15 بمفاصل قياسية (تعمل عليها حركات Roblox الافتراضية) ومقاسات بشرية، مع ملابس سعودية مبنية بالقطع كبديل.
 local CharacterGenerator = {}
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local BodyRig = require(ReplicatedStorage.Shared.Config.BodyRig)
+
 local M = Enum.Material
 local rgb = Color3.fromRGB
 
@@ -13,57 +16,25 @@ export type Look = {
 	scale: number?,
 	glasses: boolean?,
 	female: boolean?,
-	build: number?,
+	face: string?, -- اسم الرأس في Shared/Meshes/People
 }
 
-local SIZES: { [string]: Vector3 } = {
-	HumanoidRootPart = Vector3.new(2, 2, 1),
-	LowerTorso = Vector3.new(2, 0.4, 1),
-	UpperTorso = Vector3.new(2, 1.6, 1),
-	Head = Vector3.new(1.2, 1.2, 1.2),
-	LeftUpperArm = Vector3.new(1, 1.169, 1),
-	LeftLowerArm = Vector3.new(1, 1.052, 1),
-	LeftHand = Vector3.new(1, 0.3, 1),
-	RightUpperArm = Vector3.new(1, 1.169, 1),
-	RightLowerArm = Vector3.new(1, 1.052, 1),
-	RightHand = Vector3.new(1, 0.3, 1),
-	LeftUpperLeg = Vector3.new(1, 1.217, 1),
-	LeftLowerLeg = Vector3.new(1, 1.193, 1),
-	LeftFoot = Vector3.new(1, 0.3, 1),
-	RightUpperLeg = Vector3.new(1, 1.217, 1),
-	RightLowerLeg = Vector3.new(1, 1.193, 1),
-	RightFoot = Vector3.new(1, 0.3, 1),
+-- القطع المبنية مرسومة على هيكل مكعبات قياسي، وهذي النسب تقيسها على الهيكل البشري.
+-- تظهر فقط إذا تعذر تحميل الشبكات الناعمة على جهاز اللاعب.
+local FIT: { [string]: Vector3 } = {
+	Head = Vector3.new(0.6, 0.62, 0.62),
+	UpperTorso = Vector3.new(0.7, 0.98, 0.72),
+	LowerTorso = Vector3.new(0.7, 1.1, 0.74),
+	UpperArm = Vector3.new(0.6, 1.14, 0.6),
+	LowerArm = Vector3.new(0.62, 1.15, 0.62),
+	Hand = Vector3.new(0.6, 1.06, 0.66),
+	UpperLeg = Vector3.new(0.68, 1.7, 0.68),
+	LowerLeg = Vector3.new(0.68, 1.56, 0.68),
+	Foot = Vector3.new(0.6, 1, 0.84),
 }
--- الاسم، الأب، الابن، موضع المفصل على الأب، وعلى الابن
-local JOINTS: { { any } } = {
-	{ "Root", "HumanoidRootPart", "LowerTorso", Vector3.new(0, -1, 0), Vector3.new(0, -0.2, 0) },
-	{ "Waist", "LowerTorso", "UpperTorso", Vector3.new(0, 0.2, 0), Vector3.new(0, -0.8, 0) },
-	{ "Neck", "UpperTorso", "Head", Vector3.new(0, 0.8, 0), Vector3.new(0, -0.6, 0) },
-	{
-		"LeftShoulder",
-		"UpperTorso",
-		"LeftUpperArm",
-		Vector3.new(-0.88, 0.563, 0),
-		Vector3.new(0.28, 0.394, 0),
-	},
-	{ "LeftElbow", "LeftUpperArm", "LeftLowerArm", Vector3.new(0, -0.334, 0), Vector3.new(0, 0.259, 0) },
-	{ "LeftWrist", "LeftLowerArm", "LeftHand", Vector3.new(0, -0.501, 0), Vector3.new(0, 0.125, 0) },
-	{
-		"RightShoulder",
-		"UpperTorso",
-		"RightUpperArm",
-		Vector3.new(0.88, 0.563, 0),
-		Vector3.new(-0.28, 0.394, 0),
-	},
-	{ "RightElbow", "RightUpperArm", "RightLowerArm", Vector3.new(0, -0.334, 0), Vector3.new(0, 0.259, 0) },
-	{ "RightWrist", "RightLowerArm", "RightHand", Vector3.new(0, -0.501, 0), Vector3.new(0, 0.125, 0) },
-	{ "LeftHip", "LowerTorso", "LeftUpperLeg", Vector3.new(-0.5, -0.2, 0), Vector3.new(0, 0.421, 0) },
-	{ "LeftKnee", "LeftUpperLeg", "LeftLowerLeg", Vector3.new(0, -0.401, 0), Vector3.new(0, 0.379, 0) },
-	{ "LeftAnkle", "LeftLowerLeg", "LeftFoot", Vector3.new(0, -0.547, 0), Vector3.new(0, 0.102, 0) },
-	{ "RightHip", "LowerTorso", "RightUpperLeg", Vector3.new(0.5, -0.2, 0), Vector3.new(0, 0.421, 0) },
-	{ "RightKnee", "RightUpperLeg", "RightLowerLeg", Vector3.new(0, -0.401, 0), Vector3.new(0, 0.379, 0) },
-	{ "RightAnkle", "RightLowerLeg", "RightFoot", Vector3.new(0, -0.547, 0), Vector3.new(0, 0.102, 0) },
-}
+local function fit(limb: string): Vector3
+	return FIT[limb] or FIT[(string.gsub(string.gsub(limb, "^Left", ""), "^Right", ""))]
+end
 
 CharacterGenerator.Outfits =
 	{ "thobe", "military", "sport", "sleep", "abaya", "home", "child", "doctor", "worker" }
@@ -85,7 +56,12 @@ local function piece(
 	local scale: number = (model:GetAttribute("BodyScale") or 1) :: any
 	local part = Instance.new("Part")
 	part.Name = group
-	part.Size = size * scale
+	-- القطعة قد تكون مدارة، فنقيس كل محور من محاورها بنسبته على الطرف.
+	local ratio = fit(limb)
+	local along = cf:VectorToObjectSpace(Vector3.xAxis * ratio.X):Abs()
+		+ cf:VectorToObjectSpace(Vector3.yAxis * ratio.Y):Abs()
+		+ cf:VectorToObjectSpace(Vector3.zAxis * ratio.Z):Abs()
+	part.Size = size * along * scale
 	part.Color = color
 	part.Material = material or M.SmoothPlastic
 	part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
@@ -102,7 +78,7 @@ local function piece(
 	part.CanQuery = false
 	part.Massless = true
 	part.Anchored = false
-	local offset = CFrame.new(cf.Position * scale) * cf.Rotation
+	local offset = CFrame.new(cf.Position * ratio * scale) * cf.Rotation
 	part.CFrame = base.CFrame * offset
 	part:SetAttribute("Limb", limb)
 	local weld = Instance.new("Weld")
@@ -360,7 +336,12 @@ function CharacterGenerator.applyOutfit(
 )
 	local o = options or {} :: any
 	folder(model, "Outfit")
+	-- الخادم يعلن الشكل بخصائص، وجهاز اللاعب يلبّس الشبكات الواقعية على أساسها (PersonVisual).
+	model:SetAttribute("Accent", o.accent)
+	model:SetAttribute("Chevrons", o.chevrons or 0)
+	model:SetAttribute("Bareheaded", o.headwear == false)
 	model:SetAttribute("Outfit", outfit)
+	model:SetAttribute("Dress", ((model:GetAttribute("Dress") or 0) :: number) + 1)
 	local function p(
 		limb: string,
 		size: Vector3,
@@ -528,6 +509,21 @@ function CharacterGenerator.applyOutfit(
 	end
 end
 
+-- وجه ثابت لكل شخصية إذا ما تحدد في إعداداتها.
+function CharacterGenerator.face(name: string, look: Look): string
+	if (look.scale or 1) < 0.8 then
+		return "child"
+	elseif look.female then
+		return "woman_a"
+	end
+	local options = if look.beard == "gray" then { "elder_a", "elder_b" } else { "man_a", "man_b", "man_c" }
+	local sum = 0
+	for index = 1, #name do
+		sum += string.byte(name, index) * index
+	end
+	return options[sum % #options + 1]
+end
+
 function CharacterGenerator.build(name: string, look: Look): Model
 	local model = Instance.new("Model")
 	model.Name = name
@@ -535,10 +531,16 @@ function CharacterGenerator.build(name: string, look: Look): Model
 	model:SetAttribute("BodyScale", scale)
 	local parts: { [string]: any } = {}
 	local skin = look.skin or rgb(196, 150, 112)
-	for limb, size in SIZES do
+	model:SetAttribute("Skin", skin)
+	model:SetAttribute("Hair", look.hair or rgb(28, 22, 18))
+	model:SetAttribute("Beard", look.beard or "none")
+	model:SetAttribute("Female", look.female == true)
+	model:SetAttribute("Glasses", look.glasses == true)
+	model:SetAttribute("Face", look.face or CharacterGenerator.face(name, look))
+	for limb, bone in BodyRig.Bones do
 		local part = Instance.new("Part")
 		part.Name = limb
-		part.Size = size * scale
+		part.Size = bone.size * scale
 		part.Color = skin
 		part.Material = M.SmoothPlastic
 		part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
@@ -552,24 +554,24 @@ function CharacterGenerator.build(name: string, look: Look): Model
 		part.Parent = model
 		parts[limb] = part
 	end
-	local root = parts.HumanoidRootPart
-	root.CFrame = CFrame.new(0, 3 * scale, 0)
-	model.PrimaryPart = root
-	for _, joint in JOINTS do
-		local a, c = parts[joint[2]], parts[joint[3]]
+	for limb, part in parts do
+		part.CFrame = CFrame.new(BodyRig.Bones[limb].center * scale)
+	end
+	model.PrimaryPart = parts.HumanoidRootPart
+	for _, joint in BodyRig.Joints do
+		local a, c = parts[joint.parent], parts[joint.child]
 		local motor = Instance.new("Motor6D")
-		motor.Name = joint[1]
+		motor.Name = joint.name
 		motor.Part0 = a
 		motor.Part1 = c
-		motor.C0 = CFrame.new(joint[4] * scale)
-		motor.C1 = CFrame.new(joint[5] * scale)
-		c.CFrame = a.CFrame * motor.C0 * motor.C1:Inverse()
+		motor.C0 = CFrame.new((joint.at - BodyRig.Bones[joint.parent].center) * scale)
+		motor.C1 = CFrame.new((joint.at - BodyRig.Bones[joint.child].center) * scale)
 		motor.Parent = c
-		for _, pair in { { a, joint[4] }, { c, joint[5] } } :: { any } do
+		for part, frame in { [a] = motor.C0, [c] = motor.C1 } :: { [any]: CFrame } do
 			local rig = Instance.new("Attachment")
-			rig.Name = joint[1] .. "RigAttachment"
-			rig.CFrame = CFrame.new(pair[2] * scale)
-			rig.Parent = pair[1]
+			rig.Name = joint.name .. "RigAttachment"
+			rig.CFrame = frame
+			rig.Parent = part
 		end
 	end
 	local humanoid = Instance.new("Humanoid")

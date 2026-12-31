@@ -14,6 +14,7 @@ local MeshLibrary = {
 	Enabled = true,
 	Reason = nil :: string?,
 	Ready = Signal.new() :: any, -- (المفتاح)
+	Stopped = Signal.new() :: any, -- (السبب)
 }
 
 local sets: { [string]: Set } = {}
@@ -78,17 +79,48 @@ local function build(shape: MeshPack.Shape): MeshPart
 	return part
 end
 
+-- الجهة اليسرى نسخة معكوسة من اليمنى.
+local function mirror(shape: MeshPack.Shape): MeshPack.Shape
+	local function flip(list: { Vector3 }): { Vector3 }
+		local out: { Vector3 } = {}
+		for index, v in list do
+			out[index] = Vector3.new(-v.X, v.Y, v.Z)
+		end
+		return out
+	end
+	local faces: { { number } } = {}
+	for index, face in shape.faces do
+		faces[index] = { face[1], face[3], face[2] }
+	end
+	local copy = table.clone(shape)
+	copy.vertices, copy.normals, copy.faces = flip(shape.vertices), flip(shape.normals), faces
+	copy.center = shape.center * Vector3.new(-1, 1, 1)
+	return copy
+end
+
+local FRAME_BUDGET = 0.006 -- ثانية من كل إطار
+
 local function convert(group: string, name: string): Set
 	local folder = (ReplicatedStorage.Shared.Meshes :: any)[group]
 	local order, texts = MeshPack.Gather(folder, name)
 	assert(#order > 0, `لا توجد شبكة باسم {name}`)
 	local set: Set = {}
-	for _, key in order do
-		local shape = MeshPack.Decode(texts[key])
+	local began = os.clock()
+	local function add(key: string, shape: MeshPack.Shape)
 		local part = build(shape)
 		part.Name = key
 		set[key] = { part = part, center = shape.center }
-		task.wait()
+		if os.clock() - began > FRAME_BUDGET then
+			task.wait()
+			began = os.clock()
+		end
+	end
+	for _, key in order do
+		local shape = MeshPack.Decode(texts[key])
+		add(key, shape)
+		if group == "People" and string.sub(key, 1, 5) == "Right" then
+			add("Left" .. string.sub(key, 6), mirror(shape))
+		end
 	end
 	return set
 end
@@ -112,6 +144,7 @@ local function work()
 					"[ZAWAL] الأشكال الناعمة غير مفعلة، واللعبة تكمل بالمجسمات المبنية: "
 						.. tostring(result)
 				)
+				MeshLibrary.Stopped:Fire(MeshLibrary.Reason)
 			end
 		end
 		working = false

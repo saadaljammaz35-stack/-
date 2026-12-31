@@ -813,10 +813,9 @@ function VehicleGenerator.build(spec: any, options: { simple: boolean?, color: C
 	drag.ApplyAtCenterOfMass = true
 	drag.Force = Vector3.zero
 	drag.Parent = chassis
-	-- عين السائق: seatDrop ينزّل الجسم داخل المقعد حتى لا يخترق الرأس السقف
+	-- عين السائق: تحت السقف بمسافة رأس
 	local seatTop = floorY + 0.48
 	local drop = math.max(0.45, seatTop + 3.95 - (roofY - 0.15))
-	model:SetAttribute("SeatDrop", drop)
 	attachment(chassis, "DriverEye", CFrame.new(driverX, seatTop + 3.2 - drop - (clear + 0.3), dashZ + 3.1))
 	attachment(chassis, "Exhaust", CFrame.new(W * 0.3, 0, L / 2 - 0.4))
 	return model

@@ -62,7 +62,8 @@ for id, npc in NPCs.People do
 	CharacterGenerator.build(id, npc.look).Parent = people
 end
 save("CharacterTemplates", { people })
-local player = CharacterGenerator.build("StarterCharacter", { beard = "short", outfit = "sleep" })
+local player =
+	CharacterGenerator.build("StarterCharacter", { beard = "short", outfit = "sleep", face = "man_a" })
 save("StarterCharacter", { player })
 
 stats.spots = spotTable

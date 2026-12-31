@@ -21,6 +21,9 @@ return function(R, options)
 			print("PROBLEM", text)
 		end
 	end
+	-- عين اللاعب فوق مركز جسمه، من نفس إعداد الكاميرا.
+	local rig = R.require("client", R.service("ReplicatedStorage").Shared.Config.BodyRig)
+	local EYE = Vector3.new(0, rig.EyeHeight - rig.RootHeight, 0)
 	Bot.problem = problem
 	Bot.client = client
 
@@ -110,7 +113,7 @@ return function(R, options)
 		end
 		character:PivotTo(at)
 		if look then
-			local eye = position + Vector3.new(0, 1.6, 0)
+			local eye = position + EYE
 			local d = look - eye
 			local camera = client("CameraController")
 			camera.Yaw = math.atan2(-d.X, -d.Z)
@@ -136,7 +139,7 @@ return function(R, options)
 				if part then
 					local at = Vector3.new(x, floor.Y + 3, z)
 					local blocked = R.space.overlap(at, Vector3.new(0.9, 2.2, 0.9), accept)
-					local eye = at + Vector3.new(0, 1.6, 0)
+					local eye = at + EYE
 					local wall = R.space.raycast(eye, position - eye, function(p)
 						return accept(p) and p ~= target and not p:IsDescendantOf(target)
 					end)
